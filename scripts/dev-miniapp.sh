@@ -38,7 +38,7 @@ esac
 bold() { printf '\033[1m%s\033[0m\n' "$1"; }
 
 bold "▶ 1/3  build the server"
-cargo build --quiet --features backend --bin woody-weed-bot-server 2>&1 | tail -5
+cargo build --quiet --features backend --bin good-time-agency-server 2>&1 | tail -5
 
 bold "▶ 2/3  boot on :${PORT} against ${DB}"
 BOT_TOKEN="${TEST_BOT_TOKEN}" \
@@ -48,7 +48,7 @@ ADMIN_PASSWORD="dev-stand-only" \
 PORT="${PORT}" \
 WEB_APP_URL="http://localhost:${PORT}" \
 RUST_LOG="${RUST_LOG:-warn,woody_weed_bot=info}" \
-  cargo run --quiet --features backend --bin woody-weed-bot-server >/tmp/dev-miniapp.log 2>&1 &
+  cargo run --quiet --features backend --bin good-time-agency-server >/tmp/dev-miniapp.log 2>&1 &
 SERVER_PID=$!
 trap 'kill ${SERVER_PID} 2>/dev/null || true' EXIT INT TERM
 

@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y pkg-config musl-tools ca-certificates &
 COPY Cargo.toml Cargo.lock build.rs ./
 RUN mkdir -p src && echo 'fn main() {}' > src/main.rs && \
     echo 'pub fn run() {}' > src/lib.rs && \
-    cargo build --release --target x86_64-unknown-linux-musl --features backend --bin woody-weed-bot-server || true && \
+    cargo build --release --target x86_64-unknown-linux-musl --features backend --bin good-time-agency-server || true && \
     rm -rf src
 
 # Build server. We include a SOURCE_CACHE_BUST arg so a forced bump
@@ -25,7 +25,7 @@ COPY src ./src
 COPY migrations ./migrations
 RUN echo "source-bust=${SOURCE_CACHE_BUST}" && \
     find src -type f -exec touch {} + && \
-    cargo build --release --target x86_64-unknown-linux-musl --features backend --bin woody-weed-bot-server
+    cargo build --release --target x86_64-unknown-linux-musl --features backend --bin good-time-agency-server
 
 # ============================================================
 # Stage 3: Final minimal runtime image
@@ -35,7 +35,7 @@ WORKDIR /app
 RUN apk add --no-cache ca-certificates curl
 
 # Backend binary
-COPY --from=backend /app/target/x86_64-unknown-linux-musl/release/woody-weed-bot-server ./
+COPY --from=backend /app/target/x86_64-unknown-linux-musl/release/good-time-agency-server ./
 
 # Force Railway to rebuild the COPY layer — busts Docker cache when dist changes.
 ARG DIST_CACHE_BUST=92
@@ -43,7 +43,7 @@ ENV DIST_CACHE_BUST=$DIST_CACHE_BUST
 
 # Freshly built WASM frontend (pre-built in CI or committed to repo)
 COPY dist ./dist
-RUN ls -la dist/woody-weed-bot-*.js dist/woody-weed-bot-*.wasm 2>/dev/null || echo "WASM bundles not found in dist/"
+RUN ls -la dist/*.js dist/*_bg.wasm 2>/dev/null || echo "WASM bundles not found in dist/"
 
 # Static assets (CSS, images) — also referenced from /assets in code
 COPY styles ./styles
@@ -51,4 +51,4 @@ COPY assets ./assets
 COPY migrations ./migrations
 
 # Railway sets PORT automatically - no EXPOSE needed
-CMD ["./woody-weed-bot-server"]
+CMD ["./good-time-agency-server"]

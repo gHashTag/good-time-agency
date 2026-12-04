@@ -22,8 +22,11 @@ cd "$(dirname "$0")/.."
 echo "▶ trunk build --release"
 trunk build --release
 
-main_js="$(ls dist/woody-weed-bot-*.js | grep -v '_bg' | head -1)"
-hash="$(basename "$main_js" | sed -E 's/^woody-weed-bot-([a-f0-9]+)\.js$/\1/')"
+# Trunk names the main bundle after the crate. The package was renamed
+# woody-weed-bot -> good-time-agency (2026-12-04); accept the new name and the
+# historical spellings so an older dist/ still resolves.
+main_js="$(ls dist/good-time-agency-*.js dist/woody_weed_bot-*.js dist/woody-weed-bot-*.js 2>/dev/null | grep -v '_bg' | head -1 || true)"
+hash="$(basename "$main_js" | sed -E 's/.*-([a-f0-9]+)\.js$/\1/')"
 if [ -z "${hash}" ]; then
   echo "✖ could not derive bundle hash from ${main_js}"; exit 1
 fi
@@ -44,7 +47,7 @@ echo "  ✓ busted snippet imports in ${busted} file(s)"
 # too, so even a WebView with a broken filename cache sees a new full URL on
 # every build. This makes long-lived immutable caching safe.
 echo "▶ cache-busting main bundle URLs with ?v=${hash}"
-sed -i '' -E "s#(/woody-weed-bot-${hash}(_bg)?\.(js|wasm))(['\"])#\1?v=${hash}\4#g" dist/index.html
+sed -i '' -E "s#(/[a-z_-]+-${hash}(_bg)?\.(js|wasm))(['\"])#\1?v=${hash}\4#g" dist/index.html
 echo "  ✓ main JS/WASM URLs versioned"
 
 # Trunk owns the generated module script. Make it wait for the async Telegram

@@ -139,7 +139,7 @@ fn api_routes() -> Router<AppState> {
 /// process is alive. Use this for "should the orchestrator restart
 /// me?" decisions — restart only on no-response / non-200.
 async fn ping_handler() -> Json<Value> {
-    Json(json!({"status": "ok", "service": "woody-weed-bot"}))
+    Json(json!({"status": "ok", "service": "good-time-agency"}))
 }
 
 /// `/health` — readiness probe. Returns 200 only when the backend
@@ -163,7 +163,7 @@ async fn health_handler(State(state): State<AppState>) -> Result<Json<Value>, St
         .await
     {
         Ok(_) => Ok(Json(
-            json!({"status": "ok", "service": "woody-weed-bot", "db": "ok"}),
+            json!({"status": "ok", "service": "good-time-agency", "db": "ok"}),
         )),
         Err(e) => {
             tracing::warn!("/health: DB ping failed: {}", e);

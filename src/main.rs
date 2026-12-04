@@ -940,7 +940,7 @@ async fn main() -> Result<()> {
         .layer(nosniff_layer());
 
     // Trunk emits hashed JS/WASM/CSS at the root of dist/ with absolute paths
-    // (e.g. /woody-weed-bot-<hash>.js). We serve dist/ as the root static dir;
+    // (e.g. /good-time-agency-<hash>.js). We serve dist/ as the root static dir;
     // when a request doesn't match a file, ServeDir falls back to index.html
     // (which is NOT hashed, so we need to override caching for it separately).
     //
@@ -1046,7 +1046,7 @@ async fn main() -> Result<()> {
     // producing a blank screen with "Steps reached: none".
     //
     // Cache-busting:
-    //   * Trunk content-hashes every asset filename (woody-weed-bot-<hash>.js
+    //   * Trunk content-hashes every asset filename (good-time-agency-<hash>.js
     //     / _bg.wasm), so a new build is a new URL.
     //   * The HTML itself is served `no-store` below, so the WebView always
     //     re-fetches it and picks up the new hashed asset names.
@@ -1087,7 +1087,14 @@ async fn main() -> Result<()> {
                 .and_then(|file| {
                     let html = String::from_utf8_lossy(&file.raw);
                     html.lines().find_map(|line| {
-                        line.split_once("/woody-weed-bot-")
+                        // Trunk names the main bundle after the crate. The
+                        // package was renamed woody-weed-bot ->
+                        // good-time-agency (2026-12-04); accept the new name
+                        // and both historical spellings so an older dist/
+                        // (old names) and a fresh build both resolve the hash.
+                        line.split_once("/good-time-agency-")
+                            .or_else(|| line.split_once("/woody_weed_bot-"))
+                            .or_else(|| line.split_once("/woody-weed-bot-"))
                             .and_then(|(_, rest)| rest.split_once(".js"))
                             .map(|(hash, _)| {
                                 // Cycle #171: index.html may include ?v=... after the filename.
