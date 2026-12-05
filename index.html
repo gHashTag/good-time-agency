@@ -24,14 +24,47 @@
     // frame. All wrapped in try/catch for older Telegram clients / plain browser.
     (function () {
       function savedTheme() {
+        // Precedence: 1) explicit user choice, 2) Telegram colorScheme,
+        // 3) OS prefers-color-scheme, 4) dark default. Auto choices are NOT
+        // persisted here, so a later explicit toggle always wins.
         try {
-          return localStorage.getItem('wwb_theme') === 'light' ? 'light' : 'dark';
+          // Honor a stored theme only when the explicit marker is set: the
+          // previous build persisted wwb_theme for auto changes too, so a
+          // bare legacy value must not freeze auto-theme.
+          if (localStorage.getItem('wwb_theme_explicit') === '1') {
+            var saved = localStorage.getItem('wwb_theme');
+            if (saved === 'light' || saved === 'dark') return saved;
+          }
+        } catch (e) {}
+        try {
+          var cs = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.colorScheme;
+          if (cs === 'light' || cs === 'dark') return cs;
+        } catch (e) {}
+        try {
+          if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+            return 'light';
+          }
+        } catch (e) {}
+        return 'dark';
+      }
+      function hasExplicitTheme() {
+        // Explicit only when the user toggled the 🌓 switch themselves
+        // (wwb_theme_explicit marker set by the app). A bare legacy
+        // wwb_theme value is not trusted: the previous build persisted it
+        // for auto changes too.
+        try {
+          return localStorage.getItem('wwb_theme_explicit') === '1';
         } catch (e) {
-          return 'dark';
+          return false;
         }
       }
+      function applyAutoTheme() {
+        if (hasExplicitTheme()) return;
+        theme = savedTheme();
+        applyTg();
+      }
       function themeColor(theme) {
-        return theme === 'dark' ? '#0a0a0f' : '#ffffff';
+        return theme === 'dark' ? '#000000' : '#ffffff';
       }
       var theme = savedTheme();
       document.documentElement.setAttribute('data-theme', theme);
@@ -46,6 +79,11 @@
           document.head.appendChild(meta);
         }
         if (meta) meta.setAttribute('content', color);
+        // Tell the wasm app which theme is now active so its 🌓 toggle and
+        // signal state stay in sync with auto changes.
+        try {
+          document.dispatchEvent(new CustomEvent('wwb-theme', { detail: theme }));
+        } catch (e) {}
         if (!w) return;
         try { w.ready(); } catch (e) {}
         try { w.expand(); } catch (e) {}
@@ -55,6 +93,16 @@
       }
       applyTg();
       window.addEventListener('woody:telegram-ready', applyTg);
+      // Live auto-theme: follow Telegram colorScheme / OS preference while no
+      // explicit choice is stored.
+      try {
+        var wauto = window.Telegram && window.Telegram.WebApp;
+        if (wauto && wauto.onEvent) wauto.onEvent('themeChanged', applyAutoTheme);
+      } catch (e) {}
+      try {
+        var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+        if (mq && mq.addEventListener) mq.addEventListener('change', applyAutoTheme);
+      } catch (e) {}
       document.addEventListener('DOMContentLoaded', applyTg);
       document.addEventListener('visibilitychange', function () {
         if (!document.hidden) applyTg();
@@ -70,11 +118,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
     <title>Good Time Agency</title>
     <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <!-- PWA: installable standalone app, works outside Telegram -->
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/assets/pwa/icon-180.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/pwa/icon-180.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Good Time Agency">
     <link rel="stylesheet" href="/assets/fonts/inter.css">
     <link data-trunk rel="css" href="styles/variables.css"/>
     <link data-trunk rel="css" href="styles/main.css"/>
     <link data-trunk rel="css" href="styles/admin.css"/>
     <link data-trunk rel="copy-dir" href="assets" data-target-path="assets"/>
+    <!-- PWA shell files, copied to dist root so scope = / -->
+    <link data-trunk rel="copy-file" href="manifest.json"/>
+    <link data-trunk rel="copy-file" href="sw.js"/>
     <script>
     // Safari/WKWebView reports an interrupted fetch as the opaque
     // `TypeError: Load failed`. Fetch the WASM explicitly so the transfer has
@@ -137,6 +196,39 @@
     };
     </script>
     <link data-trunk rel="rust" data-target-name="woody_weed_bot" data-wasm-opt="0" />
+    <script>
+    // PWA service worker: registers /sw.js on https/localhost, checks for a
+    // new build on load/resume/hourly, activates it immediately and reloads
+    // once so the new bundle runs.
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').then(function (reg) {
+          // Check for a new build on load, on every resume, and hourly.
+          function check() { reg.update().catch(function () {}); }
+          check();
+          document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+          window.addEventListener('focus', check);
+          setInterval(check, 60 * 60 * 1000);
+          // A new worker finished installing -> activate it immediately.
+          reg.addEventListener('updatefound', function () {
+            var nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', function () {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                nw.postMessage({ type: 'SKIP_WAITING' });
+              }
+            });
+          });
+        }).catch(function () {});
+        // Once the new worker takes control, reload once to run the new build.
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (window.__wwbReloading) return;
+          window.__wwbReloading = true;
+          location.reload();
+        });
+      });
+    }
+    </script>
     <script>
     // Cycle #170: Telegram/WebView aggressively caches index.html across deploys.
     // A stale HTML loads an old JS hash, which requests old wasm-bindgen snippets

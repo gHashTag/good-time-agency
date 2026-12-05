@@ -136,28 +136,29 @@ pub fn use_theme_state() -> Signal<Theme> {
 
 /// Provider component for theme state.
 ///
-/// Reads the saved theme from localStorage on mount (wasm32), defaults to
-/// Light, and writes back on every change. Also updates the data-theme
-/// attribute on the html element so CSS variables switch immediately.
+/// The boot script in index.html already applied the effective theme
+/// (explicit localStorage choice > Telegram colorScheme > OS preference >
+/// dark) to the data-theme attribute; this provider adopts that value on
+/// mount (wasm32), defaults to Dark, and writes back on every change — but
+/// only when the choice is explicit (wwb_theme_explicit marker), so auto
+/// changes never freeze auto-theme. Also updates the data-theme attribute on
+/// the html element so CSS variables switch immediately.
 #[component]
 pub fn ThemeStateProvider(children: Element) -> Element {
     let mut theme = use_signal(|| {
         #[cfg(target_arch = "wasm32")]
         {
             if let Some(window) = web_sys::window() {
-                if let Ok(Some(storage)) = window.local_storage() {
-                    if let Ok(Some(saved)) = storage.get_item("wwb_theme") {
-                        if saved == "light" {
-                            if let Some(html) = window.document().and_then(|d| d.document_element())
-                            {
-                                let _ = html.set_attribute("data-theme", "light");
-                            }
+                // The boot script in index.html already applied the effective
+                // theme (explicit localStorage choice > Telegram colorScheme >
+                // OS preference > dark) to the data-theme attribute. Adopt that
+                // value so the wasm signal matches what the user sees.
+                if let Some(html) = window.document().and_then(|d| d.document_element()) {
+                    if let Some(attr) = html.get_attribute("data-theme") {
+                        if attr == "light" {
                             return Theme::Light;
                         }
                     }
-                }
-                if let Some(html) = window.document().and_then(|d| d.document_element()) {
-                    let _ = html.set_attribute("data-theme", "dark");
                 }
             }
         }
@@ -172,21 +173,63 @@ pub fn ThemeStateProvider(children: Element) -> Element {
         {
             if let Some(window) = web_sys::window() {
                 if let Ok(Some(storage)) = window.local_storage() {
-                    let _ = storage.set_item("wwb_theme", attr);
+                    // Only an explicit user choice is persisted as the saved
+                    // theme. Auto changes (Telegram colorScheme / OS) are
+                    // applied live but must NOT become a stored choice, or
+                    // the boot script would treat them as explicit and stop
+                    // following Telegram.
+                    let explicit = matches!(
+                        storage.get_item("wwb_theme_explicit"),
+                        Ok(Some(ref v)) if v == "1"
+                    );
+                    if explicit {
+                        let _ = storage.set_item("wwb_theme", attr);
+                    }
                 }
                 if let Some(html) = window.document().and_then(|d| d.document_element()) {
                     let _ = html.set_attribute("data-theme", attr);
                 }
-                // Dark chrome must match the dark palette bg (#0a0a0f in
-                // styles/variables.css), not pure black, so the Telegram
-                // header blends with the app background.
-                let bg = if attr == "dark" { "#0a0a0f" } else { "#ffffff" };
+                let bg = if attr == "dark" { "#000000" } else { "#ffffff" };
                 let _ = document::eval(&format!(
                     r#"if(window.Telegram&&window.Telegram.WebApp){{try{{window.Telegram.WebApp.setBackgroundColor("{bg}");}}catch(e){{}}try{{window.Telegram.WebApp.setHeaderColor("{bg}");}}catch(e){{}}}}"#
                 ));
             }
         }
     });
+
+    // Auto-theme mirror: the boot script re-resolves the effective theme when
+    // Telegram fires themeChanged (or the OS preference flips) and dispatches
+    // the `wwb-theme` event. Mirror that into the wasm signal so the 🌓 toggle
+    // stays in sync with what the user sees.
+    #[cfg(target_arch = "wasm32")]
+    {
+        use wasm_bindgen::JsCast;
+        let mut theme_mirror = theme;
+        let handler =
+            wasm_bindgen::closure::Closure::wrap(Box::new(move |_event: web_sys::Event| {
+                if let Some(window) = web_sys::window() {
+                    if let Some(html) = window.document().and_then(|d| d.document_element()) {
+                        if let Some(attr) = html.get_attribute("data-theme") {
+                            let next = if attr == "light" {
+                                Theme::Light
+                            } else {
+                                Theme::Dark
+                            };
+                            theme_mirror.set(next);
+                        }
+                    }
+                }
+            }) as Box<dyn FnMut(web_sys::Event)>);
+        if let Some(window) = web_sys::window() {
+            let registered = window
+                .add_event_listener_with_callback("wwb-theme", handler.as_ref().unchecked_ref())
+                .is_ok();
+            if registered {
+                // One listener per app lifetime; it intentionally never drops.
+                handler.forget();
+            }
+        }
+    }
 
     provide_context(theme);
 

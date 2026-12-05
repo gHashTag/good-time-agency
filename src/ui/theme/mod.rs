@@ -1,4 +1,4 @@
-//! Dual theme CSS variables — Light (default) and Dark pixel-art.
+//! Dual theme CSS variables — Dark (default) and Light opt-in pixel-art.
 //!
 //! Themes are applied via `data-theme="light"` / `data-theme="dark"` on the
 //! `<html>` element. Components read CSS variables so a single component works
@@ -13,7 +13,31 @@ use dioxus::prelude::*;
 
 pub const CSS_VARS: &str = r#"
 :root {
-    /* Light theme (default) */
+    /* Dark theme (default) — matches styles/variables.css dark block. */
+    --bg-primary: #0a0a0f;
+    --bg-secondary: #0a0a0f;
+    --bg-tertiary: #0a0a0f;
+    --border: #222222;
+    --text-primary: #ffffff;
+    --text-secondary: #888888;
+    --green: #39ff14;
+    --cyan: #00e5ff;
+    --yellow: #ffe600;
+    --purple: #b388ff;
+    --red: #ff4757;
+    --pixel-shadow: 4px 4px 0 #000;
+    --pixel-border: 2px solid var(--border);
+    --input-bg: #0a0a0f;
+    --input-text: #ffffff;
+    --muted-bg: #0a0a0f;
+    --muted-text: #888888;
+    --card-bg: #0a0a0f;
+    --shadow: 4px 4px 0 #000;
+}
+
+/* Light theme is opt-in: the boot script sets data-theme="light" when the
+   user explicitly toggled it or Telegram/OS reports light. */
+html[data-theme="light"] {
     --bg-primary: #ffffff;
     --bg-secondary: #f8fafc;
     --bg-tertiary: #f1f5f9;
@@ -34,8 +58,6 @@ pub const CSS_VARS: &str = r#"
     --card-bg: #ffffff;
     --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
-
-/* Dark theme is the light palette inverted in styles/variables.css. */
 
 /* Pixel art fonts */
 @font-face {
@@ -155,6 +177,15 @@ pub fn ThemeMark() -> Element {
             aria_label: "{label}",
             title: "{label}",
             onclick: move |_| {
+                // Mark the choice explicit: from now on the boot script in
+                // index.html treats the saved theme as authoritative and
+                // stops auto-following Telegram colorScheme / OS preference.
+                #[cfg(target_arch = "wasm32")]
+                if let Some(window) = web_sys::window() {
+                    if let Ok(Some(storage)) = window.local_storage() {
+                        let _ = storage.set_item("wwb_theme_explicit", "1");
+                    }
+                }
                 theme.write().toggle();
             },
             if dark {
