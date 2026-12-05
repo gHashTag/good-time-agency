@@ -1,5 +1,7 @@
 # 🚀 TURBOTBOT CONCIERGE
 
+> ⚠️ **АРХИВНЫЙ ЛЕГАСИ-ДОКУМЕНТ (эпоха Node).** Текущий проект — **Good Time Agency** (`good-time-agency`): Rust, Axum backend + Dioxus 0.6 WASM через Trunk. Основной бот — `good-time-agency`, НЕ `woody-weed-bot` (репозиторий сохранён в GitHub: ветка `chore/repo-hygiene` @ `10eb96a`, локальная копия удалена 2026-12-05). Railway не используется (удалён). Актуальные правила и чеклист деплоя — в `AGENTS.md`. Всё, что ниже про TURBOTBOT / Woody Weed Bot / node-миграцию — история.
+
 > **Your personal concierge service premium-class**
 
 TURBOTBOT - это единая платформа консьерж-услуг премиум-класса, объединяющая все наши наработки в один мощный продукт. Вместо продажи травки мы предоставляем профессиональные услуги высшего качества.

@@ -1,11 +1,19 @@
-# AGENTS.md — Woody Weed Bot
+# AGENTS.md — Good Time Agency
 
 Контекст для AI-агентов, работающих с этим проектом. Сохраняет "боль", чтобы не повторять одни и те же ошибки.
+
+> **СТАТУС (решение владельца, 2026-12-05): основной бот этого проекта — `good-time-agency`, НЕ `woody-weed-bot`.**
+>
+> - Идентичность: package `good-time-agency`, бины `good-time-agency` / `good-time-agency-server`; `/api/ping` и `/health` отвечают `service: "good-time-agency"`. Lib-target `woody_weed_bot` — техническое имя сборки (40+ `use`, RUST_LOG-фильтр, Trunk target), не бренд.
+> - Репозиторий `woody-weed-bot` сохранён в GitHub 2026-12-05: ветка `chore/repo-hygiene` @ `10eb96a` (github.com:gHashTag/woody-weed-bot, финальный коммит `chore(archive): preserve final working state before local cleanup`). Локальная копия удалена 2026-12-05 (решение владельца). Вне гита сохранены только пользовательские аплоады/скриншоты: `/Users/playra/wwb-uploads-preserved-2026-12-05`.
+> - Railway удалён (`/health` → 404 "Application not found") — не использовать.
+> - Реальный деплой: `rsync dist/` → `givel-vps:/opt/good-time-agency/dist/` (без `--delete`), затем `systemctl is-active caddy givel-leadbot`.
+> - Все упоминания ниже `woody-weed-bot`, Railway, TURBOTBOT, `/opt/woody-weed-bot`, `woody-weed-bot.service` — исторический легаси, не текущее состояние.
 
 ## Стек
 - **Backend**: Axum + tokio-postgres + SQLx migrations
 - **Frontend**: Dioxus 0.6 WASM, собирается Trunk
-- **Deploy**: Railway (авто-деплой по push в main), Dockerfile multi-stage
+- **Deploy**: VPS — `rsync dist/` → `givel-vps:/opt/good-time-agency/dist/` (без `--delete`), systemd `givel-leadbot.service` + Caddy. Railway удалён (устарело); Dockerfile multi-stage — musl-сборка
 - **Auth**: Telegram initData HMAC ИЛИ `X-Admin-Token` password fallback
 - **Storage**: `/data/uploads/` (Railway volume), отдаётся как `/uploads/`
 
@@ -274,7 +282,7 @@ ssh givel-vps "systemctl restart woody-weed-bot.service && systemctl is-active w
 - [ ] `check_admin_access` не возвращает `false` раньше fallback
 - [ ] `on_saved` вызывается только внутри `if success`
 - [ ] `use_telegram_id_or_admin` используется вместо `use_telegram_id` в админке
-- [ ] После push: сообщить пользователю про полный рестарт Mini App
+- [ ] После rsync-деплоя `dist/` на `givel-vps:/opt/good-time-agency/dist/` (push в git деплой НЕ запускает — remote нет): сообщить пользователю про полный рестарт Mini App
 - [ ] SPA-маршруты отдают `index.html` напрямую (без `303`-редиректа на `?v=4`)
 
 ## Own language first
