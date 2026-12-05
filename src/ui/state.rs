@@ -177,7 +177,10 @@ pub fn ThemeStateProvider(children: Element) -> Element {
                 if let Some(html) = window.document().and_then(|d| d.document_element()) {
                     let _ = html.set_attribute("data-theme", attr);
                 }
-                let bg = if attr == "dark" { "#000000" } else { "#ffffff" };
+                // Dark chrome must match the dark palette bg (#0a0a0f in
+                // styles/variables.css), not pure black, so the Telegram
+                // header blends with the app background.
+                let bg = if attr == "dark" { "#0a0a0f" } else { "#ffffff" };
                 let _ = document::eval(&format!(
                     r#"if(window.Telegram&&window.Telegram.WebApp){{try{{window.Telegram.WebApp.setBackgroundColor("{bg}");}}catch(e){{}}try{{window.Telegram.WebApp.setHeaderColor("{bg}");}}catch(e){{}}}}"#
                 ));
