@@ -1,6 +1,6 @@
 # 🚀 TURBOTBOT CONCIERGE
 
-> ⚠️ **АРХИВНЫЙ ЛЕГАСИ-ДОКУМЕНТ (эпоха Node).** Текущий проект — **Good Time Agency** (`good-time-agency`): Rust, Axum backend + Dioxus 0.6 WASM через Trunk. Основной бот — `good-time-agency`, НЕ `woody-weed-bot` (GitHub-репозиторий `woody-weed-bot` удалён 2026-12-06 целиком по решению владельца; локальные копии удалены 2026-12-05/06; ⚠️ токен @WoodySelectBot засветился в `RESTORE_NOTES.md` — rotate при следующем использовании бота). Railway не используется (удалён). Актуальные правила и чеклист деплоя — в `AGENTS.md`. Всё, что ниже про TURBOTBOT / Woody Weed Bot / node-миграцию — история.
+> ⚠️ **АРХИВНЫЙ ЛЕГАСИ-ДОКУМЕНТ (эпоха Node).** Текущий проект — **Good Time Agency** (`good-time-agency`): Rust, Axum backend + Dioxus 0.6 WASM через Trunk. Основной бот — `good-time-agency`, НЕ `woody-weed-bot` (локальные копии старого бота удалены 2026-12-05/06; GitHub-репозиторий `woody-weed-bot` сохранён, удаление отложено решением владельца 2026-12-06; ⚠️ токен @WoodySelectBot засветился в `RESTORE_NOTES.md` — rotate при следующем использовании бота). Railway не используется (удалён). Актуальные правила и чеклист деплоя — в `AGENTS.md`. Всё, что ниже про TURBOTBOT / Woody Weed Bot / node-миграцию — история.
 
 > **Your personal concierge service premium-class**
 
