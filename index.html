@@ -24,25 +24,17 @@
     // frame. All wrapped in try/catch for older Telegram clients / plain browser.
     (function () {
       function savedTheme() {
-        // Precedence: 1) explicit user choice, 2) Telegram colorScheme,
-        // 3) OS prefers-color-scheme, 4) dark default. Auto choices are NOT
-        // persisted here, so a later explicit toggle always wins.
+        // Precedence (owner rule, 2026-12-06): 1) explicit user choice made
+        // with the 🌓 toggle, 2) DARK default. The app does NOT auto-follow
+        // the OS prefers-color-scheme or the Telegram client theme: dark is
+        // the default, and only the user's own toggle can switch to light.
         try {
-          // Honor a stored theme only when the explicit marker is set: the
-          // previous build persisted wwb_theme for auto changes too, so a
-          // bare legacy value must not freeze auto-theme.
+          // Honor a stored theme only when the explicit marker is set: an old
+          // build persisted wwb_theme for auto changes too, so a bare legacy
+          // value must not freeze the theme.
           if (localStorage.getItem('wwb_theme_explicit') === '1') {
             var saved = localStorage.getItem('wwb_theme');
             if (saved === 'light' || saved === 'dark') return saved;
-          }
-        } catch (e) {}
-        try {
-          var cs = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.colorScheme;
-          if (cs === 'light' || cs === 'dark') return cs;
-        } catch (e) {}
-        try {
-          if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-            return 'light';
           }
         } catch (e) {}
         return 'dark';
@@ -59,7 +51,9 @@
         }
       }
       function applyAutoTheme() {
-        if (hasExplicitTheme()) return;
+        // Re-apply the active theme (explicit choice, otherwise dark).
+        // Kept for the Telegram / OS change hooks below, but it never flips
+        // the theme to light on its own.
         theme = savedTheme();
         applyTg();
       }
@@ -93,8 +87,10 @@
       }
       applyTg();
       window.addEventListener('woody:telegram-ready', applyTg);
-      // Live auto-theme: follow Telegram colorScheme / OS preference while no
-      // explicit choice is stored.
+      // Re-apply the theme when the client environment changes (Telegram
+      // themeChanged, OS color-scheme change). The theme itself does NOT
+      // follow the environment: the explicit user choice wins, otherwise
+      // the app stays dark.
       try {
         var wauto = window.Telegram && window.Telegram.WebApp;
         if (wauto && wauto.onEvent) wauto.onEvent('themeChanged', applyAutoTheme);
