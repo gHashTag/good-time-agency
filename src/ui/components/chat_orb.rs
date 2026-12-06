@@ -174,7 +174,7 @@ pub fn ChatOrb() -> Element {
                     }
                     button {
                         class: "chat-close",
-                        aria_label: "close",
+                        "aria-label": if lang == Lang::Russian { "Закрыть" } else { "Close" },
                         onclick: move |_| *CHAT_OPEN.write() = false,
                         "✕"
                     }

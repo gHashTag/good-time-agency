@@ -152,7 +152,7 @@ pub fn QuestsScreen() -> Element {
                         div { key: "{id}",
                             style: "background: #16181d; border: 1px solid #262a33; border-radius: 16px; overflow: hidden;",
                             if let Some(url) = image_url {
-                                img { src: "{url}", style: "width: 100%; height: 150px; object-fit: cover; display: block;" }
+                                img { src: "{url}", alt: "{title}", style: "width: 100%; height: 150px; object-fit: cover; display: block;" }
                             }
                             div { style: "padding: 14px 16px;",
                                 div { style: "display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px;",

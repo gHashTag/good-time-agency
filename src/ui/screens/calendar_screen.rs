@@ -273,7 +273,7 @@ pub fn CalendarScreen() -> Element {
                             }
                             // Optional thumbnail
                             if let Some(img) = image_url {
-                                img { src: "{img}", style: "width:72px; height:72px; object-fit:cover; border-radius:8px; flex-shrink:0;" }
+                                img { src: "{img}", alt: "{title}", style: "width:72px; height:72px; object-fit:cover; border-radius:8px; flex-shrink:0;" }
                             }
                         }
                     }

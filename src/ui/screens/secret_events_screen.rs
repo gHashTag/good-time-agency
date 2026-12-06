@@ -166,7 +166,7 @@ pub fn SecretEventsScreen() -> Element {
                         in announcements.read().iter().cloned() {
                         div { style: "background:#fff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden;",
                             if let Some(img) = image_url.clone() {
-                                img { src: "{img}", style: "width:100%; height:150px; object-fit:cover; display:block;" }
+                                img { src: "{img}", alt: "{title}", style: "width:100%; height:150px; object-fit:cover; display:block;" }
                             }
                             div { style: "padding:14px;",
                                 h3 { style: "font-size:16px; font-weight:600; color:#1f2937; margin:0 0 6px 0;",
