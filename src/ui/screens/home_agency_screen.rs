@@ -118,11 +118,14 @@ pub fn AgencyHomeScreen() -> Element {
         spawn(async move {
             let from = Utc::now() - chrono::Duration::hours(2);
             let to = from + chrono::Duration::days(60);
+            // rfc3339 timestamps end in "+00:00"; a raw "+" inside a query
+            // string is decoded as a space by the server (form encoding), so
+            // parse_iso_timestamp rejects it with HTTP 400. Percent-encode.
             let url = format!(
                 "{}/api/events?from={}&to={}",
                 api_base_url(),
-                from.to_rfc3339(),
-                to.to_rfc3339()
+                urlencoding::encode(&from.to_rfc3339()),
+                urlencoding::encode(&to.to_rfc3339())
             );
             match fetch_text_full(&url).await {
                 Ok((status, body)) if (200..300).contains(&status) => {
