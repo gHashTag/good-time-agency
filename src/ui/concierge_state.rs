@@ -1,6 +1,4 @@
 use chrono::{Datelike, Local};
-use dioxus::prelude::*;
-use web_sys::Storage;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ConciergeStep {
@@ -63,7 +61,7 @@ pub fn next_step(current: ConciergeStep) -> ConciergeStep {
 pub fn step_valid(state: &ConciergeState, step: ConciergeStep) -> bool {
     match step {
         ConciergeStep::ServiceType => state.service_type.is_some(),
-        ConciergeStep::Subservice => state.subservice.as_ref().map_or(false, |s| !s.is_empty()),
+        ConciergeStep::Subservice => state.subservice.as_ref().is_some_and(|s| !s.is_empty()),
         ConciergeStep::Urgency => state.urgency.is_some(),
         ConciergeStep::Details => !state.details.trim().is_empty(),
         ConciergeStep::Budget => state.budget.is_some(),
@@ -150,7 +148,6 @@ pub struct RequestContext {
 }
 
 pub fn get_session_seq() -> u32 {
-    use wasm_bindgen::JsCast;
     let window = web_sys::window().unwrap();
     if let Ok(Some(storage)) = window.session_storage() {
         if let Ok(Some(val)) = storage.get_item("turbo_seq") {

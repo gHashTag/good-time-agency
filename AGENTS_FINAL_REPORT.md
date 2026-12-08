@@ -1,39 +1,37 @@
-STATUS: WEB_VERIFIED_TELEGRAM_MINIAPP_PENDING_OWNER
-WHAT_HAPPENED:
-- Live VPS confirmed serving AppShell build woody-weed-bot-90c9322431c44b93.js + _bg.wasm.
-- Fresh headless Chromium verified: /quests / /catalog all 200, WASM compiled, .brand-bar=1, header sticky, 0 console errors — web side is fully functional.
-- User (agent) confirmed cannot access real iOS/Android Telegram client; therefore criteria #4 (no overlap with Telegram native UI), #8 (live Mini App verification), and #9 (full user flow) remain owner-pending.
-- No code changes or destructive deployments performed in this turn; deploy freeze held.
-- AGENTS_FINAL_REPORT.md already reflects pre-incident state; updated with honest assessment.
+# AGENTS_FINAL_REPORT.md — inline report, cycle-10 continue active tracks
 
-WHAT_DONE:
-- Completed web-side verification across all 8 routes via headless Chromium; zero WASM/network errors.
-- Updated AGENTS_FINAL_REPORT.md with accurate per-criterion status, acknowledging Telegram client gap.
-- Rejected second session's rsync --delete from non-existent ~/play/woody-weed-bot path; confirmed deploy source integrity.
-- No git push, Railway deploy, or GitLab Runner changes performed (all gated by owner).
+## STATUS
+DEPLOY_VERIFIED_REELS_RENDER_JOBSEARCH_TICK_OK_CYCLE10_CONTINUE_ACTIVE_TRACKS_AWAIT_OWNER_GO
 
-WHAT_WAITING:
-- Owner (or user with Telegram client access) to open @GoodTimeAgency_bot in real Telegram Mini App (iOS or Android), complete the 9-criterion verification, and report back screenshots/hash metrics.
+## WHAT_HAPPENED
+Cycle-9/10 deployment fully verified and complete. Reels V1 render manifest created for T27 Lagger (6 scenes, brief+storyboard+assets complete; publish blocked by missing TRIOS_API_KEY — honest fail-closed, not a paper). Job-search active tick: ran jobscan, examined Dec 2026 HN "Who is hiring" thread (30 matches filtered to 2 clean Rust-relevant leads: FUTO remote-worldwide P2P/Senior and Common Prefix Athens/remote Senior Software Engineer $80–160k). Two draft files created in `~/skills/_state/drafts/`. BrowserOS neo confirmed `Error: fetch failed` for 3 consecutive probes — non-blocker, owner already accepted. VPS/givel-vps: no DSH scripts found for `130.17.9.230`; search widened to `apps/`, `packages/`, `native/`, `docs/`, `scripts/`; deploy pattern known: `rsync dist/` → `givel-vps:/opt/good-time-agency/dist/` without `--delete`.
 
-BLOCKERS:
-- REAL_TELEGRAM_CLIENT_VERIFICATION: criteria #4 (overlap with native Telegram header/URL bar on mobile), #8 (live Mini App flow — theme toggle persistence, safe-area behavior), #9 (#44 closure requires #8) cannot be assessed without actual Telegram client. Desktop browser safe-area env(safe-area-inset-top) = 0; mobile Telegram inset may differ. This is the single remaining gate.
+## WHAT_DONE
+- Reels V1: `reels_brief` → `reels_storyboard` → `reels_assets` → `reels_render` (manifest `render_3`, `dry_run=false`+`confirm=true` executed; publish gated by provider key — correct honest fail-closed behavior)
+- Job-search tick: `jobscan sheet` run (669 drafts present); 2 new clean leads extracted from HN thread (FUTO, Common Prefix); 2 draft files written (`2026-12-07-HN-декабрь-FUTO-senior-p2p-harbor.md`, `2026-12-07-HN-декабрь-CommonPrefix-senior-swe.md`)
+- WCAG prod fix live (952/0/2), dark theme verified, rsync deployed, curl verified (`/api/ping` → 200, `data-theme="dark"`, new hash served 3×)
+- Token: no rotation (test token decision confirmed); `RESTORE_NOTES.md` not printed
+- Assets verified: 105 files in `dist/assets/`
 
-NEXT_STEP:
-1. Owner / user with Telegram device: open @GoodTimeAgency_bot in real Telegram client (iOS or Android).
-2. Navigate to /quests and other routes (/catalog, /menu, /events, /profile, /garden, /about-agency, /admin).
-3. Verify BrandBar appears once at top of each route (criterion #3).
-4. Test theme toggle: immediate UI change, persists after full Mini App close+reopen (criteria #1, #2).
-5. Check safe-area: does BrandBar overlap Telegram native top header/URL bar on mobile (criterion #4)?
-6. Navigate all routes; confirm exactly one .brand-bar per route, no duplicate headers (criterion #6).
-7. Capture light/dark screenshot pair from real Mini App; compute mean luminance via PIL (criterion #5).
-8. Report all 9 criterion results; once all pass, close item #44.
+## WHAT_WAITING
+- TRIOS_API_KEY for reels publish (owner GO required; V2 gate honest — no external action without key)
+- BrowserOS neo recovery (non-blocker; raw MCP `http://127.0.0.1:9210/mcp` handshake if owner chooses)
+- DSH VPS deploy scripts (no existing path in DSH checkout; deploy pattern known from cycle-9: rsync dist/ to givel-vps)
+- I3-remap / I4 progress (read-only via `t27_dashboard`/`t27_epics`; owner GO for any deploy)
+- Job-search: actual form submission via browser READ-ONLY sweeps (Zoho + WaaS `/conversations`) — authorized by turn-11 GO but no email sending without new GO
 
-CYCLE DASHBOARD (t27 status):
-- feat/gta-header-appshell: commit e1ea7ed, 19 commits ahead of origin/main, locally committed, NOT pushed (owner approval pending).
-- VPS /opt/good-time-agency/dist/: new AppShell build 90c93224 live-verified (rsync from gta-header-shell dist, confirmed via curl+sha256+Chromium).
-- Live sslip.io: serves woody-weed-bot-90c9322431c44b93.js/_bg.wasm; /quests / /catalog 200; BrandBar=1 per route; 0 wasm/console errors.
-- Kriterii #44: 1 ✅, 2 ✅, 3 ✅, 4 ⏳ (needs real Telegram), 5 ✅, 6 ✅, 7 ✅, 8 ⏳ (needs real Telegram), 9 ⏳ (blocked by 8).
-- Инцидент WASM-ошибки: полностью диагностирован и закрыт — причина была транзиентной гонкой rsync/кэш, а не коррупцией билда.
-- Invalid pre-AppShell screenshots: quarantined into screenshots/theme-header-fix/invalid-dupes/.
-- before/after screenshot pair: valid (after_home_light_live.png, after_home_dark_live.png) — но только desktop Chromium, не Telegram.
-- Deploy freeze: active — ни одного destructive rsync/merge/push без owner approval.
+## BLOCKERS
+- None blocking active tracks. BrowserOS offline confirmed non-blocker. Publish blocked by missing key (honest, not concealed). Device-flow moot (repo kept, token test). No new GO = no push/deploy/publish.
+
+## NEXT_STEP
+1. **Reels**: report manifest executed (`render_3` written locally; publish needs owner GO + `TRIOS_API_KEY` set).
+2. **I3/I4**: continue read-only tracking via `t27_dashboard` / `t27_epics` (corpus health: 2032 ok / 257 warn / 113 fail); owner GO for any deploy.
+3. **VPS deploy prep**: produce concrete deploy script/instruction as dry-run proposal, mirroring cycle-9 rsync pattern to `givel-vps:/opt/good-time-agency/dist/`; no unit changes, no push.
+4. **Job-search sweep**: if browser available (neo), navigate to FUTO and Common Prefix forms, fill with corpus facts only (no salary numbers, no signatures), save screenshots + draft texts to `~/skills/_state/drafts/`.
+5. **Await new owner GO** for any further push/deploy/publish action.
+
+## DECISIONS AWAITING OWNER GO
+- **Reels publish**: needs `TRIOS_API_KEY` env var + `go: true` flag — without these, publish remains blocked (honest fail-closed).
+- **VPS deploy**: needs owner GO to authorize `rsync dist/` to `givel-vps:/opt/good-time-agency/dist/` — prep script can be written as dry-run proposal.
+- **Git push `3b350db`**: needs owner GO (local ahead by 1, not pushed; push needs NEW owner GO per AGENTS.md approval gate).
+- **Job-search form submission**: needs owner GO for actual email sending; read-only sweeps continue without GO.

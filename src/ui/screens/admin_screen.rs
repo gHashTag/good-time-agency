@@ -29,7 +29,7 @@ static HTTP_CLIENT: LazyLock<crate::ui::api::local_client::LocalClient> =
 // cache is populated by login, by the CloudStorage loader, and by localStorage
 // fallback reads. All reads go through `admin_token()`.
 thread_local! {
-    static ADMIN_TOKEN_CACHE: RefCell<String> = RefCell::new(String::new());
+    static ADMIN_TOKEN_CACHE: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
 fn set_admin_token_cache(token: &str) {
@@ -64,11 +64,11 @@ use crate::ui::telegram::{
 /// Read the cached admin token. Order of precedence:
 /// 1. In-memory cache (populated by CloudStorage loader / login).
 /// 2. localStorage fallback (for plain-browser previews / older clients).
-/// This is used for the first paint so the login screen doesn't flash
-/// unnecessarily when a token is already cached in the browser.
-/// Telegram Mini App WebViews do not reliably persist localStorage across
-/// restarts, so the real auto-login source is CloudStorage, loaded async in
-/// `AdminScreen`.
+///    This is used for the first paint so the login screen doesn't flash
+///    unnecessarily when a token is already cached in the browser.
+///    Telegram Mini App WebViews do not reliably persist localStorage across
+///    restarts, so the real auto-login source is CloudStorage, loaded async in
+///    `AdminScreen`.
 pub(crate) fn admin_token() -> String {
     #[cfg(target_arch = "wasm32")]
     {
@@ -544,7 +544,7 @@ pub fn AdminScreen() -> Element {
     // anyway, on a WebView keyboard, every time CloudStorage lost the token.
     // The server has answered "yes, this is an admin" to that session all
     // along; the screen simply never asked.
-    let password_token = use_signal(|| admin_token());
+    let password_token = use_signal(admin_token);
     let session_init_data = use_signal(use_telegram_init_data);
 
     // Cycle #171: load the durable token from Telegram CloudStorage async.
@@ -2810,7 +2810,7 @@ fn AccessorySetsTab() -> Element {
                                 _ => { status.set("❌ Цена должна быть числом ≥ 0".into()); return; }
                             };
                             let d = match discount_percent.read().trim().parse::<f64>() {
-                                Ok(v) if v >= 0.0 && v <= 100.0 && v.is_finite() => v,
+                                Ok(v) if (0.0..=100.0).contains(&v) && v.is_finite() => v,
                                 _ => { status.set("❌ Скидка должна быть числом 0–100".into()); return; }
                             };
                             if n.is_empty() { status.set("❌ Название обязательно".into()); return; }
@@ -3048,7 +3048,7 @@ fn EditAccessorySetCard(
                             _ => { status.set("❌ Цена должна быть числом ≥ 0".into()); return; }
                         };
                         let d = match discount_percent.read().trim().parse::<f64>() {
-                            Ok(v) if v >= 0.0 && v <= 100.0 && v.is_finite() => v,
+                            Ok(v) if (0.0..=100.0).contains(&v) && v.is_finite() => v,
                             _ => { status.set("❌ Скидка должна быть числом 0–100".into()); return; }
                         };
                         if n.is_empty() { status.set("❌ Название обязательно".into()); return; }
@@ -4791,7 +4791,7 @@ fn OrderDetailModal(order: AdminOrder, on_close: EventHandler<()>) -> Element {
         .collect();
     let order_title = format!(
         "Заказ #{}...{}",
-        &order.id.get(0..4).unwrap_or(&order.id),
+        order.id.get(0..4).unwrap_or(&order.id),
         suffix
     );
     rsx! {
@@ -6175,7 +6175,7 @@ fn EventsTab() -> Element {
     let mut bookings: Signal<Vec<EventBooking>> = use_signal(Vec::new);
     let mut bookings_loading = use_signal(|| false);
     // Result of the "send guest list to Telegram" action, shown under the button.
-    let mut send_list_status = use_signal(String::new);
+    let send_list_status = use_signal(String::new);
 
     fn admin_event_headers(init: String, telegram_id: i64) -> Vec<(&'static str, String)> {
         vec![
@@ -6782,7 +6782,7 @@ fn EventsTab() -> Element {
 
         Modal {
             open: modal_open,
-            title: if editing_id.read().as_deref() == Some(&String::new()) { Some("Новое событие".to_string()) } else { Some("Редактировать событие".to_string()) },
+            title: if editing_id.read().as_deref() == Some("") { Some("Новое событие".to_string()) } else { Some("Редактировать событие".to_string()) },
             show_close: true,
             on_close: move |_| {
                 clear_form.call(());
@@ -7194,11 +7194,11 @@ fn BroadcastTab() -> Element {
     let lang = crate::ui::lang::current_lang();
     let _init_data = use_telegram_init_data();
     let _token = admin_token();
-    let mut text = use_signal(|| String::new());
-    let mut photo_url = use_signal(|| String::new());
+    let mut text = use_signal(String::new);
+    let mut photo_url = use_signal(String::new);
     let mut catalog = use_signal(|| "none".to_string());
     let mut selected_product = use_signal(|| None::<BroadcastPickerProduct>);
-    let mut button_text = use_signal(|| String::new());
+    let mut button_text = use_signal(String::new);
     let mut sending = use_signal(|| false);
     let mut sent = use_signal(|| false);
     let mut error = use_signal(|| Option::<String>::None);

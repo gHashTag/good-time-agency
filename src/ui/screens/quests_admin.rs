@@ -86,13 +86,13 @@ fn admin_telegram_id() -> i64 {
     }
     #[cfg(target_arch = "wasm32")]
     {
-        return web_sys::window()
+        web_sys::window()
             .and_then(|w| w.local_storage().ok())
             .flatten()
             .and_then(|s| s.get_item("wwb_admin_telegram_id").ok())
             .flatten()
             .and_then(|value| value.parse().ok())
-            .unwrap_or(0);
+            .unwrap_or(0)
     }
     #[cfg(not(target_arch = "wasm32"))]
     0

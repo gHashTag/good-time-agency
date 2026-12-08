@@ -6,7 +6,7 @@
 
 use crate::trios::core::Lang;
 use crate::trios::i18n::t;
-use crate::ui::lang::{current_lang, set_app_lang};
+use crate::ui::lang::current_lang;
 use crate::ui::routes::Route;
 use crate::ui::state::use_theme_state;
 use dioxus::prelude::*;

@@ -1452,11 +1452,11 @@ fn get_ru_translation(key: Key) -> Value {
         T_TRANSPORT => "Транспорт",
         T_APPLICATION => "Заявка",
         // Pirate treasure hunt
-        "nav.quests" => "Квесты".into(),
-        "nav.calendar" => "Календарь".into(),
-        "nav.secret" => "Секретные".into(),
-        "nav.my_bookings" => "Мои брони".into(),
-        "nav.about" => "О нас".into(),
+        "nav.quests" => "Квесты",
+        "nav.calendar" => "Календарь",
+        "nav.secret" => "Секретные",
+        "nav.my_bookings" => "Мои брони",
+        "nav.about" => "О нас",
         _ => key,
     }
 }
@@ -2144,11 +2144,11 @@ fn get_en_translation(key: Key) -> Value {
         T_TRANSPORT => "Transport",
         T_APPLICATION => "Application",
         // Pirate treasure hunt
-        "nav.quests" => "Quests".into(),
-        "nav.calendar" => "Calendar".into(),
-        "nav.secret" => "Secret".into(),
-        "nav.my_bookings" => "Bookings".into(),
-        "nav.about" => "About".into(),
+        "nav.quests" => "Quests",
+        "nav.calendar" => "Calendar",
+        "nav.secret" => "Secret",
+        "nav.my_bookings" => "Bookings",
+        "nav.about" => "About",
         _ => key,
     }
 }
