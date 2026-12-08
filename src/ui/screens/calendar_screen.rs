@@ -6,7 +6,7 @@ use crate::ui::api::http::{fetch_text_full, post_json_authed_idempotent_full};
 use crate::ui::components::bottom_nav::BottomNav;
 use crate::ui::components::skeleton::{Skeleton, SkeletonShape};
 use crate::ui::telegram::{use_telegram_id, use_telegram_init_data};
-use chrono::{DateTime, Duration, FixedOffset, Local, Utc};
+use chrono::{DateTime, Duration, FixedOffset, Utc};
 use dioxus::prelude::*;
 use serde_json::Value;
 

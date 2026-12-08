@@ -203,7 +203,7 @@ async fn submit_order_with_retry(
         }
     }
 
-    if last_status >= 500 && last_status <= 599 {
+    if (500..=599).contains(&last_status) {
         SubmitResult::HttpError(last_status, last_body)
     } else if had_network_error {
         SubmitResult::NetworkError
@@ -242,21 +242,18 @@ fn fill_address_from_geolocation(mut set_address: Signal<String>) {
             return;
         };
         let fut = wasm_bindgen_futures::JsFuture::from(promise);
-        match fut.await {
-            Ok(val) => {
-                let lat = js_sys::Reflect::get(&val, &wasm_bindgen::JsValue::from_str("lat"))
-                    .ok()
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(f64::NAN);
-                let lng = js_sys::Reflect::get(&val, &wasm_bindgen::JsValue::from_str("lng"))
-                    .ok()
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(f64::NAN);
-                if lat.is_finite() && lng.is_finite() {
-                    set_address.set(format!("📍 {:.6}, {:.6}", lat, lng));
-                }
+        if let Ok(val) = fut.await {
+            let lat = js_sys::Reflect::get(&val, &wasm_bindgen::JsValue::from_str("lat"))
+                .ok()
+                .and_then(|v| v.as_f64())
+                .unwrap_or(f64::NAN);
+            let lng = js_sys::Reflect::get(&val, &wasm_bindgen::JsValue::from_str("lng"))
+                .ok()
+                .and_then(|v| v.as_f64())
+                .unwrap_or(f64::NAN);
+            if lat.is_finite() && lng.is_finite() {
+                set_address.set(format!("📍 {:.6}, {:.6}", lat, lng));
             }
-            Err(_) => {}
         }
     });
 }

@@ -8,7 +8,7 @@ use crate::ui::lang::current_lang;
 use crate::ui::routes::Route;
 use crate::ui::theme::BrandBar;
 use crate::ui::turbobot_catalog::{
-    category_meta, service_name, ServiceCategory, ServiceCategoryMeta,
+    category_meta, service_name, ServiceCategory,
 };
 use dioxus::prelude::*;
 
