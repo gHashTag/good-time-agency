@@ -192,10 +192,10 @@ pub fn QuestsScreen() -> Element {
                                                 let init = init_snapshot.clone();
                                                 let id_for_state = id_snapshot.clone();
                                                 spawn(async move {
-                                                    let ok = match post_json_authed_idempotent_full(&url, &init, &idem, &body).await {
-                                                        Ok((status, _)) if (200..300).contains(&status) => true,
-                                                        _ => false,
-                                                    };
+                                                    let ok = matches!(
+                                                        post_json_authed_idempotent_full(&url, &init, &idem, &body).await,
+                                                        Ok((status, _)) if (200..300).contains(&status)
+                                                    );
                                                     booked.write().insert(id_for_state, ok);
                                                 });
                                             },

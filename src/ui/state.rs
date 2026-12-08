@@ -145,7 +145,7 @@ pub fn use_theme_state() -> Signal<Theme> {
 /// the html element so CSS variables switch immediately.
 #[component]
 pub fn ThemeStateProvider(children: Element) -> Element {
-    let mut theme = use_signal(|| {
+    let theme = use_signal(|| {
         #[cfg(target_arch = "wasm32")]
         {
             if let Some(window) = web_sys::window() {

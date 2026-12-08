@@ -284,12 +284,12 @@ pub fn SuccessScreen(id: String) -> Element {
             (Some(min), Some(max)) => Some(format!("{min}-{max}")),
             _ => None,
         })
-        .or_else(|| zone_eta().as_ref().map(Clone::clone))
+        .or_else(|| zone_eta().map(Clone::clone))
         .unwrap_or_else(|| "30-45".to_string());
     let zone_display = status_result
         .as_ref()
         .and_then(|s| s.delivery_zone_name.clone())
-        .or_else(|| zone_name().as_ref().map(Clone::clone));
+        .or_else(|| zone_name().map(Clone::clone));
     let status_loading = status_res.read().is_none();
 
     let bonus_balance = profile_res
@@ -344,14 +344,14 @@ pub fn SuccessScreen(id: String) -> Element {
     let reorder_init = init_data.clone();
     let reorder_tid = telegram_id;
     let cart_for_reorder = use_context::<Signal<Cart>>();
-    let reorder_nav = nav.clone();
+    let reorder_nav = nav;
     let on_reorder = move |_| {
         track_event("reorder_clicked", "success_screen");
         let oid = reorder_id.clone();
         let init = reorder_init.clone();
         let tid = reorder_tid.unwrap_or(0);
-        let mut cart_sig = cart_for_reorder.clone();
-        let nav = reorder_nav.clone();
+        let mut cart_sig = cart_for_reorder;
+        let nav = reorder_nav;
         spawn(async move {
             if tid == 0 {
                 return;

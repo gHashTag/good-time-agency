@@ -159,7 +159,6 @@ pub fn product_deep_link(kind: ProductKind, id: &str) -> String {
 /// `payload_for` returns `None` for something Telegram cannot carry. These
 /// wrappers keep their `String` return so no caller changes, and fall back to
 /// the plain screen — a link to the cart is better than a link to nothing.
-
 /// Build a `startapp` parameter that opens the Mini App on the order detail
 /// screen. Format: `o_{order_id}`.
 pub fn order_start_param(order_id: &str) -> String {

@@ -690,7 +690,7 @@ pub fn use_telegram_id_or_admin() -> i64 {
     // Step 2: fall back to localStorage
     // Use document::eval to read from localStorage synchronously
     let js = r#"(function(){try{return window.localStorage.getItem('wwb_admin_telegram_id') || '';}catch(e){return '';}})()"#;
-    if let Some(val) = js_sys::eval(js).ok() {
+    if let Ok(val) = js_sys::eval(js) {
         let s = val.as_string().unwrap_or_default();
         if !s.is_empty() {
             if let Ok(id) = s.parse::<i64>() {
@@ -805,7 +805,7 @@ pub fn use_main_button_click<F: FnMut() + 'static>(callback: F) {
                         //
                         // If the runtime is gone — the app is tearing down —
                         // the click is dropped rather than trapped.
-                        in_dioxus_scope(scope, "main button", || f());
+                        in_dioxus_scope(scope, "main button", &mut *f);
                     } else {
                         web_sys::console::warn_1(
                             &"main button clicked re-entrantly; ignoring the second call".into(),
