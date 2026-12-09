@@ -203,8 +203,8 @@ fn OrderDetailCard(
     let is_terminal = is_terminal_status(display_status);
     let is_pending = display_status == "pending";
     let order_for_reorder = order.clone();
-    let reorder_nav = nav.clone();
-    let reorder_cart = cart.clone();
+    let reorder_nav = nav;
+    let reorder_cart = cart;
     let init_data_for_reorder = init_data.clone();
     let init_data_for_cancel = init_data.clone();
     let mut show_cancel_confirm = use_signal(|| false);
@@ -344,9 +344,9 @@ fn OrderDetailCard(
                         let order_items = order_for_reorder.items.clone();
                         let init = init_data_for_reorder.clone();
                         let tid = telegram_id;
-                        let mut cart_sig = reorder_cart.clone();
-                        let nav = reorder_nav.clone();
-                        let mut loading = reorder_loading.clone();
+                        let mut cart_sig = reorder_cart;
+                        let nav = reorder_nav;
+                        let mut loading = reorder_loading;
                         spawn(async move {
                             loading.set(true);
                             let local_items: Vec<CartItem> = order_items

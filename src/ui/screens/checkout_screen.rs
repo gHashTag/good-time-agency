@@ -491,16 +491,16 @@ pub fn CheckoutScreen() -> Element {
     // slow callback can't clobber an in-progress form fill.
     #[cfg(target_arch = "wasm32")]
     use_hook(move || {
-        let mut name_sig = customer_name.clone();
-        let mut phone_sig = customer_phone.clone();
-        let mut address_sig = delivery_address.clone();
-        let mut zone_sig = delivery_zone_id.clone();
-        let mut notes_sig = delivery_notes.clone();
-        let mut stars_sig = stars_to_use.clone();
-        let mut bonus_sig = bonus_to_use.clone();
-        let mut reward_sig = applied_reward.clone();
-        let mut age_sig = age_confirmed.clone();
-        let loaded = loaded_draft.clone();
+        let mut name_sig = customer_name;
+        let mut phone_sig = customer_phone;
+        let mut address_sig = delivery_address;
+        let mut zone_sig = delivery_zone_id;
+        let mut notes_sig = delivery_notes;
+        let mut stars_sig = stars_to_use;
+        let mut bonus_sig = bonus_to_use;
+        let mut reward_sig = applied_reward;
+        let mut age_sig = age_confirmed;
+        let loaded = loaded_draft;
         spawn(async move {
             let tg = TelegramApp;
             if let Some(json) = tg.cloud_storage_get(CHECKOUT_DRAFT_CLOUD_KEY).await {
@@ -1004,7 +1004,7 @@ pub fn CheckoutScreen() -> Element {
         order_error.set(None);
 
         // Show the native Telegram MainButton spinner while the network request runs.
-        tg.show_main_button_progress(&t(lang, T_CHECKOUT_PROCESSING), true);
+        tg.show_main_button_progress(t(lang, T_CHECKOUT_PROCESSING), true);
         let restore_text = format!(
             "{} — {}",
             t(lang, T_PLACE_ORDER),
@@ -1069,6 +1069,7 @@ pub fn CheckoutScreen() -> Element {
         };
         let submit_stars = (*stars_to_use.read()).clamp(0, max_stars);
         let submit_bonus = bonus_val;
+        let phone_raw = customer_phone();
         let order_total =
             (cart_total - garden_discount - submit_stars as f64 - submit_bonus).max(0.0);
 
@@ -1077,7 +1078,7 @@ pub fn CheckoutScreen() -> Element {
             "customer_name": customer_name(),
             // Send E.164 so the courier-facing number is unambiguous; the
             // customer keeps seeing whatever they typed.
-            "customer_phone": normalize_phone(&customer_phone()).unwrap_or_else(|| customer_phone()),
+            "customer_phone": normalize_phone(&phone_raw).unwrap_or_else(|| phone_raw),
             "customer_telegram": telegram_username.clone(),
             "items": items_json,
             "subtotal": cart_total,

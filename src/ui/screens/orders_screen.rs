@@ -176,7 +176,7 @@ struct ReviewFormProps {
 fn ReviewForm(props: ReviewFormProps) -> Element {
     let client = use_api_client();
     let mut rating = use_signal(|| 5i32);
-    let mut comment = use_signal(|| String::new());
+    let mut comment = use_signal(String::new);
     let mut submitting = use_signal(|| false);
     let mut done = use_signal(|| false);
     let lang = crate::ui::lang::current_lang();
@@ -379,7 +379,7 @@ pub fn OrdersScreen() -> Element {
                                         let border_color = if is_cancelled { "#2a2a4a" } else { status_color };
                                         let is_active = !is_terminal_status(&o.status);
                                         let shadow = if is_active { "4px 4px 0 #000, 0 0 12px rgba(0,229,255,0.1)" } else { "4px 4px 0 #000" };
-                                        let order_nav = nav.clone();
+                                        let order_nav = nav;
                                         let order_id_for_card = o.id.clone();
 
                                         rsx! {

@@ -284,12 +284,12 @@ pub fn SuccessScreen(id: String) -> Element {
             (Some(min), Some(max)) => Some(format!("{min}-{max}")),
             _ => None,
         })
-        .or_else(|| zone_eta().map(Clone::clone))
+        .or_else(|| zone_eta().map(|s| s.clone()))
         .unwrap_or_else(|| "30-45".to_string());
     let zone_display = status_result
         .as_ref()
         .and_then(|s| s.delivery_zone_name.clone())
-        .or_else(|| zone_name().map(Clone::clone));
+        .or_else(|| zone_name().map(|s| s.clone()));
     let status_loading = status_res.read().is_none();
 
     let bonus_balance = profile_res
