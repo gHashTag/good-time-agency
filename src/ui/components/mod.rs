@@ -9,6 +9,7 @@ pub mod button;
 pub mod card;
 pub mod card_media;
 pub mod modal;
+pub mod site_header;
 
 pub mod cart_item;
 pub mod image_lightbox;

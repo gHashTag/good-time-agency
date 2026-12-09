@@ -1413,3 +1413,16 @@ a:hover, a:focus-visible { color: var(--cyan); }
   0%, 60%, 100% { transform: translateY(0); opacity: .4; }
   30% { transform: translateY(-4px); opacity: 1; }
 }
+
+/* ── Sticky site header (givel-style: blur bar, wordmark, nav, theme) ── */
+.site-header{position:sticky;top:0;z-index:60;background:rgba(10,10,15,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+html[data-theme="light"] .site-header{background:rgba(255,255,255,.92)}
+.site-header .sh-wrap{display:flex;align-items:center;gap:16px;padding:12px 16px;max-width:720px;margin:0 auto}
+.site-header .sh-logo{background:none;border:none;padding:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:14px;letter-spacing:2.5px;color:var(--text);white-space:nowrap}
+.site-header .sh-logo-accent{color:var(--green)}
+html[data-theme="light"] .site-header .sh-logo-accent{color:#0f7b0f}
+.site-header .sh-nav{display:flex;gap:16px;font-size:12.5px;font-weight:600}
+.site-header .sh-nav a{color:var(--text2);text-decoration:none;padding:4px 2px;transition:color .15s}
+.site-header .sh-nav a:hover{color:var(--text)}
+.site-header .sh-spacer{margin-left:auto;display:flex;align-items:center}
+@media(max-width:620px){.site-header .sh-wrap{padding:10px 14px;gap:12px}.site-header .sh-nav{display:none}}

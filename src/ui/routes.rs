@@ -23,6 +23,10 @@ pub fn Routes() -> Element {
 /// Application route enum (must be public for use in other modules)
 #[derive(Clone, Routable, PartialEq, Debug)]
 pub enum Route {
+    // Router layout: SiteHeaderLayout renders the sticky site header (only
+    // on public screens — it checks the active route) and the matched route
+    // in its Outlet. Ends at the bottom of the enum.
+    #[layout(crate::ui::components::site_header::SiteHeaderLayout)]
     #[route("/")]
     Home {},
     #[route("/catalog")]
@@ -85,6 +89,7 @@ pub enum Route {
     TechTree {},
     #[route("/admin")]
     Admin {},
+    #[end_layout]
     #[route("/:..route")]
     NotFound { route: Vec<String> },
 }
