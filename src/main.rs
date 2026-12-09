@@ -1087,14 +1087,12 @@ async fn main() -> Result<()> {
                 .and_then(|file| {
                     let html = String::from_utf8_lossy(&file.raw);
                     html.lines().find_map(|line| {
-                        // Trunk names the main bundle after the crate. The
-                        // package was renamed woody-weed-bot ->
-                        // good-time-agency (2026-12-04); accept the new name
-                        // and both historical spellings so an older dist/
-                        // (old names) and a fresh build both resolve the hash.
+                        // Trunk names the main bundle after the crate
+                        // (package `good-time-agency`, lib target
+                        // `good_time_agency`); accept both spellings so a
+                        // fresh build resolves the hash either way.
                         line.split_once("/good-time-agency-")
-                            .or_else(|| line.split_once("/woody_weed_bot-"))
-                            .or_else(|| line.split_once("/woody-weed-bot-"))
+                            .or_else(|| line.split_once("/good_time_agency-"))
                             .and_then(|(_, rest)| rest.split_once(".js"))
                             .map(|(hash, _)| {
                                 // Cycle #171: index.html may include ?v=... after the filename.
@@ -1256,7 +1254,7 @@ mod tests {
 
     #[test]
     fn test_looks_like_static_asset_positive() {
-        assert!(looks_like_static_asset("woody-weed-bot-abc123.js"));
+        assert!(looks_like_static_asset("good-time-agency-abc123.js"));
         assert!(looks_like_static_asset("app_bg.wasm"));
         assert!(looks_like_static_asset("style.css"));
         assert!(looks_like_static_asset(

@@ -1,6 +1,6 @@
 // SeaORM entities. Минимальный набор: подключаем по мере перевода эндпоинтов.
 // Each entity module is `pub mod` so integration tests reach
-// `woody_weed_bot::db::entities::*`. Each individual entity file
+// `good_time_agency::db::entities::*`. Each individual entity file
 // has its own `#![allow(unreachable_pub)]` (SeaORM macros generate
 // pub items unconditionally).
 #[allow(unreachable_pub)]

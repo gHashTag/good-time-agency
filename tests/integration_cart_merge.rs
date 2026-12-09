@@ -134,11 +134,11 @@ async fn post_merge(app: axum::Router, tid: i64, body: serde_json::Value) -> Sta
     status
 }
 
-async fn first_strain_id(db: &woody_weed_bot::db::Database) -> Option<String> {
+async fn first_strain_id(db: &good_time_agency::db::Database) -> Option<String> {
     scalar::<String>(db, "SELECT id FROM strains LIMIT 1", "id").await
 }
 
-async fn cart_count(db: &woody_weed_bot::db::Database, tid: i64) -> i64 {
+async fn cart_count(db: &good_time_agency::db::Database, tid: i64) -> i64 {
     scalar::<i64>(
         db,
         &format!("SELECT count(*)::int8 AS n FROM carts WHERE telegram_id = {tid}"),
@@ -149,7 +149,7 @@ async fn cart_count(db: &woody_weed_bot::db::Database, tid: i64) -> i64 {
 }
 
 /// `(number of cart_items rows, total quantity)` for the user's cart.
-async fn cart_line_state(db: &woody_weed_bot::db::Database, tid: i64) -> (i64, i64) {
+async fn cart_line_state(db: &good_time_agency::db::Database, tid: i64) -> (i64, i64) {
     let sql = format!(
         "SELECT count(*)::int8 AS n, COALESCE(sum(quantity), 0)::int8 AS q \
          FROM cart_items i JOIN carts c ON c.id = i.cart_id WHERE c.telegram_id = {tid}"
@@ -167,7 +167,7 @@ async fn cart_line_state(db: &woody_weed_bot::db::Database, tid: i64) -> (i64, i
 }
 
 async fn scalar<T: TryGetable>(
-    db: &woody_weed_bot::db::Database,
+    db: &good_time_agency::db::Database,
     sql: &str,
     col: &str,
 ) -> Option<T> {
@@ -179,7 +179,7 @@ async fn scalar<T: TryGetable>(
         .and_then(|r| r.try_get("", col).ok())
 }
 
-async fn cleanup(db: &woody_weed_bot::db::Database, tid: i64) {
+async fn cleanup(db: &good_time_agency::db::Database, tid: i64) {
     // cart_items cascades from carts.
     let _ = db
         .orm

@@ -26,7 +26,7 @@ async fn request(
     if admin {
         builder = builder.header(
             "X-Admin-Token",
-            woody_weed_bot::api::auth::generate_admin_token("test_password", "dummy_test_token"),
+            good_time_agency::api::auth::generate_admin_token("test_password", "dummy_test_token"),
         );
     }
     let body = if let Some(value) = body {

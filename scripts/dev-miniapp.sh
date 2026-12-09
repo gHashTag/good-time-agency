@@ -47,7 +47,7 @@ ADMIN_IDS="${TEST_USER_ID}" \
 ADMIN_PASSWORD="dev-stand-only" \
 PORT="${PORT}" \
 WEB_APP_URL="http://localhost:${PORT}" \
-RUST_LOG="${RUST_LOG:-warn,woody_weed_bot=info}" \
+RUST_LOG="${RUST_LOG:-warn,good_time_agency=info}" \
   cargo run --quiet --features backend --bin good-time-agency-server >/tmp/dev-miniapp.log 2>&1 &
 SERVER_PID=$!
 trap 'kill ${SERVER_PID} 2>/dev/null || true' EXIT INT TERM

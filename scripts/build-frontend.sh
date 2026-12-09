@@ -25,7 +25,7 @@ trunk build --release
 # Trunk names the main bundle after the crate. The package was renamed
 # woody-weed-bot -> good-time-agency (2026-12-04); accept the new name and the
 # historical spellings so an older dist/ still resolves.
-main_js="$(ls dist/good-time-agency-*.js dist/woody_weed_bot-*.js dist/woody-weed-bot-*.js 2>/dev/null | grep -v '_bg' | head -1 || true)"
+main_js="$(ls dist/good-time-agency-*.js dist/good_time_agency-*.js dist/woody-weed-bot-*.js 2>/dev/null | grep -v '_bg' | head -1 || true)"
 hash="$(basename "$main_js" | sed -E 's/.*-([a-f0-9]+)\.js$/\1/')"
 if [ -z "${hash}" ]; then
   echo "✖ could not derive bundle hash from ${main_js}"; exit 1

@@ -65,7 +65,7 @@ path = "src/main.rs"
 required-features = ["backend"]
 
 [lib]
-name = "woody_weed_bot"
+name = "good_time_agency"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]

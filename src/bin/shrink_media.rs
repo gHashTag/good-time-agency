@@ -33,8 +33,8 @@ use anyhow::{anyhow, Result};
 use aws_config::{BehaviorVersion, Region};
 use aws_sdk_s3::{config::Credentials, primitives::ByteStream, Client};
 use aws_smithy_async::rt::sleep::{SharedAsyncSleep, TokioSleep};
-use woody_weed_bot::api::upload::compress_image;
-use woody_weed_bot::config::Config;
+use good_time_agency::api::upload::compress_image;
+use good_time_agency::config::Config;
 
 /// Keys under this prefix are the backups this tool writes. Skipping them
 /// keeps a second run from compressing its own safety net.
@@ -120,7 +120,7 @@ async fn main() -> Result<()> {
 
     for (key, size) in keys {
         let ext = key.rsplit('.').next().unwrap_or("").to_lowercase();
-        if !woody_weed_bot::trios::imaging::is_recompressible_ext(&ext) {
+        if !good_time_agency::trios::imaging::is_recompressible_ext(&ext) {
             skipped += 1;
             continue;
         }

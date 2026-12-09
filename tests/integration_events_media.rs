@@ -16,7 +16,7 @@ use http_body_util::BodyExt;
 use serde_json::json;
 use tower::ServiceExt;
 
-use woody_weed_bot::api::auth::generate_admin_token;
+use good_time_agency::api::auth::generate_admin_token;
 
 const BOT_TOKEN: &str = "dummy_test_token";
 const ADMIN_PASSWORD: &str = "test_password";

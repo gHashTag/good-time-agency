@@ -14,7 +14,7 @@
 //! Cycle #162 unblocked this — `src/lib.rs` now exposes the backend
 //! modules under `#[cfg(all(not(target_arch = "wasm32"), feature =
 //! "backend"))]`, so `tests/*.rs` integration test binaries can reach
-//! `woody_weed_bot::api::router`, `woody_weed_bot::AppState`, etc.
+//! `good_time_agency::api::router`, `good_time_agency::AppState`, etc.
 
 #![cfg(feature = "backend")]
 

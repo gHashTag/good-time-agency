@@ -24,7 +24,7 @@ trap cleanup SIGINT SIGTERM
 
 # Запуск бэкенда с фильтрацией только HTTP
 echo -e "${CYAN}📦 Бэкенд (только HTTP запросы):${NC}"
-RUST_LOG=woody_weed_bot=debug,tower_http=trace,axum=trace,\
+RUST_LOG=good_time_agency=debug,tower_http=trace,axum=trace,\
 sqlx=query,warn,error,teloxide=off,tracing=off \
 cargo run --features backend --bin woody-weed-bot-server 2>&1 \
 | grep -E "GET|POST|PUT|DELETE|PATCH|response|request" --line-buffered &

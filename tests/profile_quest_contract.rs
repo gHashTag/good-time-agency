@@ -4,7 +4,9 @@
 //! must stay runnable without Postgres: they are the lock that prevents the UI
 //! or admin panel from silently redefining what "active" and "completed" mean.
 
-use woody_weed_bot::trios::profile_quests::{classify_quest, normalize_code_word, QuestLifecycle};
+use good_time_agency::trios::profile_quests::{
+    classify_quest, normalize_code_word, QuestLifecycle,
+};
 
 #[test]
 fn code_words_ignore_case_and_accidental_outer_whitespace() {

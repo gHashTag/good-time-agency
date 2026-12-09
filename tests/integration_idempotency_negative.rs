@@ -22,8 +22,8 @@ use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
 use serde_json::json;
 use tower::ServiceExt;
 
-use woody_weed_bot::api::auth::generate_admin_token;
-use woody_weed_bot::db::entities::loyalty_idempotency_key::{
+use good_time_agency::api::auth::generate_admin_token;
+use good_time_agency::db::entities::loyalty_idempotency_key::{
     Column as LikCol, Entity as LikEntity,
 };
 
