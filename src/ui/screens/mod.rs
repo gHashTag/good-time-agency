@@ -4,6 +4,7 @@
 
 pub mod accessories_screen;
 
+pub mod admin_ops_screen;
 pub mod admin_screen;
 
 pub mod application_screen;

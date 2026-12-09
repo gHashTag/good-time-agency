@@ -4,6 +4,7 @@ pub(crate) mod admin;
 // (src/main.rs has private `mod api;`) still sees them as
 // unreachable, hence the targeted allow.
 #[allow(unreachable_pub)]
+pub mod admin_ops;
 pub mod auth;
 
 // Generated from ~/t27/specs/woody/woody_pricing.t27 by `t27c gen-rust`.
@@ -111,6 +112,7 @@ fn api_routes() -> Router<AppState> {
         .merge(strains::routes())
         .merge(loyalty::routes())
         .merge(admin::routes())
+        .merge(admin_ops::routes())
         .merge(catalog::routes())
         .merge(events::routes())
         .merge(profile_quests::routes())

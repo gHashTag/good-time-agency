@@ -384,6 +384,7 @@ enum Tab {
     Events,
     AgencyQuests,
     Broadcast,
+    Ops,
 }
 
 // ── File upload helper ─────────────────────────────────────────
@@ -779,6 +780,7 @@ fn AdminPanel(active_tab: Signal<Tab>, mut password_token: Signal<String>) -> El
             }
             div { class: "admin-tabs",
                 {tab_btn(Tab::Dashboard, "📊 Дашборд")}
+                {tab_btn(Tab::Ops, "🛠 Ops")}
                 {tab_btn(Tab::Orders, "📦 Заказы")}
                 {tab_btn(Tab::Strains, "🌿 Strains")}
                 {tab_btn(Tab::Accessories, "⚙️ Gear")}
@@ -803,6 +805,7 @@ fn AdminPanel(active_tab: Signal<Tab>, mut password_token: Signal<String>) -> El
                 Tab::TeaSets => rsx!(TabMount { tab: current, expected: Tab::TeaSets, TeaSetsTab {} }),
                 Tab::Dashboard => rsx!(TabMount { tab: current, expected: Tab::Dashboard, DashboardTab {} }),
                 Tab::Orders => rsx!(TabMount { tab: current, expected: Tab::Orders, OrdersTab {} }),
+                Tab::Ops => rsx!(TabMount { tab: current, expected: Tab::Ops, crate::ui::screens::admin_ops_screen::OpsTab {} }),
                 Tab::ProfileQuests => rsx!(TabMount { tab: current, expected: Tab::ProfileQuests, crate::ui::screens::profile_quests_admin::ProfileQuestsAdmin {} }),
                 Tab::Garden => rsx!(TabMount { tab: current, expected: Tab::Garden, GardenTab {} }),
                 Tab::Loyalty => rsx!(TabMount { tab: current, expected: Tab::Loyalty, LoyaltyTab {} }),
