@@ -576,7 +576,7 @@ pub fn WoodyShop() -> Element {
     let woody_timer_ms = state.read().woody_timer_ms;
     let woody_total_ms = state.read().woody_total_ms;
     let farm_water_ms = state.read().farm_water_ms;
-    let event_text = state.read().event_text;
+    let event_text = state.read().event_text.clone();
     let reward = state.read().reward_per_serve();
 
     // Stars (⭐) credit hook: game rewards call the server-side ledger.

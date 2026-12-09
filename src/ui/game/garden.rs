@@ -1049,7 +1049,7 @@ pub fn Garden() -> Element {
                         let shadow = if is_ready {
                             "box-shadow: 0 0 16px rgba(255,215,0,0.3);".to_string()
                         } else if is_active {
-                            format!("box-shadow: 0 0 16px {}40;", &color)
+                            format!("box-shadow: 0 0 16px {}40;", color)
                         } else {
                             String::new()
                         };

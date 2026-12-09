@@ -3,10 +3,11 @@
 use crate::trios::core::Lang;
 use crate::trios::i18n::t;
 use crate::ui::api::context::api_base_url;
-use crate::ui::api::local_client::LocalClient;
+use crate::ui::api::http::fetch_text_authed_full;
 use crate::ui::components::bottom_nav::BottomNav;
 use crate::ui::lang::current_lang;
 use crate::ui::routes::Route;
+use crate::ui::telegram::{use_telegram_id, use_telegram_init_data};
 use crate::ui::theme::BrandBar;
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use dioxus::prelude::*;
@@ -115,6 +116,16 @@ fn format_thb(v: f64) -> String {
     out + " THB"
 }
 
+/// Profile-screen literal: Russian for `Lang::Russian`, English for the rest.
+/// The screen previously hardcoded RU strings, so the language toggle looked
+/// dead on this page even though `set_app_lang` fired.
+fn ps(lang: Lang, ru: &'static str, en: &'static str) -> &'static str {
+    match lang {
+        Lang::Russian => ru,
+        _ => en,
+    }
+}
+
 #[component]
 fn StatCard(value: String, label: &'static str, color: &'static str) -> Element {
     let _ = color;
@@ -138,15 +149,17 @@ fn TierCard(tier: GivelTier, lang: Lang, is_current: bool, is_unlocked: bool) ->
         "tier-card"
     };
     let fade = if is_unlocked { "" } else { "opacity:0.45;" };
+    let ui_cashback = ps(lang, "кэшбэк", "cashback");
+    let ui_from = ps(lang, "от", "from");
 
     rsx! {
         div {
             class: "{class}",
             style: "{fade}",
             div { class: "tier-name", "{label}" }
-            div { class: "tier-meta", "{cashback}% кэшбэк" }
+            div { class: "tier-meta", "{cashback}% {ui_cashback}" }
             if !is_unlocked {
-                div { class: "tier-meta", "от {threshold} THB" }
+                div { class: "tier-meta", "{ui_from} {threshold} THB" }
             }
         }
     }
@@ -157,39 +170,86 @@ pub fn ProfileScreen() -> Element {
     let lang = current_lang();
     let _nav = navigator();
 
-    let mut profile = use_signal(|| Option::<GivelProfile>::None);
-    let mut loading = use_signal(|| true);
-    let mut error = use_signal(|| Option::<String>::None);
+    let profile = use_signal(|| Option::<GivelProfile>::None);
+    let loading = use_signal(|| true);
+    let error = use_signal(|| Option::<String>::None);
+
+    let telegram_id = use_telegram_id();
+    let init_data = use_telegram_init_data();
 
     use_effect(move || {
         let mut profile = profile.clone();
         let mut loading = loading.clone();
+        let mut error = error.clone();
+        let tid = telegram_id.unwrap_or(0);
+        let init = init_data.clone();
+        let lang = lang;
         spawn(async move {
-            let url = format!("{}/api/givel/profile?telegram_id=0", api_base_url());
-            match LocalClient::new().get(&url).send().await {
-                Ok(resp) if resp.status().is_success() => {
-                    if let Ok(text) = resp.text().await {
-                        if let Ok(data) = serde_json::from_str::<GivelProfileResponse>(&text) {
-                            profile.set(data.profile);
+            if tid == 0 {
+                // Вне Telegram WebApp реального telegram_id нет — данных не запрашиваем.
+                error.set(Some(
+                    ps(
+                        lang,
+                        "Откройте мини-приложение из бота, чтобы загрузить профиль",
+                        "Open the mini app from the bot to load your profile",
+                    )
+                    .to_string(),
+                ));
+                loading.set(false);
+                return;
+            }
+            // Реальный профиль лояльности с обязательной HMAC-аутентификацией
+            // (тот же паттерн, что my-bookings): заголовок X-Telegram-Init-Data.
+            let url = format!("{}/api/loyalty/{}", api_base_url(), tid);
+            match fetch_text_authed_full(&url, &init).await {
+                Ok((status, body)) if (200..300).contains(&status) => {
+                    match serde_json::from_str::<GivelProfileResponse>(&body) {
+                        Ok(data) => {
+                            if data.profile.is_some() {
+                                profile.set(data.profile);
+                            } else {
+                                error.set(Some(
+                                    ps(
+                                        lang,
+                                        "Профиль ещё не создан — сделайте первый заказ",
+                                        "Profile is not created yet — place your first order",
+                                    )
+                                    .to_string(),
+                                ));
+                            }
+                        }
+                        Err(e) => {
+                            error.set(Some(format!(
+                                "{}: {e}",
+                                ps(lang, "Ошибка данных профиля", "Profile data error")
+                            )));
                         }
                     }
-                    loading.set(false);
                 }
-                _ => {
-                    // Fallback mock profile when backend is unavailable
-                    let mock = GivelProfile {
-                        total_spent: Some(125_000.0),
-                        bonus_balance: Some(3_500.0),
-                        referral_code: Some("DEMO123".to_string()),
-                        referral_count: Some(4),
-                        invited_count: Some(2),
-                        orders_count: Some(12),
-                        tier: Some("Silver".to_string()),
-                    };
-                    profile.set(Some(mock));
-                    loading.set(false);
+                Ok((401, _)) => {
+                    error.set(Some(
+                        ps(
+                            lang,
+                            "Требуется вход через Telegram — откройте приложение из бота",
+                            "Telegram sign-in required — open the app from the bot",
+                        )
+                        .to_string(),
+                    ));
+                }
+                Ok((status, _)) => {
+                    error.set(Some(format!(
+                        "{}: HTTP {status}",
+                        ps(lang, "Сервер вернул ошибку", "Server error")
+                    )));
+                }
+                Err(e) => {
+                    error.set(Some(format!(
+                        "{}: {e}",
+                        ps(lang, "Сеть недоступна", "Network unavailable")
+                    )));
                 }
             }
+            loading.set(false);
         });
     });
 
@@ -276,16 +336,33 @@ pub fn ProfileScreen() -> Element {
     let ref_link_copy1 = ref_link.clone();
     let ref_link_copy2 = ref_link.clone();
 
+    let ui_title = ps(lang, "Профиль", "Profile");
+    let ui_subtitle = ps(
+        lang,
+        "Личный кабинет и реферальная программа",
+        "Account and referral program",
+    );
+    let ui_loading = ps(lang, "Загрузка профиля…", "Loading profile…");
+    let ui_retry = ps(lang, "Повторить", "Retry");
+    let ui_card = ps(lang, "Клиентская карта", "Loyalty card");
+    let ui_qr_alt = ps(lang, "QR-код реферальной ссылки", "Referral link QR code");
+    let ui_ref_link = ps(lang, "Реферальная ссылка", "Referral link");
+    let ui_copy = ps(lang, "Копировать", "Copy");
+    let ui_share = ps(lang, "Поделиться", "Share");
+    let ui_friends = ps(lang, "Приглашено друзей", "Friends invited");
+    let ui_next_level = ps(lang, "До следующего уровня", "To the next level");
+    let ui_left = ps(lang, "осталось", "left");
+
     rsx! {
         div {
             class: "app-container givel-page",
 
-            BrandBar { title: "Профиль", subtitle: "Личный кабинет и реферальная программа" }
+            BrandBar { title: ui_title, subtitle: ui_subtitle }
 
             if is_loading {
                 div {
                     style: "display:flex;justify-content:center;padding:60px 20px;color:#64748b;font-size:16px;",
-                    "Загрузка профиля…"
+                    "{ui_loading}"
                 }
             } else if let Some(ref err) = error.read().clone() {
                 div {
@@ -302,7 +379,7 @@ pub fn ProfileScreen() -> Element {
                                 let _ = w.location().reload();
                             }
                         },
-                        "Повторить"
+                        "{ui_retry}"
                     }
                 }
             } else {
@@ -322,7 +399,7 @@ pub fn ProfileScreen() -> Element {
                     class: "plain-card",
                     style: "text-align:center;",
                     div { style: "font-size:17px;font-weight:600;color:var(--text);letter-spacing:-0.02em;", "Givel Phuket" }
-                    div { style: "font-size:12px;color:var(--text2);margin-top:4px;", "Клиентская карта" }
+                    div { style: "font-size:12px;color:var(--text2);margin-top:4px;", "{ui_card}" }
                 }
 
                 div {
@@ -331,11 +408,11 @@ pub fn ProfileScreen() -> Element {
                     img {
                         src: "{qr_data_uri}",
                         style: "width:240px;height:240px;display:block;margin:0 auto;background:#fff;border-radius:16px;padding:12px;box-shadow:0 8px 24px rgba(15,23,42,0.12);border:1px solid #e2e8f0;",
-                        alt: "QR-код реферальной ссылки"
+                        alt: "{ui_qr_alt}"
                     }
                     div {
                         style: "font-size:14px;font-weight:600;color:var(--text);margin-top:14px;",
-                        "Реферальная ссылка"
+                        "{ui_ref_link}"
                     }
                     div {
                         style: "font-size:12px;color:var(--text2);margin:8px 0 14px;word-break:break-all;",
@@ -353,24 +430,32 @@ pub fn ProfileScreen() -> Element {
                                         let _ = cb.write_text(&text);
                                     }
                                 },
-                                "Копировать"
+                                "{ui_copy}"
                             }
                             button {
                                 class: "givel-btn",
                                 style: "flex:1;width:auto;",
                                 onclick: move |_| {
-                                    let text = format!("Присоединяйтесь ко мне в GIVEL PHUKET! Моя реферальная ссылка: {}", ref_link_copy2.clone());
+                                    let text = format!(
+                                        "{}: {}",
+                                        ps(
+                                            lang,
+                                            "Присоединяйтесь ко мне в GIVEL PHUKET! Моя реферальная ссылка",
+                                            "Join me on GIVEL PHUKET! My referral link"
+                                        ),
+                                        ref_link_copy2.clone()
+                                    );
                                     if let Some(w) = web_sys::window() {
                                         let cb = w.navigator().clipboard();
                                         let _ = cb.write_text(&text);
                                     }
                                 },
-                                "Поделиться"
+                                "{ui_share}"
                             }
                         }
                         div {
                             style: "font-size:14px;color:#64748b;margin-top:16px;font-weight:700;",
-                            "Приглашено друзей: {invited_count}"
+                            "{ui_friends}: {invited_count}"
                         }
                 }
 
@@ -378,10 +463,10 @@ pub fn ProfileScreen() -> Element {
                     style: "padding:0 16px 16px;",
                     div {
                         class: "stat-grid",
-                        StatCard { value: total_spent_str.clone(), label: "Потрачено", color: "#3e4650" }
-                        StatCard { value: bonus_str.clone(), label: "Бонусный баланс", color: "#ffe600" }
-                        StatCard { value: orders_count.to_string(), label: "Заказов", color: "#00e5ff" }
-                        StatCard { value: invited_count.to_string(), label: "Приглашено", color: "#b388ff" }
+                        StatCard { value: total_spent_str.clone(), label: ps(lang, "Потрачено", "Spent"), color: "#3e4650" }
+                        StatCard { value: bonus_str.clone(), label: ps(lang, "Бонусный баланс", "Bonus balance"), color: "#ffe600" }
+                        StatCard { value: orders_count.to_string(), label: ps(lang, "Заказов", "Orders"), color: "#00e5ff" }
+                        StatCard { value: invited_count.to_string(), label: ps(lang, "Приглашено", "Invited"), color: "#b388ff" }
                     }
                 }
 
@@ -390,7 +475,7 @@ pub fn ProfileScreen() -> Element {
                         style: "padding:0 16px 24px;",
                         div {
                             style: "font-size:12px;color:#64748b;margin-bottom:6px;font-weight:700;",
-                            "До следующего уровня: {next_tier.label(lang)}"
+                            "{ui_next_level}: {next_tier.label(lang)}"
                         }
                         div {
                             style: "background:var(--bg2);border:1px solid var(--border);height:6px;overflow:hidden;",
@@ -401,7 +486,7 @@ pub fn ProfileScreen() -> Element {
                         div {
                             style: "display:flex;justify-content:space-between;font-size:12px;color:#64748b;margin-top:4px;font-weight:600;",
                             span { "{total_spent_str} / {format_thb(next_threshold)}" }
-                            span { "осталось: {remaining_str}" }
+                            span { "{ui_left}: {remaining_str}" }
                         }
                     }
                 }
