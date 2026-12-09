@@ -1,6 +1,6 @@
 //! Sticky top header in the style of the givelphuket landing: blurred bar,
-//! wordmark left, section nav center (hidden on narrow screens), theme
-//! toggle right.
+//! wordmark left, language + theme toggles right. Owner order: the header
+//! carries NO navigation menu — only the language and theme controls.
 //!
 //! Gestures: a single logo tap navigates home; 5 rapid taps (800 ms window)
 //! open /admin — the same secret admin entry as the home hero logo.
@@ -10,8 +10,7 @@
 //! matched route. Inside the router tree `use_route` works, so visibility
 //! updates on every navigation.
 
-use crate::trios::i18n::t;
-use crate::ui::lang::current_lang;
+use crate::trios::core::Lang;
 use crate::ui::routes::Route;
 use crate::ui::theme::ThemeMark;
 use dioxus::prelude::*;
@@ -30,6 +29,7 @@ pub fn SiteHeaderLayout() -> Element {
             | Route::SecretEvents {}
             | Route::MyBookings {}
             | Route::AboutAgency {}
+            | Route::Services {}
     );
     rsx! {
         if public {
@@ -41,10 +41,13 @@ pub fn SiteHeaderLayout() -> Element {
 
 #[component]
 pub fn SiteHeader() -> Element {
-    let lang = current_lang();
-    let quests_label = t(lang, crate::trios::i18n::T_NAV_QUESTS).to_string();
-    let calendar_label = t(lang, crate::trios::i18n::T_NAV_CALENDAR).to_string();
-    let secret_label = t(lang, crate::trios::i18n::T_NAV_SECRET).to_string();
+    let lang = crate::ui::lang::current_lang();
+    // The pill shows the language a tap switches TO (RU users see EN).
+    let other = if lang == Lang::Russian {
+        Lang::English
+    } else {
+        Lang::Russian
+    };
 
     let mut logo_taps = use_signal(|| 0u32);
     let mut last_tap = use_signal(|| 0u64);
@@ -76,12 +79,16 @@ pub fn SiteHeader() -> Element {
                     "GOOD TIME\u{00A0}",
                     span { class: "sh-logo-accent", "AGENCY" }
                 }
-                nav { class: "sh-nav",
-                    Link { to: Route::Quests {}, "{quests_label}" }
-                    Link { to: Route::Calendar {}, "{calendar_label}" }
-                    Link { to: Route::SecretEvents {}, "{secret_label}" }
+                div { class: "sh-spacer",
+                    button {
+                        class: "sh-lang",
+                        aria_label: "switch language",
+                        title: "language",
+                        onclick: move |_| crate::ui::lang::set_app_lang(other),
+                        "{other.as_str().to_uppercase()}"
+                    }
+                    ThemeMark {}
                 }
-                div { class: "sh-spacer", ThemeMark {} }
             }
         }
     }

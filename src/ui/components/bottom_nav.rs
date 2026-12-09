@@ -2,7 +2,7 @@
 //! The sun/moon switch lives in the screen header so it cannot stretch a tab.
 
 use crate::trios::i18n::{
-    t, T_NAV_ABOUT, T_NAV_CALENDAR, T_NAV_MY_BOOKINGS, T_NAV_QUESTS, T_NAV_SECRET,
+    t, T_NAV_ABOUT, T_NAV_CALENDAR, T_NAV_MY_BOOKINGS, T_NAV_QUESTS, T_NAV_SECRET, T_NAV_SERVICES,
 };
 use crate::ui::routes::Route;
 use dioxus::prelude::*;
@@ -47,6 +47,13 @@ fn icon_user() -> Element {
         }
     }
 }
+fn icon_tool() -> Element {
+    rsx! {
+        svg { class: "nav-svg", view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.6", stroke_linecap: "round", stroke_linejoin: "round",
+            path { d: "M14.5 5.5a4.2 4.2 0 0 0-5.9 5L4 15.1a1.8 1.8 0 0 0 2.5 2.5l4.6-4.6a4.2 4.2 0 0 0 5-5.9l-2.4 2.4-2.1-.5-.5-2.1z" }
+        }
+    }
+}
 
 #[component]
 pub fn BottomNav(#[props(default)] cart_count: u32) -> Element {
@@ -73,6 +80,9 @@ pub fn BottomNav(#[props(default)] cart_count: u32) -> Element {
             }
             Link { to: Route::SecretEvents {},
                 {item(matches!(route, Route::SecretEvents {}), icon_car(), t(lang, T_NAV_SECRET)) }
+            }
+            Link { to: Route::Services {},
+                {item(matches!(route, Route::Services {}), icon_tool(), t(lang, T_NAV_SERVICES)) }
             }
             Link { to: Route::MyBookings {},
                 {item(matches!(route, Route::MyBookings {}), icon_user(), t(lang, T_NAV_MY_BOOKINGS)) }

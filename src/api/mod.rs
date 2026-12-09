@@ -6,6 +6,7 @@ pub(crate) mod admin;
 #[allow(unreachable_pub)]
 pub mod admin_ops;
 pub mod auth;
+pub mod partners;
 
 // Generated from ~/t27/specs/woody/woody_pricing.t27 by `t27c gen-rust`.
 // Spec source of truth: run `t27c test` there; seals in .trinity/seals/.
@@ -113,6 +114,7 @@ fn api_routes() -> Router<AppState> {
         .merge(loyalty::routes())
         .merge(admin::routes())
         .merge(admin_ops::routes())
+        .merge(partners::routes())
         .merge(catalog::routes())
         .merge(events::routes())
         .merge(profile_quests::routes())

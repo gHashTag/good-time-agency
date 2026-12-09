@@ -1,80 +1,163 @@
-//! TURBOTBOT — услуги
+//! «Услуги» — публичный таб: собственные услуги Good Time Agency на Пангане
+//! плюс партнёрский блок. Данные приходят из единого `config/partners.json`
+//! (`include_str!` — тот же файл, что отдаёт GET /api/partners и использует
+//! статический сайт GIVEL PHUKET). Никаких сетевых запросов: данные
+//! компилируются вместе с приложением и доступны офлайн.
 
 use crate::trios::core::Lang;
-use crate::trios::i18n::{
-    t, T_TURBOTBOT_REQUEST_SERVICE, T_TURBOTBOT_SERVICES_SUBTITLE, T_TURBOTBOT_SERVICES_TITLE,
-};
 use crate::ui::components::bottom_nav::BottomNav;
 use crate::ui::lang::current_lang;
 use crate::ui::routes::Route;
-use crate::ui::theme::BrandBar;
 use dioxus::prelude::*;
+use serde::Deserialize;
+
+/// Широкая копия единого конфига (edit data in config/partners.json).
+const PARTNERS_JSON: &str = include_str!("../../../config/partners.json");
+
+#[derive(Deserialize)]
+struct PartnersConfig {
+    partner: Partner,
+    services: Vec<Service>,
+}
+
+#[derive(Deserialize)]
+struct Partner {
+    name: String,
+    icon: String,
+    #[serde(rename = "badge_ru")]
+    badge_ru: String,
+    #[serde(rename = "badge_en")]
+    badge_en: String,
+    #[serde(rename = "description_ru")]
+    description_ru: String,
+    #[serde(rename = "description_en")]
+    description_en: String,
+    #[serde(rename = "cta_ru")]
+    cta_ru: String,
+    #[serde(rename = "cta_en")]
+    cta_en: String,
+    url: String,
+}
+
+#[derive(Deserialize)]
+struct Service {
+    icon: String,
+    #[serde(rename = "title_ru")]
+    title_ru: String,
+    #[serde(rename = "title_en")]
+    title_en: String,
+    #[serde(rename = "description_ru")]
+    description_ru: String,
+    #[serde(rename = "description_en")]
+    description_en: String,
+    link: String,
+    internal: bool,
+}
+
+fn pick<'a>(lang: Lang, ru: &'a str, en: &'a str) -> &'a str {
+    if lang == Lang::Russian {
+        ru
+    } else {
+        en
+    }
+}
 
 #[component]
 pub fn ServicesScreen() -> Element {
     let lang = current_lang();
-    let title = t(lang, T_TURBOTBOT_SERVICES_TITLE);
-    let subtitle = t(lang, T_TURBOTBOT_SERVICES_SUBTITLE);
+    let config: PartnersConfig =
+        serde_json::from_str(PARTNERS_JSON).expect("config/partners.json is valid JSON");
 
-    let items = [
-        (
-            "Домашние услуги",
-            "Home services",
-            "Уборка, стирка, готовка, закупки, транспорт",
-            "Cleaning, laundry, cooking, shopping, transport",
-        ),
-        (
-            "Бизнес-услуги",
-            "Business services",
-            "Офисы, мероприятия, поставки, управление объектами",
-            "Offices, events, supplies, facility management",
-        ),
-        (
-            "Персональные услуги",
-            "Personal services",
-            "Ассистент, поручения, питомцы, путешествия",
-            "Assistant, errands, pets, travel",
-        ),
-        (
-            "Технические услуги",
-            "Tech services",
-            "Умный дом, IT-поддержка, ремонт, безопасность",
-            "Smart home, IT support, repair, security",
-        ),
-        (
-            "VIP-услуги",
-            "VIP services",
-            "Дворецкий, менеджер образа жизни, экстренная помощь",
-            "Butler, lifestyle manager, emergency assistance",
-        ),
-    ];
+    let title = pick(lang, "Услуги на Пангане", "Services on Phangan");
+    let subtitle = pick(
+        lang,
+        "Свои услуги и проверенные партнёры — со своими ссылками.",
+        "Our own services and vetted partners — with their own links.",
+    );
 
     rsx! {
-        div {
-            class: "app-container",
-            style: "min-height:100vh;background:var(--bg);color:var(--text);padding-bottom:calc(70px + env(safe-area-inset-bottom));",
-            BrandBar {}
-            div {
-                style: "padding:12px 12px 0;",
-                div { style: "font-weight:700;font-size:18px;color:var(--text);margin-bottom:8px;", "{title}" }
-                div { style: "font-size:13px;color:var(--text2);margin-bottom:12px;", "{subtitle}" }
-            }
-            div {
-                style: "display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px;",
-                for (ru, en, desc_ru, desc_en) in items {
-                    div {
-                        class: "obj-card",
-                        style: "background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;",
-                        div {
-                            style: "flex:1;padding:12px 12px 0;",
-                            div { style: "font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px;", { if lang == Lang::Russian { ru } else { en } } }
-                            div { style: "font-size:12px;color:var(--text2);margin-bottom:12px;", { if lang == Lang::Russian { desc_ru } else { desc_en } } }
+        div { class: "screen services-screen",
+            style: "padding: 16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
+
+            // ── Партнёр — акцентная карточка ────────────────────────────
+            a { class: "partner-card",
+                href: "{config.partner.url}",
+                target: "_blank",
+                rel: "noopener",
+                div { class: "partner-badge",
+                    "{pick(lang, &config.partner.badge_ru, &config.partner.badge_en)}"
+                }
+                div { class: "partner-row",
+                    span { class: "partner-icon", "{config.partner.icon}" }
+                    div { class: "partner-body",
+                        div { class: "partner-name", "{config.partner.name}" }
+                        div { class: "partner-desc",
+                            "{pick(lang, &config.partner.description_ru, &config.partner.description_en)}"
                         }
-                        button { class: "obj-btn", onclick: move |_| { let nav = navigator(); nav.push(Route::Application {}); }, "{t(lang, T_TURBOTBOT_REQUEST_SERVICE)}" }
+                    }
+                    span { class: "partner-cta",
+                        "{pick(lang, &config.partner.cta_ru, &config.partner.cta_en)} →"
                     }
                 }
             }
-            BottomNav {}
+
+            h1 { style: "font-size: 24px; font-weight: 800; margin: 20px 0 4px 0; color: var(--text);",
+                "{title}"
+            }
+            p { style: "color: var(--text2); margin: 0 0 16px 0; font-size: 14px;",
+                "{subtitle}"
+            }
+
+            // ── Свои услуги (Пханган) ───────────────────────────────────
+            div { class: "services-list",
+                for service in config.services.iter() {
+                    {service_card(lang, service)}
+                }
+            }
+        }
+        BottomNav {}
+    }
+}
+
+fn service_card(lang: Lang, s: &Service) -> Element {
+    let title = pick(lang, &s.title_ru, &s.title_en);
+    let desc = pick(lang, &s.description_ru, &s.description_en);
+
+    if s.internal {
+        let link = s.link.clone();
+        rsx! {
+            div { class: "service-card",
+                style: "cursor: pointer;",
+                onclick: move |_| {
+                    let nav = navigator();
+                    if link == "/quests" {
+                        nav.push(Route::Quests {});
+                    } else if link == "/events" {
+                        nav.push(Route::Calendar {});
+                    }
+                },
+                span { class: "service-icon", "{s.icon}" }
+                div { class: "service-body",
+                    div { class: "service-title", "{title}" }
+                    div { class: "service-desc", "{desc}" }
+                }
+                span { class: "service-arrow", "→" }
+            }
+        }
+    } else {
+        let href = s.link.clone();
+        rsx! {
+            a { class: "service-card",
+                href: "{href}",
+                target: "_blank",
+                rel: "noopener",
+                span { class: "service-icon", "{s.icon}" }
+                div { class: "service-body",
+                    div { class: "service-title", "{title}" }
+                    div { class: "service-desc", "{desc}" }
+                }
+                span { class: "service-arrow", "→" }
+            }
         }
     }
 }

@@ -1,0 +1,67 @@
+{
+  "_comment": "Единый конфиг партнёров и услуг для проектов Good Time Agency (Mini App) и GIVEL PHUKET (сайт). Mini App включает файл через include_str! (frontend + backend /api/partners); статический сайт тянет копию этого файла (partners.json в корне сайта) через fetch. Меняйте данные ЗДЕСЬ и синхронизируйте копию на сайт.",
+  "partner": {
+    "id": "avocadovpn",
+    "name": "AvocadoVPN.net",
+    "icon": "🥑",
+    "badge_ru": "Партнёр",
+    "badge_en": "Partner",
+    "description_ru": "Полезный VPN: российские сервисы напрямую, остальное — через быстрый туннель. 24 часа бесплатно, от 199₽/мес.",
+    "description_en": "A useful VPN: Russian services direct, everything else via a fast tunnel. 24 hours free, from ₽199/mo.",
+    "cta_ru": "Подключить VPN",
+    "cta_en": "Get VPN",
+    "url": "https://t.me/avocadovpn_netbot?start=refh62XHcf5"
+  },
+  "services": [
+    {
+      "id": "quests",
+      "icon": "🧭",
+      "title_ru": "Квесты на Пангане",
+      "title_en": "Phangan quests",
+      "description_ru": "Квадро-маршруты, тайные пляжи и охота за сокровищами — свои маршруты от Good Time Agency.",
+      "description_en": "Quad routes, secret beaches and treasure hunts — our own routes by Good Time Agency.",
+      "link": "/quests",
+      "internal": true
+    },
+    {
+      "id": "events",
+      "icon": "📅",
+      "title_ru": "События и вечеринки",
+      "title_en": "Events & parties",
+      "description_ru": "Календарь мероприятий на острове и закрытые вечеринки на виллах.",
+      "description_en": "Island events calendar and closed villa parties.",
+      "link": "/events",
+      "internal": true
+    },
+    {
+      "id": "concierge",
+      "icon": "🏝️",
+      "title_ru": "Консьерж и жизнь на острове",
+      "title_en": "Concierge & island life",
+      "description_ru": "Трансфер, жильё, управление объектами и услуги для жизни. Русскоязычная команда, 24/7.",
+      "description_en": "Transfers, housing, property management and life services. Russian-speaking team, 24/7.",
+      "link": "https://givelphuket.com/",
+      "internal": false
+    },
+    {
+      "id": "givel_bot",
+      "icon": "💬",
+      "title_ru": "GIVEL PHUKET — заявка в боте",
+      "title_en": "GIVEL PHUKET — request via bot",
+      "description_ru": "Недвижимость, аренда и сервисы: заявка в пару тапов.",
+      "description_en": "Real estate, rent and services: a request in a couple of taps.",
+      "link": "https://t.me/givel_phuket_bot?start=web_services",
+      "internal": false
+    },
+    {
+      "id": "support",
+      "icon": "🛟",
+      "title_ru": "Поддержка Good Time Agency",
+      "title_en": "Good Time Agency support",
+      "description_ru": "Вопросы по квестам, событиям и бронированиям — напишите нам в Telegram.",
+      "description_en": "Questions about quests, events and bookings — message us on Telegram.",
+      "link": "https://t.me/GoodTimeAgency_bot",
+      "internal": false
+    }
+  ]
+}

@@ -666,6 +666,19 @@ pub fn HomeScreen() -> Element {
                 p { style: "font-size:13px;color:#64748b;margin-top:6px;", "{home_subtitle}" }
             }
 
+            // Partner line (config/partners.json): AvocadoVPN ref link.
+            // Static copy on home; the canonical data lives in partners.json.
+            a { class: "home-partner-line",
+                href: "https://t.me/avocadovpn_netbot?start=refh62XHcf5",
+                target: "_blank",
+                rel: "noopener",
+                span { class: "hp-icon", "🥑" }
+                span { class: "hp-name", "AvocadoVPN.net" }
+                span { class: "hp-note",
+                    { if crate::ui::lang::current_lang() == crate::trios::core::Lang::Russian { "VPN · 24ч бесплатно" } else { "VPN · 24h free" } }
+                }
+            }
+
             // Pirate quest hero badge (ТЗ #1): visible entry right under the
             // header, one tap to participate. Hidden when no active quest or
             // the fetch failed — Home must not depend on the quests API.

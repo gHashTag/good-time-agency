@@ -8,7 +8,7 @@ use crate::ui::screens::{
     AboutAgencyScreen, AdminScreen, AgencyHomeScreen, CalendarScreen, EventDetailScreen,
     EventsScreen, GameScreen, GardenScreen, MyBookingsScreen, OrderDetailScreen, OrdersScreen,
     ProfileQuestsScreen, ProfileScreen as GivelProfileScreen, QuestsScreen, ReferralsScreen,
-    SecretEventsScreen, SkateScreen, SuccessScreen, TechTreeScreen,
+    SecretEventsScreen, ServicesScreen, SkateScreen, SuccessScreen, TechTreeScreen,
 };
 use dioxus::prelude::*;
 
@@ -119,11 +119,11 @@ fn Home() -> Element {
 
 #[component]
 fn Services() -> Element {
-    // Good Time Agency: legacy product route is closed for users.
-    // Screen module stays compiled; the route lands on the agency home.
+    // Публичный таб «Услуги»: свои услуги на Пангане + партнёры
+    // (данные из config/partners.json).
     rsx! {
         LazyScreen {
-            AgencyHomeScreen {}
+            ServicesScreen {}
         }
     }
 }
