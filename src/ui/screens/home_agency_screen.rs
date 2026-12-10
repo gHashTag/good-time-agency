@@ -177,7 +177,7 @@ pub fn AgencyHomeScreen() -> Element {
     let has_events = !event_list.is_empty();
 
     rsx! {
-        div { style: "padding:16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
+        div { class: "home-agency-scope", style: "padding:16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
             img {
                 src: "{logo::MAIN}",
                 alt: "Good Time Agency",
@@ -191,41 +191,52 @@ pub fn AgencyHomeScreen() -> Element {
                 "{subtitle}"
             }
 
-            div { style: "display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px;",
+            // Карточки — геометрия один-в-один с GIVEL PHUKET (.card/.ico/h4/p/.single)
+            div { class: "svc-grid home-grid",
                 Link {
                     to: Route::Quests {},
-                    style: "display:block;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;text-decoration:none;grid-column:1 / -1;",
-                    div { style: "font-size:24px;", "🧭" }
-                    div { style: "font-size:16px;font-weight:700;color:#1f2937;margin-top:6px;", "{quests_label}" }
-                    div { style: "font-size:13px;color:#475569;margin-top:4px;line-height:1.5;", "{quests_desc}" }
+                    class: "card c-ink svc-tap",
+                    span { class: "serif-mark", "I" }
+                    div { class: "ico", "{localized(\"маршруты\", Some(\"routes\"))}" }
+                    h4 { "{quests_label}" }
+                    p { "{quests_desc}" }
+                    span { class: "single", "{localized(\"Открыть\", Some(\"Open\"))} →" }
                 }
                 Link {
                     to: Route::Calendar {},
-                    style: "display:block;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;text-decoration:none;",
-                    div { style: "font-size:24px;", "📅" }
-                    div { style: "font-size:15px;font-weight:700;color:#1f2937;margin-top:6px;", "{calendar_label}" }
-                    div { style: "font-size:12px;color:#475569;margin-top:4px;line-height:1.5;", "{calendar_desc}" }
+                    class: "card svc-tap",
+                    span { class: "serif-mark", "II" }
+                    div { class: "ico", "{localized(\"события\", Some(\"events\"))}" }
+                    h4 { "{calendar_label}" }
+                    p { "{calendar_desc}" }
+                    span { class: "single", "{localized(\"Открыть\", Some(\"Open\"))} →" }
                 }
                 Link {
                     to: Route::SecretEvents {},
-                    style: "display:block;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;text-decoration:none;",
-                    div { style: "font-size:24px;", "🔒" }
-                    div { style: "font-size:15px;font-weight:700;color:#1f2937;margin-top:6px;", "{secret_label}" }
-                    div { style: "font-size:12px;color:#475569;margin-top:4px;line-height:1.5;", "{secret_desc}" }
+                    class: "card svc-tap",
+                    span { class: "serif-mark", "III" }
+                    div { class: "ico", "{localized(\"закрытые\", Some(\"closed\"))}" }
+                    h4 { "{secret_label}" }
+                    p { "{secret_desc}" }
+                    span { class: "single", "{localized(\"Открыть\", Some(\"Open\"))} →" }
                 }
                 Link {
                     to: Route::MyBookings {},
-                    style: "display:block;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;text-decoration:none;",
-                    div { style: "font-size:24px;", "🎟" }
-                    div { style: "font-size:15px;font-weight:700;color:#1f2937;margin-top:6px;", "{bookings_label}" }
-                    div { style: "font-size:12px;color:#475569;margin-top:4px;line-height:1.5;", "{bookings_desc}" }
+                    class: "card svc-tap",
+                    span { class: "serif-mark", "IV" }
+                    div { class: "ico", "{localized(\"брони\", Some(\"bookings\"))}" }
+                    h4 { "{bookings_label}" }
+                    p { "{bookings_desc}" }
+                    span { class: "single", "{localized(\"Открыть\", Some(\"Open\"))} →" }
                 }
                 Link {
                     to: Route::AboutAgency {},
-                    style: "display:block;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;text-decoration:none;grid-column:1 / -1;",
-                    div { style: "font-size:24px;", "🌿" }
-                    div { style: "font-size:15px;font-weight:700;color:#1f2937;margin-top:6px;", "{about_label}" }
-                    div { style: "font-size:12px;color:#475569;margin-top:4px;line-height:1.5;", "{about_desc}" }
+                    class: "card c-ink svc-tap",
+                    span { class: "serif-mark", "V" }
+                    div { class: "ico", "{localized(\"агентство\", Some(\"agency\"))}" }
+                    h4 { "{about_label}" }
+                    p { "{about_desc}" }
+                    span { class: "single", "{localized(\"Открыть\", Some(\"Open\"))} →" }
                 }
             }
 
