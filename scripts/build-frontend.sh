@@ -160,3 +160,16 @@ echo "▶ pre-compressing static assets"
 echo "  ✓ pre-compressed dist/ sidecars ready (media skipped — see the note above)"
 
 echo "✅ frontend built. Next: ./scripts/predeploy-smoke.sh --no-build  (then commit dist/ + deploy)"
+
+# (2026-12-10 owner order item 5) Автоперезапуск dev-стенда после билда:
+# стенд (порт 8912, debug-сервер) держит dist в памяти — без рестарта он
+# показывает СТАРЫЙ билд после каждого нового. Рестарт только если стенд
+# реально запущен (иначе ничего не трогаем).
+if lsof -nP -iTCP:8912 -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "▶ dev-stand on :8912 is running — restarting it to pick up the new dist"
+  pkill -f "scripts/dev-miniapp.sh" 2>/dev/null || true
+  pkill -f "target/debug/good-time-agency-server" 2>/dev/null || true
+  sleep 1
+  nohup ./scripts/dev-miniapp.sh >/tmp/dev-miniapp.log 2>&1 &
+  echo "  ✓ dev-stand restarting in background (log: /tmp/dev-miniapp.log)"
+fi

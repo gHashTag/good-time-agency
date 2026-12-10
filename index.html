@@ -578,6 +578,10 @@
                 if (stored.toLowerCase().indexOf('en') === 0) lang = 'en';
                 else if (stored.toLowerCase().indexOf('he') === 0) lang = 'he';
             } catch (e) {}
+            // RTL для иврита — прелоадер и документ.
+            if (lang === 'he') {
+                document.documentElement.setAttribute('dir', 'rtl');
+            }
             var L = lang === 'en' ? {
                 init: 'Initializing...',
                 js: 'Loading JS…',
