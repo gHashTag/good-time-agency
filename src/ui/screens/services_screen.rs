@@ -28,14 +28,20 @@ struct Partner {
     badge_ru: String,
     #[serde(rename = "badge_en")]
     badge_en: String,
+    #[serde(rename = "badge_he", default)]
+    badge_he: String,
     #[serde(rename = "description_ru")]
     description_ru: String,
     #[serde(rename = "description_en")]
     description_en: String,
+    #[serde(rename = "description_he", default)]
+    description_he: String,
     #[serde(rename = "cta_ru")]
     cta_ru: String,
     #[serde(rename = "cta_en")]
     cta_en: String,
+    #[serde(rename = "cta_he", default)]
+    cta_he: String,
     url: String,
 }
 
@@ -46,19 +52,25 @@ struct Service {
     title_ru: String,
     #[serde(rename = "title_en")]
     title_en: String,
+    #[serde(rename = "title_he", default)]
+    title_he: String,
     #[serde(rename = "description_ru")]
     description_ru: String,
     #[serde(rename = "description_en")]
     description_en: String,
+    #[serde(rename = "description_he", default)]
+    description_he: String,
     link: String,
     internal: bool,
 }
 
-fn pick<'a>(lang: Lang, ru: &'a str, en: &'a str) -> &'a str {
-    if lang == Lang::Russian {
-        ru
-    } else {
-        en
+/// Локаль-пикер: RU → русский, HE → иврит (пусто — fallback на EN),
+/// всё остальное → английский.
+fn pick<'a>(lang: Lang, ru: &'a str, en: &'a str, he: &'a str) -> &'a str {
+    match lang {
+        Lang::Russian => ru,
+        Lang::Hebrew if !he.is_empty() => he,
+        _ => en,
     }
 }
 
@@ -68,11 +80,17 @@ pub fn ServicesScreen() -> Element {
     let config: PartnersConfig =
         serde_json::from_str(PARTNERS_JSON).expect("config/partners.json is valid JSON");
 
-    let title = pick(lang, "Услуги на Пангане", "Services on Phangan");
+    let title = pick(
+        lang,
+        "Услуги на Пангане",
+        "Services on Phangan",
+        "שירותים בפאנגאן",
+    );
     let subtitle = pick(
         lang,
         "Свои услуги и проверенные партнёры — со своими ссылками.",
         "Our own services and vetted partners — with their own links.",
+        "השירותים שלנו ושותפים מאומתים — עם הקישורים שלהם.",
     );
 
     rsx! {
@@ -85,18 +103,18 @@ pub fn ServicesScreen() -> Element {
                 target: "_blank",
                 rel: "noopener",
                 div { class: "partner-badge",
-                    "{pick(lang, &config.partner.badge_ru, &config.partner.badge_en)}"
+                    "{pick(lang, &config.partner.badge_ru, &config.partner.badge_en, &config.partner.badge_he)}"
                 }
                 div { class: "partner-row",
                     span { class: "partner-icon", "{config.partner.icon}" }
                     div { class: "partner-body",
                         div { class: "partner-name", "{config.partner.name}" }
                         div { class: "partner-desc",
-                            "{pick(lang, &config.partner.description_ru, &config.partner.description_en)}"
+                            "{pick(lang, &config.partner.description_ru, &config.partner.description_en, &config.partner.description_he)}"
                         }
                     }
                     span { class: "partner-cta",
-                        "{pick(lang, &config.partner.cta_ru, &config.partner.cta_en)} →"
+                        "{pick(lang, &config.partner.cta_ru, &config.partner.cta_en, &config.partner.cta_he)} →"
                     }
                 }
             }
@@ -120,8 +138,13 @@ pub fn ServicesScreen() -> Element {
 }
 
 fn service_card(lang: Lang, s: &Service) -> Element {
-    let title = pick(lang, &s.title_ru, &s.title_en);
-    let desc = pick(lang, &s.description_ru, &s.description_en);
+    let title = pick(lang, &s.title_ru, &s.title_en, &s.title_he);
+    let desc = pick(
+        lang,
+        &s.description_ru,
+        &s.description_en,
+        &s.description_he,
+    );
 
     if s.internal {
         let link = s.link.clone();

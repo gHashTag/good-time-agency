@@ -760,12 +760,38 @@ pub fn t(lang: Lang, key: Key) -> Value {
     match lang {
         Lang::Russian => get_ru_translation(key),
         Lang::English => get_en_translation(key),
-        Lang::Thai => get_en_translation(key), // Fallback to English
+        Lang::Hebrew => get_he_translation(key), // Финский клиент? Нет — израильтяне на Пангане
+        Lang::Thai => get_en_translation(key),   // Fallback to English
         Lang::Chinese => get_en_translation(key), // Fallback to English
-        Lang::Hebrew => get_en_translation(key), // Fallback to English
         Lang::German => get_en_translation(key), // Fallback to English
         Lang::French => get_en_translation(key), // Fallback to English
         Lang::Spanish => get_en_translation(key), // Fallback to English
+    }
+}
+
+/// Hebrew (2026-12-10: третий язык по приказу владельца — большое израильское
+/// сообщество на Пангане). Starter set: навигация + главная. Ключи вне набора
+/// падают в английский — UI остаётся пригодным, словарь пополняется постепенно.
+fn get_he_translation(key: Key) -> Value {
+    match key {
+        T_NAV_HOME => "ראשי",
+        T_NAV_SETS => "חבילות",
+        T_NAV_MENU => "תפריט",
+        T_NAV_GARDEN => "גינה",
+        T_NAV_ACCESSORIES => "ציוד",
+        T_NAV_TEA => "משקאות",
+        T_NAV_QUEST => "קווסט",
+        T_NAV_GAME => "משחק",
+        T_NAV_EVENTS => "אירועים",
+        T_NAV_QUESTS => "קווסטים",
+        T_NAV_CALENDAR => "לוח אירועים",
+        T_NAV_SECRET => "אירועים סודיים",
+        T_NAV_MY_BOOKINGS => "ההזמנות שלי",
+        T_NAV_ABOUT => "על הסוכנות",
+        T_NAV_SERVICES => "שירותים",
+        T_HOME_TITLE => "GOOD TIME AGENCY",
+        T_HOME_SUBTITLE => "גישה להרפתקאות, אנשים מעניינים ואירועים בלתי נשכחים באי קו פה נגן",
+        _ => get_en_translation(key),
     }
 }
 

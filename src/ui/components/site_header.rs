@@ -42,11 +42,13 @@ pub fn SiteHeaderLayout() -> Element {
 #[component]
 pub fn SiteHeader() -> Element {
     let lang = crate::ui::lang::current_lang();
-    // The pill shows the language a tap switches TO (RU users see EN).
-    let other = if lang == Lang::Russian {
-        Lang::English
-    } else {
-        Lang::Russian
+    // Пилюля показывает язык, на который переключит СЛЕДУЮЩИЙ тап:
+    // RU -> EN -> HE (עב) -> RU. Третий язык — иврит (израильская община
+    // на Пангане, приказ владельца 2026-12-10).
+    let (next, label) = match lang {
+        Lang::Russian => (Lang::English, "EN"),
+        Lang::English => (Lang::Hebrew, "עב"),
+        _ => (Lang::Russian, "RU"),
     };
 
     let mut logo_taps = use_signal(|| 0u32);
@@ -84,8 +86,8 @@ pub fn SiteHeader() -> Element {
                         class: "sh-lang",
                         aria_label: "switch language",
                         title: "language",
-                        onclick: move |_| crate::ui::lang::set_app_lang(other),
-                        "{other.as_str().to_uppercase()}"
+                        onclick: move |_| crate::ui::lang::set_app_lang(next),
+                        "{label}"
                     }
                     ThemeMark {}
                 }

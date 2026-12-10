@@ -10,7 +10,10 @@
     "description_en": "A useful VPN: Russian services direct, everything else via a fast tunnel. 24 hours free, from ₽199/mo.",
     "cta_ru": "Подключить VPN",
     "cta_en": "Get VPN",
-    "url": "https://t.me/avocadovpn_netbot?start=refh62XHcf5"
+    "url": "https://t.me/avocadovpn_netbot?start=refh62XHcf5",
+    "badge_he": "שותף",
+    "description_he": "VPN שימושי: שירותים רוסיים ישירות, הכל דרך מנהרה מהירה. 24 שעות בחינם, החל מ-199₽/חודש.",
+    "cta_he": "לחבר VPN"
   },
   "services": [
     {
@@ -21,7 +24,9 @@
       "description_ru": "Квадро-маршруты, тайные пляжи и охота за сокровищами — свои маршруты от Good Time Agency.",
       "description_en": "Quad routes, secret beaches and treasure hunts — our own routes by Good Time Agency.",
       "link": "/quests",
-      "internal": true
+      "internal": true,
+      "title_he": "קווסטים בפאנגאן",
+      "description_he": "קוואדים, חופים סודיים וציד אוצרות — המסלולים שלנו מ-Good Time Agency."
     },
     {
       "id": "events",
@@ -31,7 +36,9 @@
       "description_ru": "Календарь мероприятий на острове и закрытые вечеринки на виллах.",
       "description_en": "Island events calendar and closed villa parties.",
       "link": "/events",
-      "internal": true
+      "internal": true,
+      "title_he": "אירועים ומסיבות",
+      "description_he": "לוח אירועים באי ומסיבות פרטיות בווילות."
     },
     {
       "id": "concierge",
@@ -41,7 +48,9 @@
       "description_ru": "Трансфер, жильё, управление объектами и услуги для жизни. Русскоязычная команда, 24/7.",
       "description_en": "Transfers, housing, property management and life services. Russian-speaking team, 24/7.",
       "link": "https://givelphuket.com/",
-      "internal": false
+      "internal": false,
+      "title_he": "קונסיירז' וחיים באי",
+      "description_he": "העברות, דיור, ניהול נכסים ושירותי חיים. צוות דובר רוסית, 24/7."
     },
     {
       "id": "givel_bot",
@@ -51,7 +60,9 @@
       "description_ru": "Недвижимость, аренда и сервисы: заявка в пару тапов.",
       "description_en": "Real estate, rent and services: a request in a couple of taps.",
       "link": "https://t.me/givel_phuket_bot?start=web_services",
-      "internal": false
+      "internal": false,
+      "title_he": "GIVEL PHUKET — בקשה בבוט",
+      "description_he": "נדל״ן, השכרה ושירותים — בקשה בשני לחיצות."
     },
     {
       "id": "support",
@@ -61,7 +72,9 @@
       "description_ru": "Вопросы по квестам, событиям и бронированиям — напишите нам в Telegram.",
       "description_en": "Questions about quests, events and bookings — message us on Telegram.",
       "link": "https://t.me/GoodTimeAgency_bot",
-      "internal": false
+      "internal": false,
+      "title_he": "תמיכת Good Time Agency",
+      "description_he": "שאלות על קווסטים, אירועים והזמנות — כתבו לנו בטלגרם."
     }
   ]
 }

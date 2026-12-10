@@ -3799,9 +3799,16 @@ mod wasm_boot_html_tests {
 
     #[test]
     fn slow_wasm_transfer_is_not_a_fatal_error() {
+        // (2026-12-10 loader order) фиктивный таймер-адвансер удалён: теперь
+        // прогресс РЕАЛЬНЫЙ (ReadableStream-тап на wasm fetch), а медленная
+        // сеть — это просто медленный процент, не фатальная ошибка.
         let html = index_html();
-        assert!(html.contains("Медленное соединение — загрузка продолжается…"));
-        assert!(html.contains("Сеть очень медленная. Можно подождать или повторить."));
+        assert!(html.contains("window.__setLoaderProgress"));
+        assert!(html.contains("ReadableStream"));
+        // Реальный процент по Content-Length.
+        assert!(html.contains("Content-Length"));
+        // Никаких искусственных таймеров, двигающих этапы.
+        assert!(!html.contains("Advance steps on a timer"));
         assert!(!html.contains("WASM не запустился за 30 секунд"));
     }
 
