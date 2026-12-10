@@ -138,7 +138,7 @@ pub fn CalendarScreen() -> Element {
 
     rsx! {
         div { style: "padding:16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
-            h1 { style: "font-size:22px; font-weight:700; color:#1f2937; margin:0 0 6px 0;",
+            h1 { style: "font-size:22px; font-weight:700; color:var(--text); margin:0 0 6px 0;",
                 "📅 Календарь мероприятий"
             }
             p { style: "font-size:13px; color:#64748b; margin:0 0 18px 0;",
@@ -166,7 +166,7 @@ pub fn CalendarScreen() -> Element {
                         div { style: "background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:14px; display:flex; gap:12px;",
                             // Date badge column
                             div { style: "min-width:56px; text-align:center; flex-shrink:0;",
-                                div { style: "font-size:18px; font-weight:700; color:#1f2937;",
+                                div { style: "font-size:18px; font-weight:700; color:var(--text);",
                                     "{format_event_date(&start)}"
                                 }
                                 div { style: "font-size:12px; color:#64748b;",
@@ -175,7 +175,7 @@ pub fn CalendarScreen() -> Element {
                             }
                             // Body column
                             div { style: "flex:1; min-width:0;",
-                                h3 { style: "font-size:15px; font-weight:600; color:#1f2937; margin:0 0 4px 0;",
+                                h3 { style: "font-size:15px; font-weight:600; color:var(--text); margin:0 0 4px 0;",
                                     if is_secret {
                                         span { "🔒 " }
                                     }
@@ -222,7 +222,7 @@ pub fn CalendarScreen() -> Element {
                                         },
                                         None => rsx! {
                                             button {
-                                                style: "width:100%; padding:9px 14px; background:#1f2937; color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;",
+                                                style: "width:100%; padding:9px 14px; background:var(--text); color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;",
                                                 disabled: tid.is_none() || (!secret && max_seats > 0 && seats_left <= 0),
                                                 onclick: move |_| {
                                                     if let Some(tg) = tid {
@@ -258,7 +258,7 @@ pub fn CalendarScreen() -> Element {
                                                     }
                                                 },
                                                 if tid.is_none() {
-                                                    "Откройте через Telegram"
+                                                    "{crate::ui::lang::localized(\"Открыть через Telegram\", Some(\"Open via Telegram\"))}"
                                                 } else if secret {
                                                     "Подать заявку"
                                                 } else if max_seats > 0 && seats_left <= 0 {

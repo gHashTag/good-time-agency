@@ -1418,7 +1418,8 @@ a:hover, a:focus-visible { color: var(--cyan); }
 .site-header{position:sticky;top:0;z-index:60;background:rgba(10,10,15,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
 html[data-theme="light"] .site-header{background:rgba(255,255,255,.92)}
 .site-header .sh-wrap{display:flex;align-items:center;gap:16px;padding:12px 16px;max-width:720px;margin:0 auto}
-.site-header .sh-logo{background:none;border:none;padding:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:14px;letter-spacing:2.5px;color:var(--text);white-space:nowrap}
+.site-header .sh-logo{background:none;border:none;padding:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:14px;letter-spacing:2.5px;color:var(--text);white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.site-header .sh-logo-img{height:28px;width:auto;border-radius:4px;display:block}
 .site-header .sh-logo-accent{color:var(--green)}
 html[data-theme="light"] .site-header .sh-logo-accent{color:#0f7b0f}
 .site-header .sh-lang{margin-left:8px;background:var(--bg2);border:1px solid var(--border);color:var(--text);font-family:inherit;font-size:11px;font-weight:700;letter-spacing:1px;padding:7px 10px;border-radius:999px;cursor:pointer}

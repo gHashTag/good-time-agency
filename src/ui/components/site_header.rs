@@ -78,6 +78,12 @@ pub fn SiteHeader() -> Element {
                     class: "sh-logo",
                     aria_label: "Good Time Agency",
                     onclick: logo_onclick,
+                    img {
+                        src: "{crate::ui::assets::logo::MAIN}",
+                        class: "sh-logo-img",
+                        alt: "",
+                        draggable: false,
+                    },
                     "GOOD TIME\u{00A0}",
                     span { class: "sh-logo-accent", "AGENCY" }
                 }
