@@ -6,6 +6,20 @@ use crate::ui::api::http::{fetch_text_full, post_json_authed_idempotent_full};
 use crate::ui::components::bottom_nav::BottomNav;
 use crate::ui::components::skeleton::{Skeleton, SkeletonShape};
 use crate::ui::telegram::{use_telegram_id, use_telegram_init_data};
+
+/// Три языка для инлайн-строк календаря (RU/EN/HE — приказ владельца 2026-12-10).
+fn pick3(
+    lang: crate::trios::core::Lang,
+    ru: &'static str,
+    en: &'static str,
+    he: &'static str,
+) -> &'static str {
+    match lang {
+        crate::trios::core::Lang::Russian => ru,
+        crate::trios::core::Lang::Hebrew => he,
+        _ => en,
+    }
+}
 use chrono::{DateTime, Duration, FixedOffset, Local, Utc};
 use dioxus::prelude::*;
 use serde_json::Value;
@@ -49,7 +63,7 @@ fn event_from_value(v: &Value, offset: FixedOffset) -> Option<EventRow> {
     let title = v
         .get("title")
         .and_then(|s| s.as_str())
-        .unwrap_or("Событие")
+        .unwrap_or("Event")
         .to_string();
     let description = v
         .get("description")
@@ -88,6 +102,7 @@ fn event_from_value(v: &Value, offset: FixedOffset) -> Option<EventRow> {
 
 #[component]
 pub fn CalendarScreen() -> Element {
+    let lang = crate::ui::lang::current_lang();
     let telegram_id = use_telegram_id();
     let init_data = use_telegram_init_data();
     let mut events: Signal<Vec<EventRow>> = use_signal(Vec::new);
@@ -140,10 +155,10 @@ pub fn CalendarScreen() -> Element {
         div { style: "padding:16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
             div { class: "page-head",
             h1 { style: "font-size:24px; font-weight:800; color:var(--green); text-shadow:var(--pixel-shadow); margin:0 0 8px 0;",
-                "📅 Календарь мероприятий"
+                "📅 {pick3(lang, \"Календарь мероприятий\", \"Events calendar\", \"לוח אירועים\")}"
             }
             p { style: "font-size:13px; color:var(--text2); margin:0;",
-                "События в Woody Weedpecker и на других площадках острова"
+                "{pick3(lang, \"События в Woody Weedpecker и на других площадках острова\", \"Events at Woody Weedpecker and other island venues\", \"אירועים ב-Woody Weedpecker ובמקומות נוספים באי\")}"
             }
             }
 
@@ -155,11 +170,11 @@ pub fn CalendarScreen() -> Element {
                 }
             } else if let Some(err) = error.read().clone() {
                 div { style: "padding:14px; background:#fee2e2; color:#b91c1c; border-radius:8px; font-size:13px;",
-                    "Не удалось загрузить события: {err}"
+                    "{pick3(lang, \"Не удалось загрузить события\", \"Failed to load events\", \"טעינת האירועים נכשלה\")}: {err}"
                 }
             } else if events.read().is_empty() {
                 div { style: "padding:32px 16px; text-align:center; color:#64748b; font-size:14px;",
-                    "События скоро появятся — следите за анонсами"
+                    "{pick3(lang, \"События скоро появятся — следите за анонсами\", \"Events coming soon — stay tuned\", \"אירועים בקרוב — הישארו מעודכנים\")}"
                 }
             } else {
                 div { style: "display:flex; flex-direction:column; gap:12px;",
@@ -190,14 +205,14 @@ pub fn CalendarScreen() -> Element {
                                 }
                                 div { style: "display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:#475569; margin-bottom:10px;",
                                     if is_secret {
-                                        span { "🔒 Секретное — по заявке" }
+                                        span { "🔒 {pick3(lang, \"Секретное — по заявке\", \"Secret — by request\", \"סודי — בבקשה\")}" }
                                     } else if price_baht > 0.0 {
                                         span { "💰 {price_baht} ฿" }
                                     } else {
-                                        span { "💰 Бесплатно" }
+                                        span { "💰 {pick3(lang, \"Бесплатно\", \"Free\", \"חינם\")}" }
                                     }
                                     if max_seats > 0 {
-                                        span { "👥 {max_seats - seats_taken}/{max_seats} мест" }
+                                        span { "👥 {max_seats - seats_taken}/{max_seats} {pick3(lang, \"мест\", \"seats\", \"מקומות\")}" }
                                     }
                                 }
                                 {
@@ -211,15 +226,15 @@ pub fn CalendarScreen() -> Element {
                                         Some(true) => rsx! {
                                             div { style: "padding:8px; background:#dcfce7; color:#15803d; border-radius:8px; font-size:12px; text-align:center;",
                                                 if secret {
-                                                    "✅ Заявка принята — организатор подтвердит участие"
+                                                    "✅ {pick3(lang, \"Заявка принята — организатор подтвердит участие\", \"Request accepted — the organizer will confirm\", \"הבקשה התקבלה — המארגן יאשר\")}"
                                                 } else {
-                                                    "✅ Вы записаны — детали в «Мои бронирования»"
+                                                    "✅ {pick3(lang, \"Вы записаны — детали в «Мои бронирования»\", \"You are booked — see My bookings\", \"נרשמת — פרטים בהזמנות שלי\")}"
                                                 }
                                             }
                                         },
                                         Some(false) => rsx! {
                                             div { style: "padding:8px; background:#fee2e2; color:#b91c1c; border-radius:8px; font-size:12px; text-align:center;",
-                                                "Не удалось записаться — попробуйте ещё раз"
+                                                "{pick3(lang, \"Не удалось записаться — попробуйте ещё раз\", \"Booking failed — try again\", \"ההרשמה נכשלה — נסה שוב\")}"
                                             }
                                         },
                                         None => rsx! {
@@ -260,9 +275,9 @@ pub fn CalendarScreen() -> Element {
                                                     }
                                                 },
                                                 if tid.is_none() {
-                                                    "{crate::ui::lang::localized(\"Открыть через Telegram\", Some(\"Open via Telegram\"))}"
+                                                    "{pick3(lang, \"Открыть через Telegram\", \"Open via Telegram\", \"פתח בטלגרם\")}"
                                                 } else if secret {
-                                                    "Подать заявку"
+                                                    "{pick3(lang, \"Подать заявку\", \"Request a spot\", \"הגש בקשה\")}"
                                                 } else if max_seats > 0 && seats_left <= 0 {
                                                     "Мест нет — записаться в лист ожидания"
                                                 } else {
