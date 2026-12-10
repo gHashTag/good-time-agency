@@ -22,6 +22,24 @@ cd "$(dirname "$0")/.."
 echo "▶ trunk build --release"
 trunk build --release
 
+# Shrink the loader (2026-12-10 owner order: «как уменьшить загрузчик?»).
+# Trunk's data-wasm-opt="z" calls /opt/homebrew/bin/wasm-opt, which rejects
+# this build (memory.copy / trunc_sat need feature flags) — pass them all.
+wasm_bin="$(ls dist/good-time-agency-*_bg.wasm dist/good_time_agency-*_bg.wasm 2>/dev/null | head -1 || true)"
+if [ -n "${wasm_bin}" ] && command -v /opt/homebrew/bin/wasm-opt >/dev/null 2>&1; then
+  echo "▶ wasm-opt -Oz --all-features on ${wasm_bin}"
+  before=$(stat -f%z "$wasm_bin")
+  /opt/homebrew/bin/wasm-opt --all-features --output="${wasm_bin}.opt" -Oz "$wasm_bin"
+  if [ -s "${wasm_bin}.opt" ]; then
+    mv "${wasm_bin}.opt" "$wasm_bin"
+    after=$(stat -f%z "$wasm_bin")
+    echo "  ✓ wasm: $((before/1048576)).$(( (before%1048576)*10/1048576 )) MB → $((after/1048576)).$(( (after%1048576)*10/1048576 )) MB"
+  else
+    echo "  ✖ wasm-opt produced nothing — keeping unoptimized build"
+    rm -f "${wasm_bin}.opt"
+  fi
+fi
+
 # Trunk names the main bundle after the crate. The package was renamed
 # woody-weed-bot -> good-time-agency (2026-12-04); accept the new name and the
 # historical spellings so an older dist/ still resolves.
