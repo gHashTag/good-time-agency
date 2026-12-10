@@ -1521,3 +1521,4 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   .hud-metal { animation: none !important; }
 }
+hud-metal { background: var(--green) !important; color: #000 !important; }
