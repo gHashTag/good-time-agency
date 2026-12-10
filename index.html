@@ -191,7 +191,14 @@
       throw lastError;
     };
     </script>
-    <link data-trunk rel="rust" data-target-name="good_time_agency" data-wasm-opt="z" />
+    <link data-trunk rel="rust" data-target-name="good_time_agency" data-wasm-opt="0" />
+    <!-- wasm-opt runs in scripts/build-frontend.sh with --all-features (trunk's
+         own call rejects memory.copy/trunc_sat without feature flags). -->
+    <script>
+    // (loader order 2026-12-10) preload the hashed WASM + modulepreloads are
+    // emitted by trunk below; build-frontend.sh injects the wasm preload link
+    // once the content hash is known.
+    </script>
     <script>
     // PWA service worker: registers /sw.js on https/localhost, checks for a
     // new build on load/resume/hourly, activates it immediately and reloads
@@ -309,12 +316,18 @@
             align-items: center;
             justify-content: center;
             box-sizing: border-box;
-            padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+            padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
             text-align: center;
             overflow: hidden;
             z-index: 9999;
+            transition: opacity .25s ease, visibility .25s ease;
         }
-        #preloader.hidden { display: none; }
+        #preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        @media (prefers-reduced-motion: reduce) {
+            #preloader { transition: none; }
+            .spinner { animation: none; }
+            #loader-progress-bar { transition: none; }
+        }
         html[data-theme="light"] #preloader {
             background: #ffffff;
             color: #0f172a;
@@ -530,67 +543,84 @@
 </head>
 <body>
     <div id="preloader">
-        <div class="spinner"></div>
-        <div class="loading-text" id="loader-step">Инициализация...</div>
+        <div class="spinner" aria-hidden="true"></div>
+        <div class="loading-text" id="loader-step" role="status" aria-live="polite">Инициализация... / Initializing...</div>
         <div id="loader-progress">
             <div id="loader-progress-bar"></div>
         </div>
     </div>
     <div id="error-box" style="display:none;position:fixed;top:0;left:0;width:100%;max-height:40vh;background:#1a1a2e;color:#e8e8e8;padding:12px;font-family:monospace;font-size:12px;z-index:100000;overflow:auto;border-bottom:2px solid #ff4757;"></div>
     <button id="error-box-close" style="display:none;position:fixed;top:6px;right:6px;z-index:100001;background:#ff4757;color:#fff;border:none;border-radius:4px;padding:6px 10px;font-size:14px;font-weight:700;cursor:pointer;" aria-label="close errors">✕</button>
+    <noscript>
+        <div style="position:fixed;inset:0;background:#0a0a0f;color:#ffffff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:99999;font-family:system-ui,sans-serif">
+            Для работы Good Time Agency нужен включённый JavaScript.
+            Откройте мини-приложение через бота:
+            <a href="https://t.me/GoodTimeAgency_bot" style="color:#39ff14;margin-left:8px">@GoodTimeAgency_bot</a>
+        </div>
+    </noscript>
     <div id="main"></div>
     <script>
-        // WASM load tracker — shows granular progress and handles failures
+        // WASM load tracker — REAL progress (2026-12-10 loader order):
+        // stage «Загрузка» = actual bytes via a ReadableStream tap on the
+        // wasm fetch; «Компиляция» = between stream end and WASM instantiation
+        // finishing; «Готово» = TrunkApplicationStarted. No artificial timers
+        // advance the loader — every update reflects a real event.
+        //
+        // Language: the loader renders before the Dioxus i18n catalog exists,
+        // so it reads the SAME localStorage key the header language pill
+        // writes (wwb_lang). RU default; EN for everything stored as en.
         (function() {
-            var step = 0;
-            var steps = ['Загрузка JS…', 'Загрузка WASM…', 'Компиляция…', 'Запуск…'];
+            var lang = 'ru';
+            try {
+                var stored = localStorage.getItem('wwb_lang') || '';
+                if (stored.toLowerCase().indexOf('en') === 0) lang = 'en';
+            } catch (e) {}
+            var L = lang === 'en' ? {
+                init: 'Initializing...',
+                js: 'Loading JS…',
+                dl: 'Loading ',
+                compile: 'Compiling…',
+                start: 'Starting…',
+                done: 'Ready!',
+                retry: 'Retry loading',
+                mb: ' MB…'
+            } : {
+                init: 'Инициализация...',
+                js: 'Загрузка JS…',
+                dl: 'Загрузка ',
+                compile: 'Компиляция…',
+                start: 'Запуск…',
+                done: 'Готово!',
+                retry: 'Повторить загрузку',
+                mb: ' МБ…'
+            };
             var stepEl = document.getElementById('loader-step');
             var barEl = document.getElementById('loader-progress-bar');
-            function setProgress(pct, text) {
-                if (barEl) barEl.style.width = pct + '%';
+            if (stepEl) stepEl.textContent = L.init;
+            window.__setLoaderProgress = function (pct, text) {
+                if (barEl && pct != null) barEl.style.width = Math.max(0, Math.min(100, pct)) + '%';
                 if (stepEl && text) stepEl.textContent = text;
-            }
-            setProgress(10, steps[0]);
+            };
+            window.__setLoaderProgress(6, L.js);
 
             window.addEventListener('TrunkApplicationStarted', function() {
-                clearInterval(stepTimer);
-                setProgress(100, 'Готово!');
+                window.__setLoaderProgress(100, L.start);
                 setTimeout(function() {
+                    window.__setLoaderProgress(null, L.done);
                     var preloader = document.getElementById('preloader');
                     if (preloader) preloader.classList.add('hidden');
-                }, 300);
+                }, 250);
             });
 
-            // Advance steps on a timer if Trunk hasn't fired yet
-            var stepTimer = setInterval(function() {
-                step++;
-                if (step < steps.length) {
-                    setProgress(10 + step * 20, steps[step]);
-                }
-                if (step >= steps.length) clearInterval(stepTimer);
-            }, 1500);
-
-            // A slow transfer is not a boot failure. Railway was observed
-            // returning only 224 KB of the 730 KB Brotli WASM in two minutes;
-            // the old 30s fatal overlay covered a download still in progress.
-            setTimeout(function() {
-                var preloader = document.getElementById('preloader');
-                if (preloader && !preloader.classList.contains('hidden')) {
-                    setProgress(85, 'Медленное соединение — загрузка продолжается…');
-                }
-            }, 30000);
-
-            // If the edge is exceptionally slow, keep waiting and offer a
-            // cache-busted retry. Do not cover the page with a false fatal
-            // error; real JS/WASM failures are reported by the catcher above.
+            // Safety net for a dead network: after 120s offer an explicit
+            // retry (never a fake progress number).
             setTimeout(function() {
                 var preloader = document.getElementById('preloader');
                 if (!preloader || preloader.classList.contains('hidden')) return;
-                setProgress(90, 'Сеть очень медленная. Можно подождать или повторить.');
                 if (document.getElementById('loader-retry')) return;
                 var retry = document.createElement('button');
                 retry.id = 'loader-retry';
-                retry.textContent = 'Повторить загрузку';
+                retry.textContent = L.retry;
                 retry.onclick = function() {
                     var url = new URL(location.href);
                     url.searchParams.set('retry', Date.now().toString());
@@ -598,6 +628,62 @@
                 };
                 preloader.appendChild(retry);
             }, 120000);
+
+            // Tap the wasm fetch: stream bytes through so instantiateStreaming
+            // stays streaming, while we report the real download percentage.
+            var origFetch = window.fetch;
+            window.fetch = function(input) {
+                var url = typeof input === 'string' ? input : (input && input.url) || '';
+                var p = origFetch.apply(this, arguments);
+                if (url.indexOf('_bg.wasm') === -1) return p;
+                return p.then(function(resp) {
+                    var ct = resp.headers.get('Content-Type') || '';
+                    if (ct.indexOf('application/wasm') === -1 && !resp.headers.get('Content-Encoding')) {
+                        throw new Error(lang === 'en' ? 'WASM served as "' + ct.trim() + '" — likely replaced by SPA fallback' : 'WASM отдаётся как «' + ct.trim() + '» — похоже, файл подменён SPA-fallback');
+                    }
+                    var len = parseInt(resp.headers.get('Content-Length') || '0', 10);
+                    if (!resp.body || !window.ReadableStream) {
+                        window.__setLoaderProgress(null, L.dl + 'WASM…');
+                        return resp; // старый движок: без процентов
+                    }
+                    var reader = resp.body.getReader();
+                    var received = 0;
+                    var magicChecked = false;
+                    var stream = new ReadableStream({
+                        start: function(controller) {
+                            function pump() {
+                                return reader.read().then(function(r) {
+                                    if (r.done) {
+                                        window.__setLoaderProgress(100, L.compile);
+                                        return controller.close();
+                                    }
+                                    if (!magicChecked) {
+                                        // \0asm — иначе это HTML-заглушка, а не модуль
+                                        var v = r.value;
+                                        if (v.length < 4 || v[0] !== 0 || v[1] !== 0x61 || v[2] !== 0x73 || v[3] !== 0x6d) {
+                                            throw new Error(lang === 'en' ? 'Received an HTML page instead of WASM (SPA fallback). Press Retry.' : 'По ссылке пришла HTML-страница вместо WASM (SPA-fallback). Нажмите «Повторить».');
+                                        }
+                                        magicChecked = true;
+                                    }
+                                    received += r.value.byteLength;
+                                    if (len) {
+                                        window.__setLoaderProgress(
+                                            8 + 90 * received / len,
+                                            L.dl + Math.round(100 * received / len) + '%'
+                                        );
+                                    } else {
+                                        window.__setLoaderProgress(null, L.dl + (received / 1048576).toFixed(1) + L.mb);
+                                    }
+                                    controller.enqueue(r.value);
+                                    return pump();
+                                });
+                            }
+                            return pump();
+                        }
+                    });
+                    return new Response(stream, {status: resp.status, headers: resp.headers});
+                });
+            };
         })();
     </script>
 </body>

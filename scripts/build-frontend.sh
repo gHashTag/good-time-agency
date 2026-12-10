@@ -68,6 +68,20 @@ echo "▶ cache-busting main bundle URLs with ?v=${hash}"
 sed -i '' -E "s#(/[a-z_-]+-${hash}(_bg)?\.(js|wasm))(['\"])#\1?v=${hash}\4#g" dist/index.html
 echo "  ✓ main JS/WASM URLs versioned"
 
+# (loader order 2026-12-10, item 4): REMOVE trunk's wasm preload link. Its
+# crossorigin="anonymous" never matches the wasm-bindgen fetch (same-origin
+# credentials), so on slow networks the browser downloads the 3+ MB module
+# TWICE and the loader waits twice as long. The service worker already makes
+# repeat visits instant (cache-first on hashed assets).
+sed -i '' -E "s#<link rel=\"preload\" href=\"/[a-z_-]+-${hash}_bg\\.wasm\\?v=${hash}\"[^>]*>##g" dist/index.html
+if grep -q "rel=\"preload\" href=\".*_bg.wasm" dist/index.html; then
+  echo "  ✖ could not strip the wasm preload link"; exit 1
+fi
+echo "  ✓ wasm preload stripped (single download via the tracked fetch)"
+# NOTE: trunk сам вставляет <link rel="preload" ... as="fetch"> для WASM и
+# modulepreload для JS (порядок атрибутов у него свой) — отдельная инъекция
+# не нужна и опасна (sed по </head> снёс бы блок trunk-а).
+
 # Trunk owns the generated module script. Make it wait for the async Telegram
 # SDK promise declared in index.html: the loader can paint immediately, while
 # the Rust app still starts with initData available. `onerror` resolves the
