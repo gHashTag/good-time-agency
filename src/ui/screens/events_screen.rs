@@ -883,7 +883,7 @@ pub fn EventsScreen() -> Element {
     rsx! {
         div { style: "min-height:100vh;background:var(--card);color:var(--text2);padding-bottom:calc(96px + env(safe-area-inset-bottom));",
             div { style: "padding:20px 16px 8px;text-align:center;",
-                h1 { style: "font-size:22px;font-weight:800;color:#39ff14;text-shadow:0 0 10px rgba(16,185,129,0.2);letter-spacing:2px;", "{title}" }
+                h1 { style: "font-size:24px;font-weight:800;color:#39ff14;text-shadow:4px 4px 0 #000;letter-spacing:1px;text-align:center;", "{title}" }
                 p { style: "font-size:12px;color:#64748b;margin-top:4px;", "{subtitle}" }
             }
             WeekSelector { selected, today, counts: day_counts.clone() }

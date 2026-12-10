@@ -138,11 +138,13 @@ pub fn CalendarScreen() -> Element {
 
     rsx! {
         div { style: "padding:16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
-            h1 { style: "font-size:22px; font-weight:700; color:var(--text); margin:0 0 6px 0;",
+            div { class: "page-head",
+            h1 { style: "font-size:24px; font-weight:800; color:var(--green); text-shadow:var(--pixel-shadow); margin:0 0 8px 0;",
                 "📅 Календарь мероприятий"
             }
-            p { style: "font-size:13px; color:#64748b; margin:0 0 18px 0;",
+            p { style: "font-size:13px; color:var(--text2); margin:0;",
                 "События в Woody Weedpecker и на других площадках острова"
+            }
             }
 
             if *loading.read() {

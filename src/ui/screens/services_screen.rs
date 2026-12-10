@@ -117,6 +117,22 @@ pub fn ServicesScreen() -> Element {
                 p { class: "svc-sub", "{subtitle}" }
             }
 
+            // Givel-паттерн: stats-полоса (каталог catalog.html)
+            div { class: "gstats",
+                div { class: "stat",
+                    span { class: "num", "{config.services.len()}" }
+                    span { class: "lbl", "{pick(lang, \"услуг\", \"services\", \"שירותים\")}" }
+                }
+                div { class: "stat",
+                    span { class: "num", "1" }
+                    span { class: "lbl", "{pick(lang, \"партнёр\", \"partner\", \"שותף\")}" }
+                }
+                div { class: "stat",
+                    span { class: "num", "24/7" }
+                    span { class: "lbl", "{pick(lang, \"поддержка\", \"support\", \"תמיכה\")}" }
+                }
+            }
+
             // ── 01 · Партнёры: AvocadoVPN (карточка c-ink) ───────────────
             div { class: "svc-group",
                 div { class: "gh",
@@ -156,6 +172,11 @@ pub fn ServicesScreen() -> Element {
                         {service_card(lang, i, service)}
                     }
                 }
+            }
+
+            // Givel-паттерн: footer
+            div { class: "gfooter",
+                "GOOD TIME AGENCY • {pick(lang, \"Ко Панган, Таиланд\", \"Ko Phangan, Thailand\", \"קו פה נגן, תאילנד\")}"
             }
         }
         BottomNav {}

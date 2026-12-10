@@ -1478,3 +1478,15 @@ html[data-theme="light"] .services-screen .card .single{color:#0f7b0f}
 html[data-theme="light"] .services-screen .card .serif-mark{color:#0f7b0f}
 html[data-theme="light"] .services-screen .card.c-ink .single{color:#39ff14}
 @media(max-width:640px){.services-screen .svc-grid,.home-agency-scope .svc-grid{grid-template-columns:1fr}}
+
+/* ===== GIVEL mini app page header (catalog.html pattern) ===== */
+.page-head{text-align:center;padding:20px 16px 16px;border-bottom:2px solid var(--border);margin-bottom:16px}
+.page-head h1{color:var(--green);font-size:24px;font-weight:800;margin:0 0 8px 0;text-shadow:var(--pixel-shadow);letter-spacing:1px}
+.page-head .sub{color:var(--text2);font-size:13px;line-height:1.6}
+/* stats strip */
+.gstats{display:flex;gap:8px;margin:0 0 16px 0}
+.gstats .stat{flex:1;background:var(--card);border:1px solid var(--border);padding:10px;border-radius:8px;text-align:center}
+.gstats .num{display:block;font-size:18px;font-weight:bold;color:var(--green)}
+.gstats .lbl{display:block;font-size:11px;color:var(--text2);margin-top:4px}
+/* footer */
+.gfooter{margin-top:28px;padding:20px 0;text-align:center;font-size:11px;color:var(--text2);border-top:1px solid var(--border)}
