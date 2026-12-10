@@ -86,6 +86,15 @@ fn pick3(
     }
 }
 
+fn short_desc(d: &str) -> String {
+    let t = d.trim();
+    if t.chars().count() <= 70 {
+        t.to_string()
+    } else {
+        t.chars().take(68).collect::<String>() + "…"
+    }
+}
+
 fn free_label(lang: crate::trios::core::Lang) -> &'static str {
     match lang {
         crate::trios::core::Lang::Russian => "бесплатно",
@@ -185,34 +194,21 @@ pub fn QuestsScreen() -> Element {
                     "Пока нет активных квестов — скоро появятся новые маршруты."
                 }
             } else {
-                div { style: "display: flex; flex-direction: column; gap: 14px;",
+                div { style: "display: grid; grid-template-columns: 1fr 1fr; gap: 10px;",
                     for (qidx, (id, title, description, duration_min, difficulty, price_baht, conditions, image_url)) in list.into_iter().enumerate() {
                         div { key: "{id}",
                             class: if qidx % 2 == 1 { "card c-ink" } else { "card" },
-                            style: "border-radius: 12px; padding: 0; overflow: hidden;",
+                            style: "border-radius: 12px; padding: 12px; display: flex; flex-direction: column;",
                             if let Some(url) = image_url {
-                                img { src: "{url}", alt: "{title}", style: "width: 100%; height: 150px; object-fit: cover; display: block;" }
+                                img { src: "{url}", alt: "{title}", style: "width: 100%; height: 110px; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 8px; background: var(--bg);" }
+                            } else {
+                                div { style: "width: 100%; height: 110px; border-radius: 8px; margin-bottom: 8px; background: linear-gradient(135deg, var(--bg2), var(--card)); display: flex; align-items: center; justify-content: center; font-size: 28px;", "🧭" }
                             }
-                            div { style: "padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;",
-                                div { style: "display: flex; align-items: baseline; gap: 10px;",
-                                    span { class: "serif-mark", style: "font-size: 13px; font-weight: 700;", "{roman(qidx + 1)}" }
-                                    span { class: "ico", style: "font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; opacity: .75;",
-                                        "{difficulty_label(&difficulty)}"
-                                    }
-                                }
-                                h2 { style: "font-size: 17px; font-weight: 700; margin: 0;", "{title}" }
-                                p { style: "color: var(--text2); font-size: 13px; margin: 0; line-height: 1.5;", "{description}" }
-                                div { style: "display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--text2);",
-                                    span { "⏱ {duration_min} мин" }
-                                    if price_baht > 0.0 {
-                                        span { style: "color: var(--green); font-weight: 700; font-size: 14px;", "💰 {price_baht} ฿" }
-                                    } else {
-                                        span { style: "color: var(--green); font-weight: 700; font-size: 14px;", "💰 {free_label(lang)}" }
-                                    }
-                                }
-                                if let Some(cond) = conditions {
-                                    p { style: "color: var(--text2); font-size: 12px; margin: 0;", "📋 {cond}" }
-                                }
+                            h3 { style: "font-size: 14px; font-weight: 700; margin: 0 0 4px 0; color: var(--text);", "{title}" }
+                            div { style: "font-size: 11px; color: var(--cyan); margin-bottom: 4px;", "{difficulty_label(&difficulty)} · {duration_min} мин" }
+                            div { style: "font-size: 16px; font-weight: bold; color: var(--green); margin-bottom: 8px;",
+                                if price_baht > 0.0 { "{price_baht} ฿" } else { "{free_label(lang)}" }
+                            }
                                 {
                                     let already = booked.read().get(&id).copied();
                                     let tid = telegram_id;
@@ -220,8 +216,8 @@ pub fn QuestsScreen() -> Element {
                                     let init_snapshot = init_data.clone();
                                     rsx! {
                                         button {
-                                            class: "btn btn-primary",
-                                            style: "width: 100%; padding: 11px 0; border-radius: 8px; font-size: 14px; font-weight: 700; border: none; cursor: pointer; background: var(--green); color: #000; text-align: center; letter-spacing: 0.3px;",
+                                            class: "hud-metal",
+                                            style: "width: 100%; min-height: 44px; padding: 10px 16px; margin-top: auto; font-size: 15px; font-weight: 500; border-radius: 999px;",
                                             disabled: tid.is_none() || already.is_some(),
                                             onclick: move |_| {
                                                 if tid.is_none() || already.is_some() { return; }
@@ -247,7 +243,6 @@ pub fn QuestsScreen() -> Element {
                                         }
                                     }
                                 }
-                            }
                         }
                     }
                 }

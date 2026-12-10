@@ -1493,3 +1493,31 @@ html[data-theme="light"] .services-screen .card.c-ink .single{color:#39ff14}
 
 /* Disabled buttons: dim any inline-styled button too */
 button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ===== TRINITY t27 UI Kit — HUD metal buttons (kitMetal.ts / lesson_shell.t27 SSOT) ===== */
+@property --ba { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes mfxBeam { to { --ba: 360deg; } }
+
+.hud-metal {
+  position: relative; isolation: isolate;
+  background: linear-gradient(#000,#000) padding-box,
+    conic-gradient(from var(--ba),#2a2a2a 0deg,#a8b0ba 48deg,#f8f8f8 78deg,#c8d0da 112deg,#e8eef6 146deg,#2a2a2a 210deg,#d5deea 300deg,#2a2a2a 360deg) border-box;
+  color: #f8f8f8;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  animation: mfxBeam 3.2s linear infinite;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), inset 0 -1px 0 rgba(0,0,0,0.55);
+  font-family: 'Outfit', system-ui, sans-serif;
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.hud-glass {
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.35);
+  background: rgba(0,0,0,0.4);
+  color: #f8f8f8;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-metal { animation: none !important; }
+}
