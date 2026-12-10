@@ -140,10 +140,10 @@ pub fn SecretEventsScreen() -> Element {
 
     rsx! {
         div { style: "padding:16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
-            h1 { style: "font-size:22px; font-weight:700; color:#1f2937; margin:0 0 6px 0;",
+            h1 { style: "font-size:22px; font-weight:700; color:var(--text); margin:0 0 6px 0;",
                 "🔒 Секретные мероприятия"
             }
-            p { style: "font-size:13px; color:#64748b; margin:0 0 18px 0;",
+            p { style: "font-size:13px; color:var(--text2); margin:0 0 18px 0;",
                 "Закрытые вечеринки и встречи на частных виллах. Точная локация открывается только после подтверждения организатором."
             }
 
@@ -157,27 +157,27 @@ pub fn SecretEventsScreen() -> Element {
                     "Не удалось загрузить анонсы: {err}"
                 }
             } else if announcements.read().is_empty() {
-                div { style: "padding:32px 16px; text-align:center; color:#64748b; font-size:14px;",
+                div { style: "padding:32px 16px; text-align:center; color:var(--text2); font-size:14px;",
                     "Секретные анонсы появятся здесь — они видны только участникам бота"
                 }
             } else {
                 div { style: "display:flex; flex-direction:column; gap:14px;",
                     for (id, title, description, start, venue_hint, price_baht, image_url, confirmation_required)
                         in announcements.read().iter().cloned() {
-                        div { style: "background:#fff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden;",
+                        div { style: "background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden;",
                             if let Some(img) = image_url.clone() {
                                 img { src: "{img}", alt: "{title}", style: "width:100%; height:150px; object-fit:cover; display:block;" }
                             }
                             div { style: "padding:14px;",
-                                h3 { style: "font-size:16px; font-weight:600; color:#1f2937; margin:0 0 6px 0;",
+                                h3 { style: "font-size:16px; font-weight:600; color:var(--text); margin:0 0 6px 0;",
                                     "🔒 {title}"
                                 }
                                 if !description.is_empty() {
-                                    p { style: "font-size:13px; color:#64748b; margin:0 0 8px 0; line-height:1.5;",
+                                    p { style: "font-size:13px; color:var(--text2); margin:0 0 8px 0; line-height:1.5;",
                                         "{description}"
                                     }
                                 }
-                                div { style: "display:flex; flex-direction:column; gap:4px; font-size:12px; color:#475569; margin-bottom:12px;",
+                                div { style: "display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--text2); margin-bottom:12px;",
                                     if let Some(d) = start.map(|s| s.format("%d.%m.%Y %H:%M").to_string()) {
                                         span { "📅 {d} (UTC+7)" }
                                     }
@@ -215,7 +215,7 @@ pub fn SecretEventsScreen() -> Element {
                                         },
                                         None => rsx! {
                                             button {
-                                                style: "width:100%; padding:10px 14px; background:#1f2937; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;",
+                                                style: "width:100%; padding:10px 14px; background:var(--text); color:#000; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;",
                                                 disabled: tid.is_none(),
                                                 onclick: move |_| {
                                                     if let Some(tg) = tid {

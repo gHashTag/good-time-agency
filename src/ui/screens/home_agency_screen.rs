@@ -233,7 +233,7 @@ pub fn AgencyHomeScreen() -> Element {
             h1 { style: "font-size:24px;font-weight:800;color:#16a34a;text-align:center;letter-spacing:2px;margin:0 0 8px 0;",
                 "GOOD TIME AGENCY"
             }
-            p { style: "font-size:13px;color:#475569;text-align:center;margin:0 0 18px 0;line-height:1.6;",
+            p { style: "font-size:13px;color:var(--text2);text-align:center;margin:0 0 18px 0;line-height:1.6;",
                 "{subtitle}"
             }
 
@@ -299,7 +299,7 @@ pub fn AgencyHomeScreen() -> Element {
             }
 
             div { style: "display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;",
-                h3 { style: "font-size:16px;font-weight:700;color:#1f2937;margin:0;", "📅 {upcoming_title}" }
+                h3 { style: "font-size:16px;font-weight:700;color:var(--text);margin:0;", "📅 {upcoming_title}" }
                 Link { to: Route::Calendar {}, style: "font-size:12px;color:#16a34a;text-decoration:none;font-weight:600;", "{all_events}" }
             }
 
@@ -314,7 +314,7 @@ pub fn AgencyHomeScreen() -> Element {
                     "{soon_empty}"
                 }
             } else if !has_events {
-                div { style: "padding:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;color:#475569;margin-bottom:18px;",
+                div { style: "padding:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;color:var(--text2);margin-bottom:18px;",
                     "{soon_empty}"
                 }
             } else {
@@ -330,10 +330,10 @@ pub fn AgencyHomeScreen() -> Element {
                                 Link {
                                     key: "{eid_key}",
                                     to: Route::EventDetail { id: eid },
-                                    style: "display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;text-decoration:none;margin-bottom:8px;",
+                                    style: "display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;text-decoration:none;margin-bottom:8px;",
                                     div { style: "min-width:0;",
-                                        div { style: "font-size:14px;font-weight:600;color:#1f2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;", "{etitle}" }
-                                        div { style: "font-size:12px;color:#64748b;margin-top:2px;", "📅 {elabel}" }
+                                        div { style: "font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;", "{etitle}" }
+                                        div { style: "font-size:12px;color:var(--text2);margin-top:2px;", "📅 {elabel}" }
                                     }
                                     if secret {
                                         span { style: "font-size:11px;font-weight:700;color:#b45309;background:#fef3c7;border-radius:999px;padding:3px 8px;white-space:nowrap;", "🔒 {secret_badge}" }

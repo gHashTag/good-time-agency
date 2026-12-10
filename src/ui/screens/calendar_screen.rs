@@ -173,20 +173,20 @@ pub fn CalendarScreen() -> Element {
                     "{pick3(lang, \"Не удалось загрузить события\", \"Failed to load events\", \"טעינת האירועים נכשלה\")}: {err}"
                 }
             } else if events.read().is_empty() {
-                div { style: "padding:32px 16px; text-align:center; color:#64748b; font-size:14px;",
+                div { style: "padding:32px 16px; text-align:center; color:var(--text2); font-size:14px;",
                     "{pick3(lang, \"События скоро появятся — следите за анонсами\", \"Events coming soon — stay tuned\", \"אירועים בקרוב — הישארו מעודכנים\")}"
                 }
             } else {
                 div { style: "display:flex; flex-direction:column; gap:12px;",
                     for (id, title, description, start, is_secret, max_seats, seats_taken, price_baht, image_url)
                         in events.read().iter().cloned() {
-                        div { style: "background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:14px; display:flex; gap:12px;",
+                        div { style: "background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; gap:12px;",
                             // Date badge column
                             div { style: "min-width:56px; text-align:center; flex-shrink:0;",
                                 div { style: "font-size:18px; font-weight:700; color:var(--text);",
                                     "{format_event_date(&start)}"
                                 }
-                                div { style: "font-size:12px; color:#64748b;",
+                                div { style: "font-size:12px; color:var(--text2);",
                                     "{format_event_time(&start)}"
                                 }
                             }
@@ -199,11 +199,11 @@ pub fn CalendarScreen() -> Element {
                                     "{title}"
                                 }
                                 if !description.is_empty() {
-                                    p { style: "font-size:12px; color:#64748b; margin:0 0 6px 0; line-height:1.5;",
+                                    p { style: "font-size:12px; color:var(--text2); margin:0 0 6px 0; line-height:1.5;",
                                         "{description}"
                                     }
                                 }
-                                div { style: "display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:#475569; margin-bottom:10px;",
+                                div { style: "display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--text2); margin-bottom:10px;",
                                     if is_secret {
                                         span { "🔒 {pick3(lang, \"Секретное — по заявке\", \"Secret — by request\", \"סודי — בבקשה\")}" }
                                     } else if price_baht > 0.0 {
