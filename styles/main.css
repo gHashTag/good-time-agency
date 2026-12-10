@@ -1521,4 +1521,13 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   .hud-metal { animation: none !important; }
 }
-hud-metal { background: var(--green) !important; color: #000 !important; }
+
+/* CTA: зелёная кнопка с чёрным текстом (приказ владельца) */
+.hud-metal-force.hud-metal,
+.hud-metal-force {
+  background: var(--green) !important;
+  color: #000 !important;
+  border: none !important;
+  animation: none !important;
+  box-shadow: 0 4px 14px rgba(57, 255, 20, 0.18) !important;
+}

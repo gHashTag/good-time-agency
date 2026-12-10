@@ -218,7 +218,7 @@ pub fn QuestsScreen() -> Element {
                                     let init_snapshot = init_data.clone();
                                     rsx! {
                                         button {
-                                            class: "hud-metal",
+                                            class: "hud-metal hud-metal-force",
                                             style: "width: 100%; min-height: 48px; padding: 12px 20px; margin-top: 6px; font-size: 15px; font-weight: 600; border-radius: 999px;",
                                             disabled: tid.is_none() || already.is_some(),
                                             onclick: move |_| {

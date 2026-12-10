@@ -239,7 +239,7 @@ pub fn CalendarScreen() -> Element {
                                         },
                                         None => rsx! {
                                             button {
-                                                class: "hud-metal",
+                                                class: "hud-metal hud-metal-force",
                                                 style: "width:100%; min-height:44px; padding:10px 16px; font-size:15px; font-weight:500; border-radius:999px;",
                                                 disabled: tid.is_none() || (!secret && max_seats > 0 && seats_left <= 0),
                                                 onclick: move |_| {
