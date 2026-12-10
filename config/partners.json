@@ -13,7 +13,8 @@
     "url": "https://t.me/avocadovpn_netbot?start=refh62XHcf5",
     "badge_he": "שותף",
     "description_he": "VPN שימושי: שירותים רוסיים ישירות, הכל דרך מנהרה מהירה. 24 שעות בחינם, החל מ-199₽/חודש.",
-    "cta_he": "לחבר VPN"
+    "cta_he": "לחבר VPN",
+    "ico": "vpn"
   },
   "services": [
     {
@@ -26,7 +27,8 @@
       "link": "/quests",
       "internal": true,
       "title_he": "קווסטים בפאנגאן",
-      "description_he": "קוואדים, חופים סודיים וציד אוצרות — המסלולים שלנו מ-Good Time Agency."
+      "description_he": "קוואדים, חופים סודיים וציד אוצרות — המסלולים שלנו מ-Good Time Agency.",
+      "ico": "маршруты"
     },
     {
       "id": "events",
@@ -38,7 +40,8 @@
       "link": "/events",
       "internal": true,
       "title_he": "אירועים ומסיבות",
-      "description_he": "לוח אירועים באי ומסיבות פרטיות בווילות."
+      "description_he": "לוח אירועים באי ומסיבות פרטיות בווילות.",
+      "ico": "события"
     },
     {
       "id": "concierge",
@@ -50,7 +53,8 @@
       "link": "https://givelphuket.com/",
       "internal": false,
       "title_he": "קונסיירז' וחיים באי",
-      "description_he": "העברות, דיור, ניהול נכסים ושירותי חיים. צוות דובר רוסית, 24/7."
+      "description_he": "העברות, דיור, ניהול נכסים ושירותי חיים. צוות דובר רוסית, 24/7.",
+      "ico": "остров"
     },
     {
       "id": "givel_bot",
@@ -62,7 +66,8 @@
       "link": "https://t.me/givel_phuket_bot?start=web_services",
       "internal": false,
       "title_he": "GIVEL PHUKET — בקשה בבוט",
-      "description_he": "נדל״ן, השכרה ושירותים — בקשה בשני לחיצות."
+      "description_he": "נדל״ן, השכרה ושירותים — בקשה בשני לחיצות.",
+      "ico": "заявка"
     },
     {
       "id": "support",
@@ -74,7 +79,8 @@
       "link": "https://t.me/GoodTimeAgency_bot",
       "internal": false,
       "title_he": "תמיכת Good Time Agency",
-      "description_he": "שאלות על קווסטים, אירועים והזמנות — כתבו לנו בטלגרם."
+      "description_he": "שאלות על קווסטים, אירועים והזמנות — כתבו לנו בטלגרם.",
+      "ico": "поддержка"
     }
   ]
 }

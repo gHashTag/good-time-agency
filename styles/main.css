@@ -1447,3 +1447,33 @@ html[data-theme="light"] .partner-cta{color:#0f7b0f}
 .home-partner-line .hp-icon{font-size:20px}
 .home-partner-line .hp-name{font-size:13px;font-weight:700}
 .home-partner-line .hp-note{font-size:11.5px;color:var(--text2)}
+
+/* ── Услуги: карточки один-в-один с GIVEL PHUKET (.card/.svc-grid) ──── */
+.services-screen .sec-head{margin-bottom:22px}
+.services-screen .kick.on-light{display:inline-block;font-size:11px;letter-spacing:3.5px;text-transform:uppercase;font-weight:600;padding:7px 14px;border-radius:2px;color:var(--text2);border:1px solid var(--border);background:var(--bg2)}
+.services-screen .svc-h2{font-size:clamp(24px,4.6vw,34px);font-weight:800;line-height:1.15;color:var(--text);margin:0 0 10px}
+.services-screen .svc-sub{font-size:13.5px;color:var(--text2);margin:0;line-height:1.5}
+.services-screen .svc-group{margin-bottom:28px}
+.services-screen .svc-group .gh{display:flex;align-items:baseline;gap:14px;margin-bottom:14px}
+.services-screen .svc-group .gh .num{font-size:14px;color:var(--green);font-weight:700}
+html[data-theme="light"] .services-screen .svc-group .gh .num{color:#0f7b0f}
+.services-screen .svc-h3{font-size:18px;font-weight:700;color:var(--text);margin:0}
+.services-screen .svc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.services-screen .card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:2px;overflow:hidden;padding:18px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--text);transition:transform .2s,box-shadow .2s}
+.services-screen .svc-tap{cursor:pointer}
+.services-screen .svc-tap:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.services-screen .card .serif-mark{font-size:13px;color:var(--green);font-weight:700}
+.services-screen .card .ico{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600;opacity:.75}
+.services-screen .card h4{font-size:17px;font-weight:700;line-height:1.25;margin:0;color:var(--text)}
+.services-screen .card p{font-size:12.5px;color:var(--text2);flex:1;margin:0;line-height:1.5}
+.services-screen .card .single{font-size:12.5px;font-weight:600;color:var(--green);margin-top:2px}
+.services-screen .card.c-ink{background:#0a0a0f;color:#ffffff;border-color:#000}
+.services-screen .card.c-ink h4{color:#ffffff}
+.services-screen .card.c-ink p{color:rgba(255,255,255,.85)}
+.services-screen .card.c-ink .single{color:#39ff14}
+.services-screen .card.c-ink .serif-mark{color:#39ff14}
+.services-screen .card.c-ink .ico{opacity:.7}
+html[data-theme="light"] .services-screen .card .single{color:#0f7b0f}
+html[data-theme="light"] .services-screen .card .serif-mark{color:#0f7b0f}
+html[data-theme="light"] .services-screen .card.c-ink .single{color:#39ff14}
+@media(max-width:640px){.services-screen .svc-grid{grid-template-columns:1fr}}
