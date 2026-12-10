@@ -346,7 +346,7 @@ pub fn AgencyHomeScreen() -> Element {
             }
 
             div { style: "text-align:center;margin-top:6px;",
-                a { href: "https://t.me/goodtimeagency_support", target: "_blank",
+                a { href: "https://t.me/GoodTimeAgency_bot", target: "_blank",
                     style: "display:inline-block;padding:10px 18px;background:#16a34a;color:#fff;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;",
                     "{support_label}"
                 }

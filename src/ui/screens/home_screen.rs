@@ -1174,7 +1174,7 @@ pub fn HomeScreen() -> Element {
                     }
                     p { style: "font-size:12px;color:#8b8b9e;line-height:1.4;margin-bottom:10px;", {t(crate::ui::lang::current_lang(), T_TRUST_MEDICAL)} }
                     a { style: "font-size:13px;font-weight:700;color:#00e5ff;text-decoration:underline;",
-                        href: "https://t.me/goodtimeagency_support",
+                        href: "https://t.me/GoodTimeAgency_bot",
                         target: "_blank",
                         {t(crate::ui::lang::current_lang(), T_TRUST_SUPPORT)}
                     }

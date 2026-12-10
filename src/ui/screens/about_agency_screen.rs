@@ -39,10 +39,10 @@ pub fn AboutAgencyScreen() -> Element {
                 }
                 p { style: "font-size:13px; color:var(--text2); margin:0 0 8px 0;",
                     a {
-                        href: "https://t.me/goodtimeagency_support",
+                        href: "https://t.me/GoodTimeAgency_bot",
                         target: "_blank",
                         style: "color:#1d4ed8; text-decoration:none; font-weight:600;",
-                        "💬 Telegram: @goodtimeagency_support"
+                        "💬 Telegram: @GoodTimeAgency_bot"
                     }
                 }
             }

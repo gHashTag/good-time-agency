@@ -73,6 +73,43 @@ fn quest_from_value(v: &Value) -> Option<QuestRow> {
     ))
 }
 
+fn pick3(
+    lang: crate::trios::core::Lang,
+    ru: &'static str,
+    en: &'static str,
+    he: &'static str,
+) -> &'static str {
+    match lang {
+        crate::trios::core::Lang::Russian => ru,
+        crate::trios::core::Lang::Hebrew => he,
+        _ => en,
+    }
+}
+
+fn free_label(lang: crate::trios::core::Lang) -> &'static str {
+    match lang {
+        crate::trios::core::Lang::Russian => "бесплатно",
+        crate::trios::core::Lang::Hebrew => "חינם",
+        _ => "free",
+    }
+}
+
+fn roman(n: usize) -> &'static str {
+    match n {
+        1 => "I",
+        2 => "II",
+        3 => "III",
+        4 => "IV",
+        5 => "V",
+        6 => "VI",
+        7 => "VII",
+        8 => "VIII",
+        9 => "IX",
+        10 => "X",
+        _ => "•",
+    }
+}
+
 fn difficulty_label(difficulty: &str) -> &'static str {
     match difficulty {
         "medium" => "средний",
@@ -83,6 +120,7 @@ fn difficulty_label(difficulty: &str) -> &'static str {
 
 #[component]
 pub fn QuestsScreen() -> Element {
+    let lang = crate::ui::lang::current_lang();
     let telegram_id = use_telegram_id();
     let init_data = use_telegram_init_data();
     let mut quests: Signal<Vec<QuestRow>> = use_signal(Vec::new);
@@ -127,11 +165,11 @@ pub fn QuestsScreen() -> Element {
     rsx! {
         div { class: "screen quests-screen",
             style: "padding: 16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
-            div { style: "margin-bottom: 16px;",
-                h1 { style: "font-size: 24px; font-weight: 800; margin: 0 0 4px 0;",
+            div { class: "page-head",
+                h1 { style: "font-size: 24px; font-weight: 800; color: var(--green); text-shadow: var(--pixel-shadow); margin: 0 0 8px 0;",
                     "🧭 Квесты по острову"
                 }
-                p { style: "color: #8a8f98; margin: 0; font-size: 14px;",
+                p { class: "sub",
                     "Квадроциклы, секретные пляжи и поиски сокровищ — приключения от Good Time Agency."
                 }
             }
@@ -148,31 +186,32 @@ pub fn QuestsScreen() -> Element {
                 }
             } else {
                 div { style: "display: flex; flex-direction: column; gap: 14px;",
-                    for (id, title, description, duration_min, difficulty, price_baht, conditions, image_url) in list.into_iter() {
+                    for (qidx, (id, title, description, duration_min, difficulty, price_baht, conditions, image_url)) in list.into_iter().enumerate() {
                         div { key: "{id}",
-                            style: "background: #16181d; border: 1px solid #262a33; border-radius: 16px; overflow: hidden;",
+                            class: if qidx % 2 == 1 { "card c-ink" } else { "card" },
+                            style: "border-radius: 12px; padding: 0; overflow: hidden;",
                             if let Some(url) = image_url {
                                 img { src: "{url}", alt: "{title}", style: "width: 100%; height: 150px; object-fit: cover; display: block;" }
                             }
-                            div { style: "padding: 14px 16px;",
-                                div { style: "display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px;",
-                                    h2 { style: "font-size: 17px; font-weight: 700; margin: 0; flex: 1;", "{title}" }
-                                    span {
-                                        style: "background: #262a33; border-radius: 10px; padding: 2px 8px; font-size: 12px; color: #8a8f98; white-space: nowrap;",
-                                        "⛰ {difficulty_label(&difficulty)}"
+                            div { style: "padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;",
+                                div { style: "display: flex; align-items: baseline; gap: 10px;",
+                                    span { class: "serif-mark", style: "font-size: 13px; font-weight: 700;", "{roman(qidx + 1)}" }
+                                    span { class: "ico", style: "font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; opacity: .75;",
+                                        "{difficulty_label(&difficulty)}"
                                     }
                                 }
-                                p { style: "color: #a8adb5; font-size: 13px; margin: 0 0 6px 0;", "{description}" }
-                                div { style: "display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #8a8f98; margin-bottom: 6px;",
+                                h2 { style: "font-size: 17px; font-weight: 700; margin: 0;", "{title}" }
+                                p { style: "color: var(--text2); font-size: 13px; margin: 0; line-height: 1.5;", "{description}" }
+                                div { style: "display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--text2);",
                                     span { "⏱ {duration_min} мин" }
                                     if price_baht > 0.0 {
-                                        span { "💰 {price_baht} ฿" }
+                                        span { style: "color: var(--green); font-weight: 700; font-size: 14px;", "💰 {price_baht} ฿" }
                                     } else {
-                                        span { "💰 бесплатно" }
+                                        span { style: "color: var(--green); font-weight: 700; font-size: 14px;", "💰 {free_label(lang)}" }
                                     }
                                 }
                                 if let Some(cond) = conditions {
-                                    p { style: "color: #6b7078; font-size: 12px; margin: 0 0 10px 0;", "📋 {cond}" }
+                                    p { style: "color: var(--text2); font-size: 12px; margin: 0;", "📋 {cond}" }
                                 }
                                 {
                                     let already = booked.read().get(&id).copied();
@@ -182,7 +221,7 @@ pub fn QuestsScreen() -> Element {
                                     rsx! {
                                         button {
                                             class: "btn btn-primary",
-                                            style: "width: 100%; padding: 10px 0; border-radius: 12px; font-size: 14px; font-weight: 700; border: none; cursor: pointer;",
+                                            style: "width: 100%; padding: 10px 0; border-radius: 8px; font-size: 14px; font-weight: 700; border: none; cursor: pointer; background: var(--green); color: #000;",
                                             disabled: tid.is_none() || already.is_some(),
                                             onclick: move |_| {
                                                 if tid.is_none() || already.is_some() { return; }

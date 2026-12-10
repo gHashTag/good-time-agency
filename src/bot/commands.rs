@@ -880,7 +880,7 @@ fn agency_menu_markup(base: &str, lang: &str) -> InlineKeyboardMarkup {
             web_app_btn(b_secret, &build_app_url(base, lang, Some("secret-events"))),
             web_app_btn(b_book, &build_app_url(base, lang, Some("my-bookings"))),
         ],
-        vec![url_btn(b_contact, "https://t.me/goodtimeagency_support")],
+        vec![url_btn(b_contact, "https://t.me/GoodTimeAgency_bot")],
         vec![
             callback_btn(b_joke, "start_joke"),
             callback_btn(b_fact, "start_fact"),
