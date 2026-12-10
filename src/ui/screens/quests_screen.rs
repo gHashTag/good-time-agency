@@ -194,20 +194,22 @@ pub fn QuestsScreen() -> Element {
                     "Пока нет активных квестов — скоро появятся новые маршруты."
                 }
             } else {
-                div { style: "display: grid; grid-template-columns: 1fr 1fr; gap: 10px;",
+                div { style: "display: flex; flex-direction: column; gap: 16px;",
                     for (qidx, (id, title, description, duration_min, difficulty, price_baht, conditions, image_url)) in list.into_iter().enumerate() {
                         div { key: "{id}",
                             class: if qidx % 2 == 1 { "card c-ink" } else { "card" },
-                            style: "border-radius: 12px; padding: 12px; display: flex; flex-direction: column;",
+                            style: "border-radius: 16px; padding: 14px 16px 16px 16px; display: flex; flex-direction: column; gap: 10px;",
                             if let Some(url) = image_url {
-                                img { src: "{url}", alt: "{title}", style: "width: 100%; height: 110px; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 8px; background: var(--bg);" }
+                                img { src: "{url}", alt: "{title}", style: "width: 100%; height: 170px; object-fit: cover; border-radius: 12px; display: block; background: var(--bg);" }
                             } else {
                                 div { style: "width: 100%; height: 110px; border-radius: 8px; margin-bottom: 8px; background: linear-gradient(135deg, var(--bg2), var(--card)); display: flex; align-items: center; justify-content: center; font-size: 28px;", "🧭" }
                             }
-                            h3 { style: "font-size: 14px; font-weight: 700; margin: 0 0 4px 0; color: var(--text);", "{title}" }
-                            div { style: "font-size: 11px; color: var(--cyan); margin-bottom: 4px;", "{difficulty_label(&difficulty)} · {duration_min} мин" }
-                            div { style: "font-size: 16px; font-weight: bold; color: var(--green); margin-bottom: 8px;",
-                                if price_baht > 0.0 { "{price_baht} ฿" } else { "{free_label(lang)}" }
+                            h3 { style: "font-size: 18px; font-weight: 800; letter-spacing: -0.3px; margin: 0; color: var(--text);", "{title}" }
+                            div { style: "display: flex; align-items: baseline; justify-content: space-between; gap: 12px;",
+                                span { style: "font-size: 12px; color: var(--text2); letter-spacing: 0.4px;", "{difficulty_label(&difficulty)} · {duration_min} мин" }
+                                span { style: "font-size: 18px; font-weight: 800; color: var(--green);",
+                                    if price_baht > 0.0 { "{price_baht} ฿" } else { "{free_label(lang)}" }
+                                }
                             }
                                 {
                                     let already = booked.read().get(&id).copied();
@@ -217,7 +219,7 @@ pub fn QuestsScreen() -> Element {
                                     rsx! {
                                         button {
                                             class: "hud-metal",
-                                            style: "width: 100%; min-height: 44px; padding: 10px 16px; margin-top: auto; font-size: 15px; font-weight: 500; border-radius: 999px;",
+                                            style: "width: 100%; min-height: 48px; padding: 12px 20px; margin-top: 6px; font-size: 15px; font-weight: 600; border-radius: 999px;",
                                             disabled: tid.is_none() || already.is_some(),
                                             onclick: move |_| {
                                                 if tid.is_none() || already.is_some() { return; }
