@@ -93,6 +93,7 @@ pub fn ServicesScreen() -> Element {
         serde_json::from_str(PARTNERS_JSON).expect("config/partners.json is valid JSON");
 
     let kick = pick(lang, "Услуги", "Services", "שירותים");
+    let arrow_partner = if lang == Lang::Hebrew { "←" } else { "→" };
     let title = pick(
         lang,
         "Услуги на Пангане — один запрос",
