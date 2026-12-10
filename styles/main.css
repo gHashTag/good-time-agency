@@ -1490,3 +1490,6 @@ html[data-theme="light"] .services-screen .card.c-ink .single{color:#39ff14}
 .gstats .lbl{display:block;font-size:11px;color:var(--text2);margin-top:4px}
 /* footer */
 .gfooter{margin-top:28px;padding:20px 0;text-align:center;font-size:11px;color:var(--text2);border-top:1px solid var(--border)}
+
+/* Disabled buttons: dim any inline-styled button too */
+button:disabled { opacity: 0.45; cursor: not-allowed; }

@@ -239,7 +239,7 @@ pub fn CalendarScreen() -> Element {
                                         },
                                         None => rsx! {
                                             button {
-                                                style: "width:100%; padding:9px 14px; background:var(--text); color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;",
+                                                style: "width:100%; padding:9px 14px; background:var(--green); color:#000; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer;",
                                                 disabled: tid.is_none() || (!secret && max_seats > 0 && seats_left <= 0),
                                                 onclick: move |_| {
                                                     if let Some(tg) = tid {
