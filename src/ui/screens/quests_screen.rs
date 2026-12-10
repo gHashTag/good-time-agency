@@ -221,7 +221,7 @@ pub fn QuestsScreen() -> Element {
                                     rsx! {
                                         button {
                                             class: "btn btn-primary",
-                                            style: "width: 100%; padding: 10px 0; border-radius: 8px; font-size: 14px; font-weight: 700; border: none; cursor: pointer; background: var(--green); color: #000;",
+                                            style: "width: 100%; padding: 11px 0; border-radius: 8px; font-size: 14px; font-weight: 700; border: none; cursor: pointer; background: var(--green); color: #000; text-align: center; letter-spacing: 0.3px;",
                                             disabled: tid.is_none() || already.is_some(),
                                             onclick: move |_| {
                                                 if tid.is_none() || already.is_some() { return; }
