@@ -251,7 +251,9 @@
             }).catch(function () {});
           } catch (e) {}
         }
-        try { localStorage.clear(); } catch (e) {}
+        // (2026-12-10) localStorage.clear() удалён: он стирал сохранённый
+            // язык (wwb_lang) и выбор темы при каждом обновлении версии.
+            // Кэш приложения чистится через Cache API выше.
         var url = new URL(location.href);
         url.searchParams.set('v', targetVersion);
         location.replace(url.toString());
@@ -259,7 +261,7 @@
       try {
         if (sessionStorage.getItem('__wwb_version_redirected')) return;
         var moduleScript = document.querySelector('script[type="module"]');
-        var match = moduleScript && moduleScript.textContent.match(/\/woody-weed-bot-([a-f0-9]+)\.js/);
+        var match = moduleScript && moduleScript.textContent.match(/\/good-time-agency-([a-f0-9]+)\.js/);
         var localVersion = match ? match[1] : '';
         fetch('/version.txt?cb=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
           .then(function (r) {
