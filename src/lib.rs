@@ -81,6 +81,17 @@ pub fn run() {
         crate::trios::core::pick_lang(None, tg_lang_code.as_deref())
     };
     crate::ui::lang::init_app_lang(resolved);
+    // RTL для иврита сразу при старте (до монтирования приложения).
+    #[cfg(target_arch = "wasm32")]
+    if resolved == crate::trios::core::Lang::Hebrew {
+        if let Some(window) = web_sys::window() {
+            if let Some(document) = window.document() {
+                let _ = document
+                    .document_element()
+                    .map(|el| el.set_attribute("dir", "rtl"));
+            }
+        }
+    }
     web_sys::console::log_1(&format!("[WASM] Step 3: lang resolved to {}", resolved).into());
 
     web_sys::console::log_1(&"[WASM] Step 4: launching Dioxus App".into());

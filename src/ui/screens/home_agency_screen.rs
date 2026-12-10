@@ -229,6 +229,18 @@ pub fn AgencyHomeScreen() -> Element {
                 }
             }
 
+            // Партнёр (config/partners.json): AvocadoVPN — реф-ссылка владельца.
+            a { class: "home-partner-line",
+                href: "https://t.me/avocadovpn_netbot?start=refh62XHcf5",
+                target: "_blank",
+                rel: "noopener",
+                span { class: "hp-icon", "🥑" }
+                span { class: "hp-name", "AvocadoVPN.net" }
+                span { class: "hp-note",
+                    { localized("VPN · 24 часа бесплатно", Some("VPN · 24h free")) }
+                }
+            }
+
             div { style: "display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;",
                 h3 { style: "font-size:16px;font-weight:700;color:#1f2937;margin:0;", "📅 {upcoming_title}" }
                 Link { to: Route::Calendar {}, style: "font-size:12px;color:#16a34a;text-decoration:none;font-weight:600;", "{all_events}" }
