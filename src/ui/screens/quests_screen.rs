@@ -198,16 +198,18 @@ pub fn QuestsScreen() -> Element {
                     for (qidx, (id, title, description, duration_min, difficulty, price_baht, conditions, image_url)) in list.into_iter().enumerate() {
                         div { key: "{id}",
                             class: if qidx % 2 == 1 { "card c-ink" } else { "card" },
-                            style: "border-radius: 16px; padding: 14px 16px 16px 16px; display: flex; flex-direction: column; gap: 10px;",
+                            class: "uikit-card",
+                            style: "display: flex; flex-direction: column; gap: 10px;",
                             if let Some(url) = image_url {
                                 img { src: "{url}", alt: "{title}", style: "width: 100%; height: 170px; object-fit: cover; border-radius: 12px; display: block; background: var(--bg);" }
                             } else {
                                 div { style: "width: 100%; height: 110px; border-radius: 8px; margin-bottom: 8px; background: linear-gradient(135deg, var(--bg2), var(--card)); display: flex; align-items: center; justify-content: center; font-size: 28px;", "🧭" }
                             }
-                            h3 { style: "font-size: 18px; font-weight: 800; letter-spacing: -0.3px; margin: 0; color: var(--text);", "{title}" }
+                            h3 { class: "uikit-title", style: "margin: 0; font-size: 17px;", "{title}" }
                             div { style: "display: flex; align-items: baseline; justify-content: space-between; gap: 12px;",
-                                span { style: "font-size: 12px; color: var(--text2); letter-spacing: 0.4px;", "{difficulty_label(&difficulty)} · {duration_min} мин" }
-                                span { style: "font-size: 18px; font-weight: 800; color: var(--green);",
+                                span { class: "badge-uikit", "{difficulty_label(&difficulty)}" }
+                                span { style: "font-size: 12px; color: var(--text2);", "{duration_min} мин" }
+                                span { style: "font-size: 18px; font-weight: 800; color: var(--text);",
                                     if price_baht > 0.0 { "{price_baht} ฿" } else { "{free_label(lang)}" }
                                 }
                             }

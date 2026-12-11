@@ -1542,3 +1542,27 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .hud-metal-force:hover { background: rgba(255,255,255,0.8) !important; }
 .hud-metal-force:active { background: rgba(255,255,255,0.87) !important; }
 .hud-metal-force:disabled { opacity: 0.4 !important; cursor: not-allowed; }
+
+/* ===== t27 UI Kit — Card / Badge (UiCard + UiBadge SSOT) ===== */
+.uikit-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.uikit-card:hover { border-color: #ffffff; }
+.uikit-card .uikit-title { color: var(--text); font-size: 15.2px; font-weight: 600; }
+.uikit-card .uikit-desc { color: var(--card-desc, #a6a6a6); font-size: 15.2px; font-weight: 400; line-height: 1.5; }
+.uikit-card .uikit-foot { color: var(--card-foot, #8a8a8a); font-size: 11px; font-weight: 600; letter-spacing: 3.52px; text-transform: uppercase; }
+
+.badge-uikit {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 99px;
+  border: 1px solid var(--border);
+  background: transparent; color: var(--text);
+  font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+}
+.badge-uikit.badge-primary { background: var(--green); border-color: var(--green); color: #000000; }
+
+/* page-head: белый заголовок (kit text-h1 — без зелёного и pixel-shadow) */
+.page-head h1 { color: var(--text) !important; text-shadow: none !important; }
