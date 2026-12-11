@@ -364,7 +364,7 @@ pub(crate) fn QuestsAdmin() -> Element {
                         ImageUpload { image_url: draft.image_url.clone(), on_change: move |url| if let Some(value) = quest_draft.write().as_mut() { value.image_url = url; } }
                         label { style: "{LABEL}display:flex;gap:8px;align-items:center;", input { r#type: "checkbox", checked: draft.is_active, onchange: move |e| if let Some(value) = quest_draft.write().as_mut() { value.is_active = e.checked(); } } "Активен и виден участникам" }
                         div { style: "display:flex;gap:8px;margin-top:15px;",
-                            button { style: "{BUTTON}background:#39ff14;color:#081008;flex:1;", onclick: move |_| {
+                            button { style: "{BUTTON}background:var(--text);color:#081008;flex:1;", onclick: move |_| {
                                 let Some(value) = quest_draft.read().clone() else { return; };
                                 if value.title.trim().is_empty() || value.description.trim().is_empty() { error.set("Введите название и описание квеста".into()); return; }
                                 let duration = value.duration_minutes.trim().parse::<i64>().unwrap_or(120).max(1);

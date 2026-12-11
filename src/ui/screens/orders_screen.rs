@@ -188,7 +188,7 @@ fn ReviewForm(props: ReviewFormProps) -> Element {
             div {
                 style: "background:var(--card);border:4px solid #2a2a4a;box-shadow:0 4px 12px rgba(0,0,0,0.1);max-width:420px;width:100%;padding:16px;",
                 onclick: move |e: Event<MouseData>| e.stop_propagation(),
-                div { style: "font-size:18px;font-weight:800;color:#39ff14;margin-bottom:4px;text-shadow:1px 1px 0 #000;",
+                div { style: "font-size:18px;font-weight:800;color:var(--text);margin-bottom:4px;text-shadow:1px 1px 0 #000;",
                     {t(lang, T_REVIEW_LEAVE)}
                 }
                 div { style: "font-size:14px;color:#8b8b9e;margin-bottom:12px;", "{props.strain_name}" }
@@ -196,7 +196,7 @@ fn ReviewForm(props: ReviewFormProps) -> Element {
                 if done() {
                     div { style: "text-align:center;padding:24px 0;",
                         div { style: "font-size:40px;margin-bottom:8px;", "🙌" }
-                        div { style: "font-size:15px;color:#39ff14;", {t(lang, T_REVIEW_THANKS)} }
+                        div { style: "font-size:15px;color:var(--text);", {t(lang, T_REVIEW_THANKS)} }
                     }
                 } else {
                     div { style: "margin-bottom:12px;",
@@ -228,7 +228,7 @@ fn ReviewForm(props: ReviewFormProps) -> Element {
                     }
 
                     button {
-                        style: "font-size:14px;font-weight:700;width:100%;padding:12px 20px;margin-bottom:8px;background:#39ff14;color:#000;border:4px solid #2d9e0f;box-shadow:3px 3px 0 #000;cursor:pointer;",
+                        style: "font-size:14px;font-weight:700;width:100%;padding:12px 20px;margin-bottom:8px;background:var(--text);color:#000;border:4px solid #2d9e0f;box-shadow:3px 3px 0 #000;cursor:pointer;",
                         disabled: submitting(),
                         onclick: move |e: Event<MouseData>| {
                             e.stop_propagation();
@@ -450,7 +450,7 @@ pub fn OrdersScreen() -> Element {
                                                         rsx! {
                                                             div { style: "padding-top: 8px;",
                                                                 button {
-                                                                    style: "font-size:13px;font-weight:700;width:100%;padding:10px;background:#39ff14;color:#000;border:3px solid #2d9e0f;box-shadow:2px 2px 0 #000;cursor:pointer;",
+                                                                    style: "font-size:13px;font-weight:700;width:100%;padding:10px;background:var(--text);color:#000;border:3px solid #2d9e0f;box-shadow:2px 2px 0 #000;cursor:pointer;",
                                                                     disabled: loading(),
                                                                     onclick: move |e: Event<MouseData>| {
                                                                         e.stop_propagation();

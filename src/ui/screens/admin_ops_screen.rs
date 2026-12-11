@@ -706,7 +706,7 @@ pub fn OpsTab() -> Element {
             if *show_tg_checklist.read() {
                 div { style: "position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;",
                     div { style: "background:var(--card);border:1px solid #2a2a4a;border-radius:8px;padding:16px;max-width:420px;width:100%;",
-                        h3 { style: "margin:0 0 8px;font-size:15px;color:#39ff14;", "In-Telegram theme check" }
+                        h3 { style: "margin:0 0 8px;font-size:15px;color:var(--text);", "In-Telegram theme check" }
                         ol { style: "margin:0 0 12px;padding-left:20px;font-size:12px;line-height:1.8;color:#cbd5e1;",
                             li { "Откройте Mini App в Telegram." }
                             li { "Переключите системную тему (светлая ⇄ тёмная)." }
@@ -723,7 +723,7 @@ pub fn OpsTab() -> Element {
                                 "Закрыть"
                             }
                             button {
-                                style: "padding:8px 14px;background:#39ff14;color:#000;border:none;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;",
+                                style: "padding:8px 14px;background:var(--text);color:#000;border:none;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;",
                                 onclick: move |_| { send_tg_report(); },
                                 "Отправить отчёт"
                             }
@@ -775,7 +775,7 @@ fn OpsButton(label: String, onclick: EventHandler<MouseEvent>) -> Element {
 fn Card(title: String, anchor: String, children: Element) -> Element {
     rsx! {
         div { id: anchor.as_str(), style: "background:var(--card);border:1px solid #2a2a4a;border-radius:8px;padding:12px;",
-            h3 { style: "margin:0 0 8px;font-size:13px;color:#39ff14;", "{title}" }
+            h3 { style: "margin:0 0 8px;font-size:13px;color:var(--text);", "{title}" }
             {children}
         }
     }

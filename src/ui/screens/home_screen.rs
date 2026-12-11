@@ -660,7 +660,7 @@ pub fn HomeScreen() -> Element {
                     style: "height:120px;width:auto;display:block;margin:0 auto;box-shadow:0 0 20px rgba(16,185,129,0.2);cursor:pointer;user-select:none;transition:transform 0.1s;touch-action:manipulation;",
                     onclick: logo_onclick,
                 }
-                h1 { style: "font-size:24px;font-weight:800;color:#39ff14;text-shadow:0 0 10px rgba(16,185,129,0.2);letter-spacing:2px;margin-top:12px;",
+                h1 { style: "font-size:24px;font-weight:800;color:var(--text);text-shadow:0 0 10px rgba(16,185,129,0.2);letter-spacing:2px;margin-top:12px;",
                     "GOOD TIME AGENCY"
                 }
                 p { style: "font-size:13px;color:#64748b;margin-top:6px;", "{home_subtitle}" }
@@ -702,10 +702,10 @@ pub fn HomeScreen() -> Element {
                             },
                             span { style: "font-size:30px;line-height:1;", "🏴‍☠️" }
                             span { style: "flex:1;",
-                                span { style: "display:block;font-weight:800;font-size:15px;color:#39ff14;letter-spacing:.5px;", "{badge_label}" }
+                                span { style: "display:block;font-weight:800;font-size:15px;color:var(--text);letter-spacing:.5px;", "{badge_label}" }
                                 span { style: "display:block;font-size:12px;color:#cfe8cf;margin-top:3px;", "{quest_title}" }
                             }
-                            span { style: "font-size:20px;color:#39ff14;", "→" }
+                            span { style: "font-size:20px;color:var(--text);", "→" }
                         }
                     }
                 }
@@ -784,7 +784,7 @@ pub fn HomeScreen() -> Element {
                                             div { style: "font-size:36px;line-height:1;", "{emoji}" }
                                             div { style: "flex:1;min-width:0;",
                                                 div { style: "display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin-bottom:4px;min-width:0;",
-                                                    span { style: "font-size:12px;font-weight:700;color:#39ff14;text-transform:uppercase;letter-spacing:1px;white-space:nowrap;", {t(lang, T_HOME_GARDEN_TITLE)} }
+                                                    span { style: "font-size:12px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;", {t(lang, T_HOME_GARDEN_TITLE)} }
                                                     span { style: "font-size:11px;color:#8b8b9e;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{stage_label}" }
                                                     if streak > 0 {
                                                         span { style: "font-size:11px;background:#ff4757;color:#fff;padding:2px 6px;border-radius:8px;", "🔥 {streak}" }
@@ -804,13 +804,13 @@ pub fn HomeScreen() -> Element {
                                                 div { style: "display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;margin-top:6px;min-width:0;",
                                                     span { style: "font-size:11px;color:#8b8b9e;min-width:0;", "⏳ {countdown_text}" }
                                                     if !milestone_text.is_empty() {
-                                                        span { style: "font-size:11px;color:#39ff14;min-width:0;", "🎯 {milestone_text}" }
+                                                        span { style: "font-size:11px;color:var(--text);min-width:0;", "🎯 {milestone_text}" }
                                                     }
                                                 }
                                             }
                                             // `flex:0 0 auto` — the CTA keeps its own width instead
                                             // of being squeezed by the text beside it.
-                                            div { style: "flex:0 0 auto;background:#39ff14;color:#000;padding:8px 12px;border:3px solid #2d9e0f;font-size:12px;font-weight:700;box-shadow:2px 2px 0 #000;white-space:nowrap;", "{cta}" }
+                                            div { style: "flex:0 0 auto;background:var(--text);color:#000;padding:8px 12px;border:3px solid #2d9e0f;font-size:12px;font-weight:700;box-shadow:2px 2px 0 #000;white-space:nowrap;", "{cta}" }
                                         }
                                         if reminder_visible {
                                             {
@@ -933,7 +933,7 @@ pub fn HomeScreen() -> Element {
                                 button {
                                     // `flex:0 0 auto` so the button keeps its own width instead of
                                     // being squeezed — or overlapped — by the text beside it.
-                                    style: "flex:0 0 auto;background:#39ff14;color:#000;padding:8px 12px;border:3px solid #2d9e0f;font-size:12px;font-weight:700;box-shadow:2px 2px 0 #000;white-space:nowrap;cursor:pointer;",
+                                    style: "flex:0 0 auto;background:var(--text);color:#000;padding:8px 12px;border:3px solid #2d9e0f;font-size:12px;font-weight:700;box-shadow:2px 2px 0 #000;white-space:nowrap;cursor:pointer;",
                                     onclick: move |e: Event<MouseData>| {
                                         e.stop_propagation();
                                         let oid = order_id_for_reorder.clone();
@@ -1169,7 +1169,7 @@ pub fn HomeScreen() -> Element {
                     padding:14px;
                 ",
                     div { style: "display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;",
-                        span { style: "font-size:12px;font-weight:700;background:rgba(57,255,20,0.15);color:#39ff14;padding:4px 8px;border:2px solid #39ff14;", {t(crate::ui::lang::current_lang(), T_TRUST_GACP)} }
+                        span { style: "font-size:12px;font-weight:700;background:rgba(57,255,20,0.15);color:var(--text);padding:4px 8px;border:2px solid #39ff14;", {t(crate::ui::lang::current_lang(), T_TRUST_GACP)} }
                         span { style: "font-size:12px;font-weight:700;background:rgba(255,71,87,0.15);color:#ff4757;padding:4px 8px;border:2px solid #ff4757;", {t(crate::ui::lang::current_lang(), T_TRUST_AGE)} }
                     }
                     p { style: "font-size:12px;color:#8b8b9e;line-height:1.4;margin-bottom:10px;", {t(crate::ui::lang::current_lang(), T_TRUST_MEDICAL)} }
@@ -1267,7 +1267,7 @@ fn render_sotd_card(s: SotdStrain, mut cart: Signal<Cart>, add_to_cart_label: St
                     button {
                         style: "
                             font-size:14px;font-weight:700;
-                            background:#39ff14;color:#000;
+                            background:var(--text);color:#000;
                             border:4px solid #2d9e0f;
                             padding:12px 20px;
                             box-shadow:3px 3px 0 #000;

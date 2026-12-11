@@ -1255,7 +1255,7 @@ pub fn CheckoutScreen() -> Element {
                             // B4: garden discount picker — toggle a product-scoped reward.
                             if !applicable_rewards.is_empty() {
                                 div { style: "border-top:1px solid #2a2a4a;margin-top:8px;padding-top:8px;",
-                                    div { style: "font-size:12px;color:#39ff14;font-weight:700;margin-bottom:6px;", "{t(lang, T_CHECKOUT_GARDEN_DISCOUNT)}" }
+                                    div { style: "font-size:12px;color:var(--text);font-weight:700;margin-bottom:6px;", "{t(lang, T_CHECKOUT_GARDEN_DISCOUNT)}" }
                                     for (r, disc, tname) in applicable_rewards.iter() {
                                         {
                                             let rid = r.id.clone();
@@ -1265,7 +1265,7 @@ pub fn CheckoutScreen() -> Element {
                                             let is_on = applied_reward.read().as_ref().map(|(id, _)| id == &rid).unwrap_or(false);
                                             let disc_str = crate::trios::pricing::format_baht(d);
                                             let border = if is_on { "#39ff14" } else { "#2a2a4a" };
-                                            let amt_style = if is_on { "font-size:12px;color:#39ff14;font-weight:700;" } else { "font-size:12px;color:#8b8b9e;" };
+                                            let amt_style = if is_on { "font-size:12px;color:var(--text);font-weight:700;" } else { "font-size:12px;color:#8b8b9e;" };
                                             let reward_label = tf(lang, T_CHECKOUT_GARDEN_DISCOUNT_PCT, &[pct.to_string(), tname]);
                                             rsx! {
                                                 div {
@@ -1289,7 +1289,7 @@ pub fn CheckoutScreen() -> Element {
                             if bonus_balance > 0.0 && pre_bonus_total > 0.0 {
                                 div { style: "border-top:1px solid #2a2a4a;margin-top:8px;padding-top:8px;",
                                     div { style: "display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;",
-                                        div { style: "font-size:12px;color:#39ff14;font-weight:700;", "{t(lang, T_CHECKOUT_BONUS)}" }
+                                        div { style: "font-size:12px;color:var(--text);font-weight:700;", "{t(lang, T_CHECKOUT_BONUS)}" }
                                         div { style: "font-size:12px;color:#8b8b9e;", "{bonus_header_text}" }
                                     }
                                     div { style: "display:flex;align-items:center;gap:8px;",
@@ -1305,7 +1305,7 @@ pub fn CheckoutScreen() -> Element {
                                                 bonus_to_use.set(v.clamp(0.0, max_bonus_for_order));
                                             }
                                         }
-                                        span { style: "font-size:12px;color:#39ff14;", "{bonus_applied_text}" }
+                                        span { style: "font-size:12px;color:var(--text);", "{bonus_applied_text}" }
                                     }
                                 }
                             }
@@ -1361,7 +1361,7 @@ pub fn CheckoutScreen() -> Element {
                                 span { style: "font-size:15px;color:var(--text2);font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{customer_name}" }
                                 button {
                                     r#type: "button",
-                                    style: "background:transparent;border:none;color:#39ff14;font-size:13px;text-decoration:underline;cursor:pointer;padding:0;min-height:44px;",
+                                    style: "background:transparent;border:none;color:var(--text);font-size:13px;text-decoration:underline;cursor:pointer;padding:0;min-height:44px;",
                                     onclick: move |_| editing_name.set(true),
                                     "{t(lang, T_CHECKOUT_CHANGE)}"
                                 }
@@ -1406,7 +1406,7 @@ pub fn CheckoutScreen() -> Element {
                             if can_request_contact && customer_phone().trim().is_empty() {
                                 button {
                                     r#type: "button",
-                                    style: "width:100%;padding:12px;margin-bottom:6px;background:#39ff14;color:#000;border:3px solid #2d9e0f;font-size:14px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
+                                    style: "width:100%;padding:12px;margin-bottom:6px;background:var(--text);color:#000;border:3px solid #2d9e0f;font-size:14px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
                                     onclick: move |_| {
                                         TelegramApp::init().request_contact();
                                     },

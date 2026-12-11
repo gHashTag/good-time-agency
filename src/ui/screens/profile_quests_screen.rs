@@ -222,7 +222,7 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                 div { style: "border:1px solid #ff5d6c;background:#2a151d;border-radius:12px;padding:14px;color:#ff9aa4;", "{error}" }
             } else {
                 section {
-                    h2 { style: "font-size:14px;letter-spacing:1px;text-transform:uppercase;color:#39ff14;margin:0 0 10px;", "{copy(\"Активные\", \"Active\")} · {snapshot.active.len()}" }
+                    h2 { style: "font-size:14px;letter-spacing:1px;text-transform:uppercase;color:var(--text);margin:0 0 10px;", "{copy(\"Активные\", \"Active\")} · {snapshot.active.len()}" }
                     if snapshot.active.is_empty() {
                         p { style: "color:#9292a5;font-size:14px;margin:0 0 24px;", "{copy(\"Сейчас активных квестов нет\", \"No active quests right now\")}" }
                     }
@@ -239,7 +239,7 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                                     if quest.locked {
                                         div { style: "margin-top:11px;color:#ffb300;font-size:12px;font-weight:700;", "🔐 {copy(\"Квест закрыт — нужно кодовое слово\", \"Quest is locked — code word needed\")}" }
                                     } else {
-                                        div { style: "margin-top:11px;color:#39ff14;font-size:12px;font-weight:700;", "{copy(\"Этап\", \"Stage\")} {quest.completed_stages + 1} / {quest.total_stages}" }
+                                        div { style: "margin-top:11px;color:var(--text);font-size:12px;font-weight:700;", "{copy(\"Этап\", \"Stage\")} {quest.completed_stages + 1} / {quest.total_stages}" }
                                     }
                                 }
                             } }
@@ -262,7 +262,7 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                                 div { style: "padding:14px 15px;",
                                     div { style: "display:flex;justify-content:space-between;gap:10px;align-items:start;",
                                         h3 { style: "font-size:18px;margin:0 0 7px;font-weight:800;", "{title}" }
-                                        span { style: "color:#39ff14;font-size:18px;", "✓" }
+                                        span { style: "color:var(--text);font-size:18px;", "✓" }
                                     }
                                     p { style: "font-size:14px;line-height:1.5;margin:0;color:#dedee7;", "{description}" }
                                     div { style: "margin-top:10px;color:#9292a5;font-size:12px;", "{copy(\"Открыть воспоминания\", \"Open memories\")}" }
@@ -290,7 +290,7 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                                     button { style: "flex:1;height:46px;border:1px solid #39ff14;border-radius:10px;background:#2d4a2d;color:#d6ffd6;font-weight:700;font-size:14px;", onclick: move |_| {
                                         crate::ui::share::share_quest(share_quest_id);
                                     }, "📣 {copy(\"Пригласить друга / Поделиться\", \"Invite a friend / Share\")}" }
-                                    button { style: "width:46px;height:46px;border:1px solid #4a4a60;border-radius:10px;background:var(--bg2);color:#39ff14;font-size:18px;", aria_label: "{copy(\"Показать QR-код квеста\", \"Show quest QR code\")}", onclick: move |_| { let next = !*show_qr.read(); show_qr.set(next); }, "📱" }
+                                    button { style: "width:46px;height:46px;border:1px solid #4a4a60;border-radius:10px;background:var(--bg2);color:var(--text);font-size:18px;", aria_label: "{copy(\"Показать QR-код квеста\", \"Show quest QR code\")}", onclick: move |_| { let next = !*show_qr.read(); show_qr.set(next); }, "📱" }
                                 }
                                 if let Some((link, data_uri, qr_alt)) = qr_block {
                                     div { style: "background:var(--bg2);border:1px dashed #39ff14;border-radius:12px;padding:14px;margin:0 0 16px;text-align:center;",
@@ -315,7 +315,7 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                                         div { style: "font-size:11px;color:#9292a5;margin-bottom:4px;", "{copy(\"Этап\", \"Stage\")} {stage.stage_order}" }
                                         h3 { style: "font-size:17px;margin:0 0 6px;font-weight:800;", "{stage_title}" }
                                         p { style: "font-size:14px;line-height:1.5;margin:0;white-space:pre-wrap;", "{stage_body}" }
-                                        if stage.completed_at.is_some() { div { style: "color:#39ff14;font-size:12px;margin-top:9px;font-weight:700;", "✓ {copy(\"Пройдено\", \"Completed\")}" } }
+                                        if stage.completed_at.is_some() { div { style: "color:var(--text);font-size:12px;margin-top:9px;font-weight:700;", "✓ {copy(\"Пройдено\", \"Completed\")}" } }
                                     }
                                 }
                                 }
@@ -327,13 +327,13 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                                     label { style: "display:block;font-size:12px;color:#9292a5;margin:15px 0 6px;", "{copy(\"Кодовое слово квеста\", \"Quest code word\")}" }
                                 } else {
                                     if let Some(order) = quest.next_stage_order {
-                                        div { style: "margin-top:14px;color:#39ff14;font-size:13px;font-weight:800;", "🔐 {copy(\"Откройте этап\", \"Unlock stage\")} {order}" }
+                                        div { style: "margin-top:14px;color:var(--text);font-size:13px;font-weight:800;", "🔐 {copy(\"Откройте этап\", \"Unlock stage\")} {order}" }
                                     }
                                     label { style: "display:block;font-size:12px;color:#9292a5;margin:15px 0 6px;", "{copy(\"Кодовое слово следующего этапа\", \"Next stage code word\")}" }
                                 }
                                 input { r#type: "password", autocomplete: "off", value: "{code_word}", placeholder: "••••••••", style: "box-sizing:border-box;width:100%;height:48px;border-radius:10px;border:1px solid #4a4a60;background:var(--bg2);color:var(--text2);padding:0 13px;font-size:16px;", oninput: move |e| code_word.set(e.value()), onkeydown: move |e| if e.key() == Key::Enter { e.prevent_default(); } }
-                                if !result.read().is_empty() { p { style: if result.read().starts_with('✓') { "color:#39ff14;font-size:13px;" } else { "color:#ff6f7d;font-size:13px;" }, "{result}" } }
-                                button { disabled: *unlocking.read() || code_word.read().trim().is_empty(), style: "width:100%;height:50px;border:0;border-radius:10px;background:#39ff14;color:#091008;font-weight:800;font-size:15px;margin-top:10px;", onclick: move |_| {
+                                if !result.read().is_empty() { p { style: if result.read().starts_with('✓') { "color:var(--text);font-size:13px;" } else { "color:#ff6f7d;font-size:13px;" }, "{result}" } }
+                                button { disabled: *unlocking.read() || code_word.read().trim().is_empty(), style: "width:100%;height:50px;border:0;border-radius:10px;background:var(--text);color:#091008;font-weight:800;font-size:15px;margin-top:10px;", onclick: move |_| {
                                     let id = quest.id;
                                     let entering = quest.locked;
                                     let init = init_for_unlock.clone();

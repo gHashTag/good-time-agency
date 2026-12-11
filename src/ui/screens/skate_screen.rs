@@ -304,7 +304,7 @@ pub fn SkateGame() -> Element {
                         }
                     }
                     button {
-                        style: "margin-top:6px;padding:14px 30px;background:#39ff14;color:#000;border:4px solid #2d9e0f;font-size:16px;font-weight:800;box-shadow:4px 4px 0 #000;cursor:pointer;",
+                        style: "margin-top:6px;padding:14px 30px;background:var(--text);color:#000;border:4px solid #2d9e0f;font-size:16px;font-weight:800;box-shadow:4px 4px 0 #000;cursor:pointer;",
                         onclick: move |_| {
                             if finished() {
                                 submit.call(());

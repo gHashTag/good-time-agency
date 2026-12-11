@@ -121,7 +121,7 @@ fn cmp_f64(a: f64, b: f64) -> std::cmp::Ordering {
 
 fn filter_tab_style(is_active: bool) -> String {
     if is_active {
-        "font-size:12px;font-weight:600;padding:8px 16px;background:rgba(57,255,20,0.15);color:#39ff14;border:3px solid #39ff14;border-radius:20px;cursor:pointer;white-space:nowrap;".to_string()
+        "font-size:12px;font-weight:600;padding:8px 16px;background:rgba(57,255,20,0.15);color:var(--text);border:3px solid #39ff14;border-radius:20px;cursor:pointer;white-space:nowrap;".to_string()
     } else {
         "font-size:12px;font-weight:600;padding:8px 16px;background:transparent;color:#64748b;border:3px solid #2a2a4a;border-radius:20px;cursor:pointer;white-space:nowrap;".to_string()
     }
@@ -216,7 +216,7 @@ pub fn MenuScreen() -> Element {
         div { style: "min-height:100vh;background:var(--card);color:var(--text2);padding-bottom:calc(96px + env(safe-area-inset-bottom));",
 
             div { style: "padding:20px 16px 16px;text-align:center;position:relative;",
-                h1 { style: "font-size:24px;font-weight:800;color:#39ff14;text-shadow:0 0 10px rgba(16,185,129,0.2);letter-spacing:2px;",
+                h1 { style: "font-size:24px;font-weight:800;color:var(--text);text-shadow:0 0 10px rgba(16,185,129,0.2);letter-spacing:2px;",
                     "{menu_title}"
                 }
                 p { style: "font-size:13px;color:#64748b;margin-top:4px;", "{menu_desc}" }
@@ -224,7 +224,7 @@ pub fn MenuScreen() -> Element {
                     Link { to: Route::Cart {},
                         div { style: "
                             position:absolute;top:20px;right:16px;
-                            background:#39ff14;color:#000;
+                            background:var(--text);color:#000;
                             font-size:13px;font-weight:700;padding:4px 8px;
                             box-shadow:2px 2px 0 #000;cursor:pointer;
                         ",
@@ -691,7 +691,7 @@ where
                 div { style: "display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap;",
                     span { style: badge_style, "{badge_label}" }
                     {(!thc_str.is_empty()).then(|| rsx! {
-                        span { style: "font-size:13px;color:#39ff14;font-weight:700;", "{thc_str}" }
+                        span { style: "font-size:13px;color:var(--text);font-weight:700;", "{thc_str}" }
                     })}
                     {(!cbd_str.is_empty()).then(|| rsx! {
                         span { style: "font-size:13px;color:#00e5ff;font-weight:600;", "{cbd_str}" }
@@ -738,7 +738,7 @@ where
                             style: "
                                 font-size:14px;font-weight:700;
                                 width:100%;padding:12px 20px;
-                                background:#39ff14;color:#000;
+                                background:var(--text);color:#000;
                                 border:4px solid #2d9e0f;
                                 box-shadow:3px 3px 0 #000;
                                 cursor:pointer;

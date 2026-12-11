@@ -183,7 +183,7 @@ pub fn SetsScreen() -> Element {
         div { style: "min-height:100vh;background:var(--card);color:var(--text2);padding-bottom:calc(96px + env(safe-area-inset-bottom));",
 
             div { style: "padding:20px 16px 16px;text-align:center;",
-                h1 { style: "font-size:24px;font-weight:800;color:#39ff14;text-shadow:0 0 10px rgba(16,185,129,0.2);letter-spacing:2px;",
+                h1 { style: "font-size:24px;font-weight:800;color:var(--text);text-shadow:0 0 10px rgba(16,185,129,0.2);letter-spacing:2px;",
                     "{sets_title}"
                 }
                 p { style: "font-size:13px;color:#64748b;margin-top:4px;", "{sets_desc}" }

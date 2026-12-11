@@ -282,7 +282,7 @@ pub(crate) fn ProfileQuestsAdmin() -> Element {
                         label { style: LABEL, "Порядок в списке" }
                         input { r#type: "number", style: INPUT, value: "{draft.sort_order}", oninput: move |e| if let Ok(order) = e.value().parse() { if let Some(value) = quest_draft.write().as_mut() { value.sort_order = order; } } }
                         div { style: "display:flex;gap:8px;margin-top:15px;",
-                            button { style: "{BUTTON}background:#39ff14;color:#081008;flex:1;", onclick: move |_| {
+                            button { style: "{BUTTON}background:var(--text);color:#081008;flex:1;", onclick: move |_| {
                                 let Some(value) = quest_draft.read().clone() else { return; };
                                 if value.title.trim().is_empty() { error.set("Введите название квеста".into()); return; }
                                 if value.clear_unlock_code && !value.unlock_code_word.trim().is_empty() { error.set("Либо новое слово, либо «снять» — выберите одно".into()); return; }
@@ -320,7 +320,7 @@ pub(crate) fn ProfileQuestsAdmin() -> Element {
                         input { r#type: "password", autocomplete: "new-password", style: INPUT, value: "{draft.code_word}", oninput: move |e| if let Some(value) = stage_draft.write().as_mut() { value.code_word = e.value(); } }
                         label { style: "{LABEL}display:flex;gap:8px;align-items:center;", input { r#type: "checkbox", checked: draft.is_active, onchange: move |e| if let Some(value) = stage_draft.write().as_mut() { value.is_active = e.checked(); } } "Этап включён" }
                         div { style: "display:flex;gap:8px;margin-top:15px;",
-                            button { style: "{BUTTON}background:#39ff14;color:#081008;flex:1;", onclick: move |_| {
+                            button { style: "{BUTTON}background:var(--text);color:#081008;flex:1;", onclick: move |_| {
                                 let Some(value) = stage_draft.read().clone() else { return; };
                                 if value.title.trim().is_empty() || (value.id.is_none() && value.code_word.trim().is_empty()) { error.set("Введите заголовок и кодовое слово".into()); return; }
                                 let init = init_for_stage_save.clone();

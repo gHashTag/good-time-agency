@@ -637,7 +637,7 @@ fn AdminLoginScreen(mut password_token: Signal<String>, mut access_reload: Signa
     rsx! {
         div { style: "padding:30px 16px;text-align:center;",
             div { style: "font-size:48px;margin-bottom:12px;", "🔧" }
-            h2 { style: "color:#39ff14;font-size:18px;margin-bottom:8px;", "Вход в админку" }
+            h2 { style: "color:var(--text);font-size:18px;margin-bottom:8px;", "Вход в админку" }
             p { style: "color:#64748b;font-size:13px;line-height:1.5;max-width:300px;margin:0 auto;",
                 "Введите Telegram ID и общий пароль администратора." }
             form {
@@ -757,7 +757,7 @@ fn AdminPanel(active_tab: Signal<Tab>, mut password_token: Signal<String>) -> El
     let tab_btn = |t: Tab, label: &str| -> Element {
         let is_active = *active_tab.read() == t;
         let style = if is_active {
-            "flex:1;padding:10px;background:#39ff14;color:#000;border:none;font-weight:700;font-size:13px;cursor:pointer;"
+            "flex:1;padding:10px;background:var(--text);color:#000;border:none;font-weight:700;font-size:13px;cursor:pointer;"
         } else {
             "flex:1;padding:10px;background:var(--bg2);color:#64748b;border:none;font-size:13px;cursor:pointer;"
         };
@@ -3780,7 +3780,7 @@ fn DeleteConfirmModal(
 fn FormCard(title: String, children: Element) -> Element {
     rsx! {
         div { style: "background:var(--bg2);padding:16px;border-radius:8px;margin-bottom:20px;border:1px solid #2a2a4a;",
-            h3 { style: "color:#39ff14;font-size:15px;margin-bottom:12px;", "{title}" }
+            h3 { style: "color:var(--text);font-size:15px;margin-bottom:12px;", "{title}" }
             div { style: "display:flex;flex-direction:column;gap:8px;", {children} }
         }
     }
@@ -4803,7 +4803,7 @@ fn OrderDetailModal(order: AdminOrder, on_close: EventHandler<()>) -> Element {
             div { style: "background:var(--bg2);border:2px solid #2a2a4a;border-radius:8px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;",
                 onclick: move |e: Event<MouseData>| e.stop_propagation(),
                 div { style: "display:flex;justify-content:space-between;align-items:center;",
-                    h3 { style: "margin:0;color:#39ff14;font-size:17px;", "{order_title}" }
+                    h3 { style: "margin:0;color:var(--text);font-size:17px;", "{order_title}" }
                     button { style: "background:none;border:none;color:#64748b;font-size:20px;cursor:pointer;", "aria-label": "Закрыть", onclick: move |_| on_close.call(()), "✕" }
                 }
                 div { style: "display:flex;align-items:center;gap:8px;",
@@ -4862,7 +4862,7 @@ fn OrderDetailModal(order: AdminOrder, on_close: EventHandler<()>) -> Element {
                             span { "-{order.stars_used} ฿" }
                         }
                     }
-                    div { style: "display:flex;justify-content:space-between;font-size:16px;font-weight:700;color:#39ff14;",
+                    div { style: "display:flex;justify-content:space-between;font-size:16px;font-weight:700;color:var(--text);",
                         span { "Итого" }
                         span { "{order.total:.0} Бат" }
                     }
@@ -5050,7 +5050,7 @@ fn OrdersTab() -> Element {
                 h3 { class: "admin-card-title", style: "margin:0;", "📦 Заказы" }
                 div { style: "display:flex;align-items:center;gap:8px;",
                     button {
-                        style: "padding:6px 12px;background:#1a3a1a;color:#39ff14;border:1px solid #2a5a2a;border-radius:4px;font-size:12px;cursor:pointer;",
+                        style: "padding:6px 12px;background:#1a3a1a;color:var(--text);border:1px solid #2a5a2a;border-radius:4px;font-size:12px;cursor:pointer;",
                         onclick: move |_| export_csv(),
                         "📥 CSV"
                     }
@@ -5226,7 +5226,7 @@ fn OrdersTab() -> Element {
                                             }
                                         }
                                         a {
-                                            style: "padding:6px 12px;background:#1a3a1a;color:#39ff14;border:1px solid #2a5a2a;border-radius:4px;font-size:12px;text-decoration:none;cursor:pointer;",
+                                            style: "padding:6px 12px;background:#1a3a1a;color:var(--text);border:1px solid #2a5a2a;border-radius:4px;font-size:12px;text-decoration:none;cursor:pointer;",
                                             href: "{api_base_url()}/api/orders/{order_id_href}/promptpay-qr",
                                             target: "_blank",
                                             "QR"
@@ -6105,7 +6105,7 @@ fn input_style() -> &'static str {
     "padding:10px 12px;background:var(--bg2);color:var(--text2);border:1px solid #2a2a4a;border-radius:4px;font-size:14px;"
 }
 fn submit_btn_style() -> &'static str {
-    "padding:12px;background:#39ff14;color:#000;border:none;border-radius:4px;font-weight:700;font-size:14px;cursor:pointer;margin-top:4px;"
+    "padding:12px;background:var(--text);color:#000;border:none;border-radius:4px;font-weight:700;font-size:14px;cursor:pointer;margin-top:4px;"
 }
 fn submit_btn_disabled_style() -> &'static str {
     "padding:12px;background:#666;color:#999;border:none;border-radius:4px;font-weight:700;font-size:14px;cursor:not-allowed;margin-top:4px;"
@@ -6606,7 +6606,7 @@ fn EventsTab() -> Element {
                                             span { style: "color:{who_color};font-weight:700;word-break:break-all;", "{who.label}" }
                                         }
                                         span { style: "color:#64748b;margin-left:8px;", "{b.status}" }
-                                        span { style: "color:#39ff14;margin-left:8px;", "+{b.seats}" }
+                                        span { style: "color:var(--text);margin-left:8px;", "+{b.seats}" }
                                     }
                                     if b.status == "confirmed" {
                                         button {
@@ -6634,7 +6634,7 @@ fn EventsTab() -> Element {
                                     if b.status == "pending_confirmation" {
                                         div { style: "display:flex;gap:6px;flex-shrink:0;",
                                             button {
-                                                style: "padding:6px 10px;background:#39ff14;color:#0b0b14;border:none;border-radius:4px;font-size:12px;cursor:pointer;font-weight:700;",
+                                                style: "padding:6px 10px;background:var(--text);color:#0b0b14;border:none;border-radius:4px;font-size:12px;cursor:pointer;font-weight:700;",
                                                 onclick: move |_| {
                                                     let init = init_data.read().clone();
                                                     let cid = approve_cid.clone();
@@ -6725,7 +6725,7 @@ fn EventsTab() -> Element {
                                             "Брони"
                                         }
                                         button {
-                                            style: "padding:6px 10px;background:var(--bg2);color:#39ff14;border:none;border-radius:4px;font-size:12px;cursor:pointer;",
+                                            style: "padding:6px 10px;background:var(--bg2);color:var(--text);border:none;border-radius:4px;font-size:12px;cursor:pointer;",
                                             "aria-label": "Редактировать",
                                             onclick: move |_| start_edit(ev_clone2.clone()),
                                             "✎"
@@ -6764,7 +6764,7 @@ fn EventsTab() -> Element {
                     oninput: move |evt| search_query.set(evt.value()),
                 }
                 button {
-                    style: "padding:8px 16px;background:#39ff14;color:#000;border:none;border-radius:4px;font-weight:700;font-size:13px;cursor:pointer;",
+                    style: "padding:8px 16px;background:var(--text);color:#000;border:none;border-radius:4px;font-weight:700;font-size:13px;cursor:pointer;",
                     onclick: move |_| {
                         clear_form.call(());
                         editing_id.set(Some(String::new()));
@@ -6870,7 +6870,7 @@ fn EventsTab() -> Element {
                             let send_event_id = ev.id.clone();
                             rsx! {
                                 button {
-                                    style: "width:100%;padding:10px;background:#39ff14;color:#000;border:3px solid #2d9e0f;font-size:13px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
+                                    style: "width:100%;padding:10px;background:var(--text);color:#000;border:3px solid #2d9e0f;font-size:13px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
                                     onclick: move |_| {
                                         let init = init_data.read().clone();
                                         let eid = send_event_id.clone();

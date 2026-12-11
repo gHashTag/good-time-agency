@@ -131,7 +131,7 @@ fn WeekSelector(props: WeekSelectorProps) -> Element {
     rsx! {
         div { style: "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 8px;",
             button {
-                style: "min-width:44px;min-height:44px;background:var(--bg2);color:#39ff14;border:2px solid #2a2a4a;border-radius:10px;cursor:pointer;font-size:16px;",
+                style: "min-width:44px;min-height:44px;background:var(--bg2);color:var(--text);border:2px solid #2a2a4a;border-radius:10px;cursor:pointer;font-size:16px;",
                 aria_label: "previous month",
                 onclick: move |_| {
                     let prev = crate::trios::calendar::shift_month(*selected.read(), -1);
@@ -139,11 +139,11 @@ fn WeekSelector(props: WeekSelectorProps) -> Element {
                 },
                 "‹"
             }
-            span { style: "flex:1;text-align:center;font-size:12px;font-weight:700;color:#39ff14;text-transform:uppercase;letter-spacing:1px;",
+            span { style: "flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:1px;",
                 "{month_title}"
             }
             button {
-                style: "min-width:44px;min-height:44px;background:var(--bg2);color:#39ff14;border:2px solid #2a2a4a;border-radius:10px;cursor:pointer;font-size:16px;",
+                style: "min-width:44px;min-height:44px;background:var(--bg2);color:var(--text);border:2px solid #2a2a4a;border-radius:10px;cursor:pointer;font-size:16px;",
                 aria_label: "next month",
                 onclick: move |_| {
                     let next = crate::trios::calendar::shift_month(*selected.read(), 1);
@@ -284,7 +284,7 @@ fn EventCard(props: EventCardProps) -> Element {
             }
             // Share button floats above the image.
             button {
-                style: "position:absolute;top:8px;right:8px;z-index:2;background:rgba(0,0,0,0.5);border:2px solid #39ff14;color:#39ff14;border-radius:50%;font-size:18px;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;",
+                style: "position:absolute;top:8px;right:8px;z-index:2;background:rgba(0,0,0,0.5);border:2px solid #39ff14;color:var(--text);border-radius:50%;font-size:18px;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;",
                 "aria-label": t(lang, T_EVENTS_SHARE_EVENT),
                 onclick: move |e| {
                     e.stop_propagation();
@@ -308,10 +308,10 @@ fn EventCard(props: EventCardProps) -> Element {
                     if ev.is_sold_out() {
                         span { style: "font-size:10px;color:#ff4757;background:rgba(0,0,0,0.5);border:2px solid #ff4757;padding:2px 6px;", {t(lang, T_EVENTS_SOLD_OUT_BADGE)} }
                     } else if let Some(ref seats_line) = avail_label {
-                        span { style: "font-size:10px;color:#39ff14;background:rgba(0,0,0,0.5);border:2px solid #39ff14;padding:2px 6px;", "{seats_line}" }
+                        span { style: "font-size:10px;color:var(--text);background:rgba(0,0,0,0.5);border:2px solid #39ff14;padding:2px 6px;", "{seats_line}" }
                     }
                     if is_free {
-                        span { style: "font-size:10px;color:#39ff14;background:rgba(0,0,0,0.5);border:2px solid #39ff14;padding:2px 6px;", {t(lang, T_EVENTS_FREE_BADGE)} }
+                        span { style: "font-size:10px;color:var(--text);background:rgba(0,0,0,0.5);border:2px solid #39ff14;padding:2px 6px;", {t(lang, T_EVENTS_FREE_BADGE)} }
                     } else if let Some(ref p) = price_label {
                         span { style: "font-size:10px;color:#ffe600;background:rgba(0,0,0,0.5);border:2px solid #ffe600;padding:2px 6px;", "{p}" }
                     }
@@ -392,7 +392,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
             let price_label = t(lang, T_EVENTS_PRICE_STARS).to_string();
             let price_str = ev.price_stars.unwrap_or(0).to_string();
             rsx! {
-                div { style: "font-size:12px;color:#39ff14;background:rgba(57,255,20,0.1);padding:6px 10px;border:2px solid #39ff14;",
+                div { style: "font-size:12px;color:var(--text);background:rgba(57,255,20,0.1);padding:6px 10px;border:2px solid #39ff14;",
                     "{price_label}: {price_str} ⭐"
                 }
             }
@@ -400,14 +400,14 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
             let price_label = t(lang, T_EVENTS_PRICE).to_string();
             let price_str = format!("{:.0}", ev.price_baht.unwrap_or(0.0));
             rsx! {
-                div { style: "font-size:12px;color:#39ff14;background:rgba(57,255,20,0.1);padding:6px 10px;border:2px solid #39ff14;",
+                div { style: "font-size:12px;color:var(--text);background:rgba(57,255,20,0.1);padding:6px 10px;border:2px solid #39ff14;",
                     "{price_label}: {price_str} ฿"
                 }
             }
         } else {
             let free_label = t(lang, T_EVENTS_BOOK_FREE).to_string();
             rsx! {
-                div { style: "font-size:12px;color:#39ff14;background:rgba(57,255,20,0.1);padding:6px 10px;border:2px solid #39ff14;",
+                div { style: "font-size:12px;color:var(--text);background:rgba(57,255,20,0.1);padding:6px 10px;border:2px solid #39ff14;",
                     "{free_label}"
                 }
             }
@@ -438,7 +438,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
     };
 
     let btn_style = if can_book {
-        "margin-top:20px;width:100%;padding:14px;background:#39ff14;color:#000;border:none;font-size:14px;font-weight:800;box-shadow:3px 3px 0 #000;cursor:pointer;"
+        "margin-top:20px;width:100%;padding:14px;background:var(--text);color:#000;border:none;font-size:14px;font-weight:800;box-shadow:3px 3px 0 #000;cursor:pointer;"
     } else {
         "margin-top:20px;width:100%;padding:14px;background:var(--bg2);color:#64748b;border:none;font-size:14px;font-weight:800;cursor:not-allowed;"
     };
@@ -534,7 +534,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
             let seat_word = t(lang, T_EVENTS_SEAT).to_string();
             let ok = t(lang, T_EVENTS_OK).to_string();
             rsx! {
-                div { style: "margin-top:20px;padding:14px;background:rgba(57,255,20,0.15);border:2px solid #39ff14;color:#39ff14;font-size:13px;text-align:center;",
+                div { style: "margin-top:20px;padding:14px;background:rgba(57,255,20,0.15);border:2px solid #39ff14;color:var(--text);font-size:13px;text-align:center;",
                     "✅ {booked} ({seats} {seat_word})"
                 }
                 button {
@@ -574,7 +574,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                 style: "width:100%;max-height:90vh;background:var(--bg2);border-top:4px solid #39ff14;border-radius:20px 20px 0 0;padding:20px 16px 80px;overflow-y:auto;",
                 onclick: move |e: Event<MouseData>| e.stop_propagation(),
                 div { style: "display:flex;justify-content:space-between;align-items:flex-start;",
-                    h2 { style: "font-size:18px;font-weight:800;color:#39ff14;text-shadow:2px 2px 0 #000;margin:0;", "{title}" }
+                    h2 { style: "font-size:18px;font-weight:800;color:var(--text);text-shadow:2px 2px 0 #000;margin:0;", "{title}" }
                     button {
                         style: "background:transparent;border:none;color:#ff4757;font-size:24px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;",
                         "aria-label": back_label.clone(),
@@ -665,7 +665,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                                             rsx! {
                                                 button {
                                                     key: "{i}",
-                                                    style: if active { "width:8px;height:8px;border-radius:50%;border:none;background:#39ff14;cursor:pointer;" } else { "width:8px;height:8px;border-radius:50%;border:none;background:var(--bg2);cursor:pointer;" },
+                                                    style: if active { "width:8px;height:8px;border-radius:50%;border:none;background:var(--text);cursor:pointer;" } else { "width:8px;height:8px;border-radius:50%;border:none;background:var(--bg2);cursor:pointer;" },
                                                     "aria-label": tf(lang, T_EVENTS_PHOTO_N, &[(i + 1).to_string()]),
                                                     onclick: move |_| selected_photo.set(i),
                                                 }
@@ -883,7 +883,7 @@ pub fn EventsScreen() -> Element {
     rsx! {
         div { style: "min-height:100vh;background:var(--card);color:var(--text2);padding-bottom:calc(96px + env(safe-area-inset-bottom));",
             div { style: "padding:20px 16px 8px;text-align:center;",
-                h1 { style: "font-size:24px;font-weight:800;color:#39ff14;text-shadow:4px 4px 0 #000;letter-spacing:1px;text-align:center;", "{title}" }
+                h1 { style: "font-size:24px;font-weight:800;color:var(--text);text-shadow:4px 4px 0 #000;letter-spacing:1px;text-align:center;", "{title}" }
                 p { style: "font-size:12px;color:#64748b;margin-top:4px;", "{subtitle}" }
             }
             WeekSelector { selected, today, counts: day_counts.clone() }
@@ -905,7 +905,7 @@ pub fn EventsScreen() -> Element {
                             div { style: "text-align:center;padding:40px 0;",
                                 p { style: "color:#ff4757;font-size:12px;", "{err_msg}" }
                                 button {
-                                    style: "margin-top:12px;padding:8px 16px;background:var(--bg2);border:2px solid #39ff14;color:#39ff14;font-size:12px;cursor:pointer;",
+                                    style: "margin-top:12px;padding:8px 16px;background:var(--bg2);border:2px solid #39ff14;color:var(--text);font-size:12px;cursor:pointer;",
                                     onclick: refresh,
                                     "↻ {retry}"
                                 }
@@ -1169,7 +1169,7 @@ pub fn MyBookingsScreen() -> Element {
                     onclick: move |_| { nav.push(Route::Events {}); },
                     "←"
                 }
-                h1 { style: "font-size:20px;font-weight:800;color:#39ff14;text-shadow:2px 2px 0 #000;", "{my_bookings_title}" }
+                h1 { style: "font-size:20px;font-weight:800;color:var(--text);text-shadow:2px 2px 0 #000;", "{my_bookings_title}" }
             }
             if *loading.read() {
                 div { style: "padding:0 16px;",
@@ -1230,7 +1230,7 @@ pub fn MyBookingsScreen() -> Element {
             }
             if !quest_list.is_empty() {
                 div { style: "padding:28px 16px 0;text-align:center;",
-                    h2 { style: "font-size:16px;font-weight:800;color:#39ff14;text-shadow:2px 2px 0 #000;",
+                    h2 { style: "font-size:16px;font-weight:800;color:var(--text);text-shadow:2px 2px 0 #000;",
                         "🧭 Мои квесты"
                     }
                 }

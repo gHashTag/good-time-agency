@@ -151,7 +151,7 @@ pub fn GardenScreen() -> Element {
                         style: "background:var(--card);border:4px solid #39ff14;border-radius:12px;padding:20px;max-width:320px;width:100%;box-shadow:0 4px 12px rgba(0,0,0,0.1);text-align:center;",
                         onclick: move |e: Event<MouseData>| e.stop_propagation(),
                         div { style: "font-size:40px;margin-bottom:12px;", "🌱🤝🌱" }
-                        h2 { style: "font-size:18px;font-weight:800;color:#39ff14;text-shadow:0 0 10px rgba(16,185,129,0.2);margin:0 0 12px;", {t(lang, T_GARDEN_INVITE_TITLE)} }
+                        h2 { style: "font-size:18px;font-weight:800;color:var(--text);text-shadow:0 0 10px rgba(16,185,129,0.2);margin:0 0 12px;", {t(lang, T_GARDEN_INVITE_TITLE)} }
                         p { style: "font-size:13px;color:var(--text2);line-height:1.5;margin:6px 0;", {t(lang, T_GARDEN_INVITE_BODY)} }
                         div { style: "display:flex;gap:10px;justify-content:center;margin-top:16px;",
                             button {
@@ -163,7 +163,7 @@ pub fn GardenScreen() -> Element {
                                 {t(lang, T_GARDEN_INVITE_SKIP)}
                             }
                             button {
-                                style: "padding:10px 16px;background:#39ff14;color:#000;border:3px solid #2d9e0f;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
+                                style: "padding:10px 16px;background:var(--text);color:#000;border:3px solid #2d9e0f;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
                                 onclick: move |_| {
                                     let tid = telegram_id;
                                     let init = init.clone();
@@ -231,12 +231,12 @@ pub fn GardenScreen() -> Element {
                     div {
                         style: "background:var(--card);border:4px solid #39ff14;border-radius:12px;padding:20px;max-width:320px;width:100%;box-shadow:0 4px 12px rgba(0,0,0,0.1);text-align:center;",
                         onclick: move |e: Event<MouseData>| e.stop_propagation(),
-                        h2 { style: "font-size:18px;font-weight:800;color:#39ff14;text-shadow:2px 2px 0 #000;margin:0 0 12px;", "{t(lang, T_GARDEN_ONBOARD_TITLE)}" }
+                        h2 { style: "font-size:18px;font-weight:800;color:var(--text);text-shadow:2px 2px 0 #000;margin:0 0 12px;", "{t(lang, T_GARDEN_ONBOARD_TITLE)}" }
                         p { style: "font-size:13px;color:var(--text2);line-height:1.5;margin:6px 0;", "{t(lang, T_GARDEN_ONBOARD_STEP1)}" }
                         p { style: "font-size:13px;color:var(--text2);line-height:1.5;margin:6px 0;", "{t(lang, T_GARDEN_ONBOARD_STEP2)}" }
                         p { style: "font-size:13px;color:var(--text2);line-height:1.5;margin:6px 0;", "{t(lang, T_GARDEN_ONBOARD_STEP3)}" }
                         button {
-                            style: "margin-top:16px;width:100%;padding:12px;background:#39ff14;color:#000;border:3px solid #2d9e0f;font-size:14px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
+                            style: "margin-top:16px;width:100%;padding:12px;background:var(--text);color:#000;border:3px solid #2d9e0f;font-size:14px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
                             onclick: move |_| {
                                 onboarded.set(true);
                                 save_onboarded(true);

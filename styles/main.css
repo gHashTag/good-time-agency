@@ -1427,7 +1427,7 @@ html[data-theme="light"] .site-header .sh-logo-accent{color:#0f7b0f}
 .site-header .sh-spacer{margin-left:auto;display:flex;align-items:center;gap:10px}
 
 /* ── Услуги: партнёр + карточки услуг (config/partners.json) ────────── */
-.partner-card{display:block;position:relative;background:linear-gradient(135deg,var(--card),var(--bg2));border:1px solid var(--accent,#39ff14);border-radius:14px;padding:14px;margin-bottom:16px;text-decoration:none;color:var(--text);box-shadow:var(--pixel-shadow)}
+.partner-card{display:block;position:relative;background:linear-gradient(135deg,var(--card),var(--bg2));border:1px solid var(--accent,var(--green));border-radius:14px;padding:14px;margin-bottom:16px;text-decoration:none;color:var(--text);box-shadow:var(--pixel-shadow)}
 .partner-badge{position:absolute;top:10px;right:12px;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text2);border:1px solid var(--border);border-radius:999px;padding:3px 8px}
 .partner-row{display:flex;align-items:center;gap:12px}
 .partner-icon{font-size:28px;line-height:1}
@@ -1471,12 +1471,12 @@ html[data-theme="light"] .services-screen .svc-group .gh .num{color:#0f7b0f}
 .services-screen .card.c-ink,.home-agency-scope .card.c-ink{background:#0a0a0f;color:#ffffff;border-color:#000}
 .services-screen .card.c-ink h4,.home-agency-scope .card.c-ink h4{color:#ffffff}
 .services-screen .card.c-ink p,.home-agency-scope .card.c-ink p{color:rgba(255,255,255,.85)}
-.services-screen .card.c-ink .single,.home-agency-scope .card.c-ink .single{color:#39ff14}
-.services-screen .card.c-ink .serif-mark,.home-agency-scope .card.c-ink .serif-mark{color:#39ff14}
+.services-screen .card.c-ink .single,.home-agency-scope .card.c-ink .single{color:var(--green)}
+.services-screen .card.c-ink .serif-mark,.home-agency-scope .card.c-ink .serif-mark{color:var(--green)}
 .services-screen .card.c-ink .ico{opacity:.7}
 html[data-theme="light"] .services-screen .card .single{color:#0f7b0f}
 html[data-theme="light"] .services-screen .card .serif-mark{color:#0f7b0f}
-html[data-theme="light"] .services-screen .card.c-ink .single{color:#39ff14}
+html[data-theme="light"] .services-screen .card.c-ink .single{color:var(--green)}
 @media(max-width:640px){.services-screen .svc-grid,.home-agency-scope .svc-grid{grid-template-columns:1fr}}
 
 /* ===== GIVEL mini app page header (catalog.html pattern) ===== */
