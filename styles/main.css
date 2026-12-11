@@ -1539,8 +1539,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   animation: none !important;
   box-shadow: none !important;
 }
-.hud-metal-force:hover { background: rgba(255,255,255,0.8) !important; }
-.hud-metal-force:active { background: rgba(255,255,255,0.87) !important; }
+.hud-metal-force:hover { background: #000000 !important; color: #ffffff !important; border-color: #ffffff !important; }
+.hud-metal-force:active { background: #000000 !important; color: #ffffff !important; }
 .hud-metal-force:disabled { opacity: 0.4 !important; cursor: not-allowed; }
 
 /* ===== t27 UI Kit — Card / Badge (UiCard + UiBadge SSOT) ===== */
