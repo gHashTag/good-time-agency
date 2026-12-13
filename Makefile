@@ -30,7 +30,11 @@ build: ## Собрать всё для продакшена
 	@echo "✓ Сборка завершена: dist/"
 
 check: ## Проверить код
+	@python3 scripts/check_secret_dsn.py
 	@cargo check --all-features
+
+check-secrets: ## Запретить пароли в DSN и token-shaped sk- значения
+	@python3 scripts/check_secret_dsn.py
 
 test: ## Запустить тесты
 	@cargo test
