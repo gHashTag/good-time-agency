@@ -87,3 +87,4 @@ STATE/TASK_ID переопределяются env (PHI_STATE/PHI_TASK) — дл
 - Тик 17: системный --green-text токен (#31): текст в light — #16a34a, в dark — металл #f8f8f8 без изменений; бордеры/градиенты остаются на --green, c-ink акцент — неон только в light на чёрном.
 - Тик 18: паттерн `background:var(--text)` обязан идти с `color:var(--bg)` (не #000) — в light --text чёрный, получается black-on-black (админ-логин был нечитаем); аудит grep'ом по `background:var(--text)` в admin_screen (5 мест, все исправлены). Harness: гасить по listening pid (lsof -tiTCP:8931), readiness-loop в скрипте обязателен.
 - Тик 19: роуты заказов визуально целы; OrderDetail — хардкод тёмной панели вне темы (мелкое несоответствие, зафиксировано).
+- Тик 20: quest-entry без Telegram упирается в auth-гейт (чистый error-box); success-экран — легаси woody тёмная панель вне agency-темы (хардкод), фейковый id показывает «получен» при недоступном статусе.
