@@ -657,6 +657,12 @@ pub fn HomeScreen() -> Element {
                 img {
                     src: "{assets::logo::MAIN}",
                     alt: "Good Time Agency",
+                    // Clickable image needs button semantics for screen
+                    // readers (issue #7: hidden admin entry lacked a11y
+                    // role). Label stays neutral on purpose — the 5-tap
+                    // admin path must not leak into the accessibility tree.
+                    role: "button",
+                    tabindex: 0,
                     style: "height:120px;width:auto;display:block;margin:0 auto;box-shadow:0 0 20px rgba(16,185,129,0.2);cursor:pointer;user-select:none;transition:transform 0.1s;touch-action:manipulation;",
                     onclick: logo_onclick,
                 }
