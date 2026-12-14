@@ -42,3 +42,18 @@ description: PHI LOOP continuous improvement cycle — worktree discipline, evid
 - [ ] Evidence: команда + вывод + хэш/URL, «измерено» vs «заявлено» разделены
 - [ ] `ops/check-uikit.sh` зелёный на собранном dist
 - [ ] Следующая цель + 3 варианта ускорения в отчёте тика
+
+## Heartbeat-демон (тик 2, issue #15)
+
+Presence TTL 300 с < интервала крона 15 мин — без демона агент между тиками STALE.
+Решение: `ops/presence-heartbeat.sh` + launchd `com.t27.phi-loop-heartbeat` (StartInterval 60, RunAtLoad) на рабочей Mac.
+
+Установка/проверка:
+```sh
+chmod +x ops/presence-heartbeat.sh
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.t27.phi-loop-heartbeat.plist
+launchctl list | grep phi-loop
+ssh symbiotic-team2 'stat -c %Y ~/t27-mesh/agents/phi-loop-agent.t27'   # продвигается сам
+```
+Снятие: `launchctl bootout gui/$(id -u)/com.t27.phi-loop-heartbeat` + убрать plist.
+STATE/TASK_ID переопределяются env (PHI_STATE/PHI_TASK) — для BLOCKED тика выставить env в plist или вручную.

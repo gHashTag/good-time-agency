@@ -6,6 +6,7 @@
 module PhiLoop;
 
 pub const LOOP_INTERVAL_MIN : u8 = 15;
+pub const HEARTBEAT_INTERVAL_SEC : u64 = 60;
 pub const AGENT : str = "phi-loop-agent";
 pub const WORKTREE : str = "/Users/playom/good-time-loop";
 pub const BRANCH : str = "loop/ui-ux-pareto-20261215";
@@ -27,6 +28,7 @@ pub const EVIDENCE_REQUIRED : bool = true;
 
 test loop_invariants {
     assert LOOP_INTERVAL_MIN == 15;
+    assert HEARTBEAT_INTERVAL_SEC == 60;
     assert STEP_GOAL == 0;
     assert STEP_NEXT_GOAL == 8;
     assert STEP_COUNT == 9;
