@@ -43,6 +43,13 @@ description: PHI LOOP continuous improvement cycle — worktree discipline, evid
 - [ ] `ops/check-uikit.sh` зелёный на собранном dist
 - [ ] Следующая цель + 3 варианта ускорения в отчёте тика
 
+## Turbo-lead (тик 3, issue #18)
+
+- `LeadRequest` (POST `/api/turbo-lead`): 9 полей из serde-метаданных бинаря — `init_data, service, urgency, budget, details, preferences, contact, job_id, uid`. Пробы (включая подписанный initData и реальный catalog slug) дают 400 `code3`: валидация жёстче голой схемы (вероятно enum service / типы budget+job_id / формат contact). Вслепую не долбить — сначала исходник.
+- `WebLead`: struct 15 элементов; в `web_leads.jsonl` входа почти нет (1 QA-строка) — выходные поля видны (partner_ref, ref_raw, landing_source, page_url, utm_*, form_variant, service_slug/name), входная схема полностью не восстановлена. Исходника фронта на сервере нет (только dist WASM).
+- В бинаре есть `LEAD_DRY_RUN=1` (ничего не шлёт в Telegram) — для мутирующих тестов думать про отдельный инстанс/порт, не рестартить прод в dry-run.
+- Суб-агент на эту задачу упал (upstream unavailable) — самовосстановление: прямое извлечение из бинаря/WASM тем же тиком, находки выше.
+
 ## Heartbeat-демон (тик 2, issue #15)
 
 Presence TTL 300 с < интервала крона 15 мин — без демона агент между тиками STALE.
