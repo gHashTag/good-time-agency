@@ -5,8 +5,10 @@
 // handling is wired.
 
 use crate::trios::i18n::{
-    t, tf, T_BACK, T_EVENTS_ALREADY_BOOKED, T_EVENTS_BOOK, T_EVENTS_BOOKED, T_EVENTS_BOOK_FREE,
-    T_EVENTS_CANCEL, T_EVENTS_CAPACITY, T_EVENTS_DATE, T_EVENTS_ERROR, T_EVENTS_EVENT_NOT_FOUND,
+    t, tf, T_BACK, T_BOOKING_STATUS_CONFIRMED, T_BOOKING_STATUS_PENDING,
+    T_BOOKING_STATUS_WAITLISTED, T_EVENTS_ALREADY_BOOKED, T_EVENTS_BOOK, T_EVENTS_BOOKED,
+    T_EVENTS_BOOK_FREE, T_EVENTS_CANCEL, T_EVENTS_CAPACITY, T_EVENTS_DATE, T_EVENTS_ERROR,
+    T_EVENTS_EVENT_NOT_FOUND,
     T_EVENTS_FREE_BADGE, T_EVENTS_GALLERY, T_EVENTS_INSUFFICIENT_STARS, T_EVENTS_MONTH_APR,
     T_EVENTS_MONTH_AUG, T_EVENTS_MONTH_DEC, T_EVENTS_MONTH_FEB, T_EVENTS_MONTH_JAN,
     T_EVENTS_MONTH_JUL, T_EVENTS_MONTH_JUN, T_EVENTS_MONTH_MAR, T_EVENTS_MONTH_MAY,
@@ -714,6 +716,9 @@ pub fn EventsScreen() -> Element {
     // Deep-link events: if the app opened with a shared event, jump to the
     // event detail route instead of the calendar list.
     let nav = use_navigator();
+    let retry_label = t(lang, T_EVENTS_RETRY).to_string();
+    let retry_label_q = retry_label.clone();
+    let mut refresh_sig = refresh.clone();
     let mut pending = use_context::<Signal<Option<SharedProduct>>>();
     use_effect(move || {
         let target = pending.read().clone();
@@ -975,7 +980,15 @@ pub fn EventDetailScreen(id: String) -> Element {
                     div { style: "margin-top:8px;", Skeleton { shape: SkeletonShape::TextSm, width: Some("80%".into()) } }
                 }
             } else if let Some(err) = error.read().clone() {
-                div { style: "text-align:center;padding:40px 0;color:#ff4757;font-size:12px;", "{err}" }
+                div { style: "text-align:center;padding:40px 0;color:#ff4757;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:12px;",
+                    span { "{err}" }
+                    button {
+                        style: "min-height:44px;min-width:44px;padding:8px 14px;font-size:13px;font-weight:700;background:var(--bg);color:var(--text);border:2px solid #ff4757;border-radius:8px;cursor:pointer;",
+                        "aria-label": "{retry_label}",
+                        onclick: move |_| { let next = *refresh_sig.read() + 1; refresh_sig.set(next); },
+                        "{retry_label}"
+                    }
+                }
             } else if let Some(ev) = ev {
                 EventBookingModal {
                     ev,
@@ -1199,12 +1212,7 @@ pub fn MyBookingsScreen() -> Element {
                                 b.status == "confirmed" || b.status == "waitlisted" || b.status == "pending_confirmation";
                             let bid = b.id.clone();
                             let bid2 = b.id.clone();
-                            let pending = b.status == "pending_confirmation";
-                            let status_label = if pending {
-                                "⏳ ожидает подтверждения организатора"
-                            } else {
-                                b.status.as_str()
-                            };
+                            let status_label = crate::trios::i18n::booking_status_label(&b.status, lang);
                             let status_color = if b.status == "confirmed" {
                                 "#39ff14"
                             } else if b.status == "waitlisted" || pending {
@@ -1278,3 +1286,4 @@ pub fn MyBookingsScreen() -> Element {
         }
     }
 }
+

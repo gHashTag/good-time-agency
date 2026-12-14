@@ -84,6 +84,7 @@ pub fn AgencyHomeScreen() -> Element {
     let mut events: Signal<Vec<HomeEvent>> = use_signal(Vec::new);
     let mut loading = use_signal(|| true);
     let mut failed = use_signal(|| false);
+    let mut reload = use_signal(|| 0u32);
     let mut logo_taps = use_signal(|| 0u32);
     let nav = use_navigator();
 
@@ -161,6 +162,7 @@ pub fn AgencyHomeScreen() -> Element {
     );
 
     use_effect(move || {
+        let _ = reload.read(); // re-run on retry button
         spawn(async move {
             let from = Utc::now() - chrono::Duration::hours(2);
             let to = from + chrono::Duration::days(60);
@@ -310,8 +312,16 @@ pub fn AgencyHomeScreen() -> Element {
                     Skeleton { shape: SkeletonShape::Rectangle, width: Some("100%".into()), height: Some("64".into()) }
                 }
             } else if *failed.read() {
-                div { style: "padding:12px;background:#fee2e2;color:#b91c1c;border-radius:10px;font-size:13px;margin-bottom:18px;",
-                    "{soon_empty}"
+                let retry_label =
+                    crate::trios::i18n::t(lang, crate::trios::i18n::T_EVENTS_RETRY).to_string();
+                div { style: "padding:12px;background:#fee2e2;color:#b91c1c;border-radius:10px;font-size:13px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;",
+                    span { "{t(lang, T_HOME_EVENTS_ERROR)}" }
+                    button {
+                        style: "min-height:44px;min-width:44px;padding:8px 14px;font-size:13px;font-weight:700;background:#b91c1c;color:#fff;border:none;border-radius:8px;cursor:pointer;",
+                        "aria-label": "{retry_label}",
+                        onclick: move |_| reload.set(reload() + 1),
+                        "{retry_label}"
+                    }
                 }
             } else if !has_events {
                 div { style: "padding:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;color:var(--text2);margin-bottom:18px;",

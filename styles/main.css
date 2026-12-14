@@ -11,6 +11,9 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* issue #4: pinch zoom is now allowed (WCAG 1.4.4); this only suppresses
+     double-tap zoom from rapid game taps - full zoom stays available */
+  touch-action: manipulation;
   min-width: 0;
   min-height: var(--app-viewport-height);
   overflow-x: hidden;

@@ -754,6 +754,23 @@ pub const T_EVENTS_MONTH_DEC: Key = "events.month.dec";
 pub const T_EVENTS_MY_BOOKINGS: Key = "events.my_bookings";
 pub const T_EVENTS_NO_BOOKINGS: Key = "events.no_bookings";
 pub const T_EVENTS_CANCEL: Key = "events.cancel";
+pub const T_HOME_EVENTS_ERROR: Key = "home.events_error";
+pub const T_BOOKING_STATUS_CONFIRMED: Key = "booking.status.confirmed";
+pub const T_BOOKING_STATUS_WAITLISTED: Key = "booking.status.waitlisted";
+pub const T_BOOKING_STATUS_PENDING: Key = "booking.status.pending";
+
+/// Issue #5: raw API statuses must never leak to the UI. Pending gets a
+/// clock prefix; unknown statuses fall back to the raw value instead of an
+/// empty label (fail-visible). Lives here (not in the wasm32-only ui module)
+/// so it is unit-testable in the native lib tests.
+pub fn booking_status_label(status: &str, lang: Lang) -> String {
+    match status {
+        "confirmed" => t(lang, T_BOOKING_STATUS_CONFIRMED).to_string(),
+        "waitlisted" => t(lang, T_BOOKING_STATUS_WAITLISTED).to_string(),
+        "pending_confirmation" => format!("\u{23f3} {}", t(lang, T_BOOKING_STATUS_PENDING)),
+        other => other.to_string(),
+    }
+}
 
 /// Get translation for a key and language
 pub fn t(lang: Lang, key: Key) -> Value {
@@ -2111,6 +2128,10 @@ fn get_ru_translation(key: Key) -> Value {
         T_EVENTS_MY_BOOKINGS => "Мои бронирования",
         T_EVENTS_NO_BOOKINGS => "Бронирований пока нет",
         T_EVENTS_CANCEL => "Отмена",
+        T_HOME_EVENTS_ERROR => "Не удалось загрузить события.",
+        T_BOOKING_STATUS_CONFIRMED => "Подтверждено",
+        T_BOOKING_STATUS_WAITLISTED => "В листе ожидания",
+        T_BOOKING_STATUS_PENDING => "Ожидает подтверждения организатора",
         // Theme toggle
         T_THEME_DARK => "Тёмная тема",
         T_THEME_LIGHT => "Светлая тема",
@@ -2803,6 +2824,10 @@ fn get_en_translation(key: Key) -> Value {
         T_EVENTS_MY_BOOKINGS => "My bookings",
         T_EVENTS_NO_BOOKINGS => "No bookings yet",
         T_EVENTS_CANCEL => "Cancel",
+        T_HOME_EVENTS_ERROR => "Could not load events.",
+        T_BOOKING_STATUS_CONFIRMED => "Confirmed",
+        T_BOOKING_STATUS_WAITLISTED => "Waitlisted",
+        T_BOOKING_STATUS_PENDING => "Awaiting organizer confirmation",
         // Theme toggle
         T_THEME_DARK => "Dark theme",
         T_THEME_LIGHT => "Light theme",
@@ -3238,5 +3263,27 @@ mod tests {
             missing.len(),
             missing.join("\n  ")
         );
+    }
+}
+
+#[cfg(test)]
+mod booking_status_tests {
+    use super::*;
+
+    #[test]
+    fn known_statuses_are_localized() {
+        assert_eq!(booking_status_label("confirmed", Lang::English), "Confirmed");
+        assert_eq!(booking_status_label("waitlisted", Lang::English), "Waitlisted");
+        assert_eq!(
+            booking_status_label("pending_confirmation", Lang::Russian),
+            "\u{23f3} Ожидает подтверждения организатора"
+        );
+        assert_eq!(booking_status_label("confirmed", Lang::Russian), "Подтверждено");
+    }
+
+    #[test]
+    fn unknown_status_falls_back_to_raw() {
+        assert_eq!(booking_status_label("rescheduled", Lang::English), "rescheduled");
+        assert_eq!(booking_status_label("cancelled", Lang::Russian), "cancelled");
     }
 }
