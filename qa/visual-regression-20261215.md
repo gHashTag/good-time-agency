@@ -41,3 +41,16 @@
   него: curl-доказательство классов в wasm + computed-стили из CSS-ассета
   (`ops/check-uikit.sh <url>` зелёный). Следующий шаг: подписанный initData-харнесс
   через CDP addScriptToEvaluateOnNewDocument (тик 9 кандидат).
+
+## Тик 9: signed-initData harness — попытка и ограничение среды
+
+- Минтер готов и работает: `ops/mint-test-initdata.py` на сервере выпускает
+  валидный initData для тестового uid ≥999000000 (токен не печатается).
+- BrowserOS: `Page.addScriptToEvaluateOnNewDocument` с моком Telegram не дал
+  эффекта (tgUser остался null; настоящий `telegram-web-app.js` перекрывает
+  `window.Telegram`, а polling-подмена в том же скрипте не сработала — CDP-домен
+  Page в neo-sandbox, видимо, ограничен). SW-кэш профиля при этом по-прежнему
+  отдавал старый wasm `9c8c911c…`; серверная правда — новый `e0976822…` (curl).
+- Следующий кандидат (тик 10): локальная копия dist с мок-скриптом, вставленным
+  в index.html ДО telegram-web-app.js, раздача через python http.server и
+  открытие localhost в neo — инъекция детерминированная, без CDP.

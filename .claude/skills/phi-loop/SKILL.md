@@ -53,6 +53,7 @@ description: PHI LOOP continuous improvement cycle — worktree discipline, evid
 - `systemctl reload caddy` на этом VPS может падать на systemd namespace (`/tmp` mount) — reload через прямой admin API: `caddy reload --config /etc/caddy/Caddyfile --force` (validate перед этим, бэкап Caddyfile). Рестарт при этом не нужен.
 - Прелоадер: Content-Length — сжатый размер, reader отдаёт декомпрессированные байты → процент >100 (видели 328%). Каппинг показа на 99 до compile-стадии обязателен.
 - BrowserOS-профиль может держать старый SW упорно (unregister/CDP clear не помогли) — серверную правду проверять curl'ом без кэша (байты wasm, заголовки), браузерное расхождение помечать как артефакт профиля, не как прод-баг.
+- CDP `Page.addScriptToEvaluateOnNewDocument` в neo-sandbox молча не работает (мок Telegram не встал, tgUser null, настоящий telegram-web-app.js перезаписывает window.Telegram) — для подписанных harness-сценариев использовать детерминированную инъекцию: локальная копия dist с мок-скриптом перед telegram-web-app.js + python http.server (тик 10).
 
 ## Turbo-lead (тик 3, issue #18)
 
