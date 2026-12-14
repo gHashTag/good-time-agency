@@ -82,3 +82,4 @@ ssh symbiotic-team2 'stat -c %Y ~/t27-mesh/agents/phi-loop-agent.t27'   # про
 ```
 Снятие: `launchctl bootout gui/$(id -u)/com.t27.phi-loop-heartbeat` + убрать plist.
 STATE/TASK_ID переопределяются env (PHI_STATE/PHI_TASK) — для BLOCKED тика выставить env в plist или вручную.
+- Тик 15: роут /services визуально цел (карточки с transition, заявки в бот с ?start=web_services); покрытие нав-роутов полное.

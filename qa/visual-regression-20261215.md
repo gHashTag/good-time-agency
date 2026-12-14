@@ -125,3 +125,15 @@
   (`hud-metal-force`, min-height 44px, transition transform .2s в computed);
   вне Telegram кнопка визуально приглушена (disabled-состояние), что корректно.
 - Скриншот списка квестов просмотрен: фото, цены, бейджи длительности — ок.
+
+## Тик 15: роут услуг (последний непроверенный нав-роут)
+
+- Прямой переход `/services` через harness (SPA-fallback): рендерится полностью —
+  hero «Услуги на Пангане — один запрос», статистика 5 услуг / 1 партнёр / 24/7,
+  партнёр AvocadoVPN, свои услуги I–V (квесты/события/консьерж/заявка в боте/
+  поддержка). Скриншот просмотрен inline: тёмная тема чистая, bottom-nav активен на «Услуги».
+- Computed: карточки `.card` — тёмный фон, solid border, transition
+  `transform .2s, box-shadow .2s` (работает фикс тика 6); ссылка заявки ведёт в
+  `t.me/givel_phuket_bot?start=web_services` (источник web_services попадёт в лид).
+- Покрытие роутов главной навигации полное: home, quests, calendar, secret-events,
+  services, my-bookings, about-agency (+ checkout закрыт by design).
