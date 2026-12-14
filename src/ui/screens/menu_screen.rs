@@ -89,9 +89,9 @@ fn category_emoji(cat: &str) -> &'static str {
 
 fn category_badge_style(cat: &str) -> String {
     let (color, bg) = match cat {
-        "Sativa" => ("var(--yellow)", "rgba(255,230,0,0.15)"),
+        "Sativa" => ("var(--yellow)", "color-mix(in srgb, var(--yellow) 15%, transparent)"),
         "Indica" => ("var(--purple)", "color-mix(in srgb, var(--purple) 15%, transparent)"),
-        "Hybrid" => ("var(--green)", "rgba(57,255,20,0.15)"),
+        "Hybrid" => ("var(--green)", "color-mix(in srgb, var(--green) 15%, transparent)"),
         _ => ("var(--text-secondary)", "rgba(136,136,136,0.1)"),
     };
     format!(
@@ -121,7 +121,7 @@ fn cmp_f64(a: f64, b: f64) -> std::cmp::Ordering {
 
 fn filter_tab_style(is_active: bool) -> String {
     if is_active {
-        "font-size:12px;font-weight:600;padding:8px 16px;background:rgba(57,255,20,0.15);color:var(--text);border:3px solid var(--green);border-radius:20px;cursor:pointer;white-space:nowrap;".to_string()
+        "font-size:12px;font-weight:600;padding:8px 16px;background:color-mix(in srgb, var(--green) 15%, transparent);color:var(--text);border:3px solid var(--green);border-radius:20px;cursor:pointer;white-space:nowrap;".to_string()
     } else {
         "font-size:12px;font-weight:600;padding:8px 16px;background:transparent;color:var(--text-secondary);border:3px solid var(--card-border);border-radius:20px;cursor:pointer;white-space:nowrap;".to_string()
     }

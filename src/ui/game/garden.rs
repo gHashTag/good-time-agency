@@ -747,7 +747,7 @@ pub fn Garden() -> Element {
         div { style: "min-height: 100vh; background: {bg}; color: #0f172a; font-family: 'Press Start 2P', monospace; padding-bottom: 80px;",
 
             div { style: "padding: 20px 16px 12px; text-align: center;",
-                h1 { style: "font-size: 18px; color: #39ff14; text-shadow: 0 0 8px rgba(57,255,20,0.5); display:flex; align-items:center; justify-content:center; gap:8px;",
+                h1 { style: "font-size: 18px; color: #39ff14; text-shadow: 0 0 8px color-mix(in srgb, var(--green) 50%, transparent); display:flex; align-items:center; justify-content:center; gap:8px;",
                     "{title_text}"
                     if let Some(ref s) = streak_opt {
                         if s.has_plant {
@@ -1199,14 +1199,14 @@ pub fn Garden() -> Element {
                                         if milestone > 0 {
                                             let hint = tf(lang, T_GARDEN_MILESTONE_HINT, &[milestone.to_string(), days_left.to_string()]);
                                             rsx! {
-                                                div { style: "margin-bottom: 10px; padding: 4px 8px; background: rgba(57,255,20,0.1); border: 1px solid rgba(57,255,20,0.35); border-radius: 8px; font-size: 12px; color: #39ff14; text-align: center;",
+                                                div { style: "margin-bottom: 10px; padding: 4px 8px; background: color-mix(in srgb, var(--green) 10%, transparent); border: 1px solid color-mix(in srgb, var(--green) 35%, transparent); border-radius: 8px; font-size: 12px; color: #39ff14; text-align: center;",
                                                     "🎯 {hint}"
                                                 }
                                             }
                                         } else { rsx! {} }
                                     }
                                     if let Some(exp_text) = reward_expiry_text.clone() {
-                                        div { style: "margin-bottom: 10px; padding: 6px 10px; background: rgba(255,71,87,0.15); border: 1px solid rgba(255,71,87,0.4); border-radius: 8px; font-size: 12px; color: #ff6b7a; text-align: center;",
+                                        div { style: "margin-bottom: 10px; padding: 6px 10px; background: color-mix(in srgb, var(--red) 15%, transparent); border: 1px solid color-mix(in srgb, var(--red) 40%, transparent); border-radius: 8px; font-size: 12px; color: #ff6b7a; text-align: center;",
                                             "{exp_text}"
                                         }
                                     }

@@ -416,7 +416,7 @@ pub fn SuccessScreen(id: String) -> Element {
                 font-size: 24px;
                 font-weight: 800;
                 color: var(--green);
-                text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5);
+                text-shadow: 3px 3px 0 #000, 0 0 10px color-mix(in srgb, var(--green) 50%, transparent);
                 letter-spacing: 2px;
                 margin-bottom: 12px;
             ", "{title}" }

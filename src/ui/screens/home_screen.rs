@@ -696,7 +696,7 @@ pub fn HomeScreen() -> Element {
                     let nav_badge = nav;
                     let badge_label = t(crate::ui::lang::current_lang(), T_HOME_QUEST_BADGE);
                     rsx! {
-                        button { style: "display:flex;align-items:center;gap:12px;width:calc(100% - 32px);box-sizing:border-box;margin:0 auto 16px;padding:14px 16px;border-radius:14px;border:1px solid #39ff14;background:#16210f;box-shadow:0 0 18px rgba(57,255,20,.22);text-align:left;",
+                        button { style: "display:flex;align-items:center;gap:12px;width:calc(100% - 32px);box-sizing:border-box;margin:0 auto 16px;padding:14px 16px;border-radius:14px;border:1px solid #39ff14;background:#16210f;box-shadow:0 0 18px color-mix(in srgb, var(--green) 22%, transparent);text-align:left;",
                             onclick: move |_| {
                                 nav_badge.push(Route::ProfileQuestEntry { id: quest_id.to_string() });
                             },
@@ -1169,8 +1169,8 @@ pub fn HomeScreen() -> Element {
                     padding:14px;
                 ",
                     div { style: "display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;",
-                        span { style: "font-size:12px;font-weight:700;background:rgba(57,255,20,0.15);color:var(--text);padding:4px 8px;border:2px solid #39ff14;", {t(crate::ui::lang::current_lang(), T_TRUST_GACP)} }
-                        span { style: "font-size:12px;font-weight:700;background:rgba(255,71,87,0.15);color:#ff4757;padding:4px 8px;border:2px solid #ff4757;", {t(crate::ui::lang::current_lang(), T_TRUST_AGE)} }
+                        span { style: "font-size:12px;font-weight:700;background:color-mix(in srgb, var(--green) 15%, transparent);color:var(--text);padding:4px 8px;border:2px solid #39ff14;", {t(crate::ui::lang::current_lang(), T_TRUST_GACP)} }
+                        span { style: "font-size:12px;font-weight:700;background:color-mix(in srgb, var(--red) 15%, transparent);color:#ff4757;padding:4px 8px;border:2px solid #ff4757;", {t(crate::ui::lang::current_lang(), T_TRUST_AGE)} }
                     }
                     p { style: "font-size:12px;color:#9ca3b8;line-height:1.4;margin-bottom:10px;", {t(crate::ui::lang::current_lang(), T_TRUST_MEDICAL)} }
                     a { style: "font-size:13px;font-weight:700;color:#00e5ff;text-decoration:underline;",

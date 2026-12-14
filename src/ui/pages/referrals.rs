@@ -174,7 +174,7 @@ pub fn Referrals() -> Element {
                         button {
                             style: "
                                 flex: 1;
-                                background: rgba(57,255,20,0.15);
+                                background: color-mix(in srgb, var(--green) 15%, transparent);
                                 border: 4px solid #2d9e0f;
                                 box-shadow: 3px 3px 0 #000;
                                 color: #39ff14;
@@ -202,7 +202,7 @@ pub fn Referrals() -> Element {
                         button {
                             style: "
                                 flex: 1;
-                                background: rgba(57,255,20,0.15);
+                                background: color-mix(in srgb, var(--green) 15%, transparent);
                                 border: 4px solid #2d9e0f;
                                 box-shadow: 3px 3px 0 #000;
                                 color: #39ff14;

@@ -718,7 +718,7 @@ pub fn WoodyShop() -> Element {
                 div {
                     style: "
                         margin-bottom: 10px; padding: 10px 14px; border-radius: 10px;
-                        background: rgba(255,230,0,0.15); border: 2px solid #ffe600;
+                        background: color-mix(in srgb, var(--yellow) 15%, transparent); border: 2px solid #ffe600;
                         color: #ffe600; font-size: 13px; font-weight: 700; text-align: center;
                         animation: game-pulse 1s infinite;
                     ",
@@ -784,7 +784,7 @@ pub fn WoodyShop() -> Element {
                     div {
                         style: "
                             font-size: 12px; color: #888; margin-bottom: 8px;
-                            background: rgba(57,255,20,0.08); border-radius: 6px;
+                            background: color-mix(in srgb, var(--green) 8%, transparent); border-radius: 6px;
                             padding: 4px 8px;
                         ",
                         "{t(lang, T_GAME_TIP)}"
@@ -905,7 +905,7 @@ fn ZoneTabs(
         let bg = if is_active { "#39ff14" } else { "#2a2a4a" };
         let fg = if is_active { "#000" } else { "#888" };
         let shadow = if is_active {
-            "0 0 12px rgba(57,255,20,0.4)"
+            "0 0 12px color-mix(in srgb, var(--green) 40%, transparent)"
         } else {
             "none"
         };
@@ -998,7 +998,7 @@ fn ShopZone(
                 style: "
                     position: absolute; top: 0; left: 50%; transform: translateX(-50%);
                     font-size: 13px; font-weight: 700; letter-spacing: 2px;
-                    color: #39ff14; text-shadow: 0 0 10px rgba(57,255,20,0.4);
+                    color: #39ff14; text-shadow: 0 0 10px color-mix(in srgb, var(--green) 40%, transparent);
                 ",
                 "{t(lang, T_GAME_SHOP_TITLE)}"
             }

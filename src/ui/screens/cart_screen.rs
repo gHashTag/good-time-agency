@@ -150,7 +150,7 @@ pub fn CartScreen() -> Element {
         ",
             // Header
             div { style: "padding: 20px 16px 16px; text-align: center;",
-                h1 { style: "font-size: 24px; font-weight: 800; color: #39ff14; text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); letter-spacing: 2px;", "{cart_title}" }
+                h1 { style: "font-size: 24px; font-weight: 800; color: #39ff14; text-shadow: 3px 3px 0 #000, 0 0 10px color-mix(in srgb, var(--green) 50%, transparent); letter-spacing: 2px;", "{cart_title}" }
                 if !items.is_empty() {
                     p { style: "font-size: 15px; color: #9ca3b8; margin-top: 4px;", "{items_label}" }
                 }
@@ -410,7 +410,7 @@ fn cart_item_row(item: CartItem, lang: crate::trios::core::Lang) -> Element {
                 button {
                     style: "
                         width: 44px; height: 44px;
-                        border: 4px solid #ff4757; background: rgba(255,71,87,0.1);
+                        border: 4px solid #ff4757; background: color-mix(in srgb, var(--red) 10%, transparent);
                         color: #ff4757; border-radius: 0; cursor: pointer;
                         font-size: 16px; display: flex; align-items: center; justify-content: center;
                         box-shadow: 3px 3px 0 #000;
