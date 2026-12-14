@@ -1,0 +1,33 @@
+# AGENT MEMORY — ui-loop (v4, recreated 2026-07-08)
+
+> Note: the iter-20 version of this file (commit "daac6e5" per session log) is
+> NOT in the ui-loop history of this worktree — the SHA does not resolve here.
+> Recreated from session checkpoint; treat v4 as the single source of truth.
+
+## Proven rules
+- UI is Dioxus 0.6 (Rust); `ui` module is wasm32-only → unit tests for UI logic go into `trios` (native). Invariant: `cargo test --lib` = 338 passed.
+- Check with `cargo check --features web`; clippy clean; coverage via `--lcov` + python.
+- CSS feature usage = fallback pair `rgba(); color-mix()` for Telegram WebView compatibility.
+- hex literals are legal ONLY in `theme/mod.rs` (defines the palette).
+- Token dictionary: rgb 57,255,20→--green; 0,229,255→--cyan; 255,71,87→--red; 255,230,0→--yellow; 179,136,255→--purple.
+- Box-shadows and linear-gradient stops = plain rgba by design (theme-invariant glow), decided iter 16 — do not tokenize.
+- Ambivalent design intent (e.g. input cards #f8fafc/#0f172a, ~46 sites) — measure, ask the owner, do not refactor unilaterally.
+- Verify assumptions before implementing (5+ saves: deep-links, admin-entry, locales, neon, light-inputs).
+
+## Failed approaches (do NOT repeat)
+### Regex converters over Rust style strings (iter 16 / iter 22, SHA b16c6bc)
+- The iter-16 fallback pass (c6db656) used lookahead/lookbehind regex; its re-run ate half of the rgba/color-mix pairs (56 → 17 color-mix at HEAD). The iter-16 "0 unpaired / 56 paired" claim was WRONG (line-based grep audit) — withdrawn in b16c6bc.
+- Backreference regex (`\1: \2`) executed against this repo returned MATCH / NO-MATCH nondeterministically across identical invocations (literal-in-string True while regex False on the same content, then True again). Root cause unproven; suspected stale file reads in the tooling sandbox.
+- A corrupted working tree with duplicated code blocks and injected comment text ("colour: …") was found mid-repair; recovered by `git checkout -- .` and redoing from HEAD.
+- Invariants after ANY automated style rewrite: (1) counting check unpaired=0, dupes=0 with pair-on-adjacent-lines awareness; (2) `cargo check --features web` = 0 errors (compiler catches unterminated strings / duplicated blocks); (3) literal substring replacement preferred over regex when patching <20 known sites; (4) never re-run a converter without a dry-run diff first.
+
+## Blockers (need owner action)
+1. Push of ui-loop rejected: branch carries unpushed workflow commits (29be358/9e9f4e5/5bdc8ea touch `.github/workflows/ci.yml`); OAuth token lacks `workflow` scope. Owner must push fix/ci-green or provide a scoped token.
+2. GitHub Actions billing broken — all CI jobs fail ~2s; merge deferred.
+3. Verdict needed: ~46 ambiguous light-theme input-card literals (#f8fafc/#0f172a) — intentional or leakage (#14).
+4. ollama vision ranking verdict (vl:4b vs 2.5vl).
+
+## Unverified (accumulated)
+- Live device: zoom/swipes/retry, BackButton, haptic, 12px floor, light contrast;
+- light-theme + color-mix render in Telegram WebView (main open risk for #13/#14);
+- he/th/zh i18n semantics; 3 store.rs lines; wasm coverage (needs GO).
