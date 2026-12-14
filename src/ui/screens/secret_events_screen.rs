@@ -153,7 +153,7 @@ pub fn SecretEventsScreen() -> Element {
                     Skeleton { shape: SkeletonShape::Card, width: Some("100%".into()), height: Some("160".into()) }
                 }
             } else if let Some(err) = error.read().clone() {
-                div { style: "padding:14px; background:#fee2e2; color:#b91c1c; border-radius:8px; font-size:13px;",
+                div { style: "padding:14px; background:rgba(185,28,28,.12); color:#fca5a5; border:1px solid rgba(248,113,113,.45); border-radius:8px; font-size:13px;",
                     "Не удалось загрузить анонсы: {err}"
                 }
             } else if announcements.read().is_empty() {
@@ -209,7 +209,7 @@ pub fn SecretEventsScreen() -> Element {
                                             }
                                         },
                                         Some(false) => rsx! {
-                                            div { style: "padding:10px; background:#fee2e2; color:#b91c1c; border-radius:8px; font-size:13px; text-align:center;",
+                                            div { style: "padding:10px; background:rgba(185,28,28,.12); color:#fca5a5; border:1px solid rgba(248,113,113,.45); border-radius:8px; font-size:13px; text-align:center;",
                                                 "Не удалось отправить заявку — попробуйте ещё раз"
                                             }
                                         },

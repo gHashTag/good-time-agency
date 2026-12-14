@@ -169,7 +169,7 @@ pub fn CalendarScreen() -> Element {
                     Skeleton { shape: SkeletonShape::Event, width: Some("100%".into()), height: Some("90".into()) }
                 }
             } else if let Some(err) = error.read().clone() {
-                div { style: "padding:14px; background:#fee2e2; color:#b91c1c; border-radius:8px; font-size:13px;",
+                div { style: "padding:14px; background:rgba(185,28,28,.12); color:#fca5a5; border:1px solid rgba(248,113,113,.45); border-radius:8px; font-size:13px;",
                     "{pick3(lang, \"Не удалось загрузить события\", \"Failed to load events\", \"טעינת האירועים נכשלה\")}: {err}"
                 }
             } else if events.read().is_empty() {
@@ -233,7 +233,7 @@ pub fn CalendarScreen() -> Element {
                                             }
                                         },
                                         Some(false) => rsx! {
-                                            div { style: "padding:8px; background:#fee2e2; color:#b91c1c; border-radius:8px; font-size:12px; text-align:center;",
+                                            div { style: "padding:8px; background:rgba(185,28,28,.12); color:#fca5a5; border:1px solid rgba(248,113,113,.45); border-radius:8px; font-size:12px; text-align:center;",
                                                 "{pick3(lang, \"Не удалось записаться — попробуйте ещё раз\", \"Booking failed — try again\", \"ההרשמה נכשלה — נסה שוב\")}"
                                             }
                                         },

@@ -42,7 +42,7 @@ pub fn LazyScreen(
             div {
                 style: "
                     min-height: 100vh;
-                    background: #ffffff;
+                    background: var(--bg);
                     display: flex;
                     flex-direction: column;
                     align-items: center;
@@ -55,7 +55,7 @@ pub fn LazyScreen(
                 div {
                     style: "
                         width: 40px; height: 40px;
-                        border: 3px solid #e2e8f0;
+                        border: 3px solid var(--border);
                         border-top-color: #16a34a;
                         border-radius: 50%;
                         animation: lazy-spin 0.8s linear infinite;
@@ -75,7 +75,7 @@ pub fn LazyScreen(
                         style: "
                             height: 14px;
                             width: 80%;
-                            background: linear-gradient(90deg, #f8fafc 25%, #ffffff 50%, #f8fafc 75%);
+                            background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--border) 50%, var(--bg-tertiary) 75%);
                             background-size: 200% 100%;
                             border-radius: 6px;
                             animation: lazy-shimmer 1.5s ease-in-out infinite;
@@ -85,7 +85,7 @@ pub fn LazyScreen(
                         style: "
                             height: 14px;
                             width: 60%;
-                            background: linear-gradient(90deg, #f8fafc 25%, #ffffff 50%, #f8fafc 75%);
+                            background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--border) 50%, var(--bg-tertiary) 75%);
                             background-size: 200% 100%;
                             border-radius: 6px;
                             animation: lazy-shimmer 1.5s ease-in-out infinite;
@@ -95,7 +95,7 @@ pub fn LazyScreen(
                         style: "
                             height: 14px;
                             width: 45%;
-                            background: linear-gradient(90deg, #f8fafc 25%, #ffffff 50%, #f8fafc 75%);
+                            background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--border) 50%, var(--bg-tertiary) 75%);
                             background-size: 200% 100%;
                             border-radius: 6px;
                             animation: lazy-shimmer 1.5s ease-in-out infinite;
