@@ -30,6 +30,9 @@
 ## Proven patterns
 - Cross-screen preselect (catalog -> application, issue #6 pt 2, SHA 4a65b21): sentinel-based AtomicU32 carrier in trios/store works on native AND wasm32 (Dioxus signals are component-local; no global signal needed). take-once semantics make remounts safe. Unit-test the carrier natively in trios.
 
+## Proven patterns
+- Hidden-entry a11y (iter 28, SHA 829911b): give gesture-hidden controls role="button"+tabindex=0 but keep the accessible label neutral — never name the hidden destination in the a11y tree (leak).
+
 ## Unverified (accumulated)
 - Live device: zoom/swipes/retry, BackButton, haptic, 12px floor, light contrast;
 - light-theme + color-mix render in Telegram WebView (main open risk for #13/#14);
