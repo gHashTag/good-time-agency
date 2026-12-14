@@ -31,6 +31,41 @@ pub const T_NAV_MENU: Key = "nav.menu";
 pub const T_NAV_GARDEN: Key = "nav.garden";
 pub const T_NAV_ACCESSORIES: Key = "nav.accessories";
 pub const T_NAV_TEA: Key = "nav.tea";
+pub const T_APP_SERVICE_TYPE: Key = "app.service_type";
+pub const T_APP_SUBSERVICE: Key = "app.subservice";
+pub const T_APP_URGENCY: Key = "app.urgency";
+pub const T_APP_DETAILS: Key = "app.details";
+pub const T_APP_BUDGET_TIER: Key = "app.budget_tier";
+pub const T_APP_PREFERENCES: Key = "app.preferences";
+pub const T_APP_CONTACT: Key = "app.contact";
+pub const T_APP_CONFIRMATION: Key = "app.confirmation";
+pub const T_APP_DONE: Key = "app.done";
+pub const T_APP_REQUEST_SUBMITTED: Key = "app.request_submitted";
+pub const T_APP_PRICE_MULTIPLIER: Key = "app.price_multiplier";
+pub const T_APP_A_MANAGER_WILL_CONTACT_YOU_SHORTLY: Key = "app.a_manager_will_contact_you_shortly";
+pub const T_APP_BACK_TO_CATALOG: Key = "app.back_to_catalog";
+pub const T_APP_CONCIERGE_REQUEST: Key = "app.concierge_request";
+pub const T_APP_DESCRIBE_TASK: Key = "app.describe_task";
+pub const T_APP_PHONE_TELEGRAM: Key = "app.phone_telegram";
+pub const T_APP_REVIEW_DATA_BEFORE_SUBMIT_AFTER_CONFIRMA: Key = "app.review_data_before_submit_after_confirma";
+pub const T_APP_BACK: Key = "app.back";
+pub const T_APP_CANCEL: Key = "app.cancel";
+pub const T_APP_SUBMIT: Key = "app.submit";
+pub const T_APP_NEXT: Key = "app.next";
+pub const T_APP_FILL_REQUIRED_FIELDS: Key = "app.fill_required_fields";
+pub const T_APP_HOME: Key = "app.home";
+pub const T_APP_BUSINESS: Key = "app.business";
+pub const T_APP_PERSONAL: Key = "app.personal";
+pub const T_APP_TECH: Key = "app.tech";
+pub const T_APP_VIP: Key = "app.vip";
+pub const T_APP_IMMEDIATE: Key = "app.immediate";
+pub const T_APP_TODAY: Key = "app.today";
+pub const T_APP_TOMORROW: Key = "app.tomorrow";
+pub const T_APP_THIS_WEEK: Key = "app.this_week";
+pub const T_APP_FLEXIBLE: Key = "app.flexible";
+pub const T_APP_BASIC: Key = "app.basic";
+pub const T_APP_STANDARD: Key = "app.standard";
+pub const T_APP_PREMIUM: Key = "app.premium";
 pub const T_HA_QUESTS: Key = "ha.quests";
 pub const T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE: Key = "ha.island_adventures_and_routes_quads_secre";
 pub const T_HA_EVENTS_CALENDAR: Key = "ha.events_calendar";
@@ -1277,6 +1312,41 @@ fn get_he_translation(key: Key) -> Value {
         T_NAV_SERVICES => "שירותים",
         T_NAV_SETS => "חבילות",
         T_NAV_TEA => "משקאות",
+        T_APP_SERVICE_TYPE => "Service type",
+        T_APP_SUBSERVICE => "Subservice",
+        T_APP_URGENCY => "Urgency",
+        T_APP_DETAILS => "Details",
+        T_APP_BUDGET_TIER => "Budget tier",
+        T_APP_PREFERENCES => "Preferences",
+        T_APP_CONTACT => "Contact",
+        T_APP_CONFIRMATION => "Confirmation",
+        T_APP_DONE => "Done",
+        T_APP_REQUEST_SUBMITTED => "Request submitted",
+        T_APP_PRICE_MULTIPLIER => "Price multiplier: ",
+        T_APP_A_MANAGER_WILL_CONTACT_YOU_SHORTLY => "A manager will contact you shortly.",
+        T_APP_BACK_TO_CATALOG => "Back to catalog",
+        T_APP_CONCIERGE_REQUEST => "Concierge request",
+        T_APP_DESCRIBE_TASK => "Describe task",
+        T_APP_PHONE_TELEGRAM => "Phone / Telegram",
+        T_APP_REVIEW_DATA_BEFORE_SUBMIT_AFTER_CONFIRMA => "Review data before submit. After confirmation request will be created with ID TURBO-REQ-*",
+        T_APP_BACK => "Back",
+        T_APP_CANCEL => "Cancel",
+        T_APP_SUBMIT => "Submit",
+        T_APP_NEXT => "Next",
+        T_APP_FILL_REQUIRED_FIELDS => "Fill required fields",
+        T_APP_HOME => "Home",
+        T_APP_BUSINESS => "Business",
+        T_APP_PERSONAL => "Personal",
+        T_APP_TECH => "Tech",
+        T_APP_VIP => "VIP",
+        T_APP_IMMEDIATE => "Immediate",
+        T_APP_TODAY => "Today",
+        T_APP_TOMORROW => "Tomorrow",
+        T_APP_THIS_WEEK => "This week",
+        T_APP_FLEXIBLE => "Flexible",
+        T_APP_BASIC => "Basic",
+        T_APP_STANDARD => "Standard",
+        T_APP_PREMIUM => "Premium",
         T_HA_QUESTS => "קווסטים",
         T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE => "הרפתקאות ומסלולים באי: טרקטורונים, חופים סודיים וציד אוצרות",
         T_HA_EVENTS_CALENDAR => "לוח אירועים",
@@ -1522,6 +1592,41 @@ fn get_ru_translation(key: Key) -> Value {
         T_NAV_GARDEN => "Сад",
         T_NAV_ACCESSORIES => "Аксессуары",
         T_NAV_TEA => "Напитки",
+        T_APP_SERVICE_TYPE => "Тип услуги",
+        T_APP_SUBSERVICE => "Подуслуга",
+        T_APP_URGENCY => "Срочность",
+        T_APP_DETAILS => "Детали",
+        T_APP_BUDGET_TIER => "Бюджет",
+        T_APP_PREFERENCES => "Предпочтения",
+        T_APP_CONTACT => "Контакты",
+        T_APP_CONFIRMATION => "Подтверждение",
+        T_APP_DONE => "Готово",
+        T_APP_REQUEST_SUBMITTED => "Заявка отправлена",
+        T_APP_PRICE_MULTIPLIER => "Мультипликатор цены: ",
+        T_APP_A_MANAGER_WILL_CONTACT_YOU_SHORTLY => "Менеджер свяжется с вами в ближайшее время.",
+        T_APP_BACK_TO_CATALOG => "Вернуться в каталог",
+        T_APP_CONCIERGE_REQUEST => "Консьерж-заявка",
+        T_APP_DESCRIBE_TASK => "Опишите задачу",
+        T_APP_PHONE_TELEGRAM => "Телефон / Telegram",
+        T_APP_REVIEW_DATA_BEFORE_SUBMIT_AFTER_CONFIRMA => "Проверьте данные перед отправкой. После подтверждения запрос будет создан с ID TURBO-REQ-*",
+        T_APP_BACK => "Назад",
+        T_APP_CANCEL => "Отмена",
+        T_APP_SUBMIT => "Отправить",
+        T_APP_NEXT => "Далее",
+        T_APP_FILL_REQUIRED_FIELDS => "Заполните обязательные поля",
+        T_APP_HOME => "Домашние",
+        T_APP_BUSINESS => "Бизнес",
+        T_APP_PERSONAL => "Персональные",
+        T_APP_TECH => "Технические",
+        T_APP_VIP => "VIP",
+        T_APP_IMMEDIATE => "Срочно",
+        T_APP_TODAY => "Сегодня",
+        T_APP_TOMORROW => "Завтра",
+        T_APP_THIS_WEEK => "На неделе",
+        T_APP_FLEXIBLE => "Гибко",
+        T_APP_BASIC => "Базовый",
+        T_APP_STANDARD => "Стандарт",
+        T_APP_PREMIUM => "Премиум",
         T_HA_QUESTS => "Квесты",
         T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE => "Приключения и маршруты по острову: квадры, тайные пляжи, охота за сокровищами",
         T_HA_EVENTS_CALENDAR => "Календарь мероприятий",
@@ -2243,6 +2348,41 @@ fn get_en_translation(key: Key) -> Value {
         T_NAV_GARDEN => "Garden",
         T_NAV_ACCESSORIES => "Accessories",
         T_NAV_TEA => "Drinks",
+        T_APP_SERVICE_TYPE => "Service type",
+        T_APP_SUBSERVICE => "Subservice",
+        T_APP_URGENCY => "Urgency",
+        T_APP_DETAILS => "Details",
+        T_APP_BUDGET_TIER => "Budget tier",
+        T_APP_PREFERENCES => "Preferences",
+        T_APP_CONTACT => "Contact",
+        T_APP_CONFIRMATION => "Confirmation",
+        T_APP_DONE => "Done",
+        T_APP_REQUEST_SUBMITTED => "Request submitted",
+        T_APP_PRICE_MULTIPLIER => "Price multiplier: ",
+        T_APP_A_MANAGER_WILL_CONTACT_YOU_SHORTLY => "A manager will contact you shortly.",
+        T_APP_BACK_TO_CATALOG => "Back to catalog",
+        T_APP_CONCIERGE_REQUEST => "Concierge request",
+        T_APP_DESCRIBE_TASK => "Describe task",
+        T_APP_PHONE_TELEGRAM => "Phone / Telegram",
+        T_APP_REVIEW_DATA_BEFORE_SUBMIT_AFTER_CONFIRMA => "Review data before submit. After confirmation request will be created with ID TURBO-REQ-*",
+        T_APP_BACK => "Back",
+        T_APP_CANCEL => "Cancel",
+        T_APP_SUBMIT => "Submit",
+        T_APP_NEXT => "Next",
+        T_APP_FILL_REQUIRED_FIELDS => "Fill required fields",
+        T_APP_HOME => "Home",
+        T_APP_BUSINESS => "Business",
+        T_APP_PERSONAL => "Personal",
+        T_APP_TECH => "Tech",
+        T_APP_VIP => "VIP",
+        T_APP_IMMEDIATE => "Immediate",
+        T_APP_TODAY => "Today",
+        T_APP_TOMORROW => "Tomorrow",
+        T_APP_THIS_WEEK => "This week",
+        T_APP_FLEXIBLE => "Flexible",
+        T_APP_BASIC => "Basic",
+        T_APP_STANDARD => "Standard",
+        T_APP_PREMIUM => "Premium",
         T_HA_QUESTS => "Quests",
         T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE => "Island adventures and routes: quads, secret beaches, treasure hunts",
         T_HA_EVENTS_CALENDAR => "Events calendar",
@@ -2981,6 +3121,41 @@ pub fn get_translations(lang: Lang) -> Translations {
         T_NAV_GARDEN,
         T_NAV_ACCESSORIES,
         T_NAV_TEA,
+        T_APP_SERVICE_TYPE,
+        T_APP_SUBSERVICE,
+        T_APP_URGENCY,
+        T_APP_DETAILS,
+        T_APP_BUDGET_TIER,
+        T_APP_PREFERENCES,
+        T_APP_CONTACT,
+        T_APP_CONFIRMATION,
+        T_APP_DONE,
+        T_APP_REQUEST_SUBMITTED,
+        T_APP_PRICE_MULTIPLIER,
+        T_APP_A_MANAGER_WILL_CONTACT_YOU_SHORTLY,
+        T_APP_BACK_TO_CATALOG,
+        T_APP_CONCIERGE_REQUEST,
+        T_APP_DESCRIBE_TASK,
+        T_APP_PHONE_TELEGRAM,
+        T_APP_REVIEW_DATA_BEFORE_SUBMIT_AFTER_CONFIRMA,
+        T_APP_BACK,
+        T_APP_CANCEL,
+        T_APP_SUBMIT,
+        T_APP_NEXT,
+        T_APP_FILL_REQUIRED_FIELDS,
+        T_APP_HOME,
+        T_APP_BUSINESS,
+        T_APP_PERSONAL,
+        T_APP_TECH,
+        T_APP_VIP,
+        T_APP_IMMEDIATE,
+        T_APP_TODAY,
+        T_APP_TOMORROW,
+        T_APP_THIS_WEEK,
+        T_APP_FLEXIBLE,
+        T_APP_BASIC,
+        T_APP_STANDARD,
+        T_APP_PREMIUM,
         T_HA_QUESTS,
         T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE,
         T_HA_EVENTS_CALENDAR,
@@ -3409,6 +3584,18 @@ mod booking_status_tests {
     fn unknown_status_falls_back_to_raw() {
         assert_eq!(booking_status_label("rescheduled", Lang::English), "rescheduled");
         assert_eq!(booking_status_label("cancelled", Lang::Russian), "cancelled");
+    }
+
+    /// Issue #7 i18n consolidation slice 3: application_screen ru/en branches
+    /// migrated to app.* keys. Non-ru locales keep the former else-branch
+    /// (English) text verbatim; he/th/zh native texts await owner review.
+    #[test]
+    fn application_screen_keys_resolve_ru_and_non_ru() {
+        assert_eq!(t(Lang::Russian, T_APP_SERVICE_TYPE), "Тип услуги");
+        assert_eq!(t(Lang::English, T_APP_SERVICE_TYPE), "Service type");
+        assert_eq!(t(Lang::Hebrew, T_APP_SERVICE_TYPE), "Service type");
+        assert_eq!(t(Lang::English, T_APP_IMMEDIATE), "Immediate");
+        assert_eq!(t(Lang::Russian, T_APP_IMMEDIATE), "Срочно");
     }
 
     /// Issue #7 i18n consolidation: home_agency l3 triads migrated to keys.
