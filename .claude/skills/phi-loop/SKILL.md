@@ -1,0 +1,44 @@
+---
+name: phi-loop
+description: PHI LOOP continuous improvement cycle — worktree discipline, evidence, Pareto, no-secret handling, deploy verification for good-time-agency.
+---
+
+# PHI LOOP — опыт и протокол цикла
+
+Цикл: `/goal → decompose → delegate → execute → evidence → verify → weakness scan → Pareto → next /goal`.
+Один агент — один worktree — один набор путей записи. При конфликте с другим writer'ом: **стоп мутации**, milestone владельцу.
+
+## Границы и безопасность
+
+- Токены/секреты **никогда не принимаются в чат** и не печатаются: владелец сам вписывает секрет на сервере по SSH (`.env`, 600), агент проверяет только публичный эффект (`getMe` → username/OK, длины, счётчики).
+- Бэкапы `.env` с токенами не хранить: после ротации старые `.env.bak-*` удалять. Шаблоны (`.env.template`) — без токеноподобных значений.
+- Прямой SSH с Mac на целевую VPS может быть в fail2ban-бане (Connection refused при живом HTTPS) — ходить через jump: `ssh -J symbiotic-team2 root@130.17.9.230`. Не долбить переборами юзеров/ключей.
+- Deploy dist только `rsync` **без `--delete`** (правило AGENTS.md): серверный `assets/` (1,4 GB) при этом сохраняется; локально для trunk достаточно пустой папки `assets/`, не тянуть 1,4 GB.
+
+## Сборка (грабли, уже paid)
+
+- `trunk` на этой Mac: PATH должен начинаться с rustup (`export PATH="$HOME/.cargo/bin:$PATH"`), иначе Homebrew-cargo без wasm32 таргета падает `can't find crate for core`.
+- `cargo` на сервере: там же, `~/.cargo/bin` не в PATH не-login оболочки.
+- `t27c test-report` на наших спеках даёт VACUOUS (0 runtime asserts) — это норма инструмента, не доказательство; честно помечай в отчётах.
+- Build бинаря ~6–12 мин; тест-сьют лидбота — `node host_test.mjs --selftest` внутри (66 pass, offline, Telegram не трогает).
+
+## Верификация деплоя (evidence, не слова)
+
+1. Публичный HTTPS: индекс ссылается на новый хэш JS, отданный CSS содержит новые правила (`ops/check-uikit.sh`).
+2. Сервер: `systemctl is-active`, порт слушается нужным процессом, journal без новых Invalid-token строк после рестарта.
+3. Уведомления: structured deploy text; маркер `.deploy-notified` только при `sent>0`; `sent=0` = ERROR без маркера, повтор следующим стартом с теми же `DEPLOY_*`.
+4. Presence в mesh обновлять каждый тик (TTL 300 с): один репорт ≠ живой heartbeat. Задачу брать через bus (`mesh/tasks/phi-loop-ui-ux.t27`), конфликт — сначала проверка presence по TTL.
+
+## Аномалии, которые уже encontradas (не повторять)
+
+- Generic deploy-пинги при пустом Railway env на VPS → renderer REFUSED (см. AGENTS.md hard rule).
+- Токен, присланный в чат, умер через ~30 мин повсеместно (резервные копии тоже 401) — считать, что чат = компрометация.
+- Referral events: 50 pending / 0 confirmed — атрибуция работает, подтверждение/бонус ни разу не сработали; не писать «всё работает», пока confirmed=0.
+- `delivered=false` в истории лидов при живом текущем пути доставки — проверять именно текущий путь (живой тест), а не агрегировать прошлое в провал.
+
+## Pareto-чеклист на каждый тик
+
+- [ ] Одна главная слабость закрыта полностью (не по чуть-чуть везде)
+- [ ] Evidence: команда + вывод + хэш/URL, «измерено» vs «заявлено» разделены
+- [ ] `ops/check-uikit.sh` зелёный на собранном dist
+- [ ] Следующая цель + 3 варианта ускорения в отчёте тика

@@ -204,6 +204,16 @@ impl TelegramApp {
         ));
     }
 
+    /// PHI LOOP: install ONE capture-phase pointerdown listener that fires a
+    /// light impact on interactive presses (button/a/[role=button]/.svc-tap/
+    /// .card.clickable/.hud-metal/inputs). Guarded by a window flag so repeat
+    /// calls (re-renders) never stack listeners. No-op outside Telegram.
+    /// Competitor guideline (Telegram Mini App UX): haptic confirms the press
+    /// physically; use sparingly — light impact only, results use notification.
+    pub fn install_press_haptics() {
+        let _ = document::eval(r#"if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.HapticFeedback&&!window.__phiPressHaptics){window.__phiPressHaptics=true;document.addEventListener('pointerdown',function(e){var t=e.target&&e.target.closest?e.target.closest('button,a,[role="button"],.svc-tap,.card.clickable,.hud-metal,input,select,textarea,label'):null;if(t){try{window.Telegram.WebApp.HapticFeedback.impactOccurred('light')}catch(_){}}},true);}"#);
+    }
+
     /// Show alert/popup
     pub fn show_alert(&self, message: &str) {
         let escaped = Self::js_escape(message);

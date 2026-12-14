@@ -370,6 +370,7 @@ a:hover, a:focus-visible { color: var(--cyan); }
   background-color: var(--card);
   border: 4px solid var(--border);
   box-shadow: var(--pixel-shadow);
+  transition: transform .18s cubic-bezier(.4,0,.2,1), box-shadow .18s cubic-bezier(.4,0,.2,1);
   overflow: hidden;
 }
 .card.clickable { cursor: pointer; }
@@ -1463,6 +1464,7 @@ html[data-theme="light"] .services-screen .svc-group .gh .num{color:#0f7b0f}
 .services-screen .card,.home-agency-scope .card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:2px;overflow:hidden;padding:18px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--text);transition:transform .2s,box-shadow .2s}
 .services-screen .svc-tap,.home-agency-scope .svc-tap{cursor:pointer}
 .services-screen .svc-tap:hover,.home-agency-scope .svc-tap:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.services-screen .svc-tap:active,.home-agency-scope .svc-tap:active{transform:scale(.98)}
 .services-screen .card .serif-mark,.home-agency-scope .card .serif-mark{font-size:13px;color:var(--green);font-weight:700}
 .services-screen .card .ico,.home-agency-scope .card .ico{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600;opacity:.75}
 .services-screen .card h4,.home-agency-scope .card h4{font-size:17px;font-weight:700;line-height:1.25;margin:0;color:var(--text)}
@@ -1594,3 +1596,13 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .uikit-event-date { font-size: 12px; color: var(--text2); margin-top: 2px; }
 .badge-uikit.badge-secret { border-color: rgba(251,191,36,.45); background: rgba(251,191,36,.14); color: #fbbf24; font-weight: 700; }
 .uikit-support-btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; min-height: 44px; font-size: 13px; font-weight: 700; text-decoration: none; }
+
+/* ===== PHI LOOP (2026-12-15, issue #8) — press feedback for every tap ===== */
+* { -webkit-tap-highlight-color: transparent; }
+.home-agency-scope button, .home-agency-scope a { transition: transform .18s cubic-bezier(.4,0,.2,1), opacity .18s; }
+.home-agency-scope button:active, .home-agency-scope a:active { transform: scale(.98); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .home-agency-scope button, .home-agency-scope a, .card, .services-screen .svc-tap, .home-agency-scope .svc-tap { transition: none; }
+  .home-agency-scope button:active, .home-agency-scope a:active, .services-screen .svc-tap:active, .home-agency-scope .svc-tap:active { transform: none; }
+}

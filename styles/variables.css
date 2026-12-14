@@ -4,13 +4,14 @@
 
 /* ===== СВЕТЛАЯ ТЕМА ===== */
 :root {
-  /* Палитра — белый премиальный фон */
-  --bg: #eef0f3;
-  --bg2: #f7f8fa;
-  --card: #ffffff;
+  /* Палитра — белый премиальный фон; нейтрали следуют теме Telegram (PHI LOOP #10),
+     брендовый --green не трогаем. Вне Telegram работают фолбэки. */
+  --bg: var(--tg-theme-bg-color, #eef0f3);
+  --bg2: var(--tg-theme-secondary-bg-color, #f7f8fa);
+  --card: var(--tg-theme-section-bg-color, #ffffff);
   --border: #d5dae1;
-  --text: #000000;
-  --text2: #5c6570;
+  --text: var(--tg-theme-text-color, #000000);
+  --text2: var(--tg-theme-hint-color, #5c6570);
   --green: #39ff14;
   --cyan: #00e5ff;
   --yellow: #ffe600;
