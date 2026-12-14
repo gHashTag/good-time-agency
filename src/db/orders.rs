@@ -433,7 +433,7 @@ pub async fn complete_order_and_update_loyalty(
         };
         match crate::db::referrals::confirm_referral(orm, cid, bonus, referred_welcome_bonus).await
         {
-            Ok(_) => {
+            Ok(crate::db::referrals::ConfirmOutcome::Credited) => {
                 // Loop #21: award 1/3/5-referral milestones and notify the
                 // referrer that their friend ordered. These are best-effort
                 // after the order tx commits; failures are logged, not fatal.
@@ -471,6 +471,12 @@ pub async fn complete_order_and_update_loyalty(
                     crate::metrics::garden_invite_funnel("ordered");
                 }
                 Some(bonus)
+            }
+            Ok(crate::db::referrals::ConfirmOutcome::NoPending) => {
+                // PHI LOOP #20: no pending referral for this customer —
+                // nothing credited, no milestone, no referrer ping. (Pre-fix
+                // this Ok(()) no-op was reported as a false credit.)
+                None
             }
             Err(e) => {
                 tracing::error!(
