@@ -54,6 +54,7 @@ description: PHI LOOP continuous improvement cycle — worktree discipline, evid
 - Прелоадер: Content-Length — сжатый размер, reader отдаёт декомпрессированные байты → процент >100 (видели 328%). Каппинг показа на 99 до compile-стадии обязателен.
 - BrowserOS-профиль может держать старый SW упорно (unregister/CDP clear не помогли) — серверную правду проверять curl'ом без кэша (байты wasm, заголовки), браузерное расхождение помечать как артефакт профиля, не как прод-баг.
 - CDP `Page.addScriptToEvaluateOnNewDocument` в neo-sandbox молча не работает (мок Telegram не встал, tgUser null, настоящий telegram-web-app.js перезаписывает window.Telegram) — для подписанных harness-сценариев использовать детерминированную инъекцию: локальная копия dist с мок-скриптом перед telegram-web-app.js + python http.server (тик 10).
+- Тик 10 уточнение: даже вставленный после telegram-web-app.js мок не удерживается (WebApp защищён от перезаписи) — tgUser остаётся null, но home рендерится на публичных данных и классы/computed доказуемы; для персонализированных экранов нужен реальный Telegram или dev-login, не мок.
 
 ## Turbo-lead (тик 3, issue #18)
 

@@ -54,3 +54,19 @@
 - Следующий кандидат (тик 10): локальная копия dist с мок-скриптом, вставленным
   в index.html ДО telegram-web-app.js, раздача через python http.server и
   открытие localhost в neo — инъекция детерминированная, без CDP.
+
+## Тик 10: локальный harness — работает (с оговоркой про tgUser)
+
+- Метод: копия dist → мок-скрипт вставлен в index.html сразу ПОСЛЕ тега
+  telegram-web-app.js (+интервал-переутверждение 17 мс) → python http.server
+  на 127.0.0.1:8931 с прокси `/api/*` на прод.
+- Результат (evaluate в neo): загружен актуальный wasm `e0976822…`;
+  `.uikit-events-empty` — bg rgb(10,10,10), border dashed, color rgb(166,166,166);
+  `a.uikit-support-btn` — hud-glass, bg rgba(0,0,0,.4), radius 999px,
+  transition transform .18s; `.uikit-events-all` — ghost pill, тот же transition.
+  Скриншот home просмотрен агентом inline (PNG в репозиторий не пишем: путь
+  screenshot в neo не сохраняется, только inline/part-bytes).
+- Оговорка: `tgUser` в evaluate остался null — мок не удержался (telegram-web-app.js,
+  видимо, защищает WebApp-объект от перезаписи). Home при этом рендерится и без
+  юзера (публичные данные), классы UI Kit доказаны на новом билде. Для
+  персонализированных экранов нужен другой путь (реальный Telegram или dev-login).
