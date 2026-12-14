@@ -53,6 +53,6 @@ ignore = [
     # of 2026-12-14. Direct dependency used only for UI date/time formatting and
     # arithmetic over server-supplied ISO timestamps; no untrusted free-form
     # date parsing. Owner: TBD. Review/migrate to a maintained crate by
-    # 2026-03-31.
+    # 2027-03-31.
     "RUSTSEC-2026-0543",
 ]

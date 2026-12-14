@@ -70,7 +70,7 @@ either in unused code paths or blocked on upstream maintainers.
   parse untrusted free-form dates; chrono is used for `Utc::now()`, display
   formatting and fixed-offset conversions.
 - **Owner / review**: review or migrate to a maintained date/time crate by
-  **2026-03-31**. Keep the ignore only while the usage above holds.
+  **2027-03-31**. Keep the ignore only while the usage above holds.
 - **Upstream**: <https://rustsec.org/advisories/RUSTSEC-2026-0543>
 
 ## 2026-12-14 dependency bump

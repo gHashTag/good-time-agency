@@ -29,8 +29,8 @@ ignore = [
     { id = "RUSTSEC-2026-0104", reason = "rustls-webpki CRL parsing panic; we never enable CRL verification" },
     # chrono 0.4.44 is unmaintained (RUSTSEC-2026-0543); no fixed 0.4.x exists.
     # Used only for UI date/time formatting and arithmetic over server-supplied
-    # ISO timestamps. Owner: TBD. Review/migrate by 2026-03-31.
-    { id = "RUSTSEC-2026-0543", reason = "unmaintained, no fixed 0.4.x; UI date/time only; review by 2026-03-31" },
+    # ISO timestamps. Owner: TBD. Review/migrate by 2027-03-31.
+    { id = "RUSTSEC-2026-0543", reason = "unmaintained, no fixed 0.4.x; UI date/time only; review by 2027-03-31" },
 ]
 
 [licenses]

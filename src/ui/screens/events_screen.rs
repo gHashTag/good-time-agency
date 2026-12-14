@@ -658,16 +658,21 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                         }
                         if valid_photos.len() > 1 {
                             { let total = valid_photos.len(); let current = *selected_photo.read(); rsx! {
-                                div { style: "display:flex;justify-content:center;gap:4px;margin-top:6px;",
+                                div { style: "display:flex;justify-content:center;gap:0;margin-top:6px;",
                                     {
                                         (0..total).map(move |i| {
                                             let active = i == current;
                                             rsx! {
+                                                // 44x44 tap target (WCAG 2.5.5); the visible
+                                                // dot is the 8x8 span inside it.
                                                 button {
                                                     key: "{i}",
-                                                    style: if active { "width:8px;height:8px;border-radius:50%;border:none;background:var(--text);cursor:pointer;" } else { "width:8px;height:8px;border-radius:50%;border:none;background:var(--bg2);cursor:pointer;" },
+                                                    style: "width:44px;height:44px;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:none;background:transparent;cursor:pointer;",
                                                     "aria-label": tf(lang, T_EVENTS_PHOTO_N, &[(i + 1).to_string()]),
                                                     onclick: move |_| selected_photo.set(i),
+                                                    span {
+                                                        style: if active { "width:8px;height:8px;border-radius:50%;background:var(--text);" } else { "width:8px;height:8px;border-radius:50%;background:var(--bg2);" },
+                                                    }
                                                 }
                                             }
                                         })
