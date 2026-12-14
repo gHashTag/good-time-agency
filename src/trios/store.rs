@@ -3,6 +3,7 @@
 use crate::trios::core::{Error, Result, Timestamp};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicU32, Ordering};
 
 /// Cart item
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -520,6 +521,23 @@ pub fn validate_checkout_for(
         return Err(Error::Validation("Cart cannot be empty".to_string()));
     }
     Ok(())
+}
+
+/// Carrier for a category preselected on the catalog screen and consumed by
+/// the application (concierge) screen. Atomic sentinel-based so it works on
+/// both native and wasm32 targets.
+static CATEGORY_PRESELECT: AtomicU32 = AtomicU32::new(SENTINEL);
+const SENTINEL: u32 = u32::MAX;
+
+pub fn set_category_preselect(index: u32) {
+    CATEGORY_PRESELECT.store(index, Ordering::SeqCst);
+}
+
+pub fn take_category_preselect() -> Option<u32> {
+    match CATEGORY_PRESELECT.swap(SENTINEL, Ordering::SeqCst) {
+        SENTINEL => None,
+        idx => Some(idx),
+    }
 }
 
 #[cfg(test)]
@@ -1188,5 +1206,15 @@ mod item_total_phone_tests {
         // Trunk prefix too short to be a real number.
         assert_eq!(normalize_phone("01234"), None);
         assert_eq!(normalize_phone("00123"), None);
+    }
+    #[test]
+    fn category_preselect_carrier_take_once() {
+        assert_eq!(super::take_category_preselect(), None);
+        super::set_category_preselect(3);
+        assert_eq!(super::take_category_preselect(), Some(3));
+        assert_eq!(super::take_category_preselect(), None);
+        super::set_category_preselect(0);
+        assert_eq!(super::take_category_preselect(), Some(0));
+        assert_eq!(super::take_category_preselect(), None);
     }
 }

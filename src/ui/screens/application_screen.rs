@@ -22,6 +22,17 @@ pub fn ApplicationScreen() -> Element {
     let mut state = use_signal(ConciergeState::default);
     let mut error_msg = use_signal(|| String::new());
 
+    // Consume a category preselected on the catalog screen: select the
+    // service type and advance to the subservice step.
+    use_effect(move || {
+        if let Some(idx) = crate::trios::store::take_category_preselect() {
+            if state.peek().service_type.is_none() {
+                state.write().service_type = Some(idx);
+                state.write().step = ConciergeStep::Subservice;
+            }
+        }
+    });
+
     let step_index = state.read().step as u32;
     let total_steps = 8;
 
