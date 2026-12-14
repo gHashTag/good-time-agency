@@ -15,6 +15,33 @@ fn is_railway_production() -> bool {
 /// service restart (same BUILD_VERSION + subject) does not re-ping admins.
 const DEPLOY_MARKER_FILE: &str = ".deploy-notified";
 
+/// Stable content hash (FNV-1a 64) of one deploy notification.
+/// Keyed on CONTENT, not BUILD_VERSION: if a deployer forgets to remove
+/// DEPLOY_* after a successful send, a later rebuild/restart replays the
+/// same content and is skipped — stale text can never be re-sent as if it
+/// described a new deploy. New content => new key => sends again.
+fn deploy_marker_key(subject: &str, changed: &[String], tests: &[String]) -> String {
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    let mut mix = |bytes: &[u8]| {
+        for &b in bytes {
+            hash ^= b as u64;
+            hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+        }
+    };
+    mix(subject.as_bytes());
+    mix(&[0]);
+    for l in changed {
+        mix(l.as_bytes());
+        mix(&[0]);
+    }
+    mix(&[0xff]);
+    for l in tests {
+        mix(l.as_bytes());
+        mix(&[0]);
+    }
+    format!("fnv1a:{hash:016x}")
+}
+
 fn split_deploy_list(raw: &str) -> Vec<String> {
     raw.split(|c| c == ';' || c == '\n')
         .map(|s| s.trim().trim_start_matches(['-', '•', '*']).trim().to_string())
@@ -271,9 +298,10 @@ pub async fn notify_deploy(bot: &Bot, config: &Config) {
         }
     };
 
-    // Anti-duplicate: same BUILD_VERSION + subject already notified on a
-    // previous boot — a plain restart must not re-ping the admins.
-    let marker_key = format!("{}|{subject}", env!("BUILD_VERSION"));
+    // Anti-duplicate: this exact CONTENT was already delivered — a plain
+    // restart (or a rebuild with stale DEPLOY_* still in env) must not
+    // re-ping the admins with the same text.
+    let marker_key = deploy_marker_key(&subject, &changed, &tests);
     if let Ok(prev) = std::fs::read_to_string(DEPLOY_MARKER_FILE) {
         if prev.trim() == marker_key {
             tracing::info!("notify_deploy: already notified for this stamp+subject — skipping duplicate");
@@ -374,6 +402,15 @@ mod tests {
         assert_eq!(s, "Subj");
         assert_eq!(c, vec!["a".to_string()]);
         assert_eq!(t, vec!["b".to_string()]);
+    }
+
+    #[test]
+    fn marker_key_depends_on_content_not_stamp() {
+        let a = deploy_marker_key("s", &["x".into()], &["y".into()]);
+        let b = deploy_marker_key("s", &["x".into()], &["y".into()]);
+        let c = deploy_marker_key("s2", &["x".into()], &["y".into()]);
+        assert_eq!(a, b);
+        assert_ne!(a, c);
     }
 
     #[test]
