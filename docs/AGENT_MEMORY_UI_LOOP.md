@@ -33,6 +33,9 @@
 ## Proven patterns
 - Hidden-entry a11y (iter 28, SHA 829911b): give gesture-hidden controls role="button"+tabindex=0 but keep the accessible label neutral — never name the hidden destination in the a11y tree (leak).
 
+## Proven patterns
+- 'Dead module' claims from audits must be grep-verified before contracting deletion (iter 31): locales.rs turned out live via cart_abandonment.rs server-side texts. Contract corrections are posted in-thread per honesty rule.
+
 ## Unverified (accumulated)
 - Live device: zoom/swipes/retry, BackButton, haptic, 12px floor, light contrast;
 - light-theme + color-mix render in Telegram WebView (main open risk for #13/#14);
