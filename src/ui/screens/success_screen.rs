@@ -415,7 +415,7 @@ pub fn SuccessScreen(id: String) -> Element {
             h1 { style: "
                 font-size: 24px;
                 font-weight: 800;
-                color: #39ff14;
+                color: var(--green);
                 text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5);
                 letter-spacing: 2px;
                 margin-bottom: 12px;
@@ -445,15 +445,15 @@ pub fn SuccessScreen(id: String) -> Element {
                 margin-bottom: 24px;
                 box-shadow: 4px 4px 0 #000;
             ",
-                div { style: "font-size: 13px; font-weight: 700; color: #00e5ff; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin-bottom: 4px;", "{delivery_estimate}" }
+                div { style: "font-size: 13px; font-weight: 700; color: var(--cyan); text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin-bottom: 4px;", "{delivery_estimate}" }
                 if status_loading {
                     div { style: "font-size: 12px; color: #9ca3b8; margin-bottom: 8px;", "{t(lang, T_SUCCESS_STATUS_LOADING)}" }
                 } else if let Some(ref _err) = status_error {
-                    div { style: "font-size: 12px; color: #ff4757; margin-bottom: 6px;",
+                    div { style: "font-size: 12px; color: var(--red); margin-bottom: 6px;",
                         "{t(lang, T_SUCCESS_STATUS_ERROR)}"
                     }
                     button {
-                        style: "font-size: 12px; font-weight: 700; padding: 8px 14px; min-height: 44px; min-width: 44px; background: #16213e; color: #00e5ff; border: 3px solid #2a2a4a; cursor: pointer;",
+                        style: "font-size: 12px; font-weight: 700; padding: 8px 14px; min-height: 44px; min-width: 44px; background: #16213e; color: var(--cyan); border: 3px solid #2a2a4a; cursor: pointer;",
                         onclick: move |_| { status_retry.set(status_retry() + 1); },
                         "{t(lang, T_SUCCESS_RETRY)}"
                     }
@@ -463,7 +463,7 @@ pub fn SuccessScreen(id: String) -> Element {
                 }
                 div { style: "display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px;",
                     span { style: "color: #9ca3b8;", "{status_label}" }
-                    span { style: "color: #39ff14;", "{status_text}" }
+                    span { style: "color: var(--green);", "{status_text}" }
                 }
                 div { style: "display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px;",
                     span { style: "color: #9ca3b8;", "{eta_label}" }
@@ -481,8 +481,8 @@ pub fn SuccessScreen(id: String) -> Element {
                 style: "
                     font-size: 14px; font-weight: 700; width: 100%; max-width: 320px;
                     padding: 12px 20px; margin-bottom: 12px;
-                    background: #00e5ff; color: #000;
-                    border: 4px solid #008db1; border-radius: 0;
+                    background: var(--cyan); color: #000;
+                    border: 4px solid var(--cyan); border-radius: 0;
                     cursor: pointer; box-shadow: 3px 3px 0 #000;
                     transition: transform 0.1s, box-shadow 0.1s;
                 ",
@@ -503,8 +503,8 @@ pub fn SuccessScreen(id: String) -> Element {
                 Link { to: Route::Menu {},
                     button { style: "
                         font-size: 14px; font-weight: 700; flex: 1; padding: 12px 20px;
-                        background: #39ff14; color: #000;
-                        border: 4px solid #2d9e0f; border-radius: 0;
+                        background: var(--green); color: #000;
+                        border: 4px solid var(--green); border-radius: 0;
                         cursor: pointer; box-shadow: 3px 3px 0 #000;
                         transition: transform 0.1s, box-shadow 0.1s;
                     ", "{back_menu}" }
@@ -533,22 +533,22 @@ pub fn SuccessScreen(id: String) -> Element {
                 box-shadow: 4px 4px 0 #000;
                 text-align: left;
             ",
-                div { style: "font-size: 13px; font-weight: 700; color: #39ff14; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin-bottom: 8px;", "{rewards_title}" }
+                div { style: "font-size: 13px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin-bottom: 8px;", "{rewards_title}" }
                 div { style: "font-size: 13px; color: #e8e8e8; margin-bottom: 6px;", "{rewards_garden}" }
                 div { style: "font-size: 13px; color: #e8e8e8; margin-bottom: 6px;", "{bonus_text}" }
                 if details_loading {
                     div { style: "font-size: 12px; color: #9ca3b8;", "{t(lang, T_SUCCESS_STATUS_LOADING)}" }
                 } else if let Some(ref _err) = details_error {
                     div { style: "display:flex; gap:8px; align-items:center;",
-                        span { style: "font-size: 12px; color: #ff4757;", "{t(lang, T_SUCCESS_CASHBACK_ERROR)}" }
+                        span { style: "font-size: 12px; color: var(--red);", "{t(lang, T_SUCCESS_CASHBACK_ERROR)}" }
                         button {
-                            style: "font-size: 12px; font-weight: 700; padding: 4px 10px; background: #16213e; color: #00e5ff; border: 3px solid #2a2a4a; cursor: pointer;",
+                            style: "font-size: 12px; font-weight: 700; padding: 4px 10px; background: #16213e; color: var(--cyan); border: 3px solid #2a2a4a; cursor: pointer;",
                             onclick: move |_| { details_retry.set(details_retry() + 1); },
                             "{t(lang, T_SUCCESS_RETRY)}"
                         }
                     }
                 } else if let Some(ref text) = cashback_text {
-                    div { style: "font-size: 14px; font-weight: 800; color: #39ff14;", "{text}" }
+                    div { style: "font-size: 14px; font-weight: 800; color: var(--green);", "{text}" }
                 }
             }
 
@@ -557,7 +557,7 @@ pub fn SuccessScreen(id: String) -> Element {
                 style: "
                     font-size: 13px; font-weight: 700; width: 100%; max-width: 320px;
                     padding: 10px 16px;
-                    background: transparent; color: #00e5ff;
+                    background: transparent; color: var(--cyan);
                     border: 3px solid #2a2a4a; border-radius: 0;
                     cursor: pointer; box-shadow: 3px 3px 0 #000;
                     transition: transform 0.1s, box-shadow 0.1s;
@@ -572,8 +572,8 @@ pub fn SuccessScreen(id: String) -> Element {
                 style: "
                     font-size: 14px; font-weight: 700; width: 100%; max-width: 320px;
                     padding: 12px 20px; margin-bottom: 16px;
-                    background: #39ff14; color: #000;
-                    border: 4px solid #2d9e0f; border-radius: 0;
+                    background: var(--green); color: #000;
+                    border: 4px solid var(--green); border-radius: 0;
                     cursor: pointer; box-shadow: 3px 3px 0 #000;
                     transition: transform 0.1s, box-shadow 0.1s;
                 ",
