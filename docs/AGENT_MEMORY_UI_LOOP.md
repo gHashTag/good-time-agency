@@ -27,6 +27,9 @@
 3. Verdict needed: ~46 ambiguous light-theme input-card literals (#f8fafc/#0f172a) — intentional or leakage (#14).
 4. ollama vision ranking verdict (vl:4b vs 2.5vl).
 
+## Proven patterns
+- Cross-screen preselect (catalog -> application, issue #6 pt 2, SHA 4a65b21): sentinel-based AtomicU32 carrier in trios/store works on native AND wasm32 (Dioxus signals are component-local; no global signal needed). take-once semantics make remounts safe. Unit-test the carrier natively in trios.
+
 ## Unverified (accumulated)
 - Live device: zoom/swipes/retry, BackButton, haptic, 12px floor, light contrast;
 - light-theme + color-mix render in Telegram WebView (main open risk for #13/#14);
