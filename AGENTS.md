@@ -348,7 +348,7 @@ is the hand-copied rule that only two of its three homes knew about.
 **Авто-нотификация при старте прода** (`notify_deploy`, main.rs boot):
 - Источники по приоритету на поле: env `DEPLOY_SUBJECT` / `DEPLOY_CHANGED` / `DEPLOY_TESTS` (ставит деплоер на этот рестарт), иначе структурированный коммит-месседж Railway (строка 1 — subject; секции «Что изменено:» / «Что тестировать:»).
 - `DEPLOY_CHANGED`/`DEPLOY_TESTS` — разделитель `;` или новая строка.
-- **DEPLOY_* одноразовые:** после успешного рестарта удалить их из окружения/`.env`. Маркер `.deploy-notified` (BUILD_VERSION+subject) защищает от дубля на crash-restart, но висящие в env старые значения запрещены.
+- **DEPLOY_* одноразовые:** после успешного рестарта удалить их из окружения/`.env`. Маркер `.deploy-notified` (BUILD_VERSION+subject) защищает от дубля на crash-restart, но висящие в env старые значения запрещены. Маркер пишется **только при sent>0**: если ни один админ не получил сообщение (`sent=0`, например мёртвый токен бота) — это ERROR в логе, маркера нет, следующий старт с теми же DEPLOY_* повторит попытку.
 - VPS-деплой без DEPLOY_* → в логе будет `REFUSED … generic deploy ping refused`, админам тишина: это сигнал деплоеру, а не норма.
 
 **Ручной эндпоинт** `POST /api/admin/notify-deploy`: `note` обязан быть структурированным (subject + обе секции), иначе **400 REFUSED**, сообщение не отправляется.

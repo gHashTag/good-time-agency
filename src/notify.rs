@@ -156,13 +156,13 @@ fn render_deploy_text(
 ///   1. Send with `parse_mode=Html` so the markup renders.
 ///   2. Don't re-escape — callers are responsible for `html_escape`ing
 ///      their user-controlled substrings (audited cycle #149).
-pub async fn notify_admins(bot: &Bot, config: &Config, text: &str) {
+pub async fn notify_admins(bot: &Bot, config: &Config, text: &str) -> usize {
     if config.admin_ids.is_empty() {
         tracing::warn!(
             "notify_admins: no ADMIN_IDS configured, skipping {} byte(s) of text",
             text.len()
         );
-        return;
+        return 0;
     }
     tracing::info!(
         "notify_admins: sending to {} admin(s)",
@@ -187,6 +187,7 @@ pub async fn notify_admins(bot: &Bot, config: &Config, text: &str) {
         }
     }
     tracing::info!("notify_admins: done (sent={}, failed={})", sent, failed);
+    sent
 }
 
 /// On startup after a successful Railway deploy, tell every admin WHAT shipped
@@ -284,9 +285,16 @@ pub async fn notify_deploy(bot: &Bot, config: &Config) {
         "notify_deploy: built structured message ({} chars), calling notify_admins",
         text.len()
     );
-    notify_admins(bot, config, &text).await;
-    if let Err(e) = std::fs::write(DEPLOY_MARKER_FILE, format!("{marker_key}\n")) {
-        tracing::warn!("notify_deploy: marker write failed: {e}");
+    let sent = notify_admins(bot, config, &text).await;
+    if sent > 0 {
+        if let Err(e) = std::fs::write(DEPLOY_MARKER_FILE, format!("{marker_key}\n")) {
+            tracing::warn!("notify_deploy: marker write failed: {e}");
+        }
+    } else {
+        tracing::error!(
+            "notify_deploy: no admin received the message (sent=0) — marker NOT written; \
+             fix delivery (bot token?) and restart with DEPLOY_* still set to retry"
+        );
     }
     tracing::info!("notify_deploy: finished");
 }
