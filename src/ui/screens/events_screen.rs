@@ -368,6 +368,9 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
         })
         .is_some();
     let mut selected_photo = use_signal(|| 0usize);
+    let mut swipe_start_x = use_signal(|| 0.0f64);
+    // Issue #6: horizontal pointer drag (touch or mouse) flips gallery photos;
+    // vertical page scroll stays native via touch-action: pan-y.
     let mut seats_to_book = use_signal(|| 1u32);
 
     let starts = parse_event_start(&ev.starts_at);
@@ -625,6 +628,17 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                                 // against the dark background instead of
                                 // losing its edges.
                                 div { style: "position:relative;width:100%;height:260px;background:var(--bg2);border-radius:8px;overflow:hidden;border:1px solid #2a2a4a;",
+                                    onpointerdown: move |e| swipe_start_x.set(e.client_coordinates().x),
+                                    onpointerup: move |e| {
+                                        let dx = e.client_coordinates().x - *swipe_start_x.read();
+                                        if dx <= -40.0 {
+                                            let next = (*selected_photo.read() + 1).min(photo_count - 1);
+                                            selected_photo.set(next);
+                                        } else if dx >= 40.0 {
+                                            let next = selected_photo.read().saturating_sub(1);
+                                            selected_photo.set(next);
+                                        }
+                                    },
                                     {
                                         let idx = *selected_photo.read();
                                         if let Some(url) = photos.get(idx) {
