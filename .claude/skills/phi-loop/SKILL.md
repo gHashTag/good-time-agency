@@ -56,6 +56,7 @@ description: PHI LOOP continuous improvement cycle — worktree discipline, evid
 - CDP `Page.addScriptToEvaluateOnNewDocument` в neo-sandbox молча не работает (мок Telegram не встал, tgUser null, настоящий telegram-web-app.js перезаписывает window.Telegram) — для подписанных harness-сценариев использовать детерминированную инъекцию: локальная копия dist с мок-скриптом перед telegram-web-app.js + python http.server (тик 10).
 - Тик 10 уточнение: даже вставленный после telegram-web-app.js мок не удерживается (WebApp защищён от перезаписи) — tgUser остаётся null, но home рендерится на публичных данных и классы/computed доказуемы; для персонализированных экранов нужен реальный Telegram или dev-login, не мок.
 - Тик 12: checkout-роут намеренно закрыт для юзеров (`routes.rs` Checkout → AgencyHomeScreen, «legacy product route is closed») — прямой заход рендерит home, это дизайн, не баг; покупка живёт в диалогах бота. Визуально проверен роут квестов: карточки с фото, CTA hud-metal-force (min-height 44, transition transform .2s) — ок.
+- Тик 13: роуты secret/bookings/about визуально целы (empty-состояния без error-боксов); about-контакт — plain-ссылка без hud-классов, мелкое несоответствие.
 - Тик 11: harness закодирован в `ops/visual-harness.sh` (копия dist + инъекция + mint + proxy, trap-cleanup); роут календаря через клик по карточке рендерится в empty-state без error-бокса — sweep токенов на календаре визуально чист.
 
 ## Turbo-lead (тик 3, issue #18)
