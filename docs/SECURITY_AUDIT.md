@@ -1,7 +1,7 @@
 # Security audit (cycle #107)
 
 CI runs `cargo audit` on every push and pull request. The check fails on
-**any new** advisory; four advisories are explicitly ignored with
+**any new** advisory; five advisories are explicitly ignored with
 documented rationale below. Re-evaluate this file when:
 
 - Upstream releases a fix for an ignored advisory (then drop the
@@ -61,6 +61,26 @@ either in unused code paths or blocked on upstream maintainers.
   never reached.
 - **Fix path**: same upstream block as -0098/-0099.
 
+### RUSTSEC-2026-0543 — `chrono` 0.4.44 unmaintained
+
+- **Severity**: informational (unmaintained; no vulnerability assigned)
+- **Chain**: direct dependency (`chrono = "0.4"`), UI date/time formatting and
+  arithmetic over server-supplied ISO timestamps.
+- **Why ignored**: no fixed 0.4.x exists as of 2026-12-14. The app does not
+  parse untrusted free-form dates; chrono is used for `Utc::now()`, display
+  formatting and fixed-offset conversions.
+- **Owner / review**: review or migrate to a maintained date/time crate by
+  **2026-03-31**. Keep the ignore only while the usage above holds.
+- **Upstream**: <https://rustsec.org/advisories/RUSTSEC-2026-0543>
+
+## 2026-12-14 dependency bump
+
+Five advisories were cleared by patch updates, not ignores:
+`anyhow` 1.0.102 → 1.0.103 (RUSTSEC-2026-0190),
+`url` 2.5.8 → 2.5.9 (RUSTSEC-2026-0592),
+`serde_json` 1.0.150 → 1.0.157 (RUSTSEC-2026-0649, -0650, -0659).
+Only `chrono` (unmaintained, no fix) remains ignored from that batch.
+
 ## Running locally
 
 ```sh
@@ -69,7 +89,8 @@ cargo audit \
   --ignore RUSTSEC-2023-0071 \
   --ignore RUSTSEC-2026-0098 \
   --ignore RUSTSEC-2026-0099 \
-  --ignore RUSTSEC-2026-0104
+  --ignore RUSTSEC-2026-0104 \
+  --ignore RUSTSEC-2026-0543
 ```
 
 The CI step in `.github/workflows/ci.yml` uses the same flags.
