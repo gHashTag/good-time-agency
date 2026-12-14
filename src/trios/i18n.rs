@@ -753,6 +753,7 @@ pub const T_EVENTS_MONTH_NOV: Key = "events.month.nov";
 pub const T_EVENTS_MONTH_DEC: Key = "events.month.dec";
 pub const T_EVENTS_MY_BOOKINGS: Key = "events.my_bookings";
 pub const T_EVENTS_NO_BOOKINGS: Key = "events.no_bookings";
+pub const T_EVENTS_BROWSE: Key = "events.browse";
 pub const T_EVENTS_CANCEL: Key = "events.cancel";
 pub const T_HOME_EVENTS_ERROR: Key = "home.events_error";
 pub const T_BOOKING_STATUS_CONFIRMED: Key = "booking.status.confirmed";
@@ -968,6 +969,7 @@ fn get_he_translation(key: Key) -> Value {
         T_EVENTS_MY_BOOKINGS => "ההזמנות שלי",
         T_EVENTS_NEXT_PHOTO => "תמונה הבאה",
         T_EVENTS_NO_BOOKINGS => "אין עדיין הזמנות",
+        T_EVENTS_BROWSE => "לצפות באירועים",
         T_EVENTS_NO_EVENTS => "אין כלום מתוכנן ליום הזה",
         T_EVENTS_OK => "אישור",
         T_EVENTS_OPEN_DETAILS => "פתח פרטי אירוע",
@@ -2127,6 +2129,7 @@ fn get_ru_translation(key: Key) -> Value {
         T_EVENTS_MONTH_DEC => "дек",
         T_EVENTS_MY_BOOKINGS => "Мои бронирования",
         T_EVENTS_NO_BOOKINGS => "Бронирований пока нет",
+        T_EVENTS_BROWSE => "Смотреть события",
         T_EVENTS_CANCEL => "Отмена",
         T_HOME_EVENTS_ERROR => "Не удалось загрузить события.",
         T_BOOKING_STATUS_CONFIRMED => "Подтверждено",
@@ -2823,6 +2826,7 @@ fn get_en_translation(key: Key) -> Value {
         T_EVENTS_MONTH_DEC => "Dec",
         T_EVENTS_MY_BOOKINGS => "My bookings",
         T_EVENTS_NO_BOOKINGS => "No bookings yet",
+        T_EVENTS_BROWSE => "Browse events",
         T_EVENTS_CANCEL => "Cancel",
         T_HOME_EVENTS_ERROR => "Could not load events.",
         T_BOOKING_STATUS_CONFIRMED => "Confirmed",

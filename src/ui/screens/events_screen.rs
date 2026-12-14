@@ -1153,6 +1153,7 @@ pub fn MyBookingsScreen() -> Element {
     let back_label = t(lang, T_BACK).to_string();
     let my_bookings_title = t(lang, T_EVENTS_MY_BOOKINGS).to_string();
     let no_bookings = t(lang, T_EVENTS_NO_BOOKINGS).to_string();
+    let browse_label = t(lang, T_EVENTS_BROWSE).to_string();
     let cancel_label = t(lang, T_EVENTS_CANCEL).to_string();
     let cancel_label_q = cancel_label.clone();
     let nav = use_navigator();
@@ -1221,7 +1222,14 @@ pub fn MyBookingsScreen() -> Element {
             } else if let Some(err) = error.read().clone() {
                 div { style: "text-align:center;padding:40px 0;color:#ff4757;font-size:12px;", "{err}" }
             } else if !has_bookings {
-                div { style: "text-align:center;padding:40px 0;color:var(--text-secondary);font-size:12px;", "{no_bookings}" }
+                div { style: "text-align:center;padding:40px 0;color:var(--text-secondary);font-size:12px;",
+                    div { "{no_bookings}" }
+                    button {
+                        style: "margin-top:14px;padding:12px 20px;min-height:44px;background:var(--green);color:#000;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;",
+                        onclick: move |_| nav.push(Route::Events {}),
+                        "{browse_label}"
+                    }
+                }
             } else {
                 div { style: "padding:0 16px;display:flex;flex-direction:column;gap:10px;",
                     {
@@ -1309,4 +1317,3 @@ pub fn MyBookingsScreen() -> Element {
         }
     }
 }
-
