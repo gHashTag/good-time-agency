@@ -36,6 +36,10 @@
 ## Proven patterns
 - 'Dead module' claims from audits must be grep-verified before contracting deletion (iter 31): locales.rs turned out live via cart_abandonment.rs server-side texts. Contract corrections are posted in-thread per honesty rule.
 
+## Proven patterns
+- l3 migration (iter 33, SHA 2637033): 28 l3 sites -> 24 ha.* keys, helper deleted. Invariants caught 3 intermediate script bugs (trailing-comma arg, split-anchor count, names() upper-vs-[a-z]) BEFORE any write reached disk — atomic build-then-write both files + assert-first is the safe recipe for batch rsx rewrites.
+- Remaining i18n surface: 4th style `if lang == Lang::Russian {..} else {..}` inline literals in screens (e.g. application_screen.rs:330) — grep 'lang == Lang::' to inventory; plus ui/lang.rs has own translation path (61+ callsites).
+
 ## Unverified (accumulated)
 - Live device: zoom/swipes/retry, BackButton, haptic, 12px floor, light contrast;
 - light-theme + color-mix render in Telegram WebView (main open risk for #13/#14);
