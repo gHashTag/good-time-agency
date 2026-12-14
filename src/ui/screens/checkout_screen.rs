@@ -647,6 +647,12 @@ pub fn CheckoutScreen() -> Element {
     tg.show_back_button();
     // Prevent accidental close while the user is filling the checkout form.
     tg.enable_closing_confirmation();
+    // iOS 16+ lets a vertical swipe dismiss the Mini App even with the
+    // closing confirmation on; while typing in the form that is a data-loss
+    // gesture. disableVerticalSwipes (Bot API 7.7+) turns it off — the
+    // method may not exist on older clients, so the JS guard keeps it a
+    // no-op there.
+    tg.disable_vertical_swipes();
 
     // Cycle #73 / A: lang is now resolved once at WASM startup
     // (lib.rs::run via pick_lang) and stored in OnceLock; just read it.

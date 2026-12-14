@@ -150,6 +150,17 @@ impl TelegramApp {
         let _ = document::eval("if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.disableClosingConfirmation){ window.Telegram.WebApp.disableClosingConfirmation(); }");
     }
 
+    /// Disable the iOS vertical swipe-to-close gesture (Bot API 7.7+).
+    ///
+    /// Needed on form screens: the swipe can dismiss the Mini App mid-typing
+    /// even with the closing confirmation enabled. On clients without the
+    /// method the JS guard makes this a no-op.
+    pub fn disable_vertical_swipes(&self) {
+        let _ = document::eval(
+            r#"if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.disableVerticalSwipes){ window.Telegram.WebApp.disableVerticalSwipes(); }"#,
+        );
+    }
+
     /// Tint the native Telegram header to match the current screen theme.
     pub fn set_header_color(&self, color: &str) {
         let escaped = Self::js_escape(color);
