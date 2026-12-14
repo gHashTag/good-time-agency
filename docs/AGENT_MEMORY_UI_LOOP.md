@@ -22,8 +22,8 @@
 - Invariants after ANY automated style rewrite: (1) counting check unpaired=0, dupes=0 with pair-on-adjacent-lines awareness; (2) `cargo check --features web` = 0 errors (compiler catches unterminated strings / duplicated blocks); (3) literal substring replacement preferred over regex when patching <20 known sites; (4) never re-run a converter without a dry-run diff first.
 
 ## Blockers (need owner action)
-1. Push of ui-loop rejected: branch carries unpushed workflow commits (29be358/9e9f4e5/5bdc8ea touch `.github/workflows/ci.yml`); OAuth token lacks `workflow` scope. Owner must push fix/ci-green or provide a scoped token.
-2. GitHub Actions billing broken — all CI jobs fail ~2s; merge deferred.
+1. RESOLVED (2026-07-08): owner pushed fix/ci-green; ui-loop rebased --onto it (dropped non-mine ci.yml commit 5bdc8ea), pushed successfully, PR #17 opened (base main).
+2. OPEN: GitHub Actions billing broken — ALL jobs on ALL branches (incl. main) fail in ~2-3s; PR #17 cannot merge until green (merge requires own checks green).
 3. Verdict needed: ~46 ambiguous light-theme input-card literals (#f8fafc/#0f172a) — intentional or leakage (#14).
 4. ollama vision ranking verdict (vl:4b vs 2.5vl).
 
