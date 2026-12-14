@@ -39,3 +39,31 @@ pub fn classify_quest(
         None
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn normalize_code_word_cases_and_whitespace() {
+        assert_eq!(normalize_code_word("  Садовые   гномы "), "садовые гномы");
+        assert_eq!(normalize_code_word("GARDEN\tGNOME"), "garden gnome");
+        // `ё` is not transliterated: distinct words stay distinct.
+        assert_ne!(normalize_code_word("ёмкость"), normalize_code_word("емкость"));
+        assert_eq!(normalize_code_word(""), "");
+    }
+
+    #[test]
+    fn classify_quest_lifecycle() {
+        // Zero stages = not a quest at all.
+        assert_eq!(classify_quest(true, 0, 0), None);
+        // Completion wins over publication.
+        assert_eq!(
+            classify_quest(false, 3, 3),
+            Some(QuestLifecycle::Completed)
+        );
+        assert_eq!(classify_quest(true, 3, 2), Some(QuestLifecycle::Active));
+        // Unpublished and unfinished = nowhere.
+        assert_eq!(classify_quest(false, 3, 2), None);
+    }
+}
