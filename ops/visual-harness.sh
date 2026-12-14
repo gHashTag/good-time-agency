@@ -107,4 +107,18 @@ sed -i '' "s/PORT/$port/" "$serve/serve.py" 2>/dev/null || sed -i "s/PORT/$port/
 echo "READY http://127.0.0.1:$port/ (Ctrl-C stops)"
 (cd "$serve" && exec python3 serve.py) &
 server_pid=$!
+# Fail loudly if the server died at bind (e.g. port already in use by a
+# leftover process) instead of printing READY against a stale listener.
+i=0
+while [ $i -lt 30 ]; do
+  if ! kill -0 "$server_pid" 2>/dev/null; then
+    echo "visual-harness: server died at startup (port $port busy?)" >&2
+    exit 1
+  fi
+  if curl -s -m 2 -o /dev/null "http://127.0.0.1:$port/"; then
+    break
+  fi
+  i=$((i + 1))
+  sleep 1
+done
 wait "$server_pid"
