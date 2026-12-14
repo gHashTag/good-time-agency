@@ -251,7 +251,7 @@ a:hover, a:focus-visible { color: var(--cyan); }
 }
 .nav-icon { font-size: 20px; line-height: 1.1; }
 .nav-label {
-  font-size: 9px; font-weight: 600; line-height: 1.1;
+  font-size: 10px; font-weight: 600; line-height: 1.1;
   max-width: 100%;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }

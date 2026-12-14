@@ -152,10 +152,10 @@ pub fn CartScreen() -> Element {
             div { style: "padding: 20px 16px 16px; text-align: center;",
                 h1 { style: "font-size: 24px; font-weight: 800; color: #39ff14; text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); letter-spacing: 2px;", "{cart_title}" }
                 if !items.is_empty() {
-                    p { style: "font-size: 15px; color: #8b8b9e; margin-top: 4px;", "{items_label}" }
+                    p { style: "font-size: 15px; color: #9ca3b8; margin-top: 4px;", "{items_label}" }
                 }
                 if is_syncing {
-                    div { style: "margin-top: 10px; font-size: 13px; color: #8b8b9e; display: flex; align-items: center; justify-content: center; gap: 6px;",
+                    div { style: "margin-top: 10px; font-size: 13px; color: #9ca3b8; display: flex; align-items: center; justify-content: center; gap: 6px;",
                         span { "🔄" }
                         "{t(lang, T_CART_SYNCING)}"
                     }
@@ -213,11 +213,11 @@ pub fn CartScreen() -> Element {
                                 box-shadow: 4px 4px 0 #000; margin-top: 8px;
                             ",
                                 div { style: "display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 15px;",
-                                    span { style: "color: #8b8b9e;", "{t(lang, T_CART_SUBTOTAL)}" }
+                                    span { style: "color: #9ca3b8;", "{t(lang, T_CART_SUBTOTAL)}" }
                                     span { "{format_price(total)}" }
                                 }
                                 div { style: "display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 15px;",
-                                    span { style: "color: #8b8b9e;", "{t(lang, T_CART_DELIVERY)}" }
+                                    span { style: "color: #9ca3b8;", "{t(lang, T_CART_DELIVERY)}" }
                                     span { style: "color: #39ff14;", "{t(lang, T_CART_DELIVERY_FREE)}" }
                                 }
                                 if let Some(ref nudge) = bonus_nudge_text {
@@ -306,7 +306,7 @@ fn cart_item_row(item: CartItem, lang: crate::trios::core::Lang) -> Element {
             // is allowed to wrap.
             div { style: "flex: 1 1 150px; min-width: 0;",
                 div { style: "font-size: 16px; font-weight: 700; margin-bottom: 2px; overflow-wrap: anywhere;", "{item.name}" }
-                div { style: "font-size: 14px; color: #8b8b9e;", "{price_str} each · {line_total_str}" }
+                div { style: "font-size: 14px; color: #9ca3b8;", "{price_str} each · {line_total_str}" }
                 // A3: per-drink dine-in / takeaway toggle (drinks only).
                 if item.item_type == CartItemType::Tea {
                     {
@@ -318,13 +318,13 @@ fn cart_item_row(item: CartItem, lang: crate::trios::core::Lang) -> Element {
                             "font-size:12px;padding:4px 8px;border:3px solid {};background:{};color:{};border-radius:0;cursor:pointer;white-space:nowrap;",
                             if din_active { "#39ff14" } else { "#2a2a4a" },
                             if din_active { "#39ff14" } else { "transparent" },
-                            if din_active { "#000" } else { "#8b8b9e" },
+                            if din_active { "#000" } else { "#9ca3b8" },
                         );
                         let take_style = format!(
                             "font-size:12px;padding:4px 8px;border:3px solid {};background:{};color:{};border-radius:0;cursor:pointer;white-space:nowrap;",
                             if !din_active { "#39ff14" } else { "#2a2a4a" },
                             if !din_active { "#39ff14" } else { "transparent" },
-                            if !din_active { "#000" } else { "#8b8b9e" },
+                            if !din_active { "#000" } else { "#9ca3b8" },
                         );
                         rsx! {
                             div { style: "display:flex;gap:6px;margin-top:6px;",

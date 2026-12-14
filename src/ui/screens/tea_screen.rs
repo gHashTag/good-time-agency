@@ -137,7 +137,7 @@ pub fn TeaScreen() -> Element {
         ",
             div { style: "padding: 20px 16px 16px; text-align: center;",
                 h1 { style: "font-size: 24px; font-weight: 800; color: #39ff14; text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); letter-spacing: 2px;", "{tea_title}" }
-                p { style: "font-size: 13px; color: #8b8b9e; margin-top: 4px;", "{tea_desc}" }
+                p { style: "font-size: 13px; color: #9ca3b8; margin-top: 4px;", "{tea_desc}" }
             }
 
             // Category filter tabs (pill chips) — derived dynamically from the
@@ -147,7 +147,7 @@ pub fn TeaScreen() -> Element {
                 {
                     let is_active = active_sub() == "All";
                     let bg = if is_active { "#39ff14" } else { "transparent" };
-                    let color = if is_active { "#000" } else { "#8b8b9e" };
+                    let color = if is_active { "#000" } else { "#9ca3b8" };
                     let border = if is_active { "#39ff14" } else { "#2a2a4a" };
                     rsx! {
                         button {
@@ -166,7 +166,7 @@ pub fn TeaScreen() -> Element {
                     {
                         let is_active = active_sub() == cat.key;
                         let bg = if is_active { "#39ff14" } else { "transparent" };
-                        let color = if is_active { "#000" } else { "#8b8b9e" };
+                        let color = if is_active { "#000" } else { "#9ca3b8" };
                         let border = if is_active { "#39ff14" } else { "#2a2a4a" };
                         let label = crate::ui::lang::localized(&cat.ru, Some(&cat.en));
                         let emoji = dcat::emoji(&cat.key);
@@ -193,7 +193,7 @@ pub fn TeaScreen() -> Element {
                     Some(Ok(teas)) if teas.is_empty() => rsx! {
                         div { style: "text-align: center; padding: 40px 16px;",
                             div { style: "font-size: 70px; margin-bottom: 12px;", "🍵" }
-                            p { style: "font-size: 13px; color: #8b8b9e;", "{catalog_empty}" }
+                            p { style: "font-size: 13px; color: #9ca3b8;", "{catalog_empty}" }
                         }
                     },
                     Some(Ok(_)) => rsx! {
@@ -251,7 +251,7 @@ pub fn TeaScreen() -> Element {
                                                 div { style: "font-size: 13px; font-weight: 700; color: #b388ff; margin-bottom: 2px; text-transform: uppercase;", "{sub_disp}" }
                                                 div { style: "font-size: 17px; font-weight: 700; margin-bottom: 2px;", "{t_name}" }
                                                 if !desc.is_empty() {
-                                                    div { style: "font-size: 13px; color: #8b8b9e; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;", "{desc}" }
+                                                    div { style: "font-size: 13px; color: #9ca3b8; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;", "{desc}" }
                                                 }
                                                 if show_low_stock && !show_out_of_stock {
                                                     div { style: "font-size: 13px; color: #ffe600; margin-bottom: 4px;", "{tf(lang, T_LOW_STOCK, &[stock.to_string()])}" }
@@ -262,7 +262,7 @@ pub fn TeaScreen() -> Element {
                                                 if show_out_of_stock {
                                                     button { style: "
                                                         font-size: 13px; width: 100%; padding: 8px;
-                                                        background: transparent; color: #8b8b9e;
+                                                        background: transparent; color: #9ca3b8;
                                                         border: 4px solid #2a2a4a; border-radius: 0; cursor: not-allowed;
                                                     ", "{sold_out_label}" }
                                                 } else {

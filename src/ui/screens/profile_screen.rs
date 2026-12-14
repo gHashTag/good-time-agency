@@ -59,7 +59,7 @@ impl GivelTier {
 
     fn color(self) -> &'static str {
         match self {
-            Self::Starter => "#8b8b9e",
+            Self::Starter => "#9ca3b8",
             Self::Bronze => "#b388ff",
             Self::Silver => "#00e5ff",
             Self::Gold => "#ffe600",

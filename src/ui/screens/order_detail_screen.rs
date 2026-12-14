@@ -143,7 +143,7 @@ fn status_color(status: &str) -> &'static str {
         "out_for_delivery" => "#00e5ff",
         "completed" | "delivered" => "#39ff14",
         "cancelled" | "rejected" => "#ff4757",
-        _ => "#8b8b9e",
+        _ => "#9ca3b8",
     }
 }
 
@@ -238,13 +238,13 @@ fn OrderDetailCard(
             }
 
             div { style: "margin-bottom: 12px;",
-                div { style: "font-size: 12px; color: #8b8b9e; margin-bottom: 6px;",
+                div { style: "font-size: 12px; color: #9ca3b8; margin-bottom: 6px;",
                     "{tf(lang, crate::trios::i18n::T_CART_ITEMS, &[order.items.len().to_string()])}"
                 }
                 for item in order.items.iter() {
                     div { style: "display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px;",
                         span { style: "color: #e8e8e8;", "{item_name(item)} x{item.quantity as i32}" }
-                        span { style: "color: #8b8b9e;",
+                        span { style: "color: #9ca3b8;",
                             "{item.unit_price.map(|p| crate::trios::pricing::format_baht(p * item.quantity.max(0.0))).unwrap_or_default()}"
                         }
                     }
@@ -253,23 +253,23 @@ fn OrderDetailCard(
 
             div { style: "border-top: 1px dashed #2a2a4a; padding-top: 12px; margin-bottom: 12px;",
                 div { style: "display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px;",
-                    span { style: "color: #8b8b9e;", "{t(lang, T_CART_SUBTOTAL)}" }
+                    span { style: "color: #9ca3b8;", "{t(lang, T_CART_SUBTOTAL)}" }
                     span { style: "color: #e8e8e8;", "{subtotal_str}" }
                 }
                 if order.bonus_used > 0.0 {
                     div { style: "display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px;",
-                        span { style: "color: #8b8b9e;", "{t(lang, T_ORDER_DETAIL_BONUS)}" }
+                        span { style: "color: #9ca3b8;", "{t(lang, T_ORDER_DETAIL_BONUS)}" }
                         span { style: "color: #ff4757;", "-{bonus_str}" }
                     }
                 }
                 if order.stars_used > 0 {
                     div { style: "display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px;",
-                        span { style: "color: #8b8b9e;", "{t(lang, T_ORDER_DETAIL_STARS)}" }
+                        span { style: "color: #9ca3b8;", "{t(lang, T_ORDER_DETAIL_STARS)}" }
                         span { style: "color: #ff4757;", "-{order.stars_used} ⭐" }
                     }
                 }
                 div { style: "display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px;",
-                    span { style: "color: #8b8b9e;", "{t(lang, T_CART_DELIVERY)}" }
+                    span { style: "color: #9ca3b8;", "{t(lang, T_CART_DELIVERY)}" }
                     span { style: "color: #e8e8e8;", "{shop}" }
                 }
                 div { style: "display: flex; justify-content: space-between; font-size: 18px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #2a2a4a;",
@@ -278,7 +278,7 @@ fn OrderDetailCard(
                 }
             }
 
-            div { style: "border-top: 1px dashed #2a2a4a; padding-top: 12px; margin-bottom: 12px; font-size: 13px; color: #8b8b9e;",
+            div { style: "border-top: 1px dashed #2a2a4a; padding-top: 12px; margin-bottom: 12px; font-size: 13px; color: #9ca3b8;",
                 if let Some(addr) = &order.delivery_address {
                     div { style: "margin-bottom: 4px;", "📍 {addr.clone()}" }
                 }
@@ -495,7 +495,7 @@ pub fn OrderDetailScreen(id: String) -> Element {
                             div { style: "text-align: center; padding: 40px 16px;",
                                 div { style: "font-size: 70px; margin-bottom: 12px;", "⚠️" }
                                 p { style: "font-size: 13px; color: #ff4757;", "{t(lang, T_ORDER_DETAIL_NOT_FOUND)}" }
-                                p { style: "font-size: 12px; color: #8b8b9e; margin-top: 8px;", "{e}" }
+                                p { style: "font-size: 12px; color: #9ca3b8; margin-top: 8px;", "{e}" }
                             }
                         },
                         None => rsx! {

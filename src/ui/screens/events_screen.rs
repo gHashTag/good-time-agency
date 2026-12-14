@@ -460,7 +460,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
         let seats_label = t(lang, T_EVENTS_SELECT_SEATS).to_string();
         rsx! {
             div { style: "margin-top:16px;",
-                div { style: "font-size:12px;color:#8b8b9e;margin-bottom:6px;", "{seats_label}" }
+                div { style: "font-size:12px;color:#9ca3b8;margin-bottom:6px;", "{seats_label}" }
                 div { style: "display:flex;align-items:center;justify-content:center;gap:12px;",
                     button {
                         style: "width:44px;height:44px;font-size:22px;font-weight:800;background:var(--bg2);color:var(--text2);border:4px solid var(--border);box-shadow:2px 2px 0 #000;line-height:1;opacity:{min_op};cursor:{min_cur};",

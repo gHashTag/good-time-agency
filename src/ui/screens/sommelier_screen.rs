@@ -339,7 +339,7 @@ pub fn SommelierScreen() -> Element {
         ",
             div { style: "padding: 20px 16px 16px; text-align: center;",
                 h1 { style: "font-size: 24px; font-weight: 800; color: #00e5ff; text-shadow: 3px 3px 0 #000, 0 0 10px rgba(0,229,255,0.5); letter-spacing: 2px;", "{somm_title}" }
-                p { style: "font-size: 13px; color: #8b8b9e; margin-top: 4px;", "{somm_desc}" }
+                p { style: "font-size: 13px; color: #9ca3b8; margin-top: 4px;", "{somm_desc}" }
             }
 
             if !show_results() {
@@ -575,7 +575,7 @@ pub fn SommelierScreen() -> Element {
                                                         div { style: "font-size: 13px; color: #888; margin-bottom: 2px;", "🍃 {flavor}" }
                                                     }
                                                     if !reason.is_empty() {
-                                                        div { style: "font-size: 13px; color: #8b8b9e; margin-bottom: 6px;", "{reason}" }
+                                                        div { style: "font-size: 13px; color: #9ca3b8; margin-bottom: 6px;", "{reason}" }
                                                     }
                                                     div { style: "display: flex; justify-content: space-between; align-items: center;",
                                                         span { style: "font-size: 20px; font-weight: 800; color: #ffe600; text-shadow: 2px 2px 0 #000;", "{price_str}" }
@@ -617,7 +617,7 @@ pub fn SommelierScreen() -> Element {
                                 rsx! {
                                     div { style: "text-align: center; padding: 40px 16px;",
                                         div { style: "font-size: 70px; margin-bottom: 12px;", "🍷" }
-                                        p { style: "font-size: 13px; color: #8b8b9e;", "{t(lang, T_SOMM_NO_RECOMMENDATIONS)}" }
+                                        p { style: "font-size: 13px; color: #9ca3b8;", "{t(lang, T_SOMM_NO_RECOMMENDATIONS)}" }
                                     }
                                 }
                             } else {

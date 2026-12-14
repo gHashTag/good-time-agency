@@ -304,7 +304,7 @@ fn status_color(status: &str) -> &'static str {
         "out_for_delivery" => "#00e5ff",
         "completed" | "delivered" => "#39ff14",
         "cancelled" | "rejected" => "#ff4757",
-        _ => "#8b8b9e",
+        _ => "#9ca3b8",
     }
 }
 
@@ -785,7 +785,7 @@ pub fn HomeScreen() -> Element {
                                             div { style: "flex:1;min-width:0;",
                                                 div { style: "display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin-bottom:4px;min-width:0;",
                                                     span { style: "font-size:12px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;", {t(lang, T_HOME_GARDEN_TITLE)} }
-                                                    span { style: "font-size:11px;color:#8b8b9e;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{stage_label}" }
+                                                    span { style: "font-size:11px;color:#9ca3b8;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{stage_label}" }
                                                     if streak > 0 {
                                                         span { style: "font-size:11px;background:#ff4757;color:#fff;padding:2px 6px;border-radius:8px;", "🔥 {streak}" }
                                                     }
@@ -795,14 +795,14 @@ pub fn HomeScreen() -> Element {
                                                     div { style: "flex:1;height:8px;background:var(--bg2);border:2px solid #e2e8f0;overflow:hidden;",
                                                         div { style: "width:{pct}%;height:100%;background:linear-gradient(90deg,#39ff14,#2d9e0f);" }
                                                     }
-                                                    span { style: "font-size:12px;font-weight:700;color:#8b8b9e;min-width:38px;text-align:right;", "{pct}% {growing}" }
+                                                    span { style: "font-size:12px;font-weight:700;color:#9ca3b8;min-width:38px;text-align:right;", "{pct}% {growing}" }
                                                 }
                                                 // `space-between` with no wrap squeezed these two
                                                 // sentences into narrow columns that broke mid-word
                                                 // ("Можно / полить / сейчас"). Let them wrap onto
                                                 // their own lines instead of fighting for width.
                                                 div { style: "display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;margin-top:6px;min-width:0;",
-                                                    span { style: "font-size:11px;color:#8b8b9e;min-width:0;", "⏳ {countdown_text}" }
+                                                    span { style: "font-size:11px;color:#9ca3b8;min-width:0;", "⏳ {countdown_text}" }
                                                     if !milestone_text.is_empty() {
                                                         span { style: "font-size:11px;color:var(--text);min-width:0;", "🎯 {milestone_text}" }
                                                     }
@@ -871,7 +871,7 @@ pub fn HomeScreen() -> Element {
                                             div { style: "font-size:36px;line-height:1;", "🌱" }
                                             div { style: "flex:1;min-width:0;",
                                                 div { style: "font-size:14px;font-weight:700;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px;", {t(lang, T_GARDEN_START_FIRST_GARDEN)} }
-                                                div { style: "font-size:12px;color:#8b8b9e;", {t(lang, T_GARDEN_START_FIRST_GARDEN_CTA)} }
+                                                div { style: "font-size:12px;color:#9ca3b8;", {t(lang, T_GARDEN_START_FIRST_GARDEN_CTA)} }
                                             }
                                         }
                                     }
@@ -923,7 +923,7 @@ pub fn HomeScreen() -> Element {
                                         // Link box and ran underneath the reorder button.
                                         div { style: "display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin-bottom:4px;min-width:0;",
                                             span { style: "font-size:12px;font-weight:700;color:{status_color};text-transform:uppercase;letter-spacing:1px;white-space:nowrap;", {t(lang, T_HOME_REORDER_LAST)} }
-                                            span { style: "font-size:11px;color:#8b8b9e;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{t(lang, T_HOME_REORDER_STATUS)}: {t(lang, status_label)}" }
+                                            span { style: "font-size:11px;color:#9ca3b8;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{t(lang, T_HOME_REORDER_STATUS)}: {t(lang, status_label)}" }
                                         }
                                         div { style: "font-size:14px;font-weight:700;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px;",
                                             "{tf(lang, crate::trios::i18n::T_ORDERS_ORDER, &[short_id.clone()])} · {total_str}"
@@ -1172,7 +1172,7 @@ pub fn HomeScreen() -> Element {
                         span { style: "font-size:12px;font-weight:700;background:rgba(57,255,20,0.15);color:var(--text);padding:4px 8px;border:2px solid #39ff14;", {t(crate::ui::lang::current_lang(), T_TRUST_GACP)} }
                         span { style: "font-size:12px;font-weight:700;background:rgba(255,71,87,0.15);color:#ff4757;padding:4px 8px;border:2px solid #ff4757;", {t(crate::ui::lang::current_lang(), T_TRUST_AGE)} }
                     }
-                    p { style: "font-size:12px;color:#8b8b9e;line-height:1.4;margin-bottom:10px;", {t(crate::ui::lang::current_lang(), T_TRUST_MEDICAL)} }
+                    p { style: "font-size:12px;color:#9ca3b8;line-height:1.4;margin-bottom:10px;", {t(crate::ui::lang::current_lang(), T_TRUST_MEDICAL)} }
                     a { style: "font-size:13px;font-weight:700;color:#00e5ff;text-decoration:underline;",
                         href: "https://t.me/GoodTimeAgency_bot",
                         target: "_blank",

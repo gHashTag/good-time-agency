@@ -755,7 +755,7 @@ pub fn Garden() -> Element {
                         }
                     }
                 }
-                p { style: "font-size: 11px; color: #8b8b9e; margin-top: 4px;",
+                p { style: "font-size: 11px; color: #9ca3b8; margin-top: 4px;",
                     "{subtitle_text}"
                 }
 
@@ -814,7 +814,7 @@ pub fn Garden() -> Element {
                                         span {}
                                     }
                                 }
-                                p { style: "font-size:11px;color:#8b8b9e;margin:0 0 8px 0;", "{subtitle}" }
+                                p { style: "font-size:11px;color:#9ca3b8;margin:0 0 8px 0;", "{subtitle}" }
                                 if !ms.achieved.is_empty() {
                                     div { style: "display:flex;flex-direction:column;gap:4px;",
                                         {
@@ -853,7 +853,7 @@ pub fn Garden() -> Element {
                                 }
                             }
                             if list.is_empty() {
-                                p { style: "font-size:11px;color:#8b8b9e;margin:0;", "{empty_text}" }
+                                p { style: "font-size:11px;color:#9ca3b8;margin:0;", "{empty_text}" }
                             } else {
                                 div { style: "display:flex;flex-direction:column;gap:6px;",
                                     {
@@ -890,10 +890,10 @@ pub fn Garden() -> Element {
                                                     span { style: "display:flex;align-items:baseline;gap:5px;min-width:0;",
                                                         span { style: "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{name}" }
                                                         if let Some(h) = handle {
-                                                            span { style: "color:#8b8b9e;font-size:10px;white-space:nowrap;", "@{h}" }
+                                                            span { style: "color:#9ca3b8;font-size:10px;white-space:nowrap;", "@{h}" }
                                                         }
                                                     }
-                                                    span { style: "display:flex;align-items:center;gap:4px;color:#8b8b9e;white-space:nowrap;", "{status_emoji} {status_text}" }
+                                                    span { style: "display:flex;align-items:center;gap:4px;color:#9ca3b8;white-space:nowrap;", "{status_emoji} {status_text}" }
                                                 }
                                             }
                                         })
@@ -975,13 +975,13 @@ pub fn Garden() -> Element {
             if is_loading {
                 div { style: "text-align: center; padding: 60px 20px;",
                     div { style: "font-size: 36px; margin-bottom: 12px;", "🌱" }
-                    p { style: "font-size: 12px; color: #8b8b9e;", "{loading_text}" }
+                    p { style: "font-size: 12px; color: #9ca3b8;", "{loading_text}" }
                 }
             } else if plant_list.is_empty() {
                 div { style: "text-align: center; padding: 40px 20px;",
                     div { style: "font-size: 48px; margin-bottom: 16px;", "🌱" }
-                    p { style: "font-size: 11px; color: #8b8b9e; margin-bottom: 8px;", "{empty_label}" }
-                    p { style: "font-size: 13px; color: #8b8b9e;", "{empty_cta}" }
+                    p { style: "font-size: 11px; color: #9ca3b8; margin-bottom: 8px;", "{empty_label}" }
+                    p { style: "font-size: 13px; color: #9ca3b8;", "{empty_cta}" }
                     p { style: "font-size: 13px; color: #39ff14; margin-top: 12px;", "↑ {choose_product_hint}" }
                 }
             } else {
@@ -1177,10 +1177,10 @@ pub fn Garden() -> Element {
                                     // Water count + progress bar
                                     div { style: "margin-bottom: 10px;",
                                         div { style: "display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;",
-                                            span { style: "font-size: 11px; color: #8b8b9e;",
+                                            span { style: "font-size: 11px; color: #9ca3b8;",
                                                 "💧 {wc}/{total_stages}"
                                             }
-                                            span { style: "font-size: 11px; color: #8b8b9e;",
+                                            span { style: "font-size: 11px; color: #9ca3b8;",
                                                 "{pct_str}"
                                             }
                                         }
@@ -1190,7 +1190,7 @@ pub fn Garden() -> Element {
                                     }
 
                                     // Loop #17: status + streak + reward expiry line.
-                                    div { style: "display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 11px; color: #8b8b9e;",
+                                    div { style: "display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 11px; color: #9ca3b8;",
                                         span { "{status_countdown_text}" }
                                         span { "🔥 {plant.streak} {streak_days_text} · {streak_best_text} {plant.max_streak}" }
                                     }
@@ -1403,7 +1403,7 @@ fn GardenChooser(
                                                         } else { "🎁" }
                                                     }
                                                     div { style: "padding:8px;",
-                                                        div { style: "font-size:10px;color:#8b8b9e;", "{badge}" }
+                                                        div { style: "font-size:10px;color:#9ca3b8;", "{badge}" }
                                                         div { style: "font-size:13px;font-weight:700;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;", "{name}" }
                                                         div { style: "font-size:12px;color:#ffe600;", "{price} ฿" }
                                                     }
@@ -1414,9 +1414,9 @@ fn GardenChooser(
                                 }
                             }
                         }
-                        Some(Ok(_)) => rsx! { div { style: "text-align:center;padding:30px;color:#8b8b9e;", "{t(lang, T_GARDEN_CHOOSER_EMPTY)}" } },
+                        Some(Ok(_)) => rsx! { div { style: "text-align:center;padding:30px;color:#9ca3b8;", "{t(lang, T_GARDEN_CHOOSER_EMPTY)}" } },
                         Some(Err(e)) => rsx! { div { style: "text-align:center;padding:30px;color:#ff6b7a;", "{tf(lang, T_GARDEN_CHOOSER_ERROR, &[e.to_string()])}" } },
-                        None => rsx! { div { style: "text-align:center;padding:30px;color:#8b8b9e;", "{t(lang, T_GARDEN_CHOOSER_LOADING)}" } },
+                        None => rsx! { div { style: "text-align:center;padding:30px;color:#9ca3b8;", "{t(lang, T_GARDEN_CHOOSER_LOADING)}" } },
                     }
                 }
             }
@@ -1484,7 +1484,7 @@ fn AchievementsModal(telegram_id: i64, init_data: String, open: Signal<bool>) ->
             }
         }
         Some(Ok(_)) => rsx! {
-            div { style: "text-align:center;padding:40px;color:#8b8b9e;",
+            div { style: "text-align:center;padding:40px;color:#9ca3b8;",
                 "{t(lang, T_GARDEN_ACHIEVEMENTS_EMPTY)}"
             }
         },
@@ -1492,7 +1492,7 @@ fn AchievementsModal(telegram_id: i64, init_data: String, open: Signal<bool>) ->
             rsx! { div { style: "text-align:center;padding:40px;color:#ff6b7a;", "Load failed" } }
         }
         None => {
-            rsx! { div { style: "text-align:center;padding:40px;color:#8b8b9e;", "Loading..." } }
+            rsx! { div { style: "text-align:center;padding:40px;color:#9ca3b8;", "Loading..." } }
         }
     };
 
@@ -1569,7 +1569,7 @@ fn LeaderboardModal(
                             let rank_label = t(lang, T_GARDEN_LEADERBOARD_RANK).to_string();
                             rsx! {
                                 div { style: "{style}",
-                                    div { style: "font-size:13px;font-weight:700;color:#8b8b9e;min-width:30px;text-align:center;",
+                                    div { style: "font-size:13px;font-weight:700;color:#9ca3b8;min-width:30px;text-align:center;",
                                         "{rank_label}{rank}"
                                     }
                                     div { style: "flex:1;font-size:13px;font-weight:700;color:var(--text-primary);", "{name}" }
@@ -1583,13 +1583,13 @@ fn LeaderboardModal(
             }
         }
         Some(Ok(_)) => {
-            rsx! { div { style: "text-align:center;padding:40px;color:#8b8b9e;", "No entries yet" } }
+            rsx! { div { style: "text-align:center;padding:40px;color:#9ca3b8;", "No entries yet" } }
         }
         Some(Err(_)) => {
             rsx! { div { style: "text-align:center;padding:40px;color:#ff6b7a;", "Load failed" } }
         }
         None => {
-            rsx! { div { style: "text-align:center;padding:40px;color:#8b8b9e;", "Loading..." } }
+            rsx! { div { style: "text-align:center;padding:40px;color:#9ca3b8;", "Loading..." } }
         }
     };
 
@@ -1612,7 +1612,7 @@ fn LeaderboardModal(
                         style: if kind.read().as_str() == "streak" {
                             "flex:1;padding:10px;background:#00e5ff;color:#000;border:2px solid #00e5ff;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;"
                         } else {
-                            "flex:1;padding:10px;background:transparent;color:#8b8b9e;border:2px solid #2a2a4a;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;"
+                            "flex:1;padding:10px;background:transparent;color:#9ca3b8;border:2px solid #2a2a4a;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;"
                         },
                         onclick: move |_| kind.set("streak".to_string()),
                         "{t(lang, T_GARDEN_LEADERBOARD_TAB_STREAK)}"
@@ -1621,7 +1621,7 @@ fn LeaderboardModal(
                         style: if kind.read().as_str() == "harvest" {
                             "flex:1;padding:10px;background:#39ff14;color:#000;border:2px solid #39ff14;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;"
                         } else {
-                            "flex:1;padding:10px;background:transparent;color:#8b8b9e;border:2px solid #2a2a4a;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;"
+                            "flex:1;padding:10px;background:transparent;color:#9ca3b8;border:2px solid #2a2a4a;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;"
                         },
                         onclick: move |_| kind.set("harvest".to_string()),
                         "{t(lang, T_GARDEN_LEADERBOARD_TAB_HARVEST)}"

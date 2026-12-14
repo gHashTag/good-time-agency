@@ -378,7 +378,7 @@ pub fn ProductDetailModal(props: ProductDetailModalProps) -> Element {
 
                         if !fulfillment_options.is_empty() {
                             div { style: "margin-bottom:10px;",
-                                div { style: "font-size:12px;color:#8b8b9e;margin-bottom:6px;", "{t(current_lang(), T_FULFILLMENT_LABEL)}" }
+                                div { style: "font-size:12px;color:#9ca3b8;margin-bottom:6px;", "{t(current_lang(), T_FULFILLMENT_LABEL)}" }
                                 div { style: "display:flex;gap:8px;",
                                     for opt in fulfillment_options.iter() {
                                     {

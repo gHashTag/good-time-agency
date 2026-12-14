@@ -5541,7 +5541,7 @@ fn GardenEligibility() -> Element {
                         rsx! {
                             div { style: "display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg2);padding:8px 10px;border-radius:6px;margin-bottom:6px;",
                                 div { style: "min-width:0;",
-                                    div { style: "font-size:10px;color:#8b8b9e;", "{badge}" }
+                                    div { style: "font-size:10px;color:#9ca3b8;", "{badge}" }
                                     div { style: "font-size:13px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;", "{name}" }
                                 }
                                 button {
@@ -6586,7 +6586,7 @@ fn EventsTab() -> Element {
                                 b.first_name.as_deref(),
                                 b.telegram_id,
                             );
-                            let who_color = if who.reachable_by_handle { "#39ff14" } else { "#8b8b9e" };
+                            let who_color = if who.reachable_by_handle { "#39ff14" } else { "#9ca3b8" };
                             rsx! {
                                 div { key: "{b.id}", style: "display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg2);padding:8px;border:1px solid #2a2a4a;",
                                     div { style: "font-size:13px;min-width:0;",
@@ -6898,7 +6898,7 @@ fn EventsTab() -> Element {
                             }
                         }
                         if !send_list_status.read().is_empty() {
-                            p { style: "font-size:12px;color:#8b8b9e;margin:0;", "{send_list_status}" }
+                            p { style: "font-size:12px;color:#9ca3b8;margin:0;", "{send_list_status}" }
                         }
                     }
                 }
@@ -7224,7 +7224,7 @@ fn BroadcastTab() -> Element {
             div { style: "font-size: 18px; font-weight: 800; color: #39ff14; margin-bottom: 12px; text-shadow: 2px 2px 0 #000;",
                 {t(lang, T_BROADCAST)}
             }
-            div { style: "font-size: 13px; color: #8b8b9e; margin-bottom: 12px;",
+            div { style: "font-size: 13px; color: #9ca3b8; margin-bottom: 12px;",
                 " Рассылка с фото и кнопкой на товар всем пользователям бота. "
             }
 
@@ -7246,13 +7246,13 @@ fn BroadcastTab() -> Element {
             div { style: "margin-bottom: 12px;",
                 div { style: "font-size: 13px; color: #e8e8e8; margin-bottom: 6px;", {t(lang, T_BROADCAST_PHOTO)} }
                 ImageUpload { image_url: photo_url.read().clone(), on_change: move |url: String| photo_url.set(url) }
-                div { style: "font-size: 12px; color: #8b8b9e; margin-top: 4px;", {t(lang, T_BROADCAST_PHOTO_HINT)} }
+                div { style: "font-size: 12px; color: #9ca3b8; margin-top: 4px;", {t(lang, T_BROADCAST_PHOTO_HINT)} }
             }
 
             // Product catalog picker
             div { style: "margin-bottom: 12px;",
                 div { style: "font-size: 13px; color: #e8e8e8; margin-bottom: 6px;", {t(lang, T_BROADCAST_PRODUCT)} }
-                div { style: "font-size: 12px; color: #8b8b9e; margin-bottom: 6px;", {t(lang, T_BROADCAST_SELECT_CATALOG)} }
+                div { style: "font-size: 12px; color: #9ca3b8; margin-bottom: 6px;", {t(lang, T_BROADCAST_SELECT_CATALOG)} }
                 select {
                     style: "{select_style}",
                     value: "{catalog()}",
@@ -7273,7 +7273,7 @@ fn BroadcastTab() -> Element {
                     match &*products.read() {
                         Some(Ok(opts)) => rsx! {
                             if opts.is_empty() {
-                                div { style: "margin-top:8px;padding:8px;background:var(--bg2);border:1px solid #2a2a4a;border-radius:4px;color:#8b8b9e;font-size:13px;", { "Каталог пуст" } }
+                                div { style: "margin-top:8px;padding:8px;background:var(--bg2);border:1px solid #2a2a4a;border-radius:4px;color:#9ca3b8;font-size:13px;", { "Каталог пуст" } }
                             } else {
                                 select {
                                     style: "{select_style} margin-top:8px;",
@@ -7329,7 +7329,7 @@ fn BroadcastTab() -> Element {
                     if !text().trim().is_empty() {
                         div { style: "font-size:14px;color:var(--text2);white-space:pre-wrap;", "{text()}" }
                     } else {
-                        div { style: "font-size:13px;color:#8b8b9e;", "Текст сообщения…" }
+                        div { style: "font-size:13px;color:#9ca3b8;", "Текст сообщения…" }
                     }
                     if let Some(ref p) = selected_product() {
                         if let Some(cat) = BroadcastCatalog::from_value(&catalog()) {

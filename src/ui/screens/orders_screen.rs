@@ -114,7 +114,7 @@ fn status_color(status: &str) -> &'static str {
         "out_for_delivery" => "#00e5ff",
         "completed" | "delivered" => "#39ff14",
         "cancelled" | "rejected" => "#ff4757",
-        _ => "#8b8b9e",
+        _ => "#9ca3b8",
     }
 }
 
@@ -191,7 +191,7 @@ fn ReviewForm(props: ReviewFormProps) -> Element {
                 div { style: "font-size:18px;font-weight:800;color:var(--text);margin-bottom:4px;text-shadow:1px 1px 0 #000;",
                     {t(lang, T_REVIEW_LEAVE)}
                 }
-                div { style: "font-size:14px;color:#8b8b9e;margin-bottom:12px;", "{props.strain_name}" }
+                div { style: "font-size:14px;color:#9ca3b8;margin-bottom:12px;", "{props.strain_name}" }
 
                 if done() {
                     div { style: "text-align:center;padding:24px 0;",
@@ -200,7 +200,7 @@ fn ReviewForm(props: ReviewFormProps) -> Element {
                     }
                 } else {
                     div { style: "margin-bottom:12px;",
-                        div { style: "font-size:13px;color:#8b8b9e;margin-bottom:6px;", {t(lang, T_REVIEW_RATING)} }
+                        div { style: "font-size:13px;color:#9ca3b8;margin-bottom:6px;", {t(lang, T_REVIEW_RATING)} }
                         div { style: "display:flex;gap:8px;",
                             for star in 1..=5 {
                                 {
@@ -219,7 +219,7 @@ fn ReviewForm(props: ReviewFormProps) -> Element {
                     }
 
                     div { style: "margin-bottom:12px;",
-                        div { style: "font-size:13px;color:#8b8b9e;margin-bottom:6px;", {t(lang, T_REVIEW_COMMENT)} }
+                        div { style: "font-size:13px;color:#9ca3b8;margin-bottom:6px;", {t(lang, T_REVIEW_COMMENT)} }
                         textarea {
                             style: "width:100%;min-height:80px;background:var(--bg2);border:2px solid #e2e8f0;color:var(--text2);padding:8px;font-size:14px;resize:vertical;",
                             value: "{comment()}",
@@ -318,7 +318,7 @@ pub fn OrdersScreen() -> Element {
         ",
             div { style: "padding: 20px 16px 16px; text-align: center;",
                 h1 { style: "font-size: 24px; font-weight: 800; color: #39ff14; text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); letter-spacing: 2px;", "{orders_title}" }
-                p { style: "font-size: 15px; color: #8b8b9e; margin-top: 4px;", "{t(lang, T_ORDERS_HISTORY)}" }
+                p { style: "font-size: 15px; color: #9ca3b8; margin-top: 4px;", "{t(lang, T_ORDERS_HISTORY)}" }
             }
 
             // Status filters (pill chips)
@@ -327,7 +327,7 @@ pub fn OrdersScreen() -> Element {
                     {
                         let is_active = active_filter() == filter;
                         let bg = if is_active { "#39ff14" } else { "transparent" };
-                        let color = if is_active { "#000" } else { "#8b8b9e" };
+                        let color = if is_active { "#000" } else { "#9ca3b8" };
                         let border = if is_active { "#39ff14" } else { "#2a2a4a" };
                         let label = filter.label(lang);
                         rsx! {
@@ -352,7 +352,7 @@ pub fn OrdersScreen() -> Element {
                         Some(Ok(orders)) if orders.is_empty() => rsx! {
                             div { style: "text-align: center; padding: 40px 16px;",
                                 div { style: "font-size: 70px; margin-bottom: 12px;", "📦" }
-                                p { style: "font-size: 13px; color: #8b8b9e; margin-bottom: 16px;", "{t(lang, T_ORDERS_NO_ORDERS)}" }
+                                p { style: "font-size: 13px; color: #9ca3b8; margin-bottom: 16px;", "{t(lang, T_ORDERS_NO_ORDERS)}" }
                                 Link { to: Route::Sets {},
                                     button { style: "
                                         font-size: 14px; font-weight: 700; padding: 12px 20px;
@@ -403,7 +403,7 @@ pub fn OrdersScreen() -> Element {
                                                 div { style: "margin-bottom: 8px;",
                                                     for item in o.items.iter() {
                                                         div { style: "display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 3px;",
-                                                            span { style: "color: #8b8b9e;", "{item_name(item)} x{item.quantity as i32}" }
+                                                            span { style: "color: #9ca3b8;", "{item_name(item)} x{item.quantity as i32}" }
                                                         }
                                                     }
                                                 }
@@ -416,7 +416,7 @@ pub fn OrdersScreen() -> Element {
                                                     let order_for_review = o.clone();
                                                     rsx! {
                                                         div { style: "margin-bottom: 8px; padding-top: 8px; border-top: 1px dashed #2a2a4a;",
-                                                            div { style: "font-size: 12px; color: #8b8b9e; margin-bottom: 6px;", {t(lang, T_REVIEW_LEAVE)} }
+                                                            div { style: "font-size: 12px; color: #9ca3b8; margin-bottom: 6px;", {t(lang, T_REVIEW_LEAVE)} }
                                                             div { style: "display: flex; flex-wrap: wrap; gap: 6px;",
                                                                 for item in reviewables {{
                                                                     let item_clone = item.clone();
@@ -435,7 +435,7 @@ pub fn OrdersScreen() -> Element {
                                                     }
                                                 })}
                                                 div { style: "display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid #2a2a4a; font-size: 13px;",
-                                                    span { style: "color: #8b8b9e;", "📍 {shop} · {date_str}" }
+                                                    span { style: "color: #9ca3b8;", "📍 {shop} · {date_str}" }
                                                     span { style: "font-size: 20px; font-weight: 800; color: #ffe600; text-shadow: 2px 2px 0 #000;", "{total_str}" }
                                                 }
                                                 if is_terminal_status(&o.status) {

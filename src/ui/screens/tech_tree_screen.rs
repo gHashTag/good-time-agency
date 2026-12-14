@@ -46,7 +46,7 @@ fn category_color(cat: &str) -> &'static str {
         "social" => "#e040fb",
         "experience" => "#00bcd4",
         "future" => "#ff4757",
-        _ => "#8b8b9e",
+        _ => "#9ca3b8",
     }
 }
 
@@ -116,7 +116,7 @@ pub fn TechTreeScreen() -> Element {
                 h1 { style: "font-size: 24px; font-weight: 800; color: #00e5ff; text-shadow: 3px 3px 0 #000, 0 0 10px rgba(0,229,255,0.5); letter-spacing: 2px;",
                     "\u{1F333} Tech Tree"
                 }
-                p { style: "font-size: 13px; color: #8b8b9e; margin-top: 6px;",
+                p { style: "font-size: 13px; color: #9ca3b8; margin-top: 6px;",
                     "Unlock growing skills to improve your garden"
                 }
             }
@@ -167,7 +167,7 @@ pub fn TechTreeScreen() -> Element {
                         let border = if is_completed { "#39ff14" } else if is_available { accent } else { "#2a2a4a" };
                         let bg = if is_completed { "rgba(57,255,20,0.05)" } else if is_available { "rgba(0,229,255,0.03)" } else { "#16213e" };
                         let status_text = if is_completed { "\u{2705} Done" } else if is_available { "\u{1F7E2} Available" } else { "\u{1F512} Locked" };
-                        let status_color = if is_completed { "#39ff14" } else if is_available { accent } else { "#8b8b9e" };
+                        let status_color = if is_completed { "#39ff14" } else if is_available { accent } else { "#9ca3b8" };
                         let features_str = n.features.join(", ");
 
                         rsx! {

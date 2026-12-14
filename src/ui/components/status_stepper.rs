@@ -38,7 +38,7 @@ fn status_color(status: &str) -> &'static str {
         "out_for_delivery" => "#00e5ff",
         "completed" | "delivered" => "#39ff14",
         "cancelled" | "rejected" => "#ff4757",
-        _ => "#8b8b9e",
+        _ => "#9ca3b8",
     }
 }
 
@@ -101,7 +101,7 @@ pub fn StatusStepper(status: String, #[props(default = 8)] margin_bottom: u32) -
     rsx! {
         div { style: "margin-bottom: {margin_bottom}px;",
             div { style: "display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;",
-                span { style: "font-size: 13px; color: #8b8b9e;",
+                span { style: "font-size: 13px; color: #9ca3b8;",
                     "{emoji} {label}"
                 }
                 span { style: "font-size: 12px; color: {color};",

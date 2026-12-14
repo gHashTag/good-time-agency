@@ -424,13 +424,13 @@ pub fn SuccessScreen(id: String) -> Element {
             // Order ID
             p { style: "
                 font-size: 15px;
-                color: #8b8b9e;
+                color: #9ca3b8;
                 margin-bottom: 6px;
             ", "{received}" }
 
             p { style: "
                 font-size: 13px;
-                color: #8b8b9e;
+                color: #9ca3b8;
                 margin-bottom: 32px;
             ", "{contact}" }
 
@@ -447,30 +447,30 @@ pub fn SuccessScreen(id: String) -> Element {
             ",
                 div { style: "font-size: 13px; font-weight: 700; color: #00e5ff; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin-bottom: 4px;", "{delivery_estimate}" }
                 if status_loading {
-                    div { style: "font-size: 12px; color: #8b8b9e; margin-bottom: 8px;", "{t(lang, T_SUCCESS_STATUS_LOADING)}" }
+                    div { style: "font-size: 12px; color: #9ca3b8; margin-bottom: 8px;", "{t(lang, T_SUCCESS_STATUS_LOADING)}" }
                 } else if let Some(ref _err) = status_error {
                     div { style: "font-size: 12px; color: #ff4757; margin-bottom: 6px;",
                         "{t(lang, T_SUCCESS_STATUS_ERROR)}"
                     }
                     button {
-                        style: "font-size: 12px; font-weight: 700; padding: 4px 10px; background: #16213e; color: #00e5ff; border: 3px solid #2a2a4a; cursor: pointer;",
+                        style: "font-size: 12px; font-weight: 700; padding: 8px 14px; min-height: 44px; min-width: 44px; background: #16213e; color: #00e5ff; border: 3px solid #2a2a4a; cursor: pointer;",
                         onclick: move |_| { status_retry.set(status_retry() + 1); },
                         "{t(lang, T_SUCCESS_RETRY)}"
                     }
                 }
                 if let Some(name) = zone_display.as_deref() {
-                    div { style: "font-size: 12px; color: #8b8b9e; margin-bottom: 8px;", "{name}" }
+                    div { style: "font-size: 12px; color: #9ca3b8; margin-bottom: 8px;", "{name}" }
                 }
                 div { style: "display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px;",
-                    span { style: "color: #8b8b9e;", "{status_label}" }
+                    span { style: "color: #9ca3b8;", "{status_label}" }
                     span { style: "color: #39ff14;", "{status_text}" }
                 }
                 div { style: "display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px;",
-                    span { style: "color: #8b8b9e;", "{eta_label}" }
+                    span { style: "color: #9ca3b8;", "{eta_label}" }
                     span { "{tf(lang, T_SUCCESS_ETA_VALUE, &[eta_range.clone()])}" }
                 }
                 div { style: "display: flex; justify-content: space-between; font-size: 13px;",
-                    span { style: "color: #8b8b9e;", "{payment_label}" }
+                    span { style: "color: #9ca3b8;", "{payment_label}" }
                     span { "{cash_on_delivery}" }
                 }
             }
@@ -493,7 +493,7 @@ pub fn SuccessScreen(id: String) -> Element {
             // Push reassurance: remind the customer that tracking the order
             // in Telegram turns on a push for every status milestone.
             div { style: "
-                font-size: 12px; color: #8b8b9e;
+                font-size: 12px; color: #9ca3b8;
                 width: 100%; max-width: 320px;
                 margin-bottom: 16px; text-align: center;
             ", "{push_reassurance}" }
@@ -537,7 +537,7 @@ pub fn SuccessScreen(id: String) -> Element {
                 div { style: "font-size: 13px; color: #e8e8e8; margin-bottom: 6px;", "{rewards_garden}" }
                 div { style: "font-size: 13px; color: #e8e8e8; margin-bottom: 6px;", "{bonus_text}" }
                 if details_loading {
-                    div { style: "font-size: 12px; color: #8b8b9e;", "{t(lang, T_SUCCESS_STATUS_LOADING)}" }
+                    div { style: "font-size: 12px; color: #9ca3b8;", "{t(lang, T_SUCCESS_STATUS_LOADING)}" }
                 } else if let Some(ref _err) = details_error {
                     div { style: "display:flex; gap:8px; align-items:center;",
                         span { style: "font-size: 12px; color: #ff4757;", "{t(lang, T_SUCCESS_CASHBACK_ERROR)}" }
