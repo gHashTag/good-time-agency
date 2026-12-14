@@ -385,7 +385,7 @@ pub fn ProfileScreen() -> Element {
 
             if is_loading {
                 div {
-                    style: "display:flex;justify-content:center;padding:60px 20px;color:#64748b;font-size:16px;",
+                    style: "display:flex;justify-content:center;padding:60px 20px;color:var(--text-secondary);font-size:16px;",
                     "{ui_loading}"
                 }
             } else if let Some(ref err) = error.read().clone() {
@@ -478,7 +478,7 @@ pub fn ProfileScreen() -> Element {
                             }
                         }
                         div {
-                            style: "font-size:14px;color:#64748b;margin-top:16px;font-weight:700;",
+                            style: "font-size:14px;color:var(--text-secondary);margin-top:16px;font-weight:700;",
                             "{ui_friends}: {invited_count}"
                         }
                 }
@@ -498,7 +498,7 @@ pub fn ProfileScreen() -> Element {
                     div {
                         style: "padding:0 16px 24px;",
                         div {
-                            style: "font-size:12px;color:#64748b;margin-bottom:6px;font-weight:700;",
+                            style: "font-size:12px;color:var(--text-secondary);margin-bottom:6px;font-weight:700;",
                             "{ui_next_level}: {next_tier.label(lang)}"
                         }
                         div {
@@ -508,7 +508,7 @@ pub fn ProfileScreen() -> Element {
                             }
                         }
                         div {
-                            style: "display:flex;justify-content:space-between;font-size:12px;color:#64748b;margin-top:4px;font-weight:600;",
+                            style: "display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-top:4px;font-weight:600;",
                             span { "{total_spent_str} / {format_thb(next_threshold)}" }
                             span { "{ui_left}: {remaining_str}" }
                         }

@@ -454,7 +454,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
     let btn_style = if can_book {
         "margin-top:20px;width:100%;padding:14px;background:var(--text);color:#000;border:none;font-size:14px;font-weight:800;box-shadow:3px 3px 0 #000;cursor:pointer;"
     } else {
-        "margin-top:20px;width:100%;padding:14px;background:var(--bg2);color:#64748b;border:none;font-size:14px;font-weight:800;cursor:not-allowed;"
+        "margin-top:20px;width:100%;padding:14px;background:var(--bg2);color:var(--text-secondary);border:none;font-size:14px;font-weight:800;cursor:not-allowed;"
     };
 
     let max_available = ev.seats_available.map(|a| a.max(1) as u32).unwrap_or(10);
@@ -598,7 +598,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                 }
                 if has_video {
                     div { style: "margin-top:12px;",
-                        div { style: "font-size:12px;color:#64748b;margin-bottom:4px;", "🎥 {video_label}" }
+                        div { style: "font-size:12px;color:var(--text-secondary);margin-bottom:4px;", "🎥 {video_label}" }
                         video {
                             src: "{ev.video_url.as_deref().unwrap_or(\"\")}",
                             controls: true,
@@ -624,7 +624,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                 }
                 if has_gallery {
                     div { style: "margin-top:12px;",
-                        div { style: "font-size:12px;color:#64748b;margin-bottom:6px;", "📷 {gallery_label}" }
+                        div { style: "font-size:12px;color:var(--text-secondary);margin-bottom:6px;", "📷 {gallery_label}" }
                         {
                             let photos = valid_photos.clone();
                             let photo_count = photos.len();
@@ -708,7 +708,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                     }
                 }
                 if let Some(ref label) = date_label {
-                    div { style: "font-size:12px;color:#64748b;margin-top:8px;", "🗓️ {label}" }
+                    div { style: "font-size:12px;color:var(--text-secondary);margin-top:8px;", "🗓️ {label}" }
                 }
                 if let Some(ref loc) = ev.location_text {
                     div { style: "font-size:12px;color:#b388ff;margin-top:4px;", "📍 {loc}" }
@@ -895,7 +895,7 @@ pub fn EventsScreen() -> Element {
             }
         }
     } else {
-        rsx! { div { style: "text-align:center;padding:40px 0;color:#64748b;font-size:12px;", "{no_events}" } }
+        rsx! { div { style: "text-align:center;padding:40px 0;color:var(--text-secondary);font-size:12px;", "{no_events}" } }
     };
 
     let modal = selected_event.read().clone().map(|ev| {
@@ -917,7 +917,7 @@ pub fn EventsScreen() -> Element {
         div { style: "min-height:100vh;background:var(--card);color:var(--text2);padding-bottom:calc(96px + env(safe-area-inset-bottom));",
             div { style: "padding:20px 16px 8px;text-align:center;",
                 h1 { style: "font-size:24px;font-weight:800;color:var(--text);text-shadow:4px 4px 0 #000;letter-spacing:1px;text-align:center;", "{title}" }
-                p { style: "font-size:12px;color:#64748b;margin-top:4px;", "{subtitle}" }
+                p { style: "font-size:12px;color:var(--text-secondary);margin-top:4px;", "{subtitle}" }
             }
             WeekSelector { selected, today, counts: day_counts.clone() }
             div { style: "padding:0 16px;",
@@ -1221,7 +1221,7 @@ pub fn MyBookingsScreen() -> Element {
             } else if let Some(err) = error.read().clone() {
                 div { style: "text-align:center;padding:40px 0;color:#ff4757;font-size:12px;", "{err}" }
             } else if !has_bookings {
-                div { style: "text-align:center;padding:40px 0;color:#64748b;font-size:12px;", "{no_bookings}" }
+                div { style: "text-align:center;padding:40px 0;color:var(--text-secondary);font-size:12px;", "{no_bookings}" }
             } else {
                 div { style: "padding:0 16px;display:flex;flex-direction:column;gap:10px;",
                     {
@@ -1246,7 +1246,7 @@ pub fn MyBookingsScreen() -> Element {
                             rsx! {
                                 div { key: "{bid2}", style: "background:var(--bg2);border:2px solid #2a2a4a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;",
                                     div { style: "font-size:14px;font-weight:700;color:var(--text2);", "{show_title}" }
-                                    div { style: "font-size: 12px;color:#64748b;", "{start}" }
+                                    div { style: "font-size: 12px;color:var(--text-secondary);", "{start}" }
                                     if let Some(loc) = b.event_location_text {
                                         div { style: "font-size: 12px;color:#b388ff;", "📍 {loc}" }
                                     }
@@ -1282,12 +1282,12 @@ pub fn MyBookingsScreen() -> Element {
                             } else if qb.status == "pending_confirmation" {
                                 "#ffe600"
                             } else {
-                                "#64748b"
+                                "var(--text-secondary)"
                             };
                             rsx! {
                                 div { key: "{qid2}", style: "background:var(--bg2);border:2px solid #2a2a4a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;",
                                     div { style: "font-size:14px;font-weight:700;color:var(--text2);", "🧭 {qb.title}" }
-                                    div { style: "font-size: 12px;color:#64748b;", "⏱ {qb.duration_minutes} мин · 👥 {qb.seats}" }
+                                    div { style: "font-size: 12px;color:var(--text-secondary);", "⏱ {qb.duration_minutes} мин · 👥 {qb.seats}" }
                                     if let Some(mp) = qb.meeting_point {
                                         div { style: "font-size: 12px;color:#b388ff;", "📍 {mp}" }
                                     }

@@ -634,7 +634,7 @@ pub fn OpsTab() -> Element {
                         h.as_ref().map(|x| x.storage.note.clone()).unwrap_or_else(|| "…".into()),
                     )}
                 }
-                div { style: "font-size: 12px;color:#64748b;margin-top:4px;", "local uploads: {media_files}" }
+                div { style: "font-size: 12px;color:var(--text-secondary);margin-top:4px;", "local uploads: {media_files}" }
                 div { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;",
                     OpsButton { label: "RUN STORAGE HEALTH CHECK".to_string(), onclick: move |_| { retry_s3(); } }
                     OpsButton { label: "RETRY S3 CONNECTION".to_string(), onclick: move |_| { retry_s3(); } }
@@ -666,10 +666,10 @@ pub fn OpsTab() -> Element {
                 div { style: "display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;",
                     OpsButton { label: "REFRESH".to_string(), onclick: move |_| { refresh_audit(); } }
                     OpsButton { label: "EXPORT AUDIT LOG".to_string(), onclick: move |_| { export_audit(); } }
-                    span { style: "font-size: 12px;color:#64748b;align-self:center;", "{audit_msg}" }
+                    span { style: "font-size: 12px;color:var(--text-secondary);align-self:center;", "{audit_msg}" }
                 }
                 if audit_rows.read().is_empty() {
-                    div { style: "font-size:12px;color:#64748b;", "Нет записей. Нажми REFRESH." }
+                    div { style: "font-size:12px;color:var(--text-secondary);", "Нет записей. Нажми REFRESH." }
                 } else {
                     div { style: "overflow-x:auto;",
                         table { style: "width:100%;border-collapse:collapse;font-size: 12px;font-family:monospace;",
@@ -714,11 +714,11 @@ pub fn OpsTab() -> Element {
                             li { "Нажмите toggle темы один раз, затем второй." }
                             li { "Отправьте отчёт — он запишется в audit log." }
                         }
-                        div { style: "font-size: 12px;color:#64748b;margin-bottom:12px;",
+                        div { style: "font-size: 12px;color:var(--text-secondary);margin-bottom:12px;",
                             "Текущий снимок (браузер): env={tg_diag.environment}, scheme={tg_diag.color_scheme}, explicit={tg_diag.wwb_theme_explicit}, boot={tg_diag.boot_theme}. Внутри Telegram env=Telegram_WebApp, снимок берётся из WebApp.colorScheme." }
                         div { style: "display:flex;gap:8px;justify-content:flex-end;",
                             button {
-                                style: "padding:8px 14px;background:var(--bg2);color:#64748b;border:none;border-radius:4px;font-size:12px;cursor:pointer;",
+                                style: "padding:8px 14px;background:var(--bg2);color:var(--text-secondary);border:none;border-radius:4px;font-size:12px;cursor:pointer;",
                                 onclick: move |_| show_tg_checklist.set(false),
                                 "Закрыть"
                             }
@@ -754,7 +754,7 @@ fn StatusChip(
         button {
             style: "background:{bg};border:1px solid {color};border-radius:6px;padding:8px 6px;display:flex;flex-direction:column;gap:2px;cursor:pointer;text-align:left;",
             onclick: move |e| onclick.call(e),
-            span { style: "font-size: 12px;letter-spacing:0.08em;color:#64748b;", "{label}" }
+            span { style: "font-size: 12px;letter-spacing:0.08em;color:var(--text-secondary);", "{label}" }
             span { style: "font-size: 12px;font-weight:700;color:{color};", "{value}" }
         }
     }
@@ -782,7 +782,7 @@ fn Card(title: String, anchor: String, children: Element) -> Element {
 }
 
 fn th_style() -> &'static str {
-    "text-align:left;padding:4px 8px;border-bottom:1px solid #2a2a4a;color:#64748b;font-weight:600;"
+    "text-align:left;padding:4px 8px;border-bottom:1px solid #2a2a4a;color:var(--text-secondary);font-weight:600;"
 }
 
 fn td_style() -> &'static str {

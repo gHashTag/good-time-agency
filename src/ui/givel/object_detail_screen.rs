@@ -48,7 +48,7 @@ fn InfoCard(label: &'static str, value: String, color: &'static str) -> Element 
     rsx! {
         div {
             style: "background:#ffffff;border:2px solid #e2e8f0;border-radius:12px;padding:14px;box-shadow:0 4px 12px rgba(0,0,0,0.06);",
-            div { style: "font-size: 12px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;", "{label}" }
+            div { style: "font-size: 12px;color:var(--text-secondary);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;", "{label}" }
             div { style: "font-size:16px;font-weight:900;color:{color};", "{value}" }
         }
     }
@@ -119,7 +119,7 @@ pub fn ObjectDetailScreen() -> Element {
 
             if *loading.read() {
                 div {
-                    style: "width:100%;height:260px;background:#f1f5f9;border-radius:16px;margin-bottom:16px;display:flex;align-items:center;justify-content:center;color:#64748b;",
+                    style: "width:100%;height:260px;background:#f1f5f9;border-radius:16px;margin-bottom:16px;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);",
                     "Загрузка фото…"
                 }
             } else {

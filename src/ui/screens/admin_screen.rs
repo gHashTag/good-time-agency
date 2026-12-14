@@ -614,7 +614,7 @@ pub fn AdminScreen() -> Element {
     rsx! {
         div { style: "min-height:100vh;background:var(--card);color:var(--text2);padding:16px;padding-bottom:calc(96px + env(safe-area-inset-bottom));",
             h1 { style: "font-size:22px;color:#ff4757;margin-bottom:4px;", "🔧 Admin" }
-            div { style: "font-size: 12px;color:#64748b;margin-bottom:16px;font-family:monospace;", "v{build_version}" }
+            div { style: "font-size: 12px;color:var(--text-secondary);margin-bottom:16px;font-family:monospace;", "v{build_version}" }
             match &*access.read() {
                 Some(Ok(check)) if check.is_admin => rsx!(AdminPanel { active_tab, password_token }),
                 _ => rsx!(AdminLoginScreen { password_token, access_reload }),
@@ -638,7 +638,7 @@ fn AdminLoginScreen(mut password_token: Signal<String>, mut access_reload: Signa
         div { style: "padding:30px 16px;text-align:center;",
             div { style: "font-size:48px;margin-bottom:12px;", "🔧" }
             h2 { style: "color:var(--text);font-size:18px;margin-bottom:8px;", "Вход в админку" }
-            p { style: "color:#64748b;font-size:13px;line-height:1.5;max-width:300px;margin:0 auto;",
+            p { style: "color:var(--text-secondary);font-size:13px;line-height:1.5;max-width:300px;margin:0 auto;",
                 "Введите Telegram ID и общий пароль администратора." }
             form {
                 style: "margin-top:20px;max-width:300px;margin-left:auto;margin-right:auto;display:flex;flex-direction:column;gap:8px;",
@@ -759,7 +759,7 @@ fn AdminPanel(active_tab: Signal<Tab>, mut password_token: Signal<String>) -> El
         let style = if is_active {
             "flex:1;padding:10px;background:var(--text);color:#000;border:none;font-weight:700;font-size:13px;cursor:pointer;"
         } else {
-            "flex:1;padding:10px;background:var(--bg2);color:#64748b;border:none;font-size:13px;cursor:pointer;"
+            "flex:1;padding:10px;background:var(--bg2);color:var(--text-secondary);border:none;font-size:13px;cursor:pointer;"
         };
         let label = label.to_string();
         rsx! { button { style: "{style}", onclick: move |_| {
@@ -773,7 +773,7 @@ fn AdminPanel(active_tab: Signal<Tab>, mut password_token: Signal<String>) -> El
         div {
             div { style: "display:flex;justify-content:flex-end;margin-bottom:8px;",
                 button {
-                    style: "padding:6px 12px;background:var(--bg2);color:#64748b;border:none;border-radius:4px;font-size:12px;cursor:pointer;",
+                    style: "padding:6px 12px;background:var(--bg2);color:var(--text-secondary);border:none;border-radius:4px;font-size:12px;cursor:pointer;",
                     onclick: move |_| {
                         #[cfg(target_arch = "wasm32")]
                         clear_admin_token();
@@ -1160,7 +1160,7 @@ fn StrainsTab() -> Element {
                        }
                    }
                }
-               h3 { style: "font-size:12px;color:#64748b;margin:0 0 4px 0;", "Страйны ({filtered.len()})" }
+               h3 { style: "font-size:12px;color:var(--text-secondary);margin:0 0 4px 0;", "Страйны ({filtered.len()})" }
                if *loading.read() {
                    div { style: "display:flex;flex-direction:column;gap:4px;",
                        for _ in 0..4 {
@@ -1219,7 +1219,7 @@ fn StrainsTab() -> Element {
                                        let btn_style = if value {
                                            "padding:6px 12px;background:#ff9d00;color:#000;border:none;border-radius:4px;font-size:13px;font-weight:700;cursor:pointer;"
                                        } else {
-                                           "padding:6px 12px;background:var(--bg2);color:#64748b;border:none;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;"
+                                           "padding:6px 12px;background:var(--bg2);color:var(--text-secondary);border:none;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;"
                                        };
                                        let suffix = if value { "ON" } else { "OFF" };
                                        rsx! {
@@ -1252,7 +1252,7 @@ fn StrainsTab() -> Element {
                                        }
                                    })}
                                    button {
-                                       style: "padding:6px 12px;background:transparent;color:#64748b;border:1px solid #2a2a4a;border-radius:4px;font-size:13px;cursor:pointer;",
+                                       style: "padding:6px 12px;background:transparent;color:var(--text-secondary);border:1px solid #2a2a4a;border-radius:4px;font-size:13px;cursor:pointer;",
                                        onclick: move |_| {
                                            selected_ids.set(std::collections::HashSet::new());
                                        },
@@ -2259,7 +2259,7 @@ fn SetsTab() -> Element {
                         option { value: "special", "🟡 SPECIAL OFFER" }
                         option { value: "limited", "🟣 LIMITED EDITION" }
                     }
-                    label { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:#64748b;",
+                    label { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);",
                         input { r#type: "checkbox", checked: is_deal_of_day(),
                             onchange: move |e| is_deal_of_day.set(e.checked()) }
                         "Deal of the day"
@@ -2541,7 +2541,7 @@ fn EditSetCard(
                 option { value: "special", "🟡 SPECIAL OFFER" }
                 option { value: "limited", "🟣 LIMITED EDITION" }
             }
-            label { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:#64748b;",
+            label { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);",
                 input { r#type: "checkbox", checked: is_deal_of_day(),
                     onchange: move |e| is_deal_of_day.set(e.checked()) }
                 "Deal of the day"
@@ -2797,7 +2797,7 @@ fn AccessorySetsTab() -> Element {
                         oninput: move |e| total_price.set(e.value()) }
                     input { style: input_style(), placeholder: "Скидка %", value: "{discount_percent}", r#type: "number",
                         oninput: move |e| discount_percent.set(e.value()) }
-                    label { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:#64748b;",
+                    label { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);",
                         input { r#type: "checkbox", checked: is_deal_of_day(),
                             onchange: move |e| is_deal_of_day.set(e.checked()) }
                         "Deal of the day"
@@ -3038,7 +3038,7 @@ fn EditAccessorySetCard(
             }
             input { style: input_style(), placeholder: "Цена ฿", value: "{total_price}", r#type: "number", oninput: move |e| total_price.set(e.value()) }
             input { style: input_style(), placeholder: "Скидка %", value: "{discount_percent}", r#type: "number", oninput: move |e| discount_percent.set(e.value()) }
-            label { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:#64748b;",
+            label { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);",
                 input { r#type: "checkbox", checked: is_deal_of_day(),
                     onchange: move |e| is_deal_of_day.set(e.checked()) }
                 "Deal of the day"
@@ -3834,7 +3834,7 @@ fn ItemRow(
             div { style: "flex:1;min-width:0;overflow:hidden;cursor:pointer;",
                 onclick: move |_| on_edit.call(()),
                 div { style: "font-weight:600;font-size:12px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{name}" }
-                div { style: "font-size: 12px;color:#64748b;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{sub}" }
+                div { style: "font-size: 12px;color:var(--text-secondary);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{sub}" }
             }
             span { style: "font-size: 12px;padding:1px 4px;background:{badge.0}20;color:{badge.0};border-radius:8px;font-weight:600;flex-shrink:0;", "{badge.1}" }
             button { style: "flex-shrink:0;min-width:44px;min-height:44px;padding:8px;background:var(--bg2);color:var(--text2);border:none;border-radius:4px;font-size:16px;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;",
@@ -3989,7 +3989,7 @@ fn EditStrainCard(
                            style: if *is_sotd.read() {
                                "padding:8px 14px;background:#ffe600;color:#000;border:none;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;".to_string()
                            } else {
-                               "padding:8px 14px;background:var(--bg2);color:#64748b;border:none;border-radius:6px;font-size:13px;cursor:pointer;".to_string()
+                               "padding:8px 14px;background:var(--bg2);color:var(--text-secondary);border:none;border-radius:6px;font-size:13px;cursor:pointer;".to_string()
                            },
                            onclick: move |_| { let next = !*is_sotd.read(); is_sotd.set(next); },
                            if *is_sotd.read() { "⭐ STRAIN OF DAY ON" } else { "⭐ STRAIN OF DAY off" }
@@ -4009,7 +4009,7 @@ fn EditStrainCard(
                            style: if *sale_active.read() {
                                "padding:8px 14px;background:#ff4757;color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;".to_string()
                            } else {
-                               "padding:8px 14px;background:var(--bg2);color:#64748b;border:none;border-radius:6px;font-size:13px;cursor:pointer;".to_string()
+                               "padding:8px 14px;background:var(--bg2);color:var(--text-secondary);border:none;border-radius:6px;font-size:13px;cursor:pointer;".to_string()
                            },
                            onclick: move |_| { let next = !*sale_active.read(); sale_active.set(next); },
                            if *sale_active.read() { "🔥 SALE ON" } else { "🔥 SALE off" }
@@ -4030,7 +4030,7 @@ fn EditStrainCard(
                        }
                    }
                    div { style: "display:flex;gap:8px;align-items:center;",
-                       span { style: "font-size:12px;color:#64748b;min-width:90px;", "Sale до:" }
+                       span { style: "font-size:12px;color:var(--text-secondary);min-width:90px;", "Sale до:" }
                        input {
                            style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border:1px solid #2a2a4a;border-radius:4px;font-size:13px;flex:1;",
                            r#type: "datetime-local",
@@ -4044,7 +4044,7 @@ fn EditStrainCard(
                        style: if *is_best_seller.read() {
                            "padding:8px 14px;background:#ff9d00;color:#000;border:none;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;".to_string()
                        } else {
-                           "padding:8px 14px;background:var(--bg2);color:#64748b;border:none;border-radius:6px;font-size:13px;cursor:pointer;".to_string()
+                           "padding:8px 14px;background:var(--bg2);color:var(--text-secondary);border:none;border-radius:6px;font-size:13px;cursor:pointer;".to_string()
                        },
                        onclick: move |_| { let next = !*is_best_seller.read(); is_best_seller.set(next); },
                        if *is_best_seller.read() { "⭐ BEST SELLER ON" } else { "⭐ BEST SELLER off" }
@@ -4055,13 +4055,13 @@ fn EditStrainCard(
                        style: if *is_new_arrival.read() {
                            "padding:8px 14px;background:#00e5ff;color:#000;border:none;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;".to_string()
                        } else {
-                           "padding:8px 14px;background:var(--bg2);color:#64748b;border:none;border-radius:6px;font-size:13px;cursor:pointer;".to_string()
+                           "padding:8px 14px;background:var(--bg2);color:var(--text-secondary);border:none;border-radius:6px;font-size:13px;cursor:pointer;".to_string()
                        },
                        onclick: move |_| { let next = !*is_new_arrival.read(); is_new_arrival.set(next); },
                        if *is_new_arrival.read() { "🆕 NEW ARRIVAL ON" } else { "🆕 NEW ARRIVAL off" }
                    }
                    div { style: "display:flex;gap:8px;align-items:center;",
-                       span { style: "font-size:12px;color:#64748b;min-width:90px;", "Новинка до:" }
+                       span { style: "font-size:12px;color:var(--text-secondary);min-width:90px;", "Новинка до:" }
                        input {
                            style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border:1px solid #2a2a4a;border-radius:4px;font-size:13px;flex:1;",
                            r#type: "datetime-local",
@@ -4071,7 +4071,7 @@ fn EditStrainCard(
                    }
                    // Display order — lower number shows first within priority group
                    div { style: "display:flex;gap:8px;align-items:center;",
-                       span { style: "font-size:12px;color:#64748b;min-width:90px;", "Порядок:" }
+                       span { style: "font-size:12px;color:var(--text-secondary);min-width:90px;", "Порядок:" }
                        input {
                            style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border:1px solid #2a2a4a;border-radius:4px;font-size:13px;width:90px;",
                            r#type: "number",
@@ -4808,22 +4808,22 @@ fn OrderDetailModal(order: AdminOrder, on_close: EventHandler<()>) -> Element {
                 onclick: move |e: Event<MouseData>| e.stop_propagation(),
                 div { style: "display:flex;justify-content:space-between;align-items:center;",
                     h3 { style: "margin:0;color:var(--text);font-size:17px;", "{order_title}" }
-                    button { style: "background:none;border:none;color:#64748b;font-size:20px;cursor:pointer;", "aria-label": "Закрыть", onclick: move |_| on_close.call(()), "✕" }
+                    button { style: "background:none;border:none;color:var(--text-secondary);font-size:20px;cursor:pointer;", "aria-label": "Закрыть", onclick: move |_| on_close.call(()), "✕" }
                 }
                 div { style: "display:flex;align-items:center;gap:8px;",
                     span { class: "{status_cls}", "{status_label}" }
                     if let Some(ref dt) = order.created_at {
-                        span { style: "font-size:12px;color:#64748b;", "{dt}" }
+                        span { style: "font-size:12px;color:var(--text-secondary);", "{dt}" }
                     }
                 }
                 if let Some(ref name) = order.customer_name {
                     div { style: "display:flex;flex-direction:column;gap:4px;",
                         div { style: "font-size:14px;font-weight:600;color:var(--text2);", "👤 {name}" }
                         if let Some(ref phone) = order.customer_phone {
-                            div { style: "font-size:13px;color:#64748b;", "📞 {phone}" }
+                            div { style: "font-size:13px;color:var(--text-secondary);", "📞 {phone}" }
                         }
                         if let Some(ref tg) = order.customer_telegram {
-                            div { style: "font-size:13px;color:#64748b;", "📱 @{tg}" }
+                            div { style: "font-size:13px;color:var(--text-secondary);", "📱 @{tg}" }
                         }
                     }
                 }
@@ -4850,7 +4850,7 @@ fn OrderDetailModal(order: AdminOrder, on_close: EventHandler<()>) -> Element {
                     }
                 }
                 div { style: "border-top:1px solid #2a2a4a;padding-top:12px;display:flex;flex-direction:column;gap:4px;",
-                    div { style: "display:flex;justify-content:space-between;font-size:13px;color:#64748b;",
+                    div { style: "display:flex;justify-content:space-between;font-size:13px;color:var(--text-secondary);",
                         span { "Подытог" }
                         span { "{order.subtotal:.0} Бат" }
                     }
@@ -4872,7 +4872,7 @@ fn OrderDetailModal(order: AdminOrder, on_close: EventHandler<()>) -> Element {
                     }
                 }
                 if let Some(ref shop) = order.shop_id {
-                    div { style: "font-size:12px;color:#64748b;", "🏪 Магазин: {shop}" }
+                    div { style: "font-size:12px;color:var(--text-secondary);", "🏪 Магазин: {shop}" }
                 }
             }
         }
@@ -5058,7 +5058,7 @@ fn OrdersTab() -> Element {
                         onclick: move |_| export_csv(),
                         "📥 CSV"
                     }
-                    label { style: "display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:#64748b;",
+                    label { style: "display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--text-secondary);",
                         input { r#type: "checkbox", checked: auto_refresh(),
                             onchange: move |e| auto_refresh.set(e.checked()) }
                         "🔄 Авто"
@@ -5249,7 +5249,7 @@ fn OrdersTab() -> Element {
                     rsx! {
                         div { style: "display:flex;justify-content:center;align-items:center;gap:12px;margin-top:16px;",
                             button {
-                                style: if !has_prev { "padding:8px 16px;background:var(--bg2);color:#64748b;border:none;border-radius:4px;font-size:13px;cursor:not-allowed;" } else { "padding:8px 16px;background:var(--bg2);color:var(--text2);border:none;border-radius:4px;font-size:13px;cursor:pointer;" },
+                                style: if !has_prev { "padding:8px 16px;background:var(--bg2);color:var(--text-secondary);border:none;border-radius:4px;font-size:13px;cursor:not-allowed;" } else { "padding:8px 16px;background:var(--bg2);color:var(--text2);border:none;border-radius:4px;font-size:13px;cursor:pointer;" },
                                 disabled: !has_prev,
                                 onclick: move |_| {
                                     let new_off = (*offset.read() - *limit.read()).max(0);
@@ -5257,7 +5257,7 @@ fn OrdersTab() -> Element {
                                 },
                                 "← Назад"
                             }
-                            span { style: "font-size:13px;color:#64748b;", "Страница {page} (по {lim})" }
+                            span { style: "font-size:13px;color:var(--text-secondary);", "Страница {page} (по {lim})" }
                             select {
                                 style: "padding:6px 10px;background:var(--bg2);color:var(--text2);border:1px solid #2a2a4a;border-radius:4px;font-size:13px;",
                                 value: "{lim}",
@@ -5272,7 +5272,7 @@ fn OrdersTab() -> Element {
                                 option { value: "100", "100" }
                             }
                             button {
-                                style: if !has_next { "padding:8px 16px;background:var(--bg2);color:#64748b;border:none;border-radius:4px;font-size:13px;cursor:not-allowed;" } else { "padding:8px 16px;background:var(--bg2);color:var(--text2);border:none;border-radius:4px;font-size:13px;cursor:pointer;" },
+                                style: if !has_next { "padding:8px 16px;background:var(--bg2);color:var(--text-secondary);border:none;border-radius:4px;font-size:13px;cursor:not-allowed;" } else { "padding:8px 16px;background:var(--bg2);color:var(--text2);border:none;border-radius:4px;font-size:13px;cursor:pointer;" },
                                 disabled: !has_next,
                                 onclick: move |_| {
                                     let current = *offset.read();
@@ -6118,7 +6118,7 @@ fn upload_btn_style() -> &'static str {
     "padding:10px 12px;background:var(--bg2);color:#6699ff;border:1px dashed #6699ff;border-radius:4px;font-size:13px;cursor:pointer;white-space:nowrap;"
 }
 fn list_title_style() -> &'static str {
-    "color:#64748b;font-size:13px;margin:16px 0 8px;text-transform:uppercase;letter-spacing:1px;"
+    "color:var(--text-secondary);font-size:13px;margin:16px 0 8px;text-transform:uppercase;letter-spacing:1px;"
 }
 fn en_section_style() -> &'static str {
     "padding:6px 0 2px;color:#6699ff;font-size:12px;font-weight:600;border-top:1px solid #2a2a4a;margin-top:4px;"
@@ -6127,7 +6127,7 @@ fn cancel_btn_style() -> &'static str {
     "padding:10px;background:var(--bg2);color:var(--text2);border:none;border-radius:4px;font-weight:600;font-size:13px;cursor:pointer;margin-top:4px;"
 }
 fn secondary_btn_style() -> &'static str {
-    "padding:10px;background:var(--bg2);color:#64748b;border:1px solid #2a2a4a;border-radius:4px;font-weight:600;font-size:13px;cursor:pointer;margin-top:8px;"
+    "padding:10px;background:var(--bg2);color:var(--text-secondary);border:1px solid #2a2a4a;border-radius:4px;font-weight:600;font-size:13px;cursor:pointer;margin-top:8px;"
 }
 fn danger_btn_style() -> &'static str {
     "padding:10px;background:#ff4757;color:#fff;border:none;border-radius:4px;font-weight:600;font-size:13px;cursor:pointer;margin-top:4px;"
@@ -6571,7 +6571,7 @@ fn EventsTab() -> Element {
     let booking_rows = {
         let list = bookings.read().clone();
         if list.is_empty() {
-            rsx! { p { style: "color:#64748b;font-size:13px;", "Бронирований пока нет" } }
+            rsx! { p { style: "color:var(--text-secondary);font-size:13px;", "Бронирований пока нет" } }
         } else {
             rsx! {
                 div { style: "display:flex;flex-direction:column;gap:8px;",
@@ -6609,7 +6609,7 @@ fn EventsTab() -> Element {
                                         } else {
                                             span { style: "color:{who_color};font-weight:700;word-break:break-all;", "{who.label}" }
                                         }
-                                        span { style: "color:#64748b;margin-left:8px;", "{b.status}" }
+                                        span { style: "color:var(--text-secondary);margin-left:8px;", "{b.status}" }
                                         span { style: "color:var(--text);margin-left:8px;", "+{b.seats}" }
                                     }
                                     if b.status == "confirmed" {
@@ -6693,7 +6693,7 @@ fn EventsTab() -> Element {
     let event_rows = {
         let list = filtered.clone();
         if list.is_empty() {
-            rsx! { p { style: "color:#64748b;font-size:13px;", "Нет событий" } }
+            rsx! { p { style: "color:var(--text-secondary);font-size:13px;", "Нет событий" } }
         } else {
             rsx! {
                 div { style: "display:flex;flex-direction:column;gap:8px;",
@@ -6717,7 +6717,7 @@ fn EventsTab() -> Element {
                                 div { key: "{ev_id_for_key}", style: "background:var(--bg2);border:1px solid #2a2a4a;border-radius:6px;padding:10px;display:flex;justify-content:space-between;align-items:center;",
                                     div { style: "display:flex;flex-direction:column;gap:2px;",
                                         span { style: "color:var(--text2);font-weight:700;font-size:14px;", "{ev.title}" }
-                                        span { style: "color:#64748b;font-size:12px;", "{date_label} • {cap_label} • {price_label} • {public_label}" }
+                                        span { style: "color:var(--text-secondary);font-size:12px;", "{date_label} • {cap_label} • {price_label} • {public_label}" }
                                         if let Some(ref loc) = ev.location_text {
                                             span { style: "color:#6699ff;font-size:12px;", "📍 {loc}" }
                                         }
@@ -6800,21 +6800,21 @@ fn EventsTab() -> Element {
                 input { style: input_style(), r#type: "text", placeholder: "Название (EN)", value: "{title_en}", oninput: move |evt| title_en.set(evt.value()) }
                 textarea { style: textarea_style(), placeholder: "Описание", value: "{description}", oninput: move |evt| description.set(evt.value()) }
                 textarea { style: textarea_style(), placeholder: "Описание (EN)", value: "{description_en}", oninput: move |evt| description_en.set(evt.value()) }
-                label { style: "font-size:12px;color:#64748b;", "Начало (дата и время)" }
+                label { style: "font-size:12px;color:var(--text-secondary);", "Начало (дата и время)" }
                 input { style: input_style(), r#type: "datetime-local", value: "{starts_at}", oninput: move |evt| starts_at.set(evt.value()) }
-                label { style: "font-size:12px;color:#64748b;", "Окончание (необязательно)" }
+                label { style: "font-size:12px;color:var(--text-secondary);", "Окончание (необязательно)" }
                 input { style: input_style(), r#type: "datetime-local", value: "{ends_at}", oninput: move |evt| ends_at.set(evt.value()) }
                 input { style: input_style(), r#type: "text", placeholder: "Место", value: "{location_text}", oninput: move |evt| location_text.set(evt.value()) }
                 div { style: "margin-bottom:4px;",
-                    div { style: "font-size:12px;color:#64748b;margin-bottom:4px;", "Изображение (обложка)" }
+                    div { style: "font-size:12px;color:var(--text-secondary);margin-bottom:4px;", "Изображение (обложка)" }
                     ImageUpload { image_url: image_url.read().clone(), on_change: move |url: String| image_url.set(url) }
                 }
                 div { style: "margin-bottom:4px;",
-                    div { style: "font-size:12px;color:#64748b;margin-bottom:4px;", "Видео" }
+                    div { style: "font-size:12px;color:var(--text-secondary);margin-bottom:4px;", "Видео" }
                     VideoUpload { video_url: video_url.read().clone(), on_change: move |url: String| video_url.set(url) }
                 }
                 div { style: "margin-bottom:4px;",
-                    div { style: "font-size:12px;color:#64748b;margin-bottom:4px;", "Галерея фото" }
+                    div { style: "font-size:12px;color:var(--text-secondary);margin-bottom:4px;", "Галерея фото" }
                     PhotoGalleryEditor { photos: photos, on_change: move |next: Vec<String>| photos.set(next) }
                 }
                 div { style: "display:flex;gap:10px;",
@@ -6986,7 +6986,7 @@ fn PhotoGalleryEditor(
                                             }
                                         }
                                     } else {
-                                        div { style: "width:64px;height:64px;background:var(--bg2);border-radius:6px;border:1px solid #2a2a4a;display:flex;align-items:center;justify-content:center;font-size: 12px;color:#64748b;", "📷" }
+                                        div { style: "width:64px;height:64px;background:var(--bg2);border-radius:6px;border:1px solid #2a2a4a;display:flex;align-items:center;justify-content:center;font-size: 12px;color:var(--text-secondary);", "📷" }
                                     }
                                     div { style: "position:absolute;top:-4px;right:-4px;display:flex;gap:2px;",
                                         button { style: "min-width:44px;min-height:44px;background:transparent;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;",

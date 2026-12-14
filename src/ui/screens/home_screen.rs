@@ -663,7 +663,7 @@ pub fn HomeScreen() -> Element {
                 h1 { style: "font-size:24px;font-weight:800;color:var(--text);text-shadow:0 0 10px rgba(16,185,129,0.2);letter-spacing:2px;margin-top:12px;",
                     "GOOD TIME AGENCY"
                 }
-                p { style: "font-size:13px;color:#64748b;margin-top:6px;", "{home_subtitle}" }
+                p { style: "font-size:13px;color:var(--text-secondary);margin-top:6px;", "{home_subtitle}" }
             }
 
             // Partner line (config/partners.json): AvocadoVPN ref link.
@@ -1060,7 +1060,7 @@ pub fn HomeScreen() -> Element {
                                 padding:20px;text-align:center;
                             ",
                                 p { style: "font-size:20px;margin-bottom:8px;", "🌟" }
-                                p { style: "font-size:15px;color:#64748b;", "{no_sotd}" }
+                                p { style: "font-size:15px;color:var(--text-secondary);", "{no_sotd}" }
                             }
                         }
                     },

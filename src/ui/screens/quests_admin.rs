@@ -295,7 +295,7 @@ pub(crate) fn QuestsAdmin() -> Element {
                             let status_color = match b.status.as_str() {
                                 "confirmed" => "#39ff14",
                                 "pending_confirmation" => "#ffe600",
-                                _ => "#64748b",
+                                _ => "var(--text-secondary)",
                             };
                             rsx! { div { key: "qb-{b.id}", style: "display:flex;gap:10px;align-items:center;background:#12121d;border:1px solid #303044;border-radius:8px;padding:9px;margin-top:8px;",
                                 div { style: "flex:1;min-width:0;",
