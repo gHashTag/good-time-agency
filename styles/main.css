@@ -1596,6 +1596,10 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .uikit-event-date { font-size: 12px; color: var(--text2); margin-top: 2px; }
 .badge-uikit.badge-secret { border-color: rgba(251,191,36,.45); background: rgba(251,191,36,.14); color: #fbbf24; font-weight: 700; }
 .uikit-support-btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; min-height: 44px; font-size: 13px; font-weight: 700; text-decoration: none; }
+/* PHI LOOP tick16: light-theme contrast — neon --green (#39ff14) text on white
+   cards is unreadable; use the brand-dark green there (c-ink cards keep neon). */
+html[data-theme="light"] .card:not(.c-ink) .single,
+html[data-theme="light"] .card:not(.c-ink) .serif-mark { color: #16a34a; }
 
 /* ===== PHI LOOP (2026-12-15, issue #8) — press feedback for every tap ===== */
 * { -webkit-tap-highlight-color: transparent; }

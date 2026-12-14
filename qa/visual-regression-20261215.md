@@ -137,3 +137,10 @@
   `t.me/givel_phuket_bot?start=web_services` (источник web_services попадёт в лид).
 - Покрытие роутов главной навигации полное: home, quests, calendar, secret-events,
   services, my-bookings, about-agency (+ checkout закрыт by design).
+
+## Тик 16: светлая тема — контрастный дефект найден и точечно исправлен
+
+- Dark baseline: body black/white text, cards rgb(10,10,15), h1 #16a34a.
+- После клика theme-mark (реальный snapshot-клик сработал; синтетический el.click() в прошлом прогоне тему не переключил — Dioxus-обработчик капризен к синтетике): `data-theme=light`, body белый, текст rgb(15,23,42) — ок.
+- Дефект: `.single` («Открыть →») и `.serif-mark` на белых карточках были неоновым `--green` #39ff14 на белом — почти нечитаемо (скриншот до фикса). Фикс: `html[data-theme="light"] .card:not(.c-ink) .single/.serif-mark { color:#16a34a }` — после деплоя computed: на белых rgb(22,163,74), на чёрной c-ink карточке неон сохранён. Скриншот после фикса просмотрен — читаемо.
+- Системный долг: глобальный `a{color:var(--green)}` и ещё ~10 текстовых мест в light — вынесен в issue #31 (токен --green-text).

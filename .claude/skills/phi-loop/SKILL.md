@@ -83,3 +83,4 @@ ssh symbiotic-team2 'stat -c %Y ~/t27-mesh/agents/phi-loop-agent.t27'   # про
 Снятие: `launchctl bootout gui/$(id -u)/com.t27.phi-loop-heartbeat` + убрать plist.
 STATE/TASK_ID переопределяются env (PHI_STATE/PHI_TASK) — для BLOCKED тика выставить env в plist или вручную.
 - Тик 15: роут /services визуально цел (карточки с transition, заявки в бот с ?start=web_services); покрытие нав-роутов полное.
+- Тик 16: light-тема — неон `--green` (#39ff14) как текст на белом нечитаем; точечно закрыт для .single/.serif-mark на белых карточках (#16a34a), системно — issue #31. Синтетический el.click() по theme-mark ненадёжен (Dioxus) — кликать через snapshot ref настоящим кликом neo.
