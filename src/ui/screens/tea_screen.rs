@@ -136,7 +136,7 @@ pub fn TeaScreen() -> Element {
             padding-bottom: calc(96px + env(safe-area-inset-bottom));
         ",
             div { style: "padding: 20px 16px 16px; text-align: center;",
-                h1 { style: "font-size: 24px; font-weight: 800; color: #39ff14; text-shadow: 3px 3px 0 #000, 0 0 10px color-mix(in srgb, var(--green) 50%, transparent); letter-spacing: 2px;", "{tea_title}" }
+                h1 { style: "font-size: 24px; font-weight: 800; color: #39ff14; text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); text-shadow: 3px 3px 0 #000, 0 0 10px color-mix(in srgb, var(--green) 50%, transparent); letter-spacing: 2px;", "{tea_title}" }
                 p { style: "font-size: 13px; color: #9ca3b8; margin-top: 4px;", "{tea_desc}" }
             }
 

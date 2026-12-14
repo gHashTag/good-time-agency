@@ -338,7 +338,7 @@ pub fn SommelierScreen() -> Element {
             padding-bottom: calc(96px + env(safe-area-inset-bottom));
         ",
             div { style: "padding: 20px 16px 16px; text-align: center;",
-                h1 { style: "font-size: 24px; font-weight: 800; color: #00e5ff; text-shadow: 3px 3px 0 #000, 0 0 10px color-mix(in srgb, var(--cyan) 50%, transparent); letter-spacing: 2px;", "{somm_title}" }
+                h1 { style: "font-size: 24px; font-weight: 800; color: #00e5ff; text-shadow: 3px 3px 0 #000, 0 0 10px rgba(0,229,255,0.5); text-shadow: 3px 3px 0 #000, 0 0 10px rgba(0,229,255,0.5); letter-spacing: 2px;", "{somm_title}" }
                 p { style: "font-size: 13px; color: #9ca3b8; margin-top: 4px;", "{somm_desc}" }
             }
 
@@ -346,11 +346,11 @@ pub fn SommelierScreen() -> Element {
                 // Question mode
                 div { style: "
                     margin: 0 16px 16px;
-                    background: linear-gradient(135deg, color-mix(in srgb, var(--cyan) 8%, transparent), color-mix(in srgb, var(--green) 8%, transparent));
+                    background: linear-gradient(135deg, rgba(0,229,255,0.08), rgba(57,255,20,0.08)); background: linear-gradient(135deg, rgba(0,229,255,0.08), rgba(57,255,20,0.08));
                     border: 4px solid #00e5ff;
                     border-radius: 0;
                     padding: 16px;
-                    box-shadow: 0 0 16px color-mix(in srgb, var(--cyan) 10%, transparent), 4px 4px 0 #000;
+                    box-shadow: 0 0 16px rgba(0,229,255,0.1), 4px 4px 0 #000; box-shadow: 0 0 16px rgba(0,229,255,0.1), 4px 4px 0 #000;
                 ",
                     div { style: "font-size: 13px; font-weight: 700; color: #00e5ff; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin-bottom: 12px;", "{somm_mood_label}" }
                     div { style: "display: grid; grid-template-columns: 1fr 1fr; gap: 8px;",
@@ -358,7 +358,7 @@ pub fn SommelierScreen() -> Element {
                             {
                                 let is_selected = selected_mood() == Some(mood);
                                 let border = if is_selected { "#00e5ff" } else { "#2a2a4a" };
-                                let bg = if is_selected { "color-mix(in srgb, var(--cyan) 15%, transparent)" } else { "#16213e" };
+                                let bg = if is_selected { "rgba(0,229,255,0.15); rgba(0,229,255,0.15)" } else { "#16213e" };
                                 let label = mood_label(lang, mood);
                                 rsx! {
                                     button {
@@ -382,7 +382,7 @@ pub fn SommelierScreen() -> Element {
                             {
                                 let is_selected = selected_time() == time;
                                 let border = if is_selected { "#ffe600" } else { "#2a2a4a" };
-                                let bg = if is_selected { "color-mix(in srgb, var(--yellow) 15%, transparent)" } else { "#16213e" };
+                                let bg = if is_selected { "rgba(255,230,0,0.15); rgba(255,230,0,0.15)" } else { "#16213e" };
                                 let label = time_label(lang, time);
                                 rsx! {
                                     button {
@@ -406,7 +406,7 @@ pub fn SommelierScreen() -> Element {
                             {
                                 let is_selected = selected_exp() == exp;
                                 let border = if is_selected { "#b388ff" } else { "#2a2a4a" };
-                                let bg = if is_selected { "color-mix(in srgb, var(--purple) 15%, transparent)" } else { "#16213e" };
+                                let bg = if is_selected { "rgba(179,136,255,0.15); rgba(179,136,255,0.15)" } else { "#16213e" };
                                 let label = exp_label(lang, exp);
                                 rsx! {
                                     button {

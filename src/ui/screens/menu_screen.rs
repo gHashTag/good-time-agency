@@ -89,9 +89,82 @@ fn category_emoji(cat: &str) -> &'static str {
 
 fn category_badge_style(cat: &str) -> String {
     let (color, bg) = match cat {
-        "Sativa" => ("var(--yellow)", "color-mix(in srgb, var(--yellow) 15%, transparent)"),
-        "Indica" => ("var(--purple)", "color-mix(in srgb, var(--purple) 15%, transparent)"),
-        "Hybrid" => ("var(--green)", "color-mix(in srgb, var(--green) 15%, transparent)"),
+        "Sativa" => ("var(--yellow)", "rgba(255,230,0,0.15)"),
+        "Indica" => ("var(--purple)", "rgba(179,136,255,0.15)"),
+        "Hybrid" => ("var(--green)", "rgba(57,255,20,0.15)"),
+        _ => ("var(--text-secondary)", "rgba(136,136,136,0.1)"),
+    }; id: String,
+    name: String,
+    #[serde(default)]
+    name_en: Option<String>,
+    category: Option<String>,
+    thc_percent: Option<f64>,
+    cbd_percent: Option<f64>,
+    effect: Option<String>,
+    #[serde(default)]
+    effect_en: Option<String>,
+    flavor_profile: Option<String>,
+    #[serde(default)]
+    flavor_profile_en: Option<String>,
+    description: Option<String>,
+    #[serde(default)]
+    description_en: Option<String>,
+    price_per_gram: f64,
+    available_grams: Option<f64>,
+    image_url: Option<String>,
+    video_url: Option<String>,
+    is_available: bool,
+    #[serde(default)]
+    is_strain_of_day: bool,
+    #[serde(default)]
+    strain_of_day_discount: f64,
+    // Marketing flags (migration 028, TZ #2). All serde-default so older API
+    // responses that don't include them keep working.
+    #[serde(default)]
+    discount_percent: f64,
+    #[serde(default)]
+    sale_price: Option<f64>,
+    #[serde(default)]
+    sale_active: bool,
+    #[serde(default)]
+    sale_until: Option<String>,
+    #[serde(default)]
+    is_best_seller: bool,
+    #[serde(default)]
+    is_new_arrival: bool,
+    #[serde(default)]
+    new_until: Option<String>,
+    #[serde(default)]
+    display_order: i32,
+}
+
+/// Local convenience wrapper around the shared `trios::pricing` helper.
+/// Cycle #55 extracted the math into `trios/pricing.rs` so a future
+/// server-side price-authority check uses the same code path — drift between
+/// client and server pricing would otherwise flag every order as fraud.
+fn is_active_until(until: Option<&str>) -> bool {
+    crate::trios::pricing::is_active_until(until, chrono::Utc::now())
+}
+
+#[derive(Debug, Deserialize)]
+struct StrainsResponse {
+    strains: Vec<ApiStrain>,
+}
+
+fn category_emoji(cat: &str) -> &'static str {
+    match cat {
+        "Sativa" => "☀️",
+        "Indica" => "🌙",
+        "Hybrid" => "⚖️",
+        _ => "🌿",
+    }
+}
+
+fn category_badge_style(cat: &str) -> String {
+    let (color, bg) = match cat {
+        "Sativa" => ("var(--yellow)", "rgba(255,230,0,0.15); rgba(255,230,0,0.15)"),
+        "Indica" => ("var(--purple)", "rgba(179,136,255,0.15); rgba(179,136,255,0.15)"),
+        "Hybrid" => ("var(--green)", "rgba(57,255,20,0.15); rgba(57,255,20,0.15)"),
         _ => ("var(--text-secondary)", "rgba(136,136,136,0.1)"),
     };
     format!(
@@ -121,7 +194,7 @@ fn cmp_f64(a: f64, b: f64) -> std::cmp::Ordering {
 
 fn filter_tab_style(is_active: bool) -> String {
     if is_active {
-        "font-size:12px;font-weight:600;padding:8px 16px;background:color-mix(in srgb, var(--green) 15%, transparent);color:var(--text);border:3px solid var(--green);border-radius:20px;cursor:pointer;white-space:nowrap;".to_string()
+        "font-size:12px;font-weight:600;padding:8px 16px;background: rgba(57,255,20,0.15); background: rgba(57,255,20,0.15);color:var(--text);border:3px solid var(--green);border-radius:20px;cursor:pointer;white-space:nowrap;".to_string()
     } else {
         "font-size:12px;font-weight:600;padding:8px 16px;background:transparent;color:var(--text-secondary);border:3px solid var(--card-border);border-radius:20px;cursor:pointer;white-space:nowrap;".to_string()
     }

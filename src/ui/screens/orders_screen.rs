@@ -317,7 +317,7 @@ pub fn OrdersScreen() -> Element {
             padding-bottom: calc(96px + env(safe-area-inset-bottom));
         ",
             div { style: "padding: 20px 16px 16px; text-align: center;",
-                h1 { style: "font-size: 24px; font-weight: 800; color: #39ff14; text-shadow: 3px 3px 0 #000, 0 0 10px color-mix(in srgb, var(--green) 50%, transparent); letter-spacing: 2px;", "{orders_title}" }
+                h1 { style: "font-size: 24px; font-weight: 800; color: #39ff14; text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); letter-spacing: 2px;", "{orders_title}" }
                 p { style: "font-size: 15px; color: #9ca3b8; margin-top: 4px;", "{t(lang, T_ORDERS_HISTORY)}" }
             }
 
@@ -378,7 +378,7 @@ pub fn OrdersScreen() -> Element {
                                         let opacity = if is_cancelled { "0.7" } else { "1" };
                                         let border_color = if is_cancelled { "#2a2a4a" } else { status_color };
                                         let is_active = !is_terminal_status(&o.status);
-                                        let shadow = if is_active { "4px 4px 0 #000, 0 0 12px color-mix(in srgb, var(--cyan) 10%, transparent)" } else { "4px 4px 0 #000" };
+                                        let shadow = if is_active { "4px 4px 0 #000, 0 0 12px rgba(0,229,255,0.1)" } else { "4px 4px 0 #000" };
                                         let order_nav = nav;
                                         let order_id_for_card = o.id.clone();
 
