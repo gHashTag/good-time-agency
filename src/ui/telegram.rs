@@ -179,8 +179,30 @@ impl TelegramApp {
     }
 
     /// Show back button
+    ///
+    /// The native BackButton only acts when an `onClick` handler is attached
+    /// (Telegram WebApps guidelines). Telegram does not navigate by itself, so
+    /// show_back_button wires a one-shot dispatcher that calls history.back();
+    /// the handler is set once via a guard flag to avoid stacking callbacks
+    /// across repeated show()/hide() cycles.
     pub fn show_back_button(&self) {
-        let _ = document::eval("if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton) { window.Telegram.WebApp.BackButton.show(); }");
+        let _ = document::eval(
+            r#"
+            (function(){
+                if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton){
+                    if(!window.__woodyBackWired){
+                        window.__woodyBackWired = true;
+                        window.Telegram.WebApp.BackButton.onClick(function(){
+                            if(window.history && window.history.length > 1){
+                                window.history.back();
+                            }
+                        });
+                    }
+                    window.Telegram.WebApp.BackButton.show();
+                }
+            })();
+        "#,
+        );
     }
 
     /// Hide back button
