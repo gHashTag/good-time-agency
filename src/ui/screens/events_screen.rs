@@ -167,7 +167,7 @@ fn WeekSelector(props: WeekSelectorProps) -> Element {
                         let (bg, border, color, dot) = if is_selected {
                             ("#39ff14", "#39ff14", "#000", "#000")
                         } else if is_today {
-                            ("rgba(57,255,20,0.15)", "#39ff14", "#39ff14", "#39ff14")
+                            ("rgba(57,255,20,0.15); color-mix(in srgb, var(--green) 15%, transparent)", "#39ff14", "#39ff14", "#39ff14")
                         } else {
                             ("#1a1a2e", "#2a2a4a", "#e8e8e8", "#39ff14")
                         }; colour: on the selected chip the
@@ -176,7 +176,7 @@ fn WeekSelector(props: WeekSelectorProps) -> Element {
                         let (bg, border, color, dot) = if is_selected {
                             ("#39ff14", "#39ff14", "#000", "#000")
                         } else if is_today {
-                            ("rgba(57,255,20,0.15); rgba(57,255,20,0.15)", "#39ff14", "#39ff14", "#39ff14")
+                            ("rgba(57,255,20,0.15); color-mix(in srgb, var(--green) 15%, transparent)", "#39ff14", "#39ff14", "#39ff14")
                         } else {
                             ("#1a1a2e", "#2a2a4a", "#e8e8e8", "#39ff14")
                         };
@@ -394,7 +394,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
         let avail = cap.saturating_sub(taken as i32);
         let cap_label = t(lang, T_EVENTS_CAPACITY).to_string();
         rsx! {
-            div { style: "font-size:12px;color:#ffe600;background: rgba(255,230,0,0.1); background: rgba(255,230,0,0.1);padding:6px 10px;border:2px solid #ffe600;",
+            div { style: "font-size:12px;color:#ffe600;background: rgba(255,230,0,0.1); background: color-mix(in srgb, var(--yellow) 10%, transparent);padding:6px 10px;border:2px solid #ffe600;",
                 "{cap_label}: {taken}/{cap} ({avail} free)"
             }
         }
@@ -406,7 +406,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
             let price_label = t(lang, T_EVENTS_PRICE_STARS).to_string();
             let price_str = ev.price_stars.unwrap_or(0).to_string();
             rsx! {
-                div { style: "font-size:12px;color:var(--text);background: rgba(57,255,20,0.1); background: rgba(57,255,20,0.1);padding:6px 10px;border:2px solid #39ff14;",
+                div { style: "font-size:12px;color:var(--text);background: rgba(57,255,20,0.1); background: color-mix(in srgb, var(--green) 10%, transparent);padding:6px 10px;border:2px solid #39ff14;",
                     "{price_label}: {price_str} ⭐"
                 }
             }
@@ -414,14 +414,14 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
             let price_label = t(lang, T_EVENTS_PRICE).to_string();
             let price_str = format!("{:.0}", ev.price_baht.unwrap_or(0.0));
             rsx! {
-                div { style: "font-size:12px;color:var(--text);background: rgba(57,255,20,0.1); background: rgba(57,255,20,0.1);padding:6px 10px;border:2px solid #39ff14;",
+                div { style: "font-size:12px;color:var(--text);background: rgba(57,255,20,0.1); background: color-mix(in srgb, var(--green) 10%, transparent);padding:6px 10px;border:2px solid #39ff14;",
                     "{price_label}: {price_str} ฿"
                 }
             }
         } else {
             let free_label = t(lang, T_EVENTS_BOOK_FREE).to_string();
             rsx! {
-                div { style: "font-size:12px;color:var(--text);background: rgba(57,255,20,0.1); background: rgba(57,255,20,0.1);padding:6px 10px;border:2px solid #39ff14;",
+                div { style: "font-size:12px;color:var(--text);background: rgba(57,255,20,0.1); background: color-mix(in srgb, var(--green) 10%, transparent);padding:6px 10px;border:2px solid #39ff14;",
                     "{free_label}"
                 }
             }
@@ -548,7 +548,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
             let seat_word = t(lang, T_EVENTS_SEAT).to_string();
             let ok = t(lang, T_EVENTS_OK).to_string();
             rsx! {
-                div { style: "margin-top:20px;padding:14px;background: rgba(57,255,20,0.15); background: rgba(57,255,20,0.15);border:2px solid #39ff14;color:var(--text);font-size:13px;text-align:center;",
+                div { style: "margin-top:20px;padding:14px;background: rgba(57,255,20,0.15); background: color-mix(in srgb, var(--green) 15%, transparent);border:2px solid #39ff14;color:var(--text);font-size:13px;text-align:center;",
                     "✅ {booked} ({seats} {seat_word})"
                 }
                 button {
@@ -565,7 +565,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
             let err_text = t(lang, T_EVENTS_ERROR).to_string();
             let retry = t(lang, T_EVENTS_RETRY).to_string();
             rsx! {
-                div { style: "margin-top:20px;padding:12px;background: rgba(255,71,87,0.15); background: rgba(255,71,87,0.15);border:2px solid #ff4757;color:#ff4757;font-size:12px;",
+                div { style: "margin-top:20px;padding:12px;background: rgba(255,71,87,0.15); background: color-mix(in srgb, var(--red) 15%, transparent);border:2px solid #ff4757;color:#ff4757;font-size:12px;",
                     "⚠ {err_text}: {msg}"
                 }
                 button {

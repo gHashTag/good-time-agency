@@ -386,7 +386,7 @@ pub fn ProductDetailModal(props: ProductDetailModalProps) -> Element {
                                         let selected = fulfillment() == opt;
                                         let border = if selected { "var(--green)" } else { "var(--border)" };
                                         let color = if selected { "#000" } else { "var(--text-secondary)" };
-                                        let bg = if selected { "rgba(57,255,20,0.15); rgba(57,255,20,0.15)" } else { "var(--bg-primary)" };
+                                        let bg = if selected { "rgba(57,255,20,0.15); color-mix(in srgb, var(--green) 15%, transparent)" } else { "var(--bg-primary)" };
                                         let label = match opt.as_str() {
                                             "dine_in" => t(current_lang(), T_FULFILLMENT_DINE_IN).to_string(),
                                             _ => t(current_lang(), T_FULFILLMENT_TAKEAWAY).to_string(),

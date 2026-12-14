@@ -348,7 +348,7 @@ fn CheckoutStepper(props: CheckoutStepperProps) -> Element {
                     let (bg, border, color) = if is_active {
                         ("#39ff14", "#39ff14", "#000")
                     } else if is_completed {
-                        ("rgba(57,255,20,0.15); rgba(57,255,20,0.15)", "#39ff14", "#39ff14")
+                        ("rgba(57,255,20,0.15); color-mix(in srgb, var(--green) 15%, transparent)", "#39ff14", "#39ff14")
                     } else {
                         ("transparent", "#2a2a4a", "#9ca3b8")
                     };
@@ -1469,7 +1469,7 @@ pub fn CheckoutScreen() -> Element {
                             {
                                 let is_selected = shop_selected() == idx;
                                 let border = if is_selected { "#39ff14" } else { "#2a2a4a" };
-                                let bg = if is_selected { "rgba(57,255,20,0.08); rgba(57,255,20,0.08)" } else { "transparent" };
+                                let bg = if is_selected { "rgba(57,255,20,0.08); color-mix(in srgb, var(--green) 8%, transparent)" } else { "transparent" };
                                 let shop_name = name.to_string();
                                 let shop_addr = address.to_string();
                                 let idx_val = idx;
@@ -1512,7 +1512,7 @@ pub fn CheckoutScreen() -> Element {
                                 {
                                     let is_on = fulfillment() == mode;
                                     let border = if is_on { "#39ff14" } else { "#2a2a4a" };
-                                    let bg = if is_on { "rgba(57,255,20,0.08); rgba(57,255,20,0.08)" } else { "transparent" };
+                                    let bg = if is_on { "rgba(57,255,20,0.08); color-mix(in srgb, var(--green) 8%, transparent)" } else { "transparent" };
                                     let color = if is_on { "#39ff14" } else { "#9ca3b8" };
                                     rsx! {
                                         button {
@@ -1646,7 +1646,7 @@ pub fn CheckoutScreen() -> Element {
                             }
                         }
                         div { style: "
-                        background: rgba(0,229,255,0.05); key: "{zid}",
+                        background: rgba(0,229,255,0.05); background: color-mix(in srgb, var(--cyan) 5%, transparent); key: "{zid}",
                                                     value: "{zid}",
                                                     selected: is_selected,
                                                     "{zname}"
@@ -1659,7 +1659,8 @@ pub fn CheckoutScreen() -> Element {
                         }
                         div { style: "
                         background: rgba(0,229,255,0.05);
-                        border: 4px solid rgba(0,229,255,0.2); border: 4px solid rgba(0,229,255,0.2);
+                        background: color-mix(in srgb, var(--cyan) 5%, transparent);
+                        border: 4px solid rgba(0,229,255,0.2); border: 4px solid color-mix(in srgb, var(--cyan) 20%, transparent);
                         border-radius: 0; padding: 10px;
                     ",
                             div { style: "font-size: 13px; margin-bottom: 6px;", "{delivery_eta_text}" }
@@ -1676,7 +1677,7 @@ pub fn CheckoutScreen() -> Element {
                         h2 { style: "font-size: 13px; font-weight: 700; color: #00e5ff; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin-bottom: 10px;", "{payment}" }
                         div { style: "
                         display: flex; align-items: center; gap: 8px;
-                        background: rgba(57,255,20,0.05); background: rgba(57,255,20,0.05);
+                        background: rgba(57,255,20,0.05); background: color-mix(in srgb, var(--green) 5%, transparent);
                         border: 4px solid #39ff14; border-radius: 0; padding: 10px;
                     ",
                             div { style: "font-size: 13px;", "💳" }
@@ -1689,9 +1690,10 @@ pub fn CheckoutScreen() -> Element {
 
                     // Trust micro-copy
                     div { style: "
-                    background: rgba(57,255,20,0.05); style: "
+                    background: rgba(57,255,20,0.05); background: color-mix(in srgb, var(--green) 5%, transparent); style: "
                     background: rgba(57,255,20,0.05);
-                    border: 4px solid rgba(57,255,20,0.2); border: 4px solid rgba(57,255,20,0.2);
+                    background: color-mix(in srgb, var(--green) 5%, transparent);
+                    border: 4px solid rgba(57,255,20,0.2); border: 4px solid color-mix(in srgb, var(--green) 20%, transparent);
                     border-radius: 0; padding: 12px; margin-bottom: 16px;
                 ",
                         div { style: "font-size: 13px; color: #39ff14; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;", "{t(lang, T_CHECKOUT_TRUST_TITLE)}" }
@@ -1742,9 +1744,10 @@ pub fn CheckoutScreen() -> Element {
                         } else {
                             rsx! {
                                 div { style: "
-                                background: rgba(255,71,87,0.08); style: "
+                                background: rgba(255,71,87,0.08); background: color-mix(in srgb, var(--red) 8%, transparent); style: "
                                 background: rgba(255,71,87,0.08);
-                                border: 4px solid rgba(255,71,87,0.35); border: 4px solid rgba(255,71,87,0.35);
+                                background: color-mix(in srgb, var(--red) 8%, transparent);
+                                border: 4px solid rgba(255,71,87,0.35); border: 4px solid color-mix(in srgb, var(--red) 35%, transparent);
                                 border-radius: 0; padding: 12px; margin-bottom: 12px;
                             ",
                                     div { style: "font-size: 12px; color: #ff4757; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px;", "{t(lang, T_CHECKOUT_BLOCKED_TITLE)}" }

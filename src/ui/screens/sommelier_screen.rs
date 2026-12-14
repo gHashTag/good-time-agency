@@ -358,7 +358,7 @@ pub fn SommelierScreen() -> Element {
                             {
                                 let is_selected = selected_mood() == Some(mood);
                                 let border = if is_selected { "#00e5ff" } else { "#2a2a4a" };
-                                let bg = if is_selected { "rgba(0,229,255,0.15); rgba(0,229,255,0.15)" } else { "#16213e" };
+                                let bg = if is_selected { "rgba(0,229,255,0.15); color-mix(in srgb, var(--cyan) 15%, transparent)" } else { "#16213e" };
                                 let label = mood_label(lang, mood);
                                 rsx! {
                                     button {
@@ -382,7 +382,7 @@ pub fn SommelierScreen() -> Element {
                             {
                                 let is_selected = selected_time() == time;
                                 let border = if is_selected { "#ffe600" } else { "#2a2a4a" };
-                                let bg = if is_selected { "rgba(255,230,0,0.15); rgba(255,230,0,0.15)" } else { "#16213e" };
+                                let bg = if is_selected { "rgba(255,230,0,0.15); color-mix(in srgb, var(--yellow) 15%, transparent)" } else { "#16213e" };
                                 let label = time_label(lang, time);
                                 rsx! {
                                     button {
@@ -406,7 +406,7 @@ pub fn SommelierScreen() -> Element {
                             {
                                 let is_selected = selected_exp() == exp;
                                 let border = if is_selected { "#b388ff" } else { "#2a2a4a" };
-                                let bg = if is_selected { "rgba(179,136,255,0.15); rgba(179,136,255,0.15)" } else { "#16213e" };
+                                let bg = if is_selected { "rgba(179,136,255,0.15); color-mix(in srgb, var(--purple) 15%, transparent)" } else { "#16213e" };
                                 let label = exp_label(lang, exp);
                                 rsx! {
                                     button {
