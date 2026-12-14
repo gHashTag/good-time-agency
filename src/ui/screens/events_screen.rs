@@ -183,7 +183,7 @@ fn WeekSelector(props: WeekSelectorProps) -> Element {
                                 // target instead of scrolling.
                                 style: "flex:0 0 auto;min-width:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 6px;border:2px solid {border};background:{bg};color:{color};border-radius:10px;cursor:pointer;font-family:'Press Start 2P',monospace;",
                                 onclick: move |_| selected.set(day),
-                                span { style: "font-size:10px;text-transform:uppercase;", "{label}" }
+                                span { style: "font-size: 12px;text-transform:uppercase;", "{label}" }
                                 span { style: "font-size:12px;font-weight:700;margin-top:2px;", "{md}" }
                                 // A dot for a day with one event, the count for
                                 // a day with several. An empty day gets a
@@ -194,13 +194,13 @@ fn WeekSelector(props: WeekSelectorProps) -> Element {
                                     props.counts.get(&day).copied().unwrap_or(0),
                                 ) {
                                     crate::trios::calendar::DayMark::Empty => rsx! {
-                                        span { style: "font-size:9px;margin-top:3px;color:transparent;", "•" }
+                                        span { style: "font-size: 12px;margin-top:3px;color:transparent;", "•" }
                                     },
                                     crate::trios::calendar::DayMark::One => rsx! {
-                                        span { style: "font-size:9px;margin-top:3px;color:{dot};", "•" }
+                                        span { style: "font-size: 12px;margin-top:3px;color:{dot};", "•" }
                                     },
                                     crate::trios::calendar::DayMark::Several(n) => rsx! {
-                                        span { style: "font-size:9px;margin-top:3px;font-weight:700;color:{dot};", "{n}" }
+                                        span { style: "font-size: 12px;margin-top:3px;font-weight:700;color:{dot};", "{n}" }
                                     },
                                 }
                             }
@@ -308,14 +308,14 @@ fn EventCard(props: EventCardProps) -> Element {
                 }
                 div { style: "display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;",
                     if ev.is_sold_out() {
-                        span { style: "font-size:10px;color:#ff4757;background:rgba(0,0,0,0.5);border:2px solid #ff4757;padding:2px 6px;", {t(lang, T_EVENTS_SOLD_OUT_BADGE)} }
+                        span { style: "font-size: 12px;color:#ff4757;background:rgba(0,0,0,0.5);border:2px solid #ff4757;padding:2px 6px;", {t(lang, T_EVENTS_SOLD_OUT_BADGE)} }
                     } else if let Some(ref seats_line) = avail_label {
-                        span { style: "font-size:10px;color:var(--text);background:rgba(0,0,0,0.5);border:2px solid #39ff14;padding:2px 6px;", "{seats_line}" }
+                        span { style: "font-size: 12px;color:var(--text);background:rgba(0,0,0,0.5);border:2px solid #39ff14;padding:2px 6px;", "{seats_line}" }
                     }
                     if is_free {
-                        span { style: "font-size:10px;color:var(--text);background:rgba(0,0,0,0.5);border:2px solid #39ff14;padding:2px 6px;", {t(lang, T_EVENTS_FREE_BADGE)} }
+                        span { style: "font-size: 12px;color:var(--text);background:rgba(0,0,0,0.5);border:2px solid #39ff14;padding:2px 6px;", {t(lang, T_EVENTS_FREE_BADGE)} }
                     } else if let Some(ref p) = price_label {
-                        span { style: "font-size:10px;color:#ffe600;background:rgba(0,0,0,0.5);border:2px solid #ffe600;padding:2px 6px;", "{p}" }
+                        span { style: "font-size: 12px;color:#ffe600;background:rgba(0,0,0,0.5);border:2px solid #ffe600;padding:2px 6px;", "{p}" }
                     }
                 }
             }
@@ -1237,11 +1237,11 @@ pub fn MyBookingsScreen() -> Element {
                             rsx! {
                                 div { key: "{bid2}", style: "background:var(--bg2);border:2px solid #2a2a4a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;",
                                     div { style: "font-size:14px;font-weight:700;color:var(--text2);", "{show_title}" }
-                                    div { style: "font-size:11px;color:#64748b;", "{start}" }
+                                    div { style: "font-size: 12px;color:#64748b;", "{start}" }
                                     if let Some(loc) = b.event_location_text {
-                                        div { style: "font-size:11px;color:#b388ff;", "📍 {loc}" }
+                                        div { style: "font-size: 12px;color:#b388ff;", "📍 {loc}" }
                                     }
-                                    div { style: "font-size:11px;color:{status_color};text-transform:uppercase;", "{status_label}" }
+                                    div { style: "font-size: 12px;color:{status_color};text-transform:uppercase;", "{status_label}" }
                                     if can_cancel {
                                         button {
                                             style: "margin-top:6px;padding:8px 12px;background:#ff4757;color:#fff;border:none;border-radius:4px;font-size:12px;cursor:pointer;",
@@ -1278,11 +1278,11 @@ pub fn MyBookingsScreen() -> Element {
                             rsx! {
                                 div { key: "{qid2}", style: "background:var(--bg2);border:2px solid #2a2a4a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;",
                                     div { style: "font-size:14px;font-weight:700;color:var(--text2);", "🧭 {qb.title}" }
-                                    div { style: "font-size:11px;color:#64748b;", "⏱ {qb.duration_minutes} мин · 👥 {qb.seats}" }
+                                    div { style: "font-size: 12px;color:#64748b;", "⏱ {qb.duration_minutes} мин · 👥 {qb.seats}" }
                                     if let Some(mp) = qb.meeting_point {
-                                        div { style: "font-size:11px;color:#b388ff;", "📍 {mp}" }
+                                        div { style: "font-size: 12px;color:#b388ff;", "📍 {mp}" }
                                     }
-                                    div { style: "font-size:11px;color:{q_status_color};text-transform:uppercase;", "{qb.status}" }
+                                    div { style: "font-size: 12px;color:{q_status_color};text-transform:uppercase;", "{qb.status}" }
                                     if can_cancel_q {
                                         button {
                                             style: "margin-top:6px;padding:8px 12px;background:#ff4757;color:#fff;border:none;border-radius:4px;font-size:12px;cursor:pointer;",

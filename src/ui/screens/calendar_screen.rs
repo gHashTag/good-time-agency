@@ -296,7 +296,7 @@ pub fn CalendarScreen() -> Element {
                         }
                     }
                 }
-                p { style: "font-size:11px; color:#94a3b8; margin-top:14px; text-align:center;",
+                p { style: "font-size: 12px; color:#94a3b8; margin-top:14px; text-align:center;",
                     "Время указано по острову (UTC+7)"
                 }
             }

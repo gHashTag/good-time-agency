@@ -614,7 +614,7 @@ pub fn AdminScreen() -> Element {
     rsx! {
         div { style: "min-height:100vh;background:var(--card);color:var(--text2);padding:16px;padding-bottom:calc(96px + env(safe-area-inset-bottom));",
             h1 { style: "font-size:22px;color:#ff4757;margin-bottom:4px;", "🔧 Admin" }
-            div { style: "font-size:10px;color:#64748b;margin-bottom:16px;font-family:monospace;", "v{build_version}" }
+            div { style: "font-size: 12px;color:#64748b;margin-bottom:16px;font-family:monospace;", "v{build_version}" }
             match &*access.read() {
                 Some(Ok(check)) if check.is_admin => rsx!(AdminPanel { active_tab, password_token }),
                 _ => rsx!(AdminLoginScreen { password_token, access_reload }),
@@ -3641,7 +3641,7 @@ pub(crate) fn ImageUpload(image_url: String, on_change: EventHandler<String>) ->
             div { style: upload_error_style(),
                 "❌ {error_msg}"
                 button {
-                    style: "margin-left:8px;background:transparent;color:#ff6b7a;border:1px solid #ff4757;border-radius:3px;font-size:11px;padding:1px 6px;cursor:pointer;",
+                    style: "margin-left:8px;background:transparent;color:#ff6b7a;border:1px solid #ff4757;border-radius:3px;font-size: 12px;padding:1px 6px;cursor:pointer;",
                     "aria-label": "Закрыть",
                     onclick: move |_| error_msg.set(String::new()),
                     "✕"
@@ -3693,7 +3693,7 @@ fn VideoUpload(video_url: String, on_change: EventHandler<String>) -> Element {
             div { style: upload_error_style(),
                 "❌ {error_msg}"
                 button {
-                    style: "margin-left:8px;background:transparent;color:#ff6b7a;border:1px solid #ff4757;border-radius:3px;font-size:11px;padding:1px 6px;cursor:pointer;",
+                    style: "margin-left:8px;background:transparent;color:#ff6b7a;border:1px solid #ff4757;border-radius:3px;font-size: 12px;padding:1px 6px;cursor:pointer;",
                     "aria-label": "Закрыть",
                     onclick: move |_| error_msg.set(String::new()),
                     "✕"
@@ -3830,9 +3830,9 @@ fn ItemRow(
             div { style: "flex:1;min-width:0;overflow:hidden;cursor:pointer;",
                 onclick: move |_| on_edit.call(()),
                 div { style: "font-weight:600;font-size:12px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{name}" }
-                div { style: "font-size:10px;color:#64748b;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{sub}" }
+                div { style: "font-size: 12px;color:#64748b;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{sub}" }
             }
-            span { style: "font-size:9px;padding:1px 4px;background:{badge.0}20;color:{badge.0};border-radius:8px;font-weight:600;flex-shrink:0;", "{badge.1}" }
+            span { style: "font-size: 12px;padding:1px 4px;background:{badge.0}20;color:{badge.0};border-radius:8px;font-weight:600;flex-shrink:0;", "{badge.1}" }
             button { style: "flex-shrink:0;min-width:44px;min-height:44px;padding:8px;background:var(--bg2);color:var(--text2);border:none;border-radius:4px;font-size:16px;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;",
                 "aria-label": "{toggle_label}",
                 onclick: move |e: Event<MouseData>| { e.stop_propagation(); on_toggle.call(()); }, "{toggle_icon}" }
@@ -5541,7 +5541,7 @@ fn GardenEligibility() -> Element {
                         rsx! {
                             div { style: "display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg2);padding:8px 10px;border-radius:6px;margin-bottom:6px;",
                                 div { style: "min-width:0;",
-                                    div { style: "font-size:10px;color:#9ca3b8;", "{badge}" }
+                                    div { style: "font-size: 12px;color:#9ca3b8;", "{badge}" }
                                     div { style: "font-size:13px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;", "{name}" }
                                 }
                                 button {
@@ -6982,7 +6982,7 @@ fn PhotoGalleryEditor(
                                             }
                                         }
                                     } else {
-                                        div { style: "width:64px;height:64px;background:var(--bg2);border-radius:6px;border:1px solid #2a2a4a;display:flex;align-items:center;justify-content:center;font-size:11px;color:#64748b;", "📷" }
+                                        div { style: "width:64px;height:64px;background:var(--bg2);border-radius:6px;border:1px solid #2a2a4a;display:flex;align-items:center;justify-content:center;font-size: 12px;color:#64748b;", "📷" }
                                     }
                                     div { style: "position:absolute;top:-4px;right:-4px;display:flex;gap:2px;",
                                         button { style: "min-width:44px;min-height:44px;background:transparent;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;",
@@ -6996,7 +6996,7 @@ fn PhotoGalleryEditor(
                                                     }
                                                 }
                                             },
-                                            span { style: "width:18px;height:18px;background:var(--bg2);color:var(--text2);border-radius:50%;font-size:10px;display:flex;align-items:center;justify-content:center;", "↑" }
+                                            span { style: "width:18px;height:18px;background:var(--bg2);color:var(--text2);border-radius:50%;font-size: 12px;display:flex;align-items:center;justify-content:center;", "↑" }
                                         }
                                         button {
                                             style: "min-width:44px;min-height:44px;background:transparent;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;",
@@ -7007,7 +7007,7 @@ fn PhotoGalleryEditor(
                                                 next.retain(|x| x != &u);
                                                 on_change.call(next);
                                             },
-                                            span { style: "width:18px;height:18px;background:#ff4757;color:#fff;border-radius:50%;font-size:10px;display:flex;align-items:center;justify-content:center;", "✕" }
+                                            span { style: "width:18px;height:18px;background:#ff4757;color:#fff;border-radius:50%;font-size: 12px;display:flex;align-items:center;justify-content:center;", "✕" }
                                         }
                                     }
                                 }
@@ -7347,7 +7347,7 @@ fn BroadcastTab() -> Element {
                                             disabled: true,
                                             "{label}"
                                         }
-                                        div { style: "font-size:11px;color:#6699ff;word-break:break-all;", "{link}" }
+                                        div { style: "font-size: 12px;color:#6699ff;word-break:break-all;", "{link}" }
                                     }
                                 }
                             } }

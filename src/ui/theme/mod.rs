@@ -71,7 +71,7 @@ html[data-theme="light"] {
     font-family: 'Inter', monospace;
     border: var(--pixel-border);
     padding: 8px 16px;
-    font-size: 11px;
+    font-size: 12px;
     text-transform: uppercase;
     cursor: pointer;
     box-shadow: var(--pixel-shadow);

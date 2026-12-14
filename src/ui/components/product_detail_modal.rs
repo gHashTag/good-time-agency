@@ -143,7 +143,7 @@ fn render_variant_c_sections(
                             div { style: "background:var(--bg-tertiary);border:var(--pixel-border);padding:10px;",
                                 div { style: "display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;",
                                     span { style: "font-size:14px;color:var(--yellow);", {stars_for(review.rating)} }
-                                    span { style: "font-size:11px;color:var(--text-secondary);", {review.created_at.split('T').next().unwrap_or("").to_string()} }
+                                    span { style: "font-size: 12px;color:var(--text-secondary);", {review.created_at.split('T').next().unwrap_or("").to_string()} }
                                 }
                                 if !review.comment.is_empty() {
                                     div { style: "font-size:13px;color:var(--text-secondary);line-height:1.45;white-space:pre-wrap;", {review.comment.clone()} }
@@ -177,7 +177,7 @@ fn render_variant_c_sections(
                                         span { style: "color:var(--cyan);", {format!("{}: {cbd:.1}%", t(lang, T_LAB_CERT_CBD))} }
                                     }
                                 }
-                                div { style: "font-size:11px;color:var(--text-secondary);",
+                                div { style: "font-size: 12px;color:var(--text-secondary);",
                                     {format!(
                                         "{}: {}",
                                         t(lang, T_LAB_CERT_TESTED),

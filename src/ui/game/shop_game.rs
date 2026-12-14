@@ -783,7 +783,7 @@ pub fn WoodyShop() -> Element {
                 if coins < 30 && upgrades.spawn_level == 1 && upgrades.speed_level == 1 {
                     div {
                         style: "
-                            font-size: 11px; color: #888; margin-bottom: 8px;
+                            font-size: 12px; color: #888; margin-bottom: 8px;
                             background: rgba(57,255,20,0.08); border-radius: 6px;
                             padding: 4px 8px;
                         ",
@@ -855,7 +855,7 @@ pub fn WoodyShop() -> Element {
                     button {
                         style: "
                             background: transparent; border: 1px solid #444;
-                            color: #666; font-size: 11px; padding: 4px 8px;
+                            color: #666; font-size: 12px; padding: 4px 8px;
                             border-radius: 6px; cursor: pointer;
                         ",
                         onclick: move |_| {
@@ -1514,7 +1514,7 @@ fn PartyZone(
                 },
             }
             div {
-                style: "font-size: 11px; color: #666; text-align: center;",
+                style: "font-size: 12px; color: #666; text-align: center;",
                 "{t(lang, T_GAME_PARTY_TIP)}"
             }
         }
@@ -1563,7 +1563,7 @@ fn GrillZone(
                 "{t(lang, T_GAME_GRILL_DESC)}"
             }
             div {
-                style: "font-size: 11px; color: #666; text-align: center;",
+                style: "font-size: 12px; color: #666; text-align: center;",
                 "{t(lang, T_GAME_GRILL_TIP)}"
             }
             if grill_cooking {
@@ -1639,7 +1639,7 @@ fn UpgradeButton(
         button {
             style: "
                 flex: 1; min-height: 48px; padding: 12px 6px; border-radius: 10px; border: none;
-                font-size: 11px; font-weight: 700; cursor: pointer;
+                font-size: 12px; font-weight: 700; cursor: pointer;
                 background: {bg}; color: {fg}; opacity: {opacity};
                 transition: all 0.15s; transform: scale(1.0);
                 active: transform: scale(0.96);
@@ -1647,7 +1647,7 @@ fn UpgradeButton(
             disabled: maxed || coins < cost,
             onclick: move |_| on_click.call(()),
             div { "{label}" }
-            div { style: "font-size: 10px; opacity: 0.8;",
+            div { style: "font-size: 12px; opacity: 0.8;",
                 if maxed { "{t(lang, T_GAME_UPGRADE_MAX)}" } else { "{tf(lang, T_GAME_UPGRADE_LEVEL_COST, &[level.to_string(), cost.to_string()])}" }
             }
         }

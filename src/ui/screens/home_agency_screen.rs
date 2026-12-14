@@ -346,7 +346,7 @@ pub fn AgencyHomeScreen() -> Element {
                                         div { style: "font-size:12px;color:var(--text2);margin-top:2px;", "📅 {elabel}" }
                                     }
                                     if secret {
-                                        span { style: "font-size:11px;font-weight:700;color:#b45309;background:#fef3c7;border-radius:999px;padding:3px 8px;white-space:nowrap;", "🔒 {secret_badge}" }
+                                        span { style: "font-size: 12px;font-weight:700;color:#b45309;background:#fef3c7;border-radius:999px;padding:3px 8px;white-space:nowrap;", "🔒 {secret_badge}" }
                                     }
                                 }
                             }
@@ -360,7 +360,7 @@ pub fn AgencyHomeScreen() -> Element {
                     style: "display:inline-block;padding:10px 18px;background:#16a34a;color:#fff;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;",
                     "{support_label}"
                 }
-                p { style: "font-size:11px;color:#94a3b8;margin-top:14px;", "{footer_line}" }
+                p { style: "font-size: 12px;color:#94a3b8;margin-top:14px;", "{footer_line}" }
             }
         }
         BottomNav { cart_count: 0 }

@@ -755,14 +755,14 @@ pub fn Garden() -> Element {
                         }
                     }
                 }
-                p { style: "font-size: 11px; color: #9ca3b8; margin-top: 4px;",
+                p { style: "font-size: 12px; color: #9ca3b8; margin-top: 4px;",
                     "{subtitle_text}"
                 }
 
                 // Loop #18: social actions.
                 div { style: "display:flex; gap:8px; justify-content:center; margin-top: 12px; flex-wrap: wrap;",
                     button {
-                        style: "padding:8px 12px;background:var(--bg-tertiary);color:var(--text-primary);border:2px solid var(--green);border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:4px;",
+                        style: "padding:8px 12px;background:var(--bg-tertiary);color:var(--text-primary);border:2px solid var(--green);border-radius:20px;font-size: 12px;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:4px;",
                         onclick: share_click,
                         "{share_cta}"
                     }
@@ -809,12 +809,12 @@ pub fn Garden() -> Element {
                                 div { style: "font-size:12px;font-weight:800;color:#ffd700;margin-bottom:6px;display:flex;align-items:center;gap:6px;",
                                     "🏆 {title}"
                                     if !ms.achieved.is_empty() {
-                                        span { style: "font-size:11px;background:#ffd700;color:#000;padding:2px 6px;border-radius:10px;", "{ms.achieved.len()}" }
+                                        span { style: "font-size: 12px;background:#ffd700;color:#000;padding:2px 6px;border-radius:10px;", "{ms.achieved.len()}" }
                                     } else {
                                         span {}
                                     }
                                 }
-                                p { style: "font-size:11px;color:#9ca3b8;margin:0 0 8px 0;", "{subtitle}" }
+                                p { style: "font-size: 12px;color:#9ca3b8;margin:0 0 8px 0;", "{subtitle}" }
                                 if !ms.achieved.is_empty() {
                                     div { style: "display:flex;flex-direction:column;gap:4px;",
                                         {
@@ -822,7 +822,7 @@ pub fn Garden() -> Element {
                                                 let bonus = threshold_bonus(*t);
                                                 let text = tf(lang, T_GARDEN_REFERRAL_MILESTONE_AWARDED, &[t.to_string(), bonus.to_string()]);
                                                 rsx! {
-                                                    div { style: "font-size:11px;color:var(--text-primary);", "{text}" }
+                                                    div { style: "font-size: 12px;color:var(--text-primary);", "{text}" }
                                                 }
                                             })
                                         }
@@ -849,11 +849,11 @@ pub fn Garden() -> Element {
                             div { style: "font-size:12px;font-weight:800;color:#39ff14;margin-bottom:8px;display:flex;align-items:center;gap:6px;",
                                 "🤝 {invitees_title}"
                                 if !list.is_empty() {
-                                    span { style: "font-size:11px;background:#39ff14;color:#000;padding:2px 6px;border-radius:10px;", "{list.len()}" }
+                                    span { style: "font-size: 12px;background:#39ff14;color:#000;padding:2px 6px;border-radius:10px;", "{list.len()}" }
                                 }
                             }
                             if list.is_empty() {
-                                p { style: "font-size:11px;color:#9ca3b8;margin:0;", "{empty_text}" }
+                                p { style: "font-size: 12px;color:#9ca3b8;margin:0;", "{empty_text}" }
                             } else {
                                 div { style: "display:flex;flex-direction:column;gap:6px;",
                                     {
@@ -886,11 +886,11 @@ pub fn Garden() -> Element {
                                                 inv.display_name.clone()
                                             };
                                             rsx! {
-                                                div { style: "display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--text-secondary);padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05);",
+                                                div { style: "display:flex;align-items:center;justify-content:space-between;gap:8px;font-size: 12px;color:var(--text-secondary);padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05);",
                                                     span { style: "display:flex;align-items:baseline;gap:5px;min-width:0;",
                                                         span { style: "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{name}" }
                                                         if let Some(h) = handle {
-                                                            span { style: "color:#9ca3b8;font-size:10px;white-space:nowrap;", "@{h}" }
+                                                            span { style: "color:#9ca3b8;font-size: 12px;white-space:nowrap;", "@{h}" }
                                                         }
                                                     }
                                                     span { style: "display:flex;align-items:center;gap:4px;color:#9ca3b8;white-space:nowrap;", "{status_emoji} {status_text}" }
@@ -935,7 +935,7 @@ pub fn Garden() -> Element {
             if err.contains("server={") {
                 div { style: "text-align:center;margin:0 auto 12px;",
                     button {
-                        style: "padding:8px 14px;background:#ff4757;color:#fff;border:4px solid #c0392b;box-shadow:3px 3px 0 #000;font-size:11px;cursor:pointer;",
+                        style: "padding:8px 14px;background:#ff4757;color:#fff;border:4px solid #c0392b;box-shadow:3px 3px 0 #000;font-size: 12px;cursor:pointer;",
                         onclick: move |_| {
                             if copy_to_clipboard(&err) {
                                 let alert_js = format!("alert({});", serde_json::Value::String(diagnostics_copied.to_string()));
@@ -980,7 +980,7 @@ pub fn Garden() -> Element {
             } else if plant_list.is_empty() {
                 div { style: "text-align: center; padding: 40px 20px;",
                     div { style: "font-size: 48px; margin-bottom: 16px;", "🌱" }
-                    p { style: "font-size: 11px; color: #9ca3b8; margin-bottom: 8px;", "{empty_label}" }
+                    p { style: "font-size: 12px; color: #9ca3b8; margin-bottom: 8px;", "{empty_label}" }
                     p { style: "font-size: 13px; color: #9ca3b8;", "{empty_cta}" }
                     p { style: "font-size: 13px; color: #39ff14; margin-top: 12px;", "↑ {choose_product_hint}" }
                 }
@@ -1148,7 +1148,7 @@ pub fn Garden() -> Element {
                                     if let Some(timg) = product_thumb.clone() {
                                         div { style: "position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,0.65);padding:4px 8px;border-radius:8px;z-index:2;",
                                             img { src: "{timg}", alt: "{product_alt}", style: "width:34px;height:34px;object-fit:cover;border-radius:6px;border:1px solid #39ff14;" }
-                                            span { style: "font-size:10px;color:#39ff14;font-weight:700;", "{discount_badge}" }
+                                            span { style: "font-size: 12px;color:#39ff14;font-weight:700;", "{discount_badge}" }
                                         }
                                     }
                                     // Gradient overlay at bottom
@@ -1165,7 +1165,7 @@ pub fn Garden() -> Element {
 
                                     // Ready badge
                                     if is_ready {
-                                        div { style: "position: absolute; top: 12px; right: 12px; font-size: 10px; padding: 4px 10px; border-radius: 12px; background: rgba(255,215,0,0.9); color: #000; font-weight: 700;",
+                                        div { style: "position: absolute; top: 12px; right: 12px; font-size: 12px; padding: 4px 10px; border-radius: 12px; background: rgba(255,215,0,0.9); color: #000; font-weight: 700;",
                                             "{ready_text}"
                                         }
                                     }
@@ -1177,10 +1177,10 @@ pub fn Garden() -> Element {
                                     // Water count + progress bar
                                     div { style: "margin-bottom: 10px;",
                                         div { style: "display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;",
-                                            span { style: "font-size: 11px; color: #9ca3b8;",
+                                            span { style: "font-size: 12px; color: #9ca3b8;",
                                                 "💧 {wc}/{total_stages}"
                                             }
-                                            span { style: "font-size: 11px; color: #9ca3b8;",
+                                            span { style: "font-size: 12px; color: #9ca3b8;",
                                                 "{pct_str}"
                                             }
                                         }
@@ -1190,7 +1190,7 @@ pub fn Garden() -> Element {
                                     }
 
                                     // Loop #17: status + streak + reward expiry line.
-                                    div { style: "display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 11px; color: #9ca3b8;",
+                                    div { style: "display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; color: #9ca3b8;",
                                         span { "{status_countdown_text}" }
                                         span { "🔥 {plant.streak} {streak_days_text} · {streak_best_text} {plant.max_streak}" }
                                     }
@@ -1199,14 +1199,14 @@ pub fn Garden() -> Element {
                                         if milestone > 0 {
                                             let hint = tf(lang, T_GARDEN_MILESTONE_HINT, &[milestone.to_string(), days_left.to_string()]);
                                             rsx! {
-                                                div { style: "margin-bottom: 10px; padding: 4px 8px; background: rgba(57,255,20,0.1); border: 1px solid rgba(57,255,20,0.35); border-radius: 8px; font-size: 11px; color: #39ff14; text-align: center;",
+                                                div { style: "margin-bottom: 10px; padding: 4px 8px; background: rgba(57,255,20,0.1); border: 1px solid rgba(57,255,20,0.35); border-radius: 8px; font-size: 12px; color: #39ff14; text-align: center;",
                                                     "🎯 {hint}"
                                                 }
                                             }
                                         } else { rsx! {} }
                                     }
                                     if let Some(exp_text) = reward_expiry_text.clone() {
-                                        div { style: "margin-bottom: 10px; padding: 6px 10px; background: rgba(255,71,87,0.15); border: 1px solid rgba(255,71,87,0.4); border-radius: 8px; font-size: 11px; color: #ff6b7a; text-align: center;",
+                                        div { style: "margin-bottom: 10px; padding: 6px 10px; background: rgba(255,71,87,0.15); border: 1px solid rgba(255,71,87,0.4); border-radius: 8px; font-size: 12px; color: #ff6b7a; text-align: center;",
                                             "{exp_text}"
                                         }
                                     }
@@ -1403,7 +1403,7 @@ fn GardenChooser(
                                                         } else { "🎁" }
                                                     }
                                                     div { style: "padding:8px;",
-                                                        div { style: "font-size:10px;color:#9ca3b8;", "{badge}" }
+                                                        div { style: "font-size: 12px;color:#9ca3b8;", "{badge}" }
                                                         div { style: "font-size:13px;font-weight:700;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;", "{name}" }
                                                         div { style: "font-size:12px;color:#ffe600;", "{price} ฿" }
                                                     }
@@ -1471,10 +1471,10 @@ fn AchievementsModal(telegram_id: i64, init_data: String, open: Signal<bool>) ->
                                     div { style: "font-size:28px;", "{icon}" }
                                     div { style: "flex:1;",
                                         div { style: "font-size:13px;font-weight:700;color:var(--text-primary);", "{name}" }
-                                        div { style: "font-size:11px;color:var(--text-secondary);margin-top:2px;", "{desc}" }
+                                        div { style: "font-size: 12px;color:var(--text-secondary);margin-top:2px;", "{desc}" }
                                     }
                                     if unlocked {
-                                        div { style: "font-size:11px;color:#ffd700;font-weight:700;", "+{xp} XP" }
+                                        div { style: "font-size: 12px;color:#ffd700;font-weight:700;", "+{xp} XP" }
                                     }
                                 }
                             }

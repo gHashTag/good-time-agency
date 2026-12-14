@@ -356,8 +356,8 @@ fn CheckoutStepper(props: CheckoutStepperProps) -> Element {
                     rsx! {
                         div {
                             key: "{idx}",
-                            style: "flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 4px;border:2px solid {border};background:{bg};color:{color};font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;",
-                            span { style: "display:flex;align-items:center;justify-content:center;width:18px;height:18px;border:2px solid {border};border-radius:50%;font-size:10px;", "{dot}" }
+                            style: "flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 4px;border:2px solid {border};background:{bg};color:{color};font-size: 12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;",
+                            span { style: "display:flex;align-items:center;justify-content:center;width:18px;height:18px;border:2px solid {border};border-radius:50%;font-size: 12px;", "{dot}" }
                             "{label}"
                         }
                     }
@@ -1449,7 +1449,7 @@ pub fn CheckoutScreen() -> Element {
                                 "{t(lang, T_CHECKOUT_AGE_CONFIRM)}"
                             }
                         }
-                        p { style: "font-size: 11px; color: #9ca3b8; margin-top: 6px; line-height: 1.4;", "{t(lang, T_CHECKOUT_AGE_NOTICE)}" }
+                        p { style: "font-size: 12px; color: #9ca3b8; margin-top: 6px; line-height: 1.4;", "{t(lang, T_CHECKOUT_AGE_NOTICE)}" }
                     }
 
                     // Shop selection

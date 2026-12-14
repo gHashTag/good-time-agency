@@ -231,7 +231,7 @@ fn OrderDetailCard(
             StatusStepper { status: display_status.to_string(), margin_bottom: 16 }
 
             if live_status.is_some() {
-                div { style: "display: flex; align-items: center; gap: 6px; font-size: 11px; color: #39ff14; margin-bottom: 10px;",
+                div { style: "display: flex; align-items: center; gap: 6px; font-size: 12px; color: #39ff14; margin-bottom: 10px;",
                     span { style: "width: 6px; height: 6px; border-radius: 50%; background: #39ff14; display: inline-block;" }
                     "{t(lang, T_ORDER_DETAIL_LIVE)}"
                 }

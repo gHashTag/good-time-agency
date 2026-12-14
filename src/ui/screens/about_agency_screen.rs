@@ -47,7 +47,7 @@ pub fn AboutAgencyScreen() -> Element {
                 }
             }
 
-            p { style: "font-size:11px; color:#94a3b8; text-align:center;",
+            p { style: "font-size: 12px; color:#94a3b8; text-align:center;",
                 "Good Time Agency · Koh Phangan, Thailand"
             }
         }

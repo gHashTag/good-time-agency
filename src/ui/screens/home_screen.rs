@@ -395,9 +395,9 @@ fn render_home_pack_card(p: HomePack) -> Element {
                     div { style: "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;background:linear-gradient(135deg,var(--bg2),var(--card));", "{icon}" }
                 }
                 // Top-left SET label and discount badge.
-                span { style: "position:absolute;top:6px;left:6px;z-index:2;font-size:11px;font-weight:700;background:#b388ff;color:#000;padding:3px 6px;box-shadow:2px 2px 0 #000;", {t(crate::ui::lang::current_lang(), T_MENU_SET_LABEL)} }
+                span { style: "position:absolute;top:6px;left:6px;z-index:2;font-size: 12px;font-weight:700;background:#b388ff;color:#000;padding:3px 6px;box-shadow:2px 2px 0 #000;", {t(crate::ui::lang::current_lang(), T_MENU_SET_LABEL)} }
                 if let Some(bl) = badge_label.clone() {
-                    span { style: "position:absolute;top:32px;left:6px;z-index:2;font-size:10px;font-weight:700;background:{badge_color};color:#fff;padding:2px 6px;box-shadow:2px 2px 0 #000;", "{bl}" }
+                    span { style: "position:absolute;top:32px;left:6px;z-index:2;font-size: 12px;font-weight:700;background:{badge_color};color:#fff;padding:2px 6px;box-shadow:2px 2px 0 #000;", "{bl}" }
                 }
                 // Share icon: opens Telegram's native share picker with a deep
                 // link directly to this set so forwards don't fall back to the
@@ -418,14 +418,14 @@ fn render_home_pack_card(p: HomePack) -> Element {
                     }
                 }
                 if has_discount {
-                    span { style: "position:absolute;top:52px;right:6px;z-index:2;font-size:11px;font-weight:700;background:#b388ff;color:#000;padding:3px 6px;box-shadow:2px 2px 0 #000;", "{off_label}" }
+                    span { style: "position:absolute;top:52px;right:6px;z-index:2;font-size: 12px;font-weight:700;background:#b388ff;color:#000;padding:3px 6px;box-shadow:2px 2px 0 #000;", "{off_label}" }
                 }
                 // Bottom text overlay with a dark gradient so the white text is readable over any image.
                 div { style: "position:absolute;left:0;right:0;bottom:0;z-index:2;padding:10px 12px;background:linear-gradient(to top,rgba(0,0,0,0.85) 0%,rgba(0,0,0,0.5) 60%,transparent 100%);display:flex;flex-direction:column;justify-content:flex-end;min-height:0;",
                     div { style: "font-size:15px;font-weight:700;color:var(--text2);text-shadow:2px 2px 0 #000;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;", "{name}" }
                     div { style: "display:flex;justify-content:space-between;align-items:flex-end;",
                         if !weight_line.is_empty() {
-                            div { style: "font-size:11px;color:#b388ff;font-weight:600;text-shadow:1px 1px 0 #000;", "⚖️ {weight_line}" }
+                            div { style: "font-size: 12px;color:#b388ff;font-weight:600;text-shadow:1px 1px 0 #000;", "⚖️ {weight_line}" }
                         }
                         span { style: "font-size:18px;font-weight:800;color:#ffe600;text-shadow:2px 2px 0 #000;", "{price_str}" }
                     }
@@ -785,9 +785,9 @@ pub fn HomeScreen() -> Element {
                                             div { style: "flex:1;min-width:0;",
                                                 div { style: "display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin-bottom:4px;min-width:0;",
                                                     span { style: "font-size:12px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;", {t(lang, T_HOME_GARDEN_TITLE)} }
-                                                    span { style: "font-size:11px;color:#9ca3b8;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{stage_label}" }
+                                                    span { style: "font-size: 12px;color:#9ca3b8;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{stage_label}" }
                                                     if streak > 0 {
-                                                        span { style: "font-size:11px;background:#ff4757;color:#fff;padding:2px 6px;border-radius:8px;", "🔥 {streak}" }
+                                                        span { style: "font-size: 12px;background:#ff4757;color:#fff;padding:2px 6px;border-radius:8px;", "🔥 {streak}" }
                                                     }
                                                 }
                                                 div { style: "font-size:14px;font-weight:700;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px;", "{strain}" }
@@ -802,9 +802,9 @@ pub fn HomeScreen() -> Element {
                                                 // ("Можно / полить / сейчас"). Let them wrap onto
                                                 // their own lines instead of fighting for width.
                                                 div { style: "display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;margin-top:6px;min-width:0;",
-                                                    span { style: "font-size:11px;color:#9ca3b8;min-width:0;", "⏳ {countdown_text}" }
+                                                    span { style: "font-size: 12px;color:#9ca3b8;min-width:0;", "⏳ {countdown_text}" }
                                                     if !milestone_text.is_empty() {
-                                                        span { style: "font-size:11px;color:var(--text);min-width:0;", "🎯 {milestone_text}" }
+                                                        span { style: "font-size: 12px;color:var(--text);min-width:0;", "🎯 {milestone_text}" }
                                                     }
                                                 }
                                             }
@@ -923,7 +923,7 @@ pub fn HomeScreen() -> Element {
                                         // Link box and ran underneath the reorder button.
                                         div { style: "display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin-bottom:4px;min-width:0;",
                                             span { style: "font-size:12px;font-weight:700;color:{status_color};text-transform:uppercase;letter-spacing:1px;white-space:nowrap;", {t(lang, T_HOME_REORDER_LAST)} }
-                                            span { style: "font-size:11px;color:#9ca3b8;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{t(lang, T_HOME_REORDER_STATUS)}: {t(lang, status_label)}" }
+                                            span { style: "font-size: 12px;color:#9ca3b8;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{t(lang, T_HOME_REORDER_STATUS)}: {t(lang, status_label)}" }
                                         }
                                         div { style: "font-size:14px;font-weight:700;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px;",
                                             "{tf(lang, crate::trios::i18n::T_ORDERS_ORDER, &[short_id.clone()])} · {total_str}"

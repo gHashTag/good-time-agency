@@ -299,7 +299,7 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                                         } else {
                                             img { src: "{data_uri}", alt: "{qr_alt}", style: "width:240px;height:240px;display:block;margin:0 auto 8px;background:#0f0f1a;border-radius:12px;padding:10px;box-shadow:0 6px 18px rgba(0,0,0,0.35);border:1px solid #2a2a3a;" }
                                         }
-                                        p { style: "color:#9292a5;font-size:11px;margin:0;word-break:break-all;", "{copy(\"Ссылка на квест — сканируй или скопируй\", \"Quest link — scan or copy\")}" }
+                                        p { style: "color:#9292a5;font-size: 12px;margin:0;word-break:break-all;", "{copy(\"Ссылка на квест — сканируй или скопируй\", \"Quest link — scan or copy\")}" }
                                         p { style: "color:#dedee7;font-size:12px;margin:6px 0 0;word-break:break-all;", "{link}" }
                                     }
                                 }
@@ -312,7 +312,7 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                                 rsx! { div { key: "stage-{stage.id}", style: "margin:12px 0;background:var(--bg2);border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;",
                                     if !stage.image_url.trim().is_empty() { img { src: "{stage.image_url}", alt: "{stage_title}", style: "width:100%;aspect-ratio:16/9;object-fit:cover;display:block;" } }
                                     div { style: "padding:13px;",
-                                        div { style: "font-size:11px;color:#9292a5;margin-bottom:4px;", "{copy(\"Этап\", \"Stage\")} {stage.stage_order}" }
+                                        div { style: "font-size: 12px;color:#9292a5;margin-bottom:4px;", "{copy(\"Этап\", \"Stage\")} {stage.stage_order}" }
                                         h3 { style: "font-size:17px;margin:0 0 6px;font-weight:800;", "{stage_title}" }
                                         p { style: "font-size:14px;line-height:1.5;margin:0;white-space:pre-wrap;", "{stage_body}" }
                                         if stage.completed_at.is_some() { div { style: "color:var(--text);font-size:12px;margin-top:9px;font-weight:700;", "✓ {copy(\"Пройдено\", \"Completed\")}" } }
