@@ -1566,3 +1566,31 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* page-head: белый заголовок (kit text-h1 — без зелёного и pixel-shadow) */
 .page-head h1 { color: var(--text) !important; text-shadow: none !important; }
+
+/* ===== t27 UI Kit (t27.ai) — button animation + events block ===== */
+/* Source: t27.ai uikit.css .btn-animated (hover lift/scale, active press). */
+.btn-animated { transition: all .3s cubic-bezier(.4,0,.2,1); }
+.btn-animated:hover { transform: translateY(-2px) scale(1.05); box-shadow: 0 10px 20px rgba(0,255,136,.08); }
+.btn-animated:active { transform: scale(.98); }
+.hud-metal { transition: transform .2s cubic-bezier(.4,0,.2,1), box-shadow .3s; }
+.hud-metal:hover { transform: translateY(-1px); }
+.hud-metal:active { transform: scale(.98); }
+.hud-metal-force { transition: transform .2s cubic-bezier(.4,0,.2,1), background-color .2s, color .2s; }
+.hud-metal-force:active { transform: scale(.98); }
+@media (prefers-reduced-motion: reduce) {
+  .btn-animated, .hud-metal, .hud-metal-force { transition: none; }
+  .btn-animated:hover, .hud-metal:hover, .btn-animated:active, .hud-metal:active, .hud-metal-force:active { transform: none; }
+}
+/* Events block (home_agency_screen): UI Kit card language on the dark theme —
+   no hard-coded light slabs. */
+.uikit-events-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.uikit-events-title { font-size: 16px; font-weight: 700; color: var(--text); margin: 0; }
+.uikit-events-all { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: 12px; font-weight: 600; white-space: nowrap; background: transparent; }
+.uikit-events-empty { padding: 14px; background: var(--card); border: 1px dashed var(--border); border-radius: 12px; font-size: 13px; color: var(--text2); margin-bottom: 18px; }
+.uikit-events-error { padding: 12px; background: rgba(185,28,28,.12); border: 1px solid rgba(248,113,113,.45); color: #fca5a5; border-radius: 12px; font-size: 13px; margin-bottom: 18px; }
+.uikit-event-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; text-decoration: none; margin-bottom: 8px; }
+.uikit-event-row:hover { border-color: rgba(255,255,255,.35); }
+.uikit-event-title { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.uikit-event-date { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.badge-uikit.badge-secret { border-color: rgba(251,191,36,.45); background: rgba(251,191,36,.14); color: #fbbf24; font-weight: 700; }
+.uikit-support-btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; min-height: 44px; font-size: 13px; font-weight: 700; text-decoration: none; }
