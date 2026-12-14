@@ -87,8 +87,14 @@ class H(http.server.SimpleHTTPRequestHandler):
         except Exception:
             self.send_response(502); self.end_headers()
     def do_GET(self):
-        if self.path.startswith("/api/"): self._proxy("GET")
-        else: super().do_GET()
+        if self.path.startswith("/api/"):
+            self._proxy("GET")
+            return
+        import os
+        rel = self.path.split("?")[0]
+        if rel != "/" and not os.path.exists(self.translate_path(rel)):
+            self.path = "/index.html"  # SPA fallback for Dioxus client routes
+        super().do_GET()
     def do_POST(self):
         if self.path.startswith("/api/"): self._proxy("POST")
         else: self.send_response(404); self.end_headers()

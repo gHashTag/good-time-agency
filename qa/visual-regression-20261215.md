@@ -55,6 +55,20 @@
   в index.html ДО telegram-web-app.js, раздача через python http.server и
   открытие localhost в neo — инъекция детерминированная, без CDP.
 
+## Тик 12: checkout закрыт намеренно; роут квестов визуально цел
+
+- Прямой заход на `/checkout` рендерит home: по коду роут закрыт для юзеров
+  (`src/ui/routes.rs` Checkout → `AgencyHomeScreen`, «legacy product route is
+  closed for users») — это продуктовое решение (покупка в диалогах бота), не баг.
+  Визуальная QA checkout-экрана поэтому N/A; компонент экрана ещё компилируется,
+  но не монтируется роутом.
+- Вместо него проверен роут квестов (клик по карточке I): заголовок, 3 карточки
+  с фото/ценами/длительностью, CTA «Откройте через Telegram» — `hud-metal-force`,
+  белая пилюля, min-height 44px, transition transform .2s (computed) — ок.
+- Артефакт harness: в bodyText локальной копии первой строкой виден исходник
+  inline-скрипта (`onload=…__resolveTelegramReady…`) — в проде через curl-чистый
+  index такого текста в DOM нет; помечен как harness-артефакт, не прод-баг.
+
 ## Тик 11: harness закодирован + роут календаря
 
 - `ops/visual-harness.sh` — одна команда: копия dist → инъекция мока после
