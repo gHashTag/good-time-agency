@@ -1153,6 +1153,7 @@ pub fn MyBookingsScreen() -> Element {
     let back_label = t(lang, T_BACK).to_string();
     let my_bookings_title = t(lang, T_EVENTS_MY_BOOKINGS).to_string();
     let no_bookings = t(lang, T_EVENTS_NO_BOOKINGS).to_string();
+    let retry_label = t(lang, T_EVENTS_RETRY).to_string();
     let browse_label = t(lang, T_EVENTS_BROWSE).to_string();
     let cancel_label = t(lang, T_EVENTS_CANCEL).to_string();
     let cancel_label_q = cancel_label.clone();
@@ -1220,7 +1221,17 @@ pub fn MyBookingsScreen() -> Element {
                     Skeleton { shape: SkeletonShape::Orders }
                 }
             } else if let Some(err) = error.read().clone() {
-                div { style: "text-align:center;padding:40px 0;color:#ff4757;font-size:12px;", "{err}" }
+                div { style: "text-align:center;padding:40px 0;color:#ff4757;font-size:12px;",
+                    div { "{err}" }
+                    button {
+                        style: "margin-top:14px;padding:12px 20px;min-height:44px;background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;",
+                        onclick: move |_| {
+                            let next = *refresh.read() + 1;
+                            refresh.set(next);
+                        },
+                        "{retry_label}"
+                    }
+                }
             } else if !has_bookings {
                 div { style: "text-align:center;padding:40px 0;color:var(--text-secondary);font-size:12px;",
                     div { "{no_bookings}" }
