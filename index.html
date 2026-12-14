@@ -683,9 +683,13 @@
                                     }
                                     received += r.value.byteLength;
                                     if (len) {
+                                        // Content-Length is the COMPRESSED size while
+                                        // reader yields DECOMPRESSED bytes, so the raw
+                                        // ratio overshoots (seen live: "Загрузка 328%").
+                                        // Cap display at 99 until the compile stage.
                                         window.__setLoaderProgress(
-                                            8 + 90 * received / len,
-                                            L.dl + Math.round(100 * received / len) + '%'
+                                            Math.min(99, 8 + 90 * received / len),
+                                            L.dl + Math.min(99, Math.round(100 * received / len)) + '%'
                                         );
                                     } else {
                                         window.__setLoaderProgress(null, L.dl + (received / 1048576).toFixed(1) + L.mb);

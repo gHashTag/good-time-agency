@@ -1,7 +1,7 @@
 /* Woody Phangan Community — PWA service worker.
  * Shell + static assets cached for offline use; API calls NEVER cached.
  * Bump CACHE when the shell strategy changes (assets are hashed per build). */
-const CACHE = 'woody-pwa-v2';
+const CACHE = 'woody-pwa-v3';
 const SHELL = [
   '/',
   '/index.html',
@@ -20,7 +20,7 @@ self.addEventListener('install', (event) => {
     // renames them every build, so discover them from index.html at install
     // time rather than hardcoding stale hashes here.
     try {
-      const res = await fetch('/index.html');
+      const res = await fetch('/index.html', { cache: 'no-store' });
       const html = await res.text();
       const hashed = [];
       const re = /(?:src|href)="(\/[^"]+\.(?:wasm|js|css))"/g;
@@ -62,7 +62,7 @@ self.addEventListener('fetch', (event) => {
   // Navigations: fresh document when online, cached shell offline.
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then((res) => {
           // Some WebViews/proxies return 502/503 instead of rejecting when
           // offline — treat any non-OK document as a cache miss.
