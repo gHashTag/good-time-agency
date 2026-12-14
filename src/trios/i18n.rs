@@ -3287,3 +3287,50 @@ mod booking_status_tests {
         assert_eq!(booking_status_label("cancelled", Lang::Russian), "cancelled");
     }
 }
+
+#[cfg(test)]
+mod full_table_coverage_tests {
+    use super::*;
+    use std::env;
+    use std::fs;
+    use std::path::Path;
+
+    /// Issue #12: drive `t()` for every declared key across every language.
+    /// This executes the he table arms and the en-fallback arms for
+    /// th/zh/de/fr/es, which the ru/en completeness test never touches.
+    #[test]
+    fn every_key_resolves_in_every_language_without_panicking() {
+        let manifest = env!("CARGO_MANIFEST_DIR");
+        let path = Path::new(manifest).join("src/trios/i18n.rs");
+        let src = fs::read_to_string(path).expect("read src/trios/i18n.rs");
+
+        let mut keys: Vec<&'static str> = Vec::new();
+        for line in src.lines() {
+            let line = line.trim();
+            if !line.starts_with("pub const T_") || !line.contains(": Key") {
+                continue;
+            }
+            if let (Some(open), Some(_)) = (line.find('"'), line.rfind('"')) {
+                if let Some(close) = line[open + 1..].find('"') {
+                    let k: &'static str = Box::leak(
+                        line[open + 1..open + 1 + close].to_string().into_boxed_str(),
+                    );
+                    keys.push(k);
+                }
+            }
+        }
+        assert!(keys.len() >= 90, "parser broken: {}", keys.len());
+
+        let langs = [
+            Lang::Russian, Lang::English, Lang::Hebrew, Lang::Thai,
+            Lang::Chinese, Lang::German, Lang::French, Lang::Spanish,
+        ];
+        for k in keys {
+            for lang in langs {
+                let v = t(lang, k);
+                // Every key must resolve to non-empty text in every language.
+                assert!(!v.trim().is_empty(), "empty {lang:?} for {k}");
+            }
+        }
+    }
+}
