@@ -637,7 +637,12 @@ async fn manual_notify_deploy(
     State(state): State<AppState>,
     Json(req): Json<ManualNotifyDeployRequest>,
 ) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
-    check_admin(&headers, &state)?;
+    check_admin(&headers, &state).map_err(|s| {
+        (
+            s,
+            Json(json!({"success": false, "error": "unauthorized"})),
+        )
+    })?;
     // Hard rule (owner, 2026-12-14): note must be structured (concrete
     // subject + "Что изменено:" + "Что тестировать:"). notify_deploy_manual
     // refuses unstructured notes with a REFUSED-prefixed string; surface
