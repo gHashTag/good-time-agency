@@ -218,6 +218,14 @@ impl TelegramApp {
         ));
     }
 
+    /// Haptic cue for switching a segmented control / tab (Telegram WebApps
+    /// guidelines: `selectionChanged` for changing selections, not impacts).
+    pub fn haptic_selection_changed(&self) {
+        let _ = document::eval(
+            r#"if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) { window.Telegram.WebApp.HapticFeedback.selectionChanged(); }"#,
+        );
+    }
+
     /// Trigger haptic feedback notification
     pub fn haptic_notification(&self, notification: HapticNotification) {
         let _ = document::eval(&format!(

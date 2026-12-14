@@ -762,7 +762,11 @@ fn AdminPanel(active_tab: Signal<Tab>, mut password_token: Signal<String>) -> El
             "flex:1;padding:10px;background:var(--bg2);color:#64748b;border:none;font-size:13px;cursor:pointer;"
         };
         let label = label.to_string();
-        rsx! { button { style: "{style}", onclick: move |_| active_tab.set(t), "{label}" } }
+        rsx! { button { style: "{style}", onclick: move |_| {
+            active_tab.set(t);
+            #[cfg(target_arch = "wasm32")]
+            crate::ui::telegram::TelegramApp::init().haptic_selection_changed();
+        }, "{label}" } }
     };
     let current = *active_tab.read();
     rsx! {
