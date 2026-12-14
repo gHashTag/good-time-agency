@@ -431,7 +431,7 @@ pub fn ProfileScreen() -> Element {
                     style: "text-align:center;",
                     img {
                         src: "{qr_data_uri}",
-                        style: "width:240px;height:240px;display:block;margin:0 auto;background:#fff;border-radius:16px;padding:12px;box-shadow:0 8px 24px rgba(15,23,42,0.12);border:1px solid #e2e8f0;",
+                        style: "width:240px;height:240px;display:block;margin:0 auto;background:#fff;border-radius:16px;padding:12px;box-shadow:0 8px 24px rgba(15,23,42,0.12);border:1px solid var(--border);",
                         alt: "{ui_qr_alt}"
                     }
                     div {

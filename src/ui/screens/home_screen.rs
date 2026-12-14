@@ -792,7 +792,7 @@ pub fn HomeScreen() -> Element {
                                                 }
                                                 div { style: "font-size:14px;font-weight:700;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px;", "{strain}" }
                                                 div { style: "display:flex;align-items:center;gap:8px;",
-                                                    div { style: "flex:1;height:8px;background:var(--bg2);border:2px solid #e2e8f0;overflow:hidden;",
+                                                    div { style: "flex:1;height:8px;background:var(--bg2);border:2px solid var(--border);overflow:hidden;",
                                                         div { style: "width:{pct}%;height:100%;background:linear-gradient(90deg,#39ff14,#2d9e0f);" }
                                                     }
                                                     span { style: "font-size:12px;font-weight:700;color:#9ca3b8;min-width:38px;text-align:right;", "{pct}% {growing}" }

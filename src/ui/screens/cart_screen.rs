@@ -290,7 +290,7 @@ fn cart_item_row(item: CartItem, lang: crate::trios::core::Lang) -> Element {
                 img {
                     src: "{url}",
                     alt: "{image_alt}",
-                    style: "width:44px;height:44px;object-fit:cover;background:var(--bg2);border:2px solid #e2e8f0;flex-shrink:0;"
+                    style: "width:44px;height:44px;object-fit:cover;background:var(--bg2);border:2px solid var(--border);flex-shrink:0;"
                 }
             } else {
                 div { style: "

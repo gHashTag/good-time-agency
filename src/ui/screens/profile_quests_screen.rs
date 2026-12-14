@@ -201,7 +201,7 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
         None
     };
 
-    let card_style = "background:var(--card);border-radius:14px;overflow:hidden;margin-bottom:14px;box-shadow:0 4px 12px rgba(0,0,0,0.1);cursor:pointer;border:1px solid #e2e8f0;";
+    let card_style = "background:var(--card);border-radius:14px;overflow:hidden;margin-bottom:14px;box-shadow:0 4px 12px rgba(0,0,0,0.1);cursor:pointer;border:1px solid var(--border);";
     let init_for_unlock = init_data.clone();
     rsx! {
         div { style: "min-height:100vh;background:var(--card);color:var(--text2);padding:18px 14px calc(96px + env(safe-area-inset-bottom));",
@@ -209,7 +209,7 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                 // The ТЗ's exit door. A back arrow is wrong here: a quest deep
                 // link lands with no history to go back to, so `go_back` would
                 // do nothing for exactly the visitor the link brought in.
-                button { style: "height:44px;padding:0 16px;border-radius:22px;border:1px solid #e2e8f0;background:var(--bg2);color:var(--text2);font-size:13px;font-weight:700;white-space:nowrap;", onclick: move |_| { navigator().push(crate::ui::routes::Route::Catalog {}); }, "🏠 {copy(\"Главное меню\", \"Main menu\")}" }
+                button { style: "height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:13px;font-weight:700;white-space:nowrap;", onclick: move |_| { navigator().push(crate::ui::routes::Route::Catalog {}); }, "🏠 {copy(\"Главное меню\", \"Main menu\")}" }
                 div {
                     h1 { style: "font-size:25px;margin:0;font-weight:800;", "{copy(\"Квесты\", \"Quests\")}" }
                     p { style: "margin:4px 0 0;color:#9292a5;font-size:13px;", "{copy(\"Истории, которые открываются шаг за шагом\", \"Stories unlocked one stage at a time\")}" }
@@ -309,7 +309,7 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                                 {
                                 let stage_title = localized(&stage.title, &stage.title_en);
                                 let stage_body = localized(&stage.body, &stage.body_en);
-                                rsx! { div { key: "stage-{stage.id}", style: "margin:12px 0;background:var(--bg2);border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;",
+                                rsx! { div { key: "stage-{stage.id}", style: "margin:12px 0;background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;",
                                     if !stage.image_url.trim().is_empty() { img { src: "{stage.image_url}", alt: "{stage_title}", style: "width:100%;aspect-ratio:16/9;object-fit:cover;display:block;" } }
                                     div { style: "padding:13px;",
                                         div { style: "font-size: 12px;color:#9292a5;margin-bottom:4px;", "{copy(\"Этап\", \"Stage\")} {stage.stage_order}" }

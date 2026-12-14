@@ -55,7 +55,7 @@ pub fn LazyScreen(
                 div {
                     style: "
                         width: 40px; height: 40px;
-                        border: 3px solid #e2e8f0;
+                        border: 3px solid var(--border);
                         border-top-color: #16a34a;
                         border-radius: 50%;
                         animation: lazy-spin 0.8s linear infinite;

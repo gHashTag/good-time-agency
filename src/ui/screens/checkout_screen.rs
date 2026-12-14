@@ -1305,7 +1305,7 @@ pub fn CheckoutScreen() -> Element {
                                             min: "0",
                                             max: "{max_bonus_for_order:.0}",
                                             value: "{bonus_val:.0}",
-                                            style: "width:80px;font-size:14px;padding:6px 8px;background:var(--bg2);color:var(--text2);border:3px solid #e2e8f0;",
+                                            style: "width:80px;font-size:14px;padding:6px 8px;background:var(--bg2);color:var(--text2);border:3px solid var(--border);",
                                             oninput: move |e| {
                                                 let v = e.value().parse::<f64>().unwrap_or(0.0);
                                                 bonus_to_use.set(v.clamp(0.0, max_bonus_for_order));
@@ -1330,7 +1330,7 @@ pub fn CheckoutScreen() -> Element {
                                             min: "0",
                                             max: "{max_stars}",
                                             value: "{stars_val}",
-                                            style: "width:80px;font-size:14px;padding:6px 8px;background:var(--bg2);color:var(--text2);border:3px solid #e2e8f0;",
+                                            style: "width:80px;font-size:14px;padding:6px 8px;background:var(--bg2);color:var(--text2);border:3px solid var(--border);",
                                             oninput: move |e| {
                                                 let v = e.value().parse::<i64>().unwrap_or(0);
                                                 stars_to_use.set(v.clamp(0, max_stars));

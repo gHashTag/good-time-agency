@@ -221,7 +221,7 @@ fn ReviewForm(props: ReviewFormProps) -> Element {
                     div { style: "margin-bottom:12px;",
                         div { style: "font-size:13px;color:#9ca3b8;margin-bottom:6px;", {t(lang, T_REVIEW_COMMENT)} }
                         textarea {
-                            style: "width:100%;min-height:80px;background:var(--bg2);border:2px solid #e2e8f0;color:var(--text2);padding:8px;font-size:14px;resize:vertical;",
+                            style: "width:100%;min-height:80px;background:var(--bg2);border:2px solid var(--border);color:var(--text2);padding:8px;font-size:14px;resize:vertical;",
                             value: "{comment()}",
                             oninput: move |e: Event<FormData>| comment.set(e.value().clone()),
                         }
