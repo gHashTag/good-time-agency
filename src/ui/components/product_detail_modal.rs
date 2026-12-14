@@ -127,7 +127,7 @@ fn render_variant_c_sections(
         let empty = list.reviews.is_empty();
         rsx! {
             div { style: "margin-top:18px;padding-top:14px;border-top:var(--pixel-border);",
-                div { style: "font-size:16px;font-weight:800;color:var(--green);margin-bottom:8px;text-shadow:1px 1px 0 #000;",
+                div { style: "font-size:16px;font-weight:800;color:var(--green-text);margin-bottom:8px;text-shadow:1px 1px 0 #000;",
                     {t(lang, T_REVIEWS_TITLE)}
                 }
                 if empty {
@@ -171,7 +171,7 @@ fn render_variant_c_sections(
                             div { style: "background:var(--bg-tertiary);border:var(--pixel-border);padding:10px;",
                                 div { style: "display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-bottom:6px;",
                                     if let Some(thc) = cert.thc_percent {
-                                        span { style: "color:var(--green);", {format!("{}: {thc:.1}%", t(lang, T_LAB_CERT_THC))} }
+                                        span { style: "color:var(--green-text);", {format!("{}: {thc:.1}%", t(lang, T_LAB_CERT_THC))} }
                                     }
                                     if let Some(cbd) = cert.cbd_percent {
                                         span { style: "color:var(--cyan);", {format!("{}: {cbd:.1}%", t(lang, T_LAB_CERT_CBD))} }
@@ -322,7 +322,7 @@ pub fn ProductDetailModal(props: ProductDetailModalProps) -> Element {
                             span { style: "font-size:13px;color:var(--purple);font-weight:700;", "{b}" }
                         })}
                         {props.thc.as_ref().filter(|s| !s.is_empty()).map(|s| rsx! {
-                            span { style: "font-size:13px;color:var(--green);font-weight:700;", "{s}" }
+                            span { style: "font-size:13px;color:var(--green-text);font-weight:700;", "{s}" }
                         })}
                         {props.cbd.as_ref().filter(|s| !s.is_empty()).map(|s| rsx! {
                             span { style: "font-size:13px;color:var(--cyan);font-weight:600;", "{s}" }

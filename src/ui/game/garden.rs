@@ -1346,7 +1346,7 @@ fn GardenChooser(
                 style: "background:var(--bg-primary);width:100%;max-width:520px;max-height:85vh;overflow:auto;border-top:var(--pixel-border);padding:16px;",
                 onclick: move |e: Event<MouseData>| e.stop_propagation(),
                 div { style: "display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;",
-                    div { style: "font-size:15px;font-weight:700;color:var(--green);", "{t(lang, T_GARDEN_CHOOSER_TITLE)}" }
+                    div { style: "font-size:15px;font-weight:700;color:var(--green-text);", "{t(lang, T_GARDEN_CHOOSER_TITLE)}" }
                     button { style: "width:44px;height:44px;background:transparent;border:none;color:var(--text-secondary);font-size:20px;cursor:pointer;",
                         "aria-label": "{t(lang, T_CLOSE)}", onclick: move |_| open.set(false), "✕" }
                 }

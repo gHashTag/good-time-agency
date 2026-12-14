@@ -46,6 +46,7 @@ case "$target" in
     check_str "url secret badge dark"   "badge-secret" "$allcss"
     check_str "url tg theme bg token"   "--tg-theme-bg-color" "$allcss"
     check_str "url tg theme text token" "--tg-theme-text-color" "$allcss"
+    check_str "url green-text token"    "--green-text: #16a34a" "$allcss"
     check_str "url reduced motion"      "prefers-reduced-motion" "$allcss"
     ;;
   *)
@@ -60,6 +61,7 @@ case "$target" in
     check_local "secret badge dark"           "badge-secret"
     check_local "tg theme bg token"           "--tg-theme-bg-color"
     check_local "tg theme text token"         "--tg-theme-text-color"
+    check_local "green-text token"            "--green-text: #16a34a"
     check_local "reduced motion guard"        "prefers-reduced-motion"
     ;;
 esac

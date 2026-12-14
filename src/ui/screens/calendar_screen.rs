@@ -154,7 +154,7 @@ pub fn CalendarScreen() -> Element {
     rsx! {
         div { style: "padding:16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
             div { class: "page-head",
-            h1 { style: "font-size:24px; font-weight:800; color:var(--green); text-shadow:var(--pixel-shadow); margin:0 0 8px 0;",
+            h1 { style: "font-size:24px; font-weight:800; color:var(--green-text); text-shadow:var(--pixel-shadow); margin:0 0 8px 0;",
                 "📅 {pick3(lang, \"Календарь мероприятий\", \"Events calendar\", \"לוח אירועים\")}"
             }
             p { style: "font-size:13px; color:var(--text2); margin:0;",

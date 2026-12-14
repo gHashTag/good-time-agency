@@ -144,3 +144,9 @@
 - После клика theme-mark (реальный snapshot-клик сработал; синтетический el.click() в прошлом прогоне тему не переключил — Dioxus-обработчик капризен к синтетике): `data-theme=light`, body белый, текст rgb(15,23,42) — ок.
 - Дефект: `.single` («Открыть →») и `.serif-mark` на белых карточках были неоновым `--green` #39ff14 на белом — почти нечитаемо (скриншот до фикса). Фикс: `html[data-theme="light"] .card:not(.c-ink) .single/.serif-mark { color:#16a34a }` — после деплоя computed: на белых rgb(22,163,74), на чёрной c-ink карточке неон сохранён. Скриншот после фикса просмотрен — читаемо.
 - Системный долг: глобальный `a{color:var(--green)}` и ещё ~10 текстовых мест в light — вынесен в issue #31 (токен --green-text).
+
+## Тик 17: системный --green-text токен (issue #31)
+
+- Введён `--green-text`: light `#16a34a`, dark `#f8f8f8` (= прежний --green alias, тёмная тема без изменений). Текстовые `color: var(--green)` заменены на `var(--green-text)` — 24 места (main.css 17 + garden/quests/calendar/product_detail/theme inline); border-color и c-ink правила не тронуты (неон на чёрных карточках сохранён). Точечное правило тика 16 удалено как избыточное.
+- Живая проверка (harness, новый wasm): старт в light (localStorage от тика 16) — `.single` на белой карточке computed `rgb(22,163,74)`, serif — так же; после клика theme-mark в dark — `rgb(248,248,248)` как раньше. Скриншот тёмного состояния просмотрен.
+- `ops/check-uikit.sh`: добавлен чек `--green-text: #16a34a` в обоих режимах (dist + URL), оба зелёные до и после деплоя.

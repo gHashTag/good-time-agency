@@ -84,3 +84,4 @@ ssh symbiotic-team2 'stat -c %Y ~/t27-mesh/agents/phi-loop-agent.t27'   # про
 STATE/TASK_ID переопределяются env (PHI_STATE/PHI_TASK) — для BLOCKED тика выставить env в plist или вручную.
 - Тик 15: роут /services визуально цел (карточки с transition, заявки в бот с ?start=web_services); покрытие нав-роутов полное.
 - Тик 16: light-тема — неон `--green` (#39ff14) как текст на белом нечитаем; точечно закрыт для .single/.serif-mark на белых карточках (#16a34a), системно — issue #31. Синтетический el.click() по theme-mark ненадёжен (Dioxus) — кликать через snapshot ref настоящим кликом neo.
+- Тик 17: системный --green-text токен (#31): текст в light — #16a34a, в dark — металл #f8f8f8 без изменений; бордеры/градиенты остаются на --green, c-ink акцент — неон только в light на чёрном.

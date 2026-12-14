@@ -13,6 +13,7 @@
   --text: var(--tg-theme-text-color, #000000);
   --text2: var(--tg-theme-hint-color, #5c6570);
   --green: #39ff14;
+  --green-text: #16a34a; /* PHI LOOP #31: readable green for TEXT on light; --green stays for fills/gradients */
   --cyan: #00e5ff;
   --yellow: #ffe600;
   --purple: #b388ff;
@@ -86,6 +87,7 @@ html[data-theme="dark"] {
   --text: #ffffff;
   --text2: #a6a6a6;
   --green: #f8f8f8;   /* TOKEN_METAL — alias, закон кита: no green */
+  --green-text: #f8f8f8; /* = --green in dark: text stays metal */
   --cyan: #c8d0da;    /* tokenDim */
   --yellow: #b0b0b0;  /* dust */
   --purple: #c8c8c8;  /* accentDark */
