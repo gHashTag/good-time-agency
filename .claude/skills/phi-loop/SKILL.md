@@ -49,6 +49,7 @@ description: PHI LOOP continuous improvement cycle — worktree discipline, evid
 - `WebLead`: struct 15 элементов; в `web_leads.jsonl` входа почти нет (1 QA-строка) — выходные поля видны (partner_ref, ref_raw, landing_source, page_url, utm_*, form_variant, service_slug/name), входная схема полностью не восстановлена. Исходника фронта на сервере нет (только dist WASM).
 - В бинаре есть `LEAD_DRY_RUN=1` (ничего не шлёт в Telegram) — для мутирующих тестов думать про отдельный инстанс/порт, не рестартить прод в dry-run.
 - Суб-агент на эту задачу упал (upstream unavailable) — самовосстановление: прямое извлечение из бинаря/WASM тем же тиком, находки выше.
+- Тик 4: кластеры полей в WASM (offset ~3930094): `service_slug, service_name, landing_source, service_funnel, partner_ref, utm_source, utm_medium, utm_campaign, page_url, form_variant` + отдельно `urgency, details, preferences, object`. Пробы по этим схемам (реальный catalog slug, подписанный initData, phone-контакт) — всё равно 400, лид НЕ создан. Исходника фронта ни в `gHashTag/tri-claw` (это t27 spec-rewrite, не MiniApp), ни в `gHashTag/woody-weed-bot` (нет turbo-вызовов) нет — живое дерево на `/Users/playra/...` недоступно снаружи. Дальше без него не долбить: точная схема только из исходника владельца.
 
 ## Heartbeat-демон (тик 2, issue #15)
 
