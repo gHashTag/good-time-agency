@@ -43,6 +43,10 @@ description: PHI LOOP continuous improvement cycle — worktree discipline, evid
 - [ ] `ops/check-uikit.sh` зелёный на собранном dist
 - [ ] Следующая цель + 3 варианта ускорения в отчёте тика
 
+## Referral confirmation (тик 5, issue #19/#11)
+
+Измерено по БД (shared woody_bot): events 50 (telegram_start×48, quest_invite×2), все pending, confirmed=0, bonus_paid>0 = 0, milestones=0. Заказов всего 25; от referred-юзеров 15 (7 completed, 6 confirmed, 2 pending) — но **все до даты их referral-событий** (post-event заказов 0). Классификация: «нет конверсий после присоединения», а не доказанный баг confirm. 2 активных referred — давние пользователи (заказы с мая против событий в авг/сент), 5 referrer'ов сделали 21/25 заказов — похоже на командное использование магазина. Не писать «confirm работает» — он ни разу не был exercised; не писать «сломан» — нет ни одного qualifying кейса.
+
 ## Turbo-lead (тик 3, issue #18)
 
 - `LeadRequest` (POST `/api/turbo-lead`): 9 полей из serde-метаданных бинаря — `init_data, service, urgency, budget, details, preferences, contact, job_id, uid`. Пробы (включая подписанный initData и реальный catalog slug) дают 400 `code3`: валидация жёстче голой схемы (вероятно enum service / типы budget+job_id / формат contact). Вслепую не долбить — сначала исходник.
