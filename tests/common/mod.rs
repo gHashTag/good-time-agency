@@ -137,6 +137,13 @@ pub(crate) fn is_safe_test_dsn(url: &str) -> bool {
 /// Minimal `Config` for tests. All required fields populated; secrets
 /// and external integrations stubbed so no test triggers a network
 /// call under the default exercise path.
+/// The bot token the test config uses, so callers can forge `initData` without
+/// repeating the literal (and without reintroducing a secret-shaped string in
+/// new test code).
+pub(crate) fn test_bot_token() -> String {
+    test_config("postgres://localhost/woody_test").bot_token
+}
+
 fn test_config(database_url: &str) -> Config {
     Config {
         bot_token: "dummy_test_token".into(),
