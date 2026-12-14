@@ -31,6 +31,30 @@ pub const T_NAV_MENU: Key = "nav.menu";
 pub const T_NAV_GARDEN: Key = "nav.garden";
 pub const T_NAV_ACCESSORIES: Key = "nav.accessories";
 pub const T_NAV_TEA: Key = "nav.tea";
+pub const T_HA_QUESTS: Key = "ha.quests";
+pub const T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE: Key = "ha.island_adventures_and_routes_quads_secre";
+pub const T_HA_EVENTS_CALENDAR: Key = "ha.events_calendar";
+pub const T_HA_MEETINGS_AND_EVENTS_AT_WOODY_WEEDPECKER: Key = "ha.meetings_and_events_at_woody_weedpecker_";
+pub const T_HA_SECRET_EVENTS: Key = "ha.secret_events";
+pub const T_HA_CLOSED_VILLA_PARTIES_BOT_MEMBERS_ONLY_CO: Key = "ha.closed_villa_parties_bot_members_only_co";
+pub const T_HA_MY_BOOKINGS: Key = "ha.my_bookings";
+pub const T_HA_YOUR_QUEST_AND_EVENT_BOOKINGS_IN_ONE_PLA: Key = "ha.your_quest_and_event_bookings_in_one_pla";
+pub const T_HA_ABOUT_THE_AGENCY: Key = "ha.about_the_agency";
+pub const T_HA_WHO_WE_ARE_HOW_WE_WORK_AND_HOW_TO_REACH: Key = "ha.who_we_are_how_we_work_and_how_to_reach_";
+pub const T_HA_ACCESS_TO_ADVENTURES_INTERESTING_PEOPLE: Key = "ha.access_to_adventures_interesting_people_";
+pub const T_HA_UPCOMING_EVENTS: Key = "ha.upcoming_events";
+pub const T_HA_ANNOUNCEMENTS_ARE_COMING_SOON_WATCH_THE: Key = "ha.announcements_are_coming_soon_watch_the_";
+pub const T_HA_ALL_EVENTS: Key = "ha.all_events";
+pub const T_HA_SECRET: Key = "ha.secret";
+pub const T_HA_CONTACT_US: Key = "ha.contact_us";
+pub const T_HA_GOOD_TIME_AGENCY_KOH_PHANGAN_THAILAND: Key = "ha.good_time_agency_koh_phangan_thailand";
+pub const T_HA_VPN_24H_FREE: Key = "ha.vpn_24h_free";
+pub const T_HA_ROUTES: Key = "ha.routes";
+pub const T_HA_OPEN: Key = "ha.open";
+pub const T_HA_EVENTS: Key = "ha.events";
+pub const T_HA_CLOSED: Key = "ha.closed";
+pub const T_HA_BOOKINGS: Key = "ha.bookings";
+pub const T_HA_AGENCY: Key = "ha.agency";
 pub const T_NAV_QUEST: Key = "nav.quest";
 pub const T_NAV_GAME: Key = "nav.game";
 pub const T_NAV_EVENTS: Key = "nav.events";
@@ -1253,6 +1277,30 @@ fn get_he_translation(key: Key) -> Value {
         T_NAV_SERVICES => "שירותים",
         T_NAV_SETS => "חבילות",
         T_NAV_TEA => "משקאות",
+        T_HA_QUESTS => "קווסטים",
+        T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE => "הרפתקאות ומסלולים באי: טרקטורונים, חופים סודיים וציד אוצרות",
+        T_HA_EVENTS_CALENDAR => "לוח אירועים",
+        T_HA_MEETINGS_AND_EVENTS_AT_WOODY_WEEDPECKER => "מפגשים ואירועים ב-Woody Weedpecker ובמקומות נוספים",
+        T_HA_SECRET_EVENTS => "אירועים סודיים",
+        T_HA_CLOSED_VILLA_PARTIES_BOT_MEMBERS_ONLY_CO => "מסיבות וילה סגורות — לחברי הבוט בלבד, באישור המארגן",
+        T_HA_MY_BOOKINGS => "ההזמנות שלי",
+        T_HA_YOUR_QUEST_AND_EVENT_BOOKINGS_IN_ONE_PLA => "כל ההזמנות שלך לקווסטים ואירועים במקום אחד",
+        T_HA_ABOUT_THE_AGENCY => "על הסוכנות",
+        T_HA_WHO_WE_ARE_HOW_WE_WORK_AND_HOW_TO_REACH => "מי אנחנו, איך זה עובד ואיך ליצור קשר",
+        T_HA_ACCESS_TO_ADVENTURES_INTERESTING_PEOPLE => "גישה להרפתקאות, אנשים מעניינים ואירועים בלתי נשכחים באי קו פה נגן",
+        T_HA_UPCOMING_EVENTS => "אירועים קרובים",
+        T_HA_ANNOUNCEMENTS_ARE_COMING_SOON_WATCH_THE => "הכרזות בקרוב — עקבו אחר לוח האירועים",
+        T_HA_ALL_EVENTS => "כל האירועים →",
+        T_HA_SECRET => "סודי",
+        T_HA_CONTACT_US => "💬 צור קשר",
+        T_HA_GOOD_TIME_AGENCY_KOH_PHANGAN_THAILAND => "Good Time Agency · קו פה נגן, תאילנד",
+        T_HA_VPN_24H_FREE => "VPN · 24 שעות בחינם",
+        T_HA_ROUTES => "מסלולים",
+        T_HA_OPEN => "פתח",
+        T_HA_EVENTS => "אירועים",
+        T_HA_CLOSED => "סגורים",
+        T_HA_BOOKINGS => "הזמנות",
+        T_HA_AGENCY => "סוכנות",
         T_NAV_TRANSPORT => "הסעות",
         T_NEXT_LOCATION => "הנקודה הבאה נפתחה!",
         T_ORDERS_BROWSE_SETS => "עיין בחבילות 🎁",
@@ -1474,6 +1522,30 @@ fn get_ru_translation(key: Key) -> Value {
         T_NAV_GARDEN => "Сад",
         T_NAV_ACCESSORIES => "Аксессуары",
         T_NAV_TEA => "Напитки",
+        T_HA_QUESTS => "Квесты",
+        T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE => "Приключения и маршруты по острову: квадры, тайные пляжи, охота за сокровищами",
+        T_HA_EVENTS_CALENDAR => "Календарь мероприятий",
+        T_HA_MEETINGS_AND_EVENTS_AT_WOODY_WEEDPECKER => "Встречи и ивенты в Woody Weedpecker и на других площадках",
+        T_HA_SECRET_EVENTS => "Секретные мероприятия",
+        T_HA_CLOSED_VILLA_PARTIES_BOT_MEMBERS_ONLY_CO => "Закрытые вечеринки на виллах — только для участников бота, подтверждение организатором",
+        T_HA_MY_BOOKINGS => "Мои бронирования",
+        T_HA_YOUR_QUEST_AND_EVENT_BOOKINGS_IN_ONE_PLA => "Ваши записи на квесты и мероприятия в одном месте",
+        T_HA_ABOUT_THE_AGENCY => "Об агентстве",
+        T_HA_WHO_WE_ARE_HOW_WE_WORK_AND_HOW_TO_REACH => "Кто мы, как работаем и как связаться",
+        T_HA_ACCESS_TO_ADVENTURES_INTERESTING_PEOPLE => "Доступ к приключениям, интересным людям и необычным мероприятиям на острове Панган",
+        T_HA_UPCOMING_EVENTS => "Ближайшие события",
+        T_HA_ANNOUNCEMENTS_ARE_COMING_SOON_WATCH_THE => "Анонсы скоро появятся — следите за календарём",
+        T_HA_ALL_EVENTS => "Все события →",
+        T_HA_SECRET => "Секретное",
+        T_HA_CONTACT_US => "💬 Связаться с нами",
+        T_HA_GOOD_TIME_AGENCY_KOH_PHANGAN_THAILAND => "Good Time Agency · Панган, Таиланд",
+        T_HA_VPN_24H_FREE => "VPN · 24 часа бесплатно",
+        T_HA_ROUTES => "маршруты",
+        T_HA_OPEN => "Открыть",
+        T_HA_EVENTS => "события",
+        T_HA_CLOSED => "закрытые",
+        T_HA_BOOKINGS => "брони",
+        T_HA_AGENCY => "агентство",
         T_NAV_QUEST => "Квест",
         T_NAV_GAME => "Игра",
         T_NAV_EVENTS => "События",
@@ -2171,6 +2243,30 @@ fn get_en_translation(key: Key) -> Value {
         T_NAV_GARDEN => "Garden",
         T_NAV_ACCESSORIES => "Accessories",
         T_NAV_TEA => "Drinks",
+        T_HA_QUESTS => "Quests",
+        T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE => "Island adventures and routes: quads, secret beaches, treasure hunts",
+        T_HA_EVENTS_CALENDAR => "Events calendar",
+        T_HA_MEETINGS_AND_EVENTS_AT_WOODY_WEEDPECKER => "Meetings and events at Woody Weedpecker and other venues",
+        T_HA_SECRET_EVENTS => "Secret events",
+        T_HA_CLOSED_VILLA_PARTIES_BOT_MEMBERS_ONLY_CO => "Closed villa parties — bot members only, confirmed by the organizer",
+        T_HA_MY_BOOKINGS => "My bookings",
+        T_HA_YOUR_QUEST_AND_EVENT_BOOKINGS_IN_ONE_PLA => "Your quest and event bookings in one place",
+        T_HA_ABOUT_THE_AGENCY => "About the agency",
+        T_HA_WHO_WE_ARE_HOW_WE_WORK_AND_HOW_TO_REACH => "Who we are, how we work and how to reach us",
+        T_HA_ACCESS_TO_ADVENTURES_INTERESTING_PEOPLE => "Access to adventures, interesting people and unusual events on Koh Phangan",
+        T_HA_UPCOMING_EVENTS => "Upcoming events",
+        T_HA_ANNOUNCEMENTS_ARE_COMING_SOON_WATCH_THE => "Announcements are coming soon — watch the calendar",
+        T_HA_ALL_EVENTS => "All events →",
+        T_HA_SECRET => "Secret",
+        T_HA_CONTACT_US => "💬 Contact us",
+        T_HA_GOOD_TIME_AGENCY_KOH_PHANGAN_THAILAND => "Good Time Agency · Koh Phangan, Thailand",
+        T_HA_VPN_24H_FREE => "VPN · 24h free",
+        T_HA_ROUTES => "routes",
+        T_HA_OPEN => "Open",
+        T_HA_EVENTS => "events",
+        T_HA_CLOSED => "closed",
+        T_HA_BOOKINGS => "bookings",
+        T_HA_AGENCY => "agency",
         T_NAV_QUEST => "Quest",
         T_NAV_GAME => "Game",
         T_NAV_EVENTS => "Events",
@@ -2885,6 +2981,30 @@ pub fn get_translations(lang: Lang) -> Translations {
         T_NAV_GARDEN,
         T_NAV_ACCESSORIES,
         T_NAV_TEA,
+        T_HA_QUESTS,
+        T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE,
+        T_HA_EVENTS_CALENDAR,
+        T_HA_MEETINGS_AND_EVENTS_AT_WOODY_WEEDPECKER,
+        T_HA_SECRET_EVENTS,
+        T_HA_CLOSED_VILLA_PARTIES_BOT_MEMBERS_ONLY_CO,
+        T_HA_MY_BOOKINGS,
+        T_HA_YOUR_QUEST_AND_EVENT_BOOKINGS_IN_ONE_PLA,
+        T_HA_ABOUT_THE_AGENCY,
+        T_HA_WHO_WE_ARE_HOW_WE_WORK_AND_HOW_TO_REACH,
+        T_HA_ACCESS_TO_ADVENTURES_INTERESTING_PEOPLE,
+        T_HA_UPCOMING_EVENTS,
+        T_HA_ANNOUNCEMENTS_ARE_COMING_SOON_WATCH_THE,
+        T_HA_ALL_EVENTS,
+        T_HA_SECRET,
+        T_HA_CONTACT_US,
+        T_HA_GOOD_TIME_AGENCY_KOH_PHANGAN_THAILAND,
+        T_HA_VPN_24H_FREE,
+        T_HA_ROUTES,
+        T_HA_OPEN,
+        T_HA_EVENTS,
+        T_HA_CLOSED,
+        T_HA_BOOKINGS,
+        T_HA_AGENCY,
         T_NAV_QUEST,
         T_NAV_EVENTS,
         T_NAV_CART,
@@ -3289,6 +3409,17 @@ mod booking_status_tests {
     fn unknown_status_falls_back_to_raw() {
         assert_eq!(booking_status_label("rescheduled", Lang::English), "rescheduled");
         assert_eq!(booking_status_label("cancelled", Lang::Russian), "cancelled");
+    }
+
+    /// Issue #7 i18n consolidation: home_agency l3 triads migrated to keys.
+    /// Locks the ha.* table entries in all three locales.
+    #[test]
+    fn home_agency_keys_resolve_in_ru_en_he() {
+        assert_eq!(t(Lang::Russian, T_HA_QUESTS), "Квесты");
+        assert_eq!(t(Lang::English, T_HA_QUESTS), "Quests");
+        assert_eq!(t(Lang::Hebrew, T_HA_QUESTS), "קווסטים");
+        assert_eq!(t(Lang::Hebrew, T_HA_OPEN), "פתח");
+        assert_eq!(t(Lang::English, T_HA_OPEN), "Open");
     }
 }
 

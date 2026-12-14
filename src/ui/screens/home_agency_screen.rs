@@ -10,35 +10,6 @@ use crate::ui::api::http::fetch_text_full;
 use crate::ui::assets::logo;
 
 /// Три языка для строк главной (RU/EN/HE).
-fn l3(
-    lang: crate::trios::core::Lang,
-    ru: &'static str,
-    en: &'static str,
-    he: &'static str,
-) -> &'static str {
-    match lang {
-        crate::trios::core::Lang::Russian => ru,
-        crate::trios::core::Lang::Hebrew => he,
-        _ => en,
-    }
-}
-use crate::ui::components::bottom_nav::BottomNav;
-use crate::ui::components::skeleton::{Skeleton, SkeletonShape};
-use crate::ui::lang::localized;
-use crate::ui::routes::Route;
-use crate::ui::telegram::use_telegram_init_data;
-use chrono::{DateTime, FixedOffset, Utc};
-use dioxus::prelude::*;
-
-#[derive(Clone, PartialEq)]
-struct HomeEvent {
-    id: String,
-    title: String,
-    starts_label: String,
-    sort_ts: i64,
-    is_secret: bool,
-}
-
 fn bangkok_offset() -> FixedOffset {
     FixedOffset::east_opt(7 * 3600)
         .unwrap_or_else(|| FixedOffset::east_opt(0).unwrap_or_else(|| FixedOffset::east(0)))
@@ -88,78 +59,23 @@ pub fn AgencyHomeScreen() -> Element {
     let mut logo_taps = use_signal(|| 0u32);
     let nav = use_navigator();
 
-    let quests_label = l3(lang, "Квесты", "Quests", "קווסטים");
-    let quests_desc = l3(
-        lang,
-        "Приключения и маршруты по острову: квадры, тайные пляжи, охота за сокровищами",
-        "Island adventures and routes: quads, secret beaches, treasure hunts",
-        "הרפתקאות ומסלולים באי: טרקטורונים, חופים סודיים וציד אוצרות",
-    );
-    let calendar_label = l3(
-        lang,
-        "Календарь мероприятий",
-        "Events calendar",
-        "לוח אירועים",
-    );
-    let calendar_desc = l3(
-        lang,
-        "Встречи и ивенты в Woody Weedpecker и на других площадках",
-        "Meetings and events at Woody Weedpecker and other venues",
-        "מפגשים ואירועים ב-Woody Weedpecker ובמקומות נוספים",
-    );
-    let secret_label = l3(
-        lang,
-        "Секретные мероприятия",
-        "Secret events",
-        "אירועים סודיים",
-    );
-    let secret_desc = l3(
-        lang,
-        "Закрытые вечеринки на виллах — только для участников бота, подтверждение организатором",
-        "Closed villa parties — bot members only, confirmed by the organizer",
-        "מסיבות וילה סגורות — לחברי הבוט בלבד, באישור המארגן",
-    );
-    let bookings_label = l3(lang, "Мои бронирования", "My bookings", "ההזמנות שלי");
-    let bookings_desc = l3(
-        lang,
-        "Ваши записи на квесты и мероприятия в одном месте",
-        "Your quest and event bookings in one place",
-        "כל ההזמנות שלך לקווסטים ואירועים במקום אחד",
-    );
-    let about_label = l3(lang, "Об агентстве", "About the agency", "על הסוכנות");
-    let about_desc = l3(
-        lang,
-        "Кто мы, как работаем и как связаться",
-        "Who we are, how we work and how to reach us",
-        "מי אנחנו, איך זה עובד ואיך ליצור קשר",
-    );
-    let subtitle = l3(
-        lang,
-        "Доступ к приключениям, интересным людям и необычным мероприятиям на острове Панган",
-        "Access to adventures, interesting people and unusual events on Koh Phangan",
-        "גישה להרפתקאות, אנשים מעניינים ואירועים בלתי נשכחים באי קו פה נגן",
-    );
-    let upcoming_title = l3(
-        lang,
-        "Ближайшие события",
-        "Upcoming events",
-        "אירועים קרובים",
-    );
-    let soon_empty = l3(
-        lang,
-        "Анонсы скоро появятся — следите за календарём",
-        "Announcements are coming soon — watch the calendar",
-        "הכרזות בקרוב — עקבו אחר לוח האירועים",
-    );
-    let all_events = l3(lang, "Все события →", "All events →", "כל האירועים →");
-    let secret_badge = l3(lang, "Секретное", "Secret", "סודי");
-    let support_label = l3(lang, "💬 Связаться с нами", "💬 Contact us", "💬 צור קשר");
-    let footer_line = l3(
-        lang,
-        "Good Time Agency · Панган, Таиланд",
-        "Good Time Agency · Koh Phangan, Thailand",
-        "Good Time Agency · קו פה נגן, תאילנד",
-    );
+    let quests_label = t(lang, T_HA_QUESTS);
+    let quests_desc = t(lang, T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE);
+    let calendar_label = t(lang, T_HA_EVENTS_CALENDAR);
+    let calendar_desc = t(lang, T_HA_MEETINGS_AND_EVENTS_AT_WOODY_WEEDPECKER);
+    let secret_label = t(lang, T_HA_SECRET_EVENTS);
+    let secret_desc = t(lang, T_HA_CLOSED_VILLA_PARTIES_BOT_MEMBERS_ONLY_CO);
+    let bookings_label = t(lang, T_HA_MY_BOOKINGS);
+    let bookings_desc = t(lang, T_HA_YOUR_QUEST_AND_EVENT_BOOKINGS_IN_ONE_PLA);
+    let about_label = t(lang, T_HA_ABOUT_THE_AGENCY);
+    let about_desc = t(lang, T_HA_WHO_WE_ARE_HOW_WE_WORK_AND_HOW_TO_REACH);
+    let subtitle = t(lang, T_HA_ACCESS_TO_ADVENTURES_INTERESTING_PEOPLE);
+    let upcoming_title = t(lang, T_HA_UPCOMING_EVENTS);
+    let soon_empty = t(lang, T_HA_ANNOUNCEMENTS_ARE_COMING_SOON_WATCH_THE);
+    let all_events = t(lang, T_HA_ALL_EVENTS);
+    let secret_badge = t(lang, T_HA_SECRET);
+    let support_label = t(lang, T_HA_CONTACT_US);
+    let footer_line = t(lang, T_HA_GOOD_TIME_AGENCY_KOH_PHANGAN_THAILAND);
 
     use_effect(move || {
         let _ = reload.read(); // re-run on retry button
@@ -245,46 +161,46 @@ pub fn AgencyHomeScreen() -> Element {
                     to: Route::Quests {},
                     class: "card c-ink svc-tap",
                     span { class: "serif-mark", "I" }
-                    div { class: "ico", "{l3(lang, \"маршруты\", \"routes\", \"מסלולים\")}" }
+                    div { class: "ico", "{t(lang, T_HA_ROUTES)}" }
                     h4 { "{quests_label}" }
                     p { "{quests_desc}" }
-                    span { class: "single", "{l3(lang, \"Открыть\", \"Open\", \"פתח\")} →" }
+                    span { class: "single", "{t(lang, T_HA_OPEN)} →" }
                 }
                 Link {
                     to: Route::Calendar {},
                     class: "card svc-tap",
                     span { class: "serif-mark", "II" }
-                    div { class: "ico", "{l3(lang, \"события\", \"events\", \"אירועים\")}" }
+                    div { class: "ico", "{t(lang, T_HA_EVENTS)}" }
                     h4 { "{calendar_label}" }
                     p { "{calendar_desc}" }
-                    span { class: "single", "{l3(lang, \"Открыть\", \"Open\", \"פתח\")} →" }
+                    span { class: "single", "{t(lang, T_HA_OPEN)} →" }
                 }
                 Link {
                     to: Route::SecretEvents {},
                     class: "card svc-tap",
                     span { class: "serif-mark", "III" }
-                    div { class: "ico", "{l3(lang, \"закрытые\", \"closed\", \"סגורים\")}" }
+                    div { class: "ico", "{t(lang, T_HA_CLOSED)}" }
                     h4 { "{secret_label}" }
                     p { "{secret_desc}" }
-                    span { class: "single", "{l3(lang, \"Открыть\", \"Open\", \"פתח\")} →" }
+                    span { class: "single", "{t(lang, T_HA_OPEN)} →" }
                 }
                 Link {
                     to: Route::MyBookings {},
                     class: "card svc-tap",
                     span { class: "serif-mark", "IV" }
-                    div { class: "ico", "{l3(lang, \"брони\", \"bookings\", \"הזמנות\")}" }
+                    div { class: "ico", "{t(lang, T_HA_BOOKINGS)}" }
                     h4 { "{bookings_label}" }
                     p { "{bookings_desc}" }
-                    span { class: "single", "{l3(lang, \"Открыть\", \"Open\", \"פתח\")} →" }
+                    span { class: "single", "{t(lang, T_HA_OPEN)} →" }
                 }
                 Link {
                     to: Route::AboutAgency {},
                     class: "card c-ink svc-tap",
                     span { class: "serif-mark", "V" }
-                    div { class: "ico", "{l3(lang, \"агентство\", \"agency\", \"סוכנות\")}" }
+                    div { class: "ico", "{t(lang, T_HA_AGENCY)}" }
                     h4 { "{about_label}" }
                     p { "{about_desc}" }
-                    span { class: "single", "{l3(lang, \"Открыть\", \"Open\", \"פתח\")} →" }
+                    span { class: "single", "{t(lang, T_HA_OPEN)} →" }
                 }
             }
 
@@ -296,7 +212,7 @@ pub fn AgencyHomeScreen() -> Element {
                 span { class: "hp-icon", "🥑" }
                 span { class: "hp-name", "AvocadoVPN.net" }
                 span { class: "hp-note",
-                    { l3(lang, "VPN · 24 часа бесплатно", "VPN · 24h free", "VPN · 24 שעות בחינם") }
+                    { t(lang, T_HA_VPN_24H_FREE) }
                 }
             }
 
