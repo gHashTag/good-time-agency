@@ -90,3 +90,4 @@ STATE/TASK_ID переопределяются env (PHI_STATE/PHI_TASK) — дл
 - Тик 20: quest-entry без Telegram упирается в auth-гейт (чистый error-box); success-экран — легаси woody тёмная панель вне agency-темы (хардкод), фейковый id показывает «получен» при недоступном статусе.
 - Тик 21: легаси-роуты batch A — catalog/cart алиасят на agency home, /events рабочий легаси-календарь, /profile auth-гейт; крашей нет.
 - Тик 22: легаси batch B (transport/application/menu/sets) — все алиасы на agency home, крашей нет.
+- Тик 23: batch C — sommelier/accessories/tea алиасы на home; event-detail 404 — голый текст без оформления (микрофикс-кандидат).
