@@ -115,3 +115,4 @@ STATE/TASK_ID переопределяются env (PHI_STATE/PHI_TASK) — дл
 - Тик 47: check-all + cargo test notify (6/6); ENOSPC на Mac при тесте+trunk рядом — держать ≥5GiB свободно, recovery rm -rf target/debug; гейты по-прежнему закрыты.
 - Тик 48: check-all самоочищается (preflight <5GiB → rm target/debug; trunk до test) — гейт зелёный даже с 762MiB старта.
 - Тик 49: reg.update() из страницы throttle SW не пробивает (waiting=null, active прежний) — миграция только по истечении окна; prune всё ещё 0 @7д.
+- Тик 50: чекпоинт 5 — оба гейта ещё закрыты по времени (prune ~17.12 16:28Z, SW ~16.12 03:20Z); пробы продолжаются.
