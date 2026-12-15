@@ -103,3 +103,4 @@ STATE/TASK_ID переопределяются env (PHI_STATE/PHI_TASK) — дл
 - Тик 33: REFERRAL_CONFIRM_MODE=post_event подготовлен (дефолт off, тесты scratch 4/4+unit 2/2), не задеплоен — семантика за владельцем (#20).
 - Тик 34: br отдаётся только через precompressed .br на диске (encode br в Caddy не включён) — генерировать в deploy-dist.sh для ассетов текущего index; wasm br 676KB vs zstd 937KB vs identity 4,08MB.
 - Тик 35: prune-чекпоинт @7д+keep-index = 0 кандидатов (билды моложе окна); apply не нужен до ~18 дек.
+- Тик 36: SW-миграция существующих клиентов ограничена 24ч throttle Chromium + эвристикой HTTP-кэша index; регистрация /sw.js?v=N в свежем index обходит throttle для тех, кто index уже получил. CDP clear cache/storage в neo недоступны (target_scope_unsupported).

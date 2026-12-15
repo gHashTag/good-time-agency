@@ -205,7 +205,7 @@
     // once so the new bundle runs.
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('/sw.js').then(function (reg) {
+        navigator.serviceWorker.register('/sw.js?v=3').then(function (reg) {
           // Check for a new build on load, on every resume, and hourly.
           function check() { reg.update().catch(function () {}); }
           check();
