@@ -257,3 +257,13 @@
 - `--code-refs`: из dist-кода найдено 11 `/assets/…` путей (index/sw/css) — union с БД+external даёт 198 referenced; orphans после union: 1240 файлов / 1138,6 MiB (код спас 7 root-статиков от ложного попадания).
 - Кандидат-лист (только subtree `uploads/`): **1056 файлов / 1 122 662 442 байт** → `/opt/good-time-agency/.orphan-candidates.txt` на сервере (путь+размер+возраст, сортировка по убыванию размера; сверено wc/awk — суммы совпадают). Крупнейшие: mp4/mov по 10–91 MB, возраст 42 дня.
 - Удалений нет: применение списка — только после явного GO владельца по этому списку.
+
+## Тик 32: продовый e2e confirm-цепочки (с уборкой)
+
+- Garden-invite API (подписанный initData фейкового referred 999700002): 200,
+  pending-запись создана, код `K7K2CTQ2`, ссылка `?start=refK7K2CTQ2`.
+- Заказ фейкового юзера → admin PUT delivered: 200; событие → `confirmed|200`,
+  bonus_transactions referral_bonus ×1, баланс реферера 300 (200 бонус + 100 milestone-1).
+- Уборка: orders/events/bonus_tx/profiles удалены (counts → 0), плюс найдены и
+  вычищены 3 строки notification_queue (friend_joined/ordered/milestone) — таблица
+  называется не `notifications`. Следов фейковых юзеров в БД не осталось.
