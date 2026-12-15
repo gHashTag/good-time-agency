@@ -838,10 +838,10 @@ async fn book_event(
             id.clone().into(),
             req.telegram_id.into(),
             seats.into(),
-            idem_key.into(),
-            stars_cost.into(),
-            stars_tx_id.into(),
-            initial_status.into(),
+            initial_status.into(), // status
+            idem_key.into(),       // idempotency_key
+            stars_cost.into(),     // stars_paid (bigint)
+            stars_tx_id.into(),    // stars_tx_id
             booker_username.clone().into(),
             booker_first_name.clone().into(),
         ],

@@ -48,7 +48,23 @@ pub(crate) async fn make_app() -> Option<Router> {
 /// so DB-level assertions (e.g. "exactly one ledger row exists")
 /// don't need to spin up a second connection. The handle is the
 /// SAME `Arc<Database>` plumbed through the `AppState`.
+/// Init `tracing` once per test process so handler `tracing::error!`s
+/// (which would otherwise vanish — the binary's `main.rs` logging setup
+/// is not run in integration tests) show up under `--nocapture`.
+pub(crate) fn init_test_tracing() {
+    static INIT: std::sync::Once = std::sync::Once::new();
+    INIT.call_once(|| {
+        use tracing_subscriber::EnvFilter;
+        let filter = std::env::var("RUST_LOG")
+            .ok()
+            .and_then(|f| EnvFilter::try_new(f).ok())
+            .unwrap_or_else(|| EnvFilter::new("warn,good_time_agency=warn"));
+        let _ = tracing_subscriber::fmt().with_env_filter(filter).with_test_writer().try_init();
+    });
+}
+
 pub(crate) async fn make_app_with_db() -> Option<(Router, Arc<Database>)> {
+    init_test_tracing();
     let database_url = std::env::var("DATABASE_URL").ok()?;
 
     // SAFETY GUARD: this harness runs `run_migrations()` and the suite writes
