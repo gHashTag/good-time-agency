@@ -813,6 +813,15 @@ pub const T_EVENTS_MONTH_DEC: Key = "events.month.dec";
 pub const T_EVENTS_MY_BOOKINGS: Key = "events.my_bookings";
 pub const T_EVENTS_NO_BOOKINGS: Key = "events.no_bookings";
 pub const T_EVENTS_BROWSE: Key = "events.browse";
+
+pub const T_ORB_GREETING: Key = "orb.greeting";
+pub const T_ORB_ATTACH_NOTE: Key = "orb.attach_note";
+pub const T_ORB_ASSISTANT_NAME: Key = "orb.assistant_name";
+pub const T_ORB_ASSISTANT_ARIA: Key = "orb.assistant_aria";
+pub const T_ORB_CLOSE: Key = "orb.close";
+pub const T_ORB_THINKING: Key = "orb.thinking";
+pub const T_ORB_PLACEHOLDER: Key = "orb.placeholder";
+pub const T_ORB_TELEGRAM: Key = "orb.telegram";
 pub const T_EVENTS_CANCEL: Key = "events.cancel";
 pub const T_HOME_EVENTS_ERROR: Key = "home.events_error";
 pub const T_BOOKING_STATUS_CONFIRMED: Key = "booking.status.confirmed";
@@ -1029,6 +1038,15 @@ fn get_he_translation(key: Key) -> Value {
         T_EVENTS_NEXT_PHOTO => "תמונה הבאה",
         T_EVENTS_NO_BOOKINGS => "אין עדיין הזמנות",
         T_EVENTS_BROWSE => "לצפות באירועים",
+
+        T_ORB_GREETING => "היי! זה עוזר Woody. שאלו שאלות — התשובות נשמרות מקומית לבינתיים; עזרה אמיתית זמינה בטלגרם.",
+        T_ORB_ATTACH_NOTE => "צירוף קבצים עדיין לא זמין במצב הדגמה.",
+        T_ORB_ASSISTANT_NAME => "עוזר Woody",
+        T_ORB_ASSISTANT_ARIA => "עוזר Woody",
+        T_ORB_CLOSE => "סגור",
+        T_ORB_THINKING => "העוזר חושב…",
+        T_ORB_PLACEHOLDER => "הודעה…",
+        T_ORB_TELEGRAM => "צ'אט בטלגרם",
         T_EVENTS_NO_EVENTS => "אין כלום מתוכנן ליום הזה",
         T_EVENTS_OK => "אישור",
         T_EVENTS_OPEN_DETAILS => "פתח פרטי אירוע",
@@ -2307,6 +2325,15 @@ fn get_ru_translation(key: Key) -> Value {
         T_EVENTS_MY_BOOKINGS => "Мои бронирования",
         T_EVENTS_NO_BOOKINGS => "Бронирований пока нет",
         T_EVENTS_BROWSE => "Смотреть события",
+
+        T_ORB_GREETING => "Привет! Это ассистент Woody. Задай вопрос — пока ответы сохраняются локально, а реальную помощь можно получить в Telegram.",
+        T_ORB_ATTACH_NOTE => "Вложения пока недоступны в прототипе.",
+        T_ORB_ASSISTANT_NAME => "Ассистент Woody",
+        T_ORB_ASSISTANT_ARIA => "Ассистент Woody",
+        T_ORB_CLOSE => "Закрыть",
+        T_ORB_THINKING => "ассистент думает…",
+        T_ORB_PLACEHOLDER => "Сообщение…",
+        T_ORB_TELEGRAM => "Написать в Telegram",
         T_EVENTS_CANCEL => "Отмена",
         T_HOME_EVENTS_ERROR => "Не удалось загрузить события.",
         T_BOOKING_STATUS_CONFIRMED => "Подтверждено",
@@ -3063,6 +3090,15 @@ fn get_en_translation(key: Key) -> Value {
         T_EVENTS_MY_BOOKINGS => "My bookings",
         T_EVENTS_NO_BOOKINGS => "No bookings yet",
         T_EVENTS_BROWSE => "Browse events",
+
+        T_ORB_GREETING => "Hi! This is the Woody assistant. Ask away — replies are stored locally for now; real help is available in Telegram.",
+        T_ORB_ATTACH_NOTE => "Attachments are not available in prototype mode.",
+        T_ORB_ASSISTANT_NAME => "Woody Assistant",
+        T_ORB_ASSISTANT_ARIA => "Woody assistant",
+        T_ORB_CLOSE => "Close",
+        T_ORB_THINKING => "assistant is thinking…",
+        T_ORB_PLACEHOLDER => "Message…",
+        T_ORB_TELEGRAM => "Chat in Telegram",
         T_EVENTS_CANCEL => "Cancel",
         T_HOME_EVENTS_ERROR => "Could not load events.",
         T_BOOKING_STATUS_CONFIRMED => "Confirmed",
@@ -3122,6 +3158,15 @@ pub fn get_translations(lang: Lang) -> Translations {
         T_NAV_ACCESSORIES,
         T_NAV_TEA,
         T_APP_SERVICE_TYPE,
+        // Woody assistant orb
+        T_ORB_GREETING,
+        T_ORB_ATTACH_NOTE,
+        T_ORB_ASSISTANT_NAME,
+        T_ORB_ASSISTANT_ARIA,
+        T_ORB_CLOSE,
+        T_ORB_THINKING,
+        T_ORB_PLACEHOLDER,
+        T_ORB_TELEGRAM,
         T_APP_SUBSERVICE,
         T_APP_URGENCY,
         T_APP_DETAILS,
@@ -3607,6 +3652,23 @@ mod booking_status_tests {
         assert_eq!(t(Lang::Hebrew, T_HA_QUESTS), "קווסטים");
         assert_eq!(t(Lang::Hebrew, T_HA_OPEN), "פתח");
         assert_eq!(t(Lang::English, T_HA_OPEN), "Open");
+    }
+
+    /// Issue #7 i18n consolidation slice 4: chat_orb triads migrated to orb.*
+    /// keys (turbobot urgency/tier reuse app.* keys — translations were
+    /// verbatim-identical). Non-ru locales keep the former else-branch
+    /// (English) text verbatim; he texts await owner review.
+    #[test]
+    fn chat_orb_keys_resolve_ru_and_non_ru() {
+        assert_eq!(t(Lang::Russian, T_ORB_CLOSE), "Закрыть");
+        assert_eq!(t(Lang::English, T_ORB_CLOSE), "Close");
+        assert_eq!(t(Lang::Hebrew, T_ORB_CLOSE), "סגור");
+        assert_eq!(t(Lang::Russian, T_ORB_ASSISTANT_NAME), "Ассистент Woody");
+        assert_eq!(t(Lang::English, T_ORB_ASSISTANT_NAME), "Woody Assistant");
+        assert_eq!(
+            t(Lang::English, T_ORB_ASSISTANT_ARIA),
+            "Woody assistant"
+        );
     }
 }
 
