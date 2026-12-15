@@ -55,3 +55,7 @@
 ## Proven patterns
 - CI gate parity (iter 36, SHA 2329356): local pre-merge gate = clippy -D warnings on wasm32 target. Routable-derive lints fire on the DERIVE span — item-level #[allow] cannot silence them; wrap the enum in a module + pub use. Empty Err(_) match arm → if let Ok is a safe question_mark rewrite; FixedOffset::east_opt(7*3600) fallback is mathematically unreachable (25200 < 86400).
 - GitHub Actions billing/spend-limit failure ("job was not started...") hits ALL workflows/branches at startup — verify with `gh run view` annotations before blaming workflow files (issue #40, owner action required; no repo fix exists).
+
+## Proven patterns
+- Empty-literal trap (iter 37, SHA bbba1e3): a tuple loop with a `('', '#')` pair ran `s.replace('', var)` which inserts the var BETWEEN EVERY CHARACTER of 89 files (python quirk: count('')==len+1). Caught by post-write invariant check (head + grep of an untouched-in-spirit file), healed by `git checkout -- src/ui` (nothing committed) + rewritten one-liner. Rule: batch replaces must be a flat list of (old,new) pairs, each non-empty, with `assert old` and a post-write `git diff --stat` sanity bound BEFORE gates.
+- Neon census (iter 37): `#39ff14` == dark `--green` token value; hardcoded copies were the real debt (133), and #b388ff x23 silently ignored light `--purple: #8b5cf6`. Copy-literals of token VALUES defeat theme switching — census with `grep -rioE` + exclude the theme file itself.
