@@ -99,7 +99,7 @@ html[data-theme="light"] {
 
 .btn-outline {
     background: transparent;
-    color: var(--green);
+    color: var(--green-text);
 }
 
 /* Card styles */

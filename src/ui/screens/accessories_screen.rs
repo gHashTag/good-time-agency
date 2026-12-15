@@ -373,8 +373,8 @@ where
                             style: "
                                 font-size:14px;font-weight:700;
                                 width:100%;padding:12px 20px;
-                                background:var(--text);color:#000;
-                                border:4px solid var(--green);
+                                background:var(--text);color:var(--bg);
+                                border:4px solid #2d9e0f;
                                 box-shadow:3px 3px 0 #000;
                                 cursor:pointer;
                             ",

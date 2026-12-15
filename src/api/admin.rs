@@ -636,14 +636,24 @@ async fn manual_notify_deploy(
     headers: HeaderMap,
     State(state): State<AppState>,
     Json(req): Json<ManualNotifyDeployRequest>,
-) -> Result<Json<Value>, StatusCode> {
-    check_admin(&headers, &state)?;
-    let note = if req.note.trim().is_empty() {
-        "manual trigger from admin panel"
-    } else {
-        req.note.trim()
-    };
-    let text = crate::notify::notify_deploy_manual(&state.bot, &state.config, note).await;
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    check_admin(&headers, &state).map_err(|s| {
+        (
+            s,
+            Json(json!({"success": false, "error": "unauthorized"})),
+        )
+    })?;
+    // Hard rule (owner, 2026-12-14): note must be structured (concrete
+    // subject + "Что изменено:" + "Что тестировать:"). notify_deploy_manual
+    // refuses unstructured notes with a REFUSED-prefixed string; surface
+    // that as HTTP 400 instead of a fake success.
+    let text = crate::notify::notify_deploy_manual(&state.bot, &state.config, req.note.trim()).await;
+    if text.starts_with("REFUSED") {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(json!({"success": false, "error": text})),
+        ));
+    }
     Ok(Json(json!({
         "success": true,
         "sent_to": state.config.admin_ids.len(),

@@ -153,7 +153,7 @@ pub fn CalendarScreen() -> Element {
     rsx! {
         div { style: "padding:16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
             div { class: "page-head",
-            h1 { style: "font-size:24px; font-weight:800; color:var(--green); text-shadow:var(--pixel-shadow); margin:0 0 8px 0;",
+            h1 { style: "font-size:24px; font-weight:800; color:var(--green-text); text-shadow:var(--pixel-shadow); margin:0 0 8px 0;",
                 "📅 {pick3(lang, \"Календарь мероприятий\", \"Events calendar\", \"לוח אירועים\")}"
             }
             p { style: "font-size:13px; color:var(--text2); margin:0;",
@@ -168,7 +168,7 @@ pub fn CalendarScreen() -> Element {
                     Skeleton { shape: SkeletonShape::Event, width: Some("100%".into()), height: Some("90".into()) }
                 }
             } else if let Some(err) = error.read().clone() {
-                div { style: "padding:14px; background:#fee2e2; color:#b91c1c; border-radius:8px; font-size:13px;",
+                div { style: "padding:14px; background:rgba(185,28,28,.12); color:#fca5a5; border:1px solid rgba(248,113,113,.45); border-radius:8px; font-size:13px;",
                     "{pick3(lang, \"Не удалось загрузить события\", \"Failed to load events\", \"טעינת האירועים נכשלה\")}: {err}"
                 }
             } else if events.read().is_empty() {
@@ -232,7 +232,7 @@ pub fn CalendarScreen() -> Element {
                                             }
                                         },
                                         Some(false) => rsx! {
-                                            div { style: "padding:8px; background:#fee2e2; color:#b91c1c; border-radius:8px; font-size:12px; text-align:center;",
+                                            div { style: "padding:8px; background:rgba(185,28,28,.12); color:#fca5a5; border:1px solid rgba(248,113,113,.45); border-radius:8px; font-size:12px; text-align:center;",
                                                 "{pick3(lang, \"Не удалось записаться — попробуйте ещё раз\", \"Booking failed — try again\", \"ההרשמה נכשלה — נסה שוב\")}"
                                             }
                                         },

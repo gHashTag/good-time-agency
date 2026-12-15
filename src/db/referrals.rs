@@ -214,6 +214,28 @@ pub(crate) async fn record_referral(
     };
     use sea_orm::sea_query::OnConflict;
     use sea_orm::{ActiveValue::Set, ColumnTrait, EntityTrait, QueryFilter};
+    // PHI LOOP #20: a user with a prior completed order can never pass the
+    // is_first confirm gate in complete_order_and_update_loyalty (it counts
+    // ALL historical completed orders) — attributing them would create a
+    // forever-pending row. Skip attribution entirely: no event row, no
+    // referred_by upsert, no friend_joined notification.
+    {
+        use crate::db::entities::order::{Column as OrderCol, Entity as OrderEntity};
+        let prior_completed = OrderEntity::find()
+            .filter(OrderCol::TelegramId.eq(referred_id))
+            .filter(OrderCol::Status.eq("completed"))
+            .one(orm)
+            .await
+            .context("check prior completed orders for referral")?
+            .is_some();
+        if prior_completed {
+            tracing::info!(
+                "record_referral: referred_id={} already has completed orders — attribution skipped",
+                referred_id
+            );
+            return Ok(false);
+        }
+    }
     let id = Uuid::new_v4();
 
     // Check whether this referred user already has a referral event so we can
@@ -933,6 +955,80 @@ mod tests {
     fn test_is_self_referral_allows_distinct_ids() {
         assert!(!is_self_referral(12345, 67890));
         assert!(!is_self_referral(1, -1));
+    }
+
+    /// PHI LOOP #20: existing buyers (prior completed order) are NOT
+    /// attributed — they can never pass the is_first confirm gate, so a
+    /// pending row for them would be forever-pending. Fresh users are.
+    /// Ignored: needs a scratch DATABASE_URL (db name containing "test").
+    #[tokio::test]
+    #[ignore = "needs scratch DATABASE_URL (db name contains test)"]
+    async fn record_referral_skips_existing_buyers() {
+        use sea_orm::{ConnectionTrait, DbBackend, Statement};
+        let Ok(url) = std::env::var("DATABASE_URL") else {
+            return;
+        };
+        assert!(url.contains("test"), "refusing non-test DB for referral test");
+        let db = crate::db::Database::connect(&url).await.expect("connect");
+        db.run_migrations().await.expect("migrations");
+        let orm = &db.orm;
+        let suffix = (std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| (d.as_nanos() % 1_000_000) as i64)
+            .unwrap_or(0))
+        .abs();
+        let referrer = 999_400_000 + suffix;
+        let existing = referrer + 1;
+        let fresh = referrer + 2;
+        let count_for = |sql: String| {
+            let orm = orm.clone();
+            async move {
+                let row = orm
+                    .query_one(Statement::from_string(DbBackend::Postgres, sql))
+                    .await
+                    .expect("count query");
+                row.and_then(|r| r.try_get::<i64>("", "count").ok())
+                    .unwrap_or(0)
+            }
+        };
+        // Seed a completed order for the existing buyer.
+        orm.execute(Statement::from_sql_and_values(
+            DbBackend::Postgres,
+            "INSERT INTO orders (id, telegram_id, customer_name, items, subtotal, bonus_used, total, status, created_at) \
+             VALUES ($1, $2, 'test', $3::jsonb, 1, 0, 1, 'completed', NOW())",
+            [
+                uuid::Uuid::new_v4().to_string().into(),
+                existing.into(),
+                "[]".to_string().into(),
+            ],
+        ))
+        .await
+        .expect("seed completed order");
+        let skipped = record_referral(orm, referrer, existing, "TESTCODE", Some("telegram_start"))
+            .await
+            .expect("record existing buyer");
+        assert!(!skipped, "existing buyer must not be attributed");
+        assert_eq!(
+            count_for(format!(
+                "SELECT count(*) AS count FROM referral_events WHERE referred_id = {existing}"
+            ))
+            .await,
+            0,
+            "no pending row may be created for an existing buyer"
+        );
+        let attributed =
+            record_referral(orm, referrer, fresh, "TESTCODE", Some("telegram_start"))
+                .await
+                .expect("record fresh user");
+        assert!(attributed, "fresh user must be attributed");
+        assert_eq!(
+            count_for(format!(
+                "SELECT count(*) AS count FROM referral_events WHERE referred_id = {fresh} AND status = 'pending'"
+            ))
+            .await,
+            1,
+            "fresh user must have exactly one pending row"
+        );
     }
 }
 

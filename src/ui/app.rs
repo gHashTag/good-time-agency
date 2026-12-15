@@ -47,6 +47,13 @@ pub fn App() -> Element {
         Signal::new(cart)
     });
 
+    // PHI LOOP: press haptics — installed once at the root; the JS side is
+    // flag-guarded so re-renders never stack listeners.
+    #[cfg(target_arch = "wasm32")]
+    use_hook(move || {
+        crate::ui::telegram::TelegramApp::install_press_haptics();
+    });
+
     // Persist cart to localStorage and Telegram CloudStorage on every change.
     let cart = use_context::<Signal<Cart>>();
     let initial_cart_for_cloud = cart.read().clone();

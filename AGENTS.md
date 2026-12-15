@@ -336,3 +336,31 @@ documents addressed to other people's agents, the six negative controls, and the
 `;`-alone-on-a-line trap that silently discards a `module` declaration. This
 section is a pointer, not a copy -- the recorded defect in this codebase family
 is the hand-copied rule that only two of its three homes knew about.
+
+---
+
+## 🚨 Deploy-уведомления: КОНКРЕТНО что изменилось и что тестировать (hard rule, 2026-12-14)
+
+Урок инцидента: админам приходил generic «🚀 Новый деплой · новый деплой · Проверьте раздел» — без единой конкретики, а следом падал 502 на `/api/share/prepare`, и по сообщению было невозможно понять, что сломалось и что проверять. Так больше нельзя.
+
+**Запрещено:** отправлять деплой-уведомление без (1) конкретного заголовка изменения, (2) списка «Что изменено» из `git log <prev-deployed>..HEAD`, (3) чеклиста «Что тестировать» по изменённым путям. `src/notify.rs` это enforce-ит в коде: `render_deploy_text` **отказывает** (REFUSED, в лог — ERROR, админам ничего не уходит) пустому/generic subject (`новый деплой`/`new deploy`), пустому списку изменений и отсутствию тест-чеклиста.
+
+**Авто-нотификация при старте прода** (`notify_deploy`, main.rs boot):
+- Источники по приоритету на поле: env `DEPLOY_SUBJECT` / `DEPLOY_CHANGED` / `DEPLOY_TESTS` (ставит деплоер на этот рестарт), иначе структурированный коммит-месседж Railway (строка 1 — subject; секции «Что изменено:» / «Что тестировать:»).
+- `DEPLOY_CHANGED`/`DEPLOY_TESTS` — разделитель `;` или новая строка.
+- **DEPLOY_* одноразовые:** после успешного рестарта удалить их из окружения/`.env`. Маркер `.deploy-notified` — FNV-хэш содержимого (subject+changed+tests): защищает от дубля на crash-restart и от повторной отправки висящих в env старых DEPLOY_* даже после пересборки (ключ не зависит от BUILD_VERSION), но висящие в env значения всё равно запрещены и удаляются после рестарта. Маркер пишется **только при sent>0**: если ни один админ не получил сообщение (`sent=0`, например мёртвый токен бота) — это ERROR в логе, маркера нет, следующий старт с теми же DEPLOY_* повторит попытку.
+- VPS-деплой без DEPLOY_* → в логе будет `REFUSED … generic deploy ping refused`, админам тишина: это сигнал деплоеру, а не норма.
+
+**Ручной эндпоинт** `POST /api/admin/notify-deploy`: `note` обязан быть структурированным (subject + обе секции), иначе **400 REFUSED**, сообщение не отправляется.
+
+**Маппинг «путь → что тестировать» (минимум):**
+- `src/api/*` — конкретный роут из изменения: метод+путь и ожидаемый ответ
+- `src/bot/*` — команда/флоу бота (`/start ref…`, callback), что должно прилететь юзеру/админу
+- `src/db/*`, `migrations/*` — миграция применена + счётчики/строки в БД до/после
+- `trios/deeplink.rs`, `trios/referrals.rs` — payload'и из юнит-тестов + живой переход по сгенерированной ссылке
+- прайсинг (`woody_pricing.t27`) — seal MATCH по чеклисту ниже
+
+**Пример правильного деплоя referral-фикса:**
+`DEPLOY_SUBJECT=referral: invite cards via prepared messages`
+`DEPLOY_CHANGED=src/api/share.rs: код приглашения из БД по авторизованному юзеру; src/notify.rs: structured deploy text`
+`DEPLOY_TESTS=POST /api/share/prepare kind=invite -> 200 prepared_message_id; новый юзер по ссылке -> referral_events source=telegram_start pending`

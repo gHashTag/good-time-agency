@@ -757,7 +757,7 @@ fn AdminPanel(active_tab: Signal<Tab>, mut password_token: Signal<String>) -> El
     let tab_btn = |t: Tab, label: &str| -> Element {
         let is_active = *active_tab.read() == t;
         let style = if is_active {
-            "flex:1;padding:10px;background:var(--text);color:#000;border:none;font-weight:700;font-size:13px;cursor:pointer;"
+            "flex:1;padding:10px;background:var(--text);color:var(--bg);border:none;font-weight:700;font-size:13px;cursor:pointer;"
         } else {
             "flex:1;padding:10px;background:var(--bg2);color:var(--text-secondary);border:none;font-size:13px;cursor:pointer;"
         };
@@ -6109,7 +6109,7 @@ fn input_style() -> &'static str {
     "padding:10px 12px;background:var(--bg2);color:var(--text2);border:1px solid #2a2a4a;border-radius:4px;font-size:14px;"
 }
 fn submit_btn_style() -> &'static str {
-    "padding:12px;background:var(--text);color:#000;border:none;border-radius:4px;font-weight:700;font-size:14px;cursor:pointer;margin-top:4px;"
+    "padding:12px;background:var(--text);color:var(--bg);border:none;border-radius:4px;font-weight:700;font-size:14px;cursor:pointer;margin-top:4px;"
 }
 fn submit_btn_disabled_style() -> &'static str {
     "padding:12px;background:#666;color:#999;border:none;border-radius:4px;font-weight:700;font-size:14px;cursor:not-allowed;margin-top:4px;"
@@ -6638,7 +6638,7 @@ fn EventsTab() -> Element {
                                     if b.status == "pending_confirmation" {
                                         div { style: "display:flex;gap:6px;flex-shrink:0;",
                                             button {
-                                                style: "padding:6px 10px;background:var(--text);color:#0b0b14;border:none;border-radius:4px;font-size:12px;cursor:pointer;font-weight:700;",
+                                                style: "padding:6px 10px;background:var(--text);color:var(--bg);border:none;border-radius:4px;font-size:12px;cursor:pointer;font-weight:700;",
                                                 onclick: move |_| {
                                                     let init = init_data.read().clone();
                                                     let cid = approve_cid.clone();
@@ -6768,7 +6768,7 @@ fn EventsTab() -> Element {
                     oninput: move |evt| search_query.set(evt.value()),
                 }
                 button {
-                    style: "padding:8px 16px;background:var(--text);color:#000;border:none;border-radius:4px;font-weight:700;font-size:13px;cursor:pointer;",
+                    style: "padding:8px 16px;background:var(--text);color:var(--bg);border:none;border-radius:4px;font-weight:700;font-size:13px;cursor:pointer;",
                     onclick: move |_| {
                         clear_form.call(());
                         editing_id.set(Some(String::new()));
@@ -6874,7 +6874,7 @@ fn EventsTab() -> Element {
                             let send_event_id = ev.id.clone();
                             rsx! {
                                 button {
-                                    style: "width:100%;padding:10px;background:var(--text);color:#000;border:3px solid #2d9e0f;font-size:13px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
+                                    style: "width:100%;padding:10px;background:var(--text);color:var(--bg);border:3px solid #2d9e0f;font-size:13px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
                                     onclick: move |_| {
                                         let init = init_data.read().clone();
                                         let eid = send_event_id.clone();

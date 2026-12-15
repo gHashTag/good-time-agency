@@ -56,11 +56,11 @@ pub fn CardMedia(
     let ratio = aspect_ratio.unwrap_or_default();
     let container_style = if fixed {
         format!(
-            "width:100%;aspect-ratio:{};min-height:auto;background:linear-gradient(135deg,#f8fafc,#ffffff);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;",
+            "width:100%;aspect-ratio:{};min-height:auto;background:linear-gradient(135deg,var(--bg2),var(--card));display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;",
             ratio
         )
     } else {
-        "width:100%;min-height:180px;background:linear-gradient(135deg,#f8fafc,#ffffff);display:flex;align-items:center;justify-content:center;position:relative;".to_string()
+        "width:100%;min-height:180px;background:linear-gradient(135deg,var(--bg2),var(--card));display:flex;align-items:center;justify-content:center;position:relative;".to_string()
     };
     let media_style = if fixed {
         "width:100%;height:100%;object-fit:cover;display:block;"

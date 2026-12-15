@@ -441,7 +441,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
     };
 
     let btn_style = if can_book {
-        "margin-top:20px;width:100%;padding:14px;background:var(--text);color:#000;border:none;font-size:14px;font-weight:800;box-shadow:3px 3px 0 #000;cursor:pointer;"
+        "margin-top:20px;width:100%;padding:14px;background:var(--text);color:var(--bg);border:none;font-size:14px;font-weight:800;box-shadow:3px 3px 0 #000;cursor:pointer;"
     } else {
         "margin-top:20px;width:100%;padding:14px;background:var(--bg2);color:var(--text-secondary);border:none;font-size:14px;font-weight:800;cursor:not-allowed;"
     };
@@ -992,7 +992,7 @@ pub fn EventDetailScreen(id: String) -> Element {
                     div { style: "margin-top:8px;", Skeleton { shape: SkeletonShape::TextSm, width: Some("80%".into()) } }
                 }
             } else if let Some(err) = error.read().clone() {
-                div { style: "text-align:center;padding:40px 0;color:#ff4757;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:12px;",
+                div { class: "uikit-events-error", style: "text-align:center;padding:40px 0;color:#ff4757;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:12px;",
                     span { "{err}" }
                     button {
                         style: "min-height:44px;min-width:44px;padding:8px 14px;font-size:13px;font-weight:700;background:var(--bg);color:var(--text);border:2px solid #ff4757;border-radius:8px;cursor:pointer;",
@@ -1210,7 +1210,7 @@ pub fn MyBookingsScreen() -> Element {
                     Skeleton { shape: SkeletonShape::Orders }
                 }
             } else if let Some(err) = error.read().clone() {
-                div { style: "text-align:center;padding:40px 0;color:#ff4757;font-size:12px;",
+                div { class: "uikit-events-error", style: "text-align:center;padding:40px 0;color:#ff4757;font-size:12px;",
                     div { "{err}" }
                     button {
                         style: "margin-top:14px;padding:12px 20px;min-height:44px;background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;",

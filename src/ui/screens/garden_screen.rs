@@ -164,7 +164,7 @@ pub fn GardenScreen() -> Element {
                                 {t(lang, T_GARDEN_INVITE_SKIP)}
                             }
                             button {
-                                style: "padding:10px 16px;background:var(--text);color:#000;border:3px solid #2d9e0f;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
+                                style: "padding:10px 16px;background:var(--text);color:var(--bg);border:3px solid #2d9e0f;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
                                 onclick: move |_| {
                                     let tid = telegram_id;
                                     let init = init.clone();
@@ -237,7 +237,7 @@ pub fn GardenScreen() -> Element {
                         p { style: "font-size:13px;color:var(--text2);line-height:1.5;margin:6px 0;", "{t(lang, T_GARDEN_ONBOARD_STEP2)}" }
                         p { style: "font-size:13px;color:var(--text2);line-height:1.5;margin:6px 0;", "{t(lang, T_GARDEN_ONBOARD_STEP3)}" }
                         button {
-                            style: "margin-top:16px;width:100%;padding:12px;background:var(--text);color:#000;border:3px solid #2d9e0f;font-size:14px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
+                            style: "margin-top:16px;width:100%;padding:12px;background:var(--text);color:var(--bg);border:3px solid #2d9e0f;font-size:14px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
                             onclick: move |_| {
                                 onboarded.set(true);
                                 save_onboarded(true);

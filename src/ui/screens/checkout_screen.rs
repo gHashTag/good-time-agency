@@ -1219,7 +1219,7 @@ pub fn CheckoutScreen() -> Element {
             div { style: "
             min-height: 100vh;
             background: var(--card);
-            color: #0f172a;
+            color: var(--text);
             padding-bottom: calc(96px + env(safe-area-inset-bottom));
         ",
                 CheckoutStepper { current: 1 }
@@ -1382,7 +1382,7 @@ pub fn CheckoutScreen() -> Element {
                                     id: "checkout-name",
                                     style: "
                                     font-size: 15px; width: 100%; padding: 10px 12px;
-                                    background: #f8fafc; color: #0f172a;
+                                    background: var(--bg2); color: var(--text);
                                     border: 4px solid {name_border}; border-radius: 0;
                                     box-sizing: border-box;
                                 ",
@@ -1411,7 +1411,7 @@ pub fn CheckoutScreen() -> Element {
                             if can_request_contact && customer_phone().trim().is_empty() {
                                 button {
                                     r#type: "button",
-                                    style: "width:100%;padding:12px;margin-bottom:6px;background:var(--text);color:#000;border:3px solid #2d9e0f;font-size:14px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
+                                    style: "width:100%;padding:12px;margin-bottom:6px;background:var(--text);color:var(--bg);border:3px solid #2d9e0f;font-size:14px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
                                     onclick: move |_| {
                                         TelegramApp::init().request_contact();
                                     },
@@ -1422,7 +1422,7 @@ pub fn CheckoutScreen() -> Element {
                                 id: "checkout-phone",
                                 style: "
                                 font-size: 15px; width: 100%; padding: 10px 12px;
-                                background: #f8fafc; color: #0f172a;
+                                background: var(--bg2); color: var(--text);
                                 border: 4px solid {phone_border}; border-radius: 0;
                                 box-sizing: border-box;
                             ",
@@ -1549,7 +1549,7 @@ pub fn CheckoutScreen() -> Element {
                                 id: "checkout-address",
                                 style: "
                                 font-size: 15px; width: 100%; min-height: 72px; padding: 10px 12px;
-                                background: #f8fafc; color: #0f172a;
+                                background: var(--bg2); color: var(--text);
                                 border: 4px solid {address_border}; border-radius: 0;
                                 box-sizing: border-box; resize: vertical;
                             ",
@@ -1584,7 +1584,7 @@ pub fn CheckoutScreen() -> Element {
                                 id: "checkout-notes",
                                 style: "
                                 font-size: 15px; width: 100%; min-height: 56px; padding: 10px 12px;
-                                background: #f8fafc; color: #0f172a;
+                                background: var(--bg2); color: var(--text);
                                 border: 4px solid #2a2a4a; border-radius: 0;
                                 box-sizing: border-box; resize: vertical;
                             ",
@@ -1609,7 +1609,7 @@ pub fn CheckoutScreen() -> Element {
                                     id: "checkout-zone",
                                     style: "
                                     width: 100%; font-size: 15px; padding: 10px 12px;
-                                    background: #f8fafc; color: #0f172a;
+                                    background: var(--bg2); color: var(--text);
                                     border: 4px solid #2a2a4a; border-radius: 0;
                                     box-sizing: border-box; cursor: pointer;
                                 ",

@@ -505,8 +505,7 @@ pub async fn complete_order_and_update_loyalty(
                 );
                 None
             }
-            None => {
-                tracing::error!(
+            None => {                tracing::error!(
                     "complete_order: confirm_referral failed 3/3 attempts for cid={cid}; referral row stays pending"
                 );
                 None

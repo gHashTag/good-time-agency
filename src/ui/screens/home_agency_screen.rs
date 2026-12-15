@@ -242,9 +242,9 @@ pub fn AgencyHomeScreen() -> Element {
                 }
             }
 
-            div { style: "display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;",
-                h3 { style: "font-size:16px;font-weight:700;color:var(--text);margin:0;", "📅 {upcoming_title}" }
-                Link { to: Route::Calendar {}, style: "font-size:12px;color:#16a34a;text-decoration:none;font-weight:600;", "{all_events}" }
+            div { class: "uikit-events-head",
+                h3 { class: "uikit-events-title", "📅 {upcoming_title}" }
+                Link { to: Route::Calendar {}, class: "hud-glass btn-animated uikit-events-all", "{all_events}" }
             }
 
             if *loading.read() {
@@ -254,7 +254,7 @@ pub fn AgencyHomeScreen() -> Element {
                     Skeleton { shape: SkeletonShape::Rectangle, width: Some("100%".into()), height: Some("64".into()) }
                 }
             } else if *failed.read() {
-                div { style: "padding:12px;background:#fee2e2;color:#b91c1c;border-radius:10px;font-size:13px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;",
+                div { class: "uikit-events-error", style: "padding:12px;background:#fee2e2;color:#b91c1c;border-radius:10px;font-size:13px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;",
                     span { "{t(lang, crate::trios::i18n::T_HOME_EVENTS_ERROR)}" }
                     button {
                         style: "min-height:44px;min-width:44px;padding:8px 14px;font-size:13px;font-weight:700;background:#b91c1c;color:#fff;border:none;border-radius:8px;cursor:pointer;",
@@ -264,7 +264,7 @@ pub fn AgencyHomeScreen() -> Element {
                     }
                 }
             } else if !has_events {
-                div { style: "padding:14px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;font-size:13px;color:var(--text2);margin-bottom:18px;",
+                div { class: "uikit-events-empty", style: "padding:14px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;font-size:13px;color:var(--text2);margin-bottom:18px;",
                     "{soon_empty}"
                 }
             } else {
@@ -280,10 +280,10 @@ pub fn AgencyHomeScreen() -> Element {
                                 Link {
                                     key: "{eid_key}",
                                     to: Route::EventDetail { id: eid },
-                                    style: "display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;text-decoration:none;margin-bottom:8px;",
+                                    class: "uikit-event-row btn-animated",
                                     div { style: "min-width:0;",
-                                        div { style: "font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;", "{etitle}" }
-                                        div { style: "font-size:12px;color:var(--text2);margin-top:2px;", "📅 {elabel}" }
+                                        div { class: "uikit-event-title", "{etitle}" }
+                                        div { class: "uikit-event-date", "📅 {elabel}" }
                                     }
                                     if secret {
                                         span { style: "font-size: 12px;font-weight:700;color:#b45309;background:#fef3c7;border-radius:999px;padding:3px 8px;white-space:nowrap;", "🔒 {secret_badge}" }
@@ -297,7 +297,7 @@ pub fn AgencyHomeScreen() -> Element {
 
             div { style: "text-align:center;margin-top:6px;",
                 a { href: "https://t.me/GoodTimeAgency_bot", target: "_blank",
-                    style: "display:inline-block;padding:10px 18px;background:#16a34a;color:#fff;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;",
+                    class: "hud-glass btn-animated uikit-support-btn",
                     "{support_label}"
                 }
                 p { style: "font-size: 12px;color:#94a3b8;margin-top:14px;", "{footer_line}" }

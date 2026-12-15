@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: Apache-2.0
+// PHI LOOP invariants — continuous improvement cycle for this worktree.
+// One agent, one worktree, one write-path set. On writer conflict: stop
+// mutations and hand a milestone to the owner (see SKILL.md).
+
+module PhiLoop;
+
+pub const LOOP_INTERVAL_MIN : u8 = 15;
+pub const HEARTBEAT_INTERVAL_SEC : u64 = 60;
+pub const AGENT : str = "phi-loop-agent";
+pub const WORKTREE : str = "/Users/playom/good-time-loop";
+pub const BRANCH : str = "loop/ui-ux-pareto-20261215";
+
+pub const STEP_GOAL : u8 = 0;
+pub const STEP_DECOMPOSE : u8 = 1;
+pub const STEP_DELEGATE : u8 = 2;
+pub const STEP_EXECUTE : u8 = 3;
+pub const STEP_EVIDENCE : u8 = 4;
+pub const STEP_VERIFY : u8 = 5;
+pub const STEP_WEAKNESS : u8 = 6;
+pub const STEP_PARETO : u8 = 7;
+pub const STEP_NEXT_GOAL : u8 = 8;
+
+pub const STEP_COUNT : u8 = 9;
+pub const MERGE_ONLY_GREEN : bool = true;
+pub const SECRETS_IN_CHAT : bool = false;
+pub const EVIDENCE_REQUIRED : bool = true;
+
+test loop_invariants {
+    assert LOOP_INTERVAL_MIN == 15;
+    assert HEARTBEAT_INTERVAL_SEC == 60;
+    assert STEP_GOAL == 0;
+    assert STEP_NEXT_GOAL == 8;
+    assert STEP_COUNT == 9;
+    assert MERGE_ONLY_GREEN == true;
+    assert SECRETS_IN_CHAT == false;
+    assert EVIDENCE_REQUIRED == true;
+}

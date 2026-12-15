@@ -145,7 +145,7 @@ pub fn CartScreen() -> Element {
         div { style: "
             min-height: 100vh;
             background: var(--card);
-            color: #0f172a;
+            color: var(--text);
             padding-bottom: calc(96px + env(safe-area-inset-bottom));
         ",
             // Header
@@ -294,7 +294,7 @@ fn cart_item_row(item: CartItem, lang: crate::trios::core::Lang) -> Element {
                 }
             } else {
                 div { style: "
-                    width: 44px; height: 44px; background: #f8fafc;
+                    width: 44px; height: 44px; background: var(--bg2);
                     border-radius: 0; display: flex; align-items: center;
                     justify-content: center; font-size: 22px; flex-shrink: 0;
                 ", "🌿" }
