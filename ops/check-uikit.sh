@@ -53,6 +53,11 @@ case "$target" in
       enc=$(curl -sk -m 20 -o /dev/null -D - -H "Accept-Encoding: br" "$base/$wasm" | grep -i "^content-encoding:" | tr -d "\r")
       check_str "url wasm br encoding" "br" "$enc"
     fi
+    check_str "url sw registration v3" "sw.js?v=3" "$index"
+    for p in "/" "/index.html" "/sw.js"; do
+      cc=$(curl -sk -m 15 -o /dev/null -D - "$base$p" | grep -i "^cache-control:" | tr -d "\r")
+      check_str "url no-store $p" "no-store" "$cc"
+    done
     ;;
   *)
     check_local "btn-animated class"          ".btn-animated"
@@ -68,6 +73,12 @@ case "$target" in
     check_local "tg theme text token"         "--tg-theme-text-color"
     check_local "green-text token"            "--green-text: #16a34a"
     check_local "reduced motion guard"        "prefers-reduced-motion"
+    if grep -q "sw.js?v=3" "$target/index.html" 2>/dev/null; then
+      echo "PASS local sw registration v3"
+    else
+      echo "FAIL local sw registration v3 (missing sw.js?v=3 in index.html)"
+      fail=1
+    fi
     ;;
 esac
 

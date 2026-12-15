@@ -335,3 +335,9 @@
 - Prune dry-run @7д+keep-index: снова **0 кандидатов** (старейший wasm 10 дек 16:28 UTC; окно ~17 дек 16:28 UTC). Apply не запускался.
 - SW-проба neo: всё ещё старый wasm `9c8c911c…` — throttle не истёк.
 - GitHub-поиск caller'а turbo-lead: `gHashTag/givel-leadbot` — turbo-refs нет (бот ходит только bridge); `Trinity-S-AI-DNA/givelphuket-site` — лендинг шлёт формы в `/api/service-request` (smart-search :8890) с payload `{service_slug, name, contact, comment}` — это НЕ turbo-lead web-lead. Точная схема turbo-lead остаётся только в исходнике фронта tri-claw (дерево на Playras) и бинаре.
+
+## Тик 43: SW-ассерты в чекер + чекпоинт гейтов
+
+- `ops/check-uikit.sh` расширен: local-mode — `sw.js?v=3` в dist/index.html; URL-mode — регистрация v3 в живом index + `Cache-Control: no-store` на `/`, `/index.html`, `/sw.js` (curl-заголовки). Оба режима ALL PASS (local 13 чеков, URL 17 чеков).
+- Prune dry-run @7д+keep-index: **0 кандидатов** (сервер 15 дек 04:50 UTC; окно с ~17 дек 16:28 UTC).
+- SW-проба neo (1 навигация): всё ещё старый wasm `9c8c911c…` — throttle ~1,5 ч реального времени с деплоя фикса, окно ~16 дек 03:20 UTC.
