@@ -170,3 +170,111 @@ async fn first_order_without_pending_credits_nothing() {
         "no referral event may appear for an unattributed user"
     );
 }
+
+/// PHI LOOP #20 semantic variant: with REFERRAL_CONFIRM_MODE=post_event, a
+/// pre-existing buyer (completed order BEFORE the referral event) still
+/// confirms on their first completed order created AFTER the event.
+#[tokio::test]
+#[ignore = "needs scratch DATABASE_URL (db name containing test); run with --ignored"]
+async fn post_event_mode_credits_existing_buyer() {
+    let Some((_app, db)) = common::make_app_with_db().await else {
+        eprintln!("DATABASE_URL not set — skipping");
+        return;
+    };
+    let base = 999_700_000 + suffix();
+    let referrer = base;
+    let referred = base + 1;
+
+    // Prior completed order (before any referral exists).
+    let (s1id, s1name) = seed_strain(&db, "c1").await;
+    let prior_order = seed_order(&db, referred, &s1id, &s1name).await;
+    complete_order_and_update_loyalty(&db.orm, &prior_order, 0.0)
+        .await
+        .expect("complete prior order")
+        .expect("completion present");
+
+    // Pending referral attributed AFTER that completed order.
+    db.orm
+        .execute(Statement::from_sql_and_values(
+            DbBackend::Postgres,
+            "INSERT INTO referral_events (id, referrer_id, referred_id, code, bonus_paid, status, source) \
+             VALUES ($1::uuid,$2,$3,'E2EPOST1',0,'pending','telegram_start')",
+            [
+                uuid::Uuid::new_v4().to_string().into(),
+                referrer.into(),
+                referred.into(),
+            ],
+        ))
+        .await
+        .expect("seed pending referral");
+
+    // New order created after the event, completed in post_event mode.
+    let (s2id, s2name) = seed_strain(&db, "c2").await;
+    let order_id = seed_order(&db, referred, &s2id, &s2name).await;
+    std::env::set_var("REFERRAL_CONFIRM_MODE", "post_event");
+    let completed = complete_order_and_update_loyalty(&db.orm, &order_id, 0.0).await;
+    std::env::remove_var("REFERRAL_CONFIRM_MODE");
+    let completion = completed.expect("complete post-event order").expect("completion present");
+    let credited = completion
+        .referral_bonus_credited
+        .expect("post_event mode must credit existing buyer on post-event order");
+    assert!(credited > 0.0, "credited bonus must be positive, got {credited}");
+    assert_eq!(
+        scalar_i64(
+            &db,
+            format!("SELECT count(*) AS v FROM referral_events WHERE referred_id={referred} AND status='confirmed'")
+        )
+        .await,
+        1,
+        "event must be confirmed in post_event mode"
+    );
+}
+
+/// PHI LOOP #20 semantic variant guard: in post_event mode, completing an
+/// order CREATED BEFORE the referral event must NOT confirm.
+#[tokio::test]
+#[ignore = "needs scratch DATABASE_URL (db name containing test); run with --ignored"]
+async fn post_event_mode_ignores_pre_event_order() {
+    let Some((_app, db)) = common::make_app_with_db().await else {
+        eprintln!("DATABASE_URL not set — skipping");
+        return;
+    };
+    let base = 999_800_000 + suffix();
+    let referrer = base;
+    let referred = base + 1;
+
+    // Order created FIRST (its created_at predates the referral event).
+    let (strain_id, strain_name) = seed_strain(&db, "d").await;
+    let order_id = seed_order(&db, referred, &strain_id, &strain_name).await;
+    db.orm
+        .execute(Statement::from_sql_and_values(
+            DbBackend::Postgres,
+            "INSERT INTO referral_events (id, referrer_id, referred_id, code, bonus_paid, status, source) \
+             VALUES ($1::uuid,$2,$3,'E2EPOST2',0,'pending','telegram_start')",
+            [
+                uuid::Uuid::new_v4().to_string().into(),
+                referrer.into(),
+                referred.into(),
+            ],
+        ))
+        .await
+        .expect("seed pending referral after order");
+
+    std::env::set_var("REFERRAL_CONFIRM_MODE", "post_event");
+    let completed = complete_order_and_update_loyalty(&db.orm, &order_id, 0.0).await;
+    std::env::remove_var("REFERRAL_CONFIRM_MODE");
+    let completion = completed.expect("complete pre-event order").expect("completion present");
+    assert_eq!(
+        completion.referral_bonus_credited, None,
+        "pre-event order must not confirm in post_event mode"
+    );
+    assert_eq!(
+        scalar_i64(
+            &db,
+            format!("SELECT count(*) AS v FROM referral_events WHERE referred_id={referred} AND status='pending'")
+        )
+        .await,
+        1,
+        "event must stay pending for pre-event order"
+    );
+}

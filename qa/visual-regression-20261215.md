@@ -267,3 +267,15 @@
 - Уборка: orders/events/bonus_tx/profiles удалены (counts → 0), плюс найдены и
   вычищены 3 строки notification_queue (friend_joined/ordered/milestone) — таблица
   называется не `notifications`. Следов фейковых юзеров в БД не осталось.
+
+## Тик 33: семантический вариант confirm — подготовлен, НЕ задеплоен
+
+- `REFERRAL_CONFIRM_MODE=post_event` (дефолт выключен = текущая first-ever семантика):
+  confirm срабатывает на первом completed-заказе, СОЗДАННОМ ПОСЛЕ referral-события.
+  Чистый хелпер `confirm_gate(is_first, has_post_event, mode)` + подсчёт post-event
+  completed в одном SQL; при ошибке подсчёта — warn + false (fail-safe в «нет кредита»).
+- Тесты на scratch-БД зелёные: unit confirm_gate ×2; интеграция 4/4 — сценарии
+  A (pending→credit), B (нет pending→None), C (post_event: существующий покупатель
+  подтверждается на первом post-event заказе), D (post_event: заказ ДО события не подтверждает).
+- Деплой варианта НЕ сделан: включение семантики — решение владельца (issue #20 открыт
+  именно под это решение). Включение на проде = env в сервисе + рестарт, откат = убрать env.
