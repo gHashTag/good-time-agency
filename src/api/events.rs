@@ -931,9 +931,11 @@ async fn my_bookings(
                 let status: String = r.try_get::<String>("", "status").unwrap_or_default();
                 // Disclose exact location only for confirmed bookings on non-secret events,
                 // or on secret events where confirmation is required AND booking is confirmed
-                let disclose_location = if is_secret && confirmation_required {
-                    status == "confirmed"
-                } else if hidden_location {
+                // Both gated cases (secret+confirmation-required and
+                // hidden-location) resolve to the same check, so they
+                // collapse into one condition (clippy if_same_then_else).
+                let gated = (is_secret && confirmation_required) || hidden_location;
+                let disclose_location = if gated {
                     status == "confirmed"
                 } else {
                     true

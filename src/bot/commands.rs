@@ -4,7 +4,6 @@ use std::sync::Arc;
 use teloxide::{
     prelude::*,
     types::{InlineKeyboardButton, InlineKeyboardMarkup},
-    utils::command::BotCommands,
 };
 
 // Cycle #76: button helpers consolidated to bot/mod.rs.
@@ -19,49 +18,57 @@ use crate::{
     notify::notify_admins,
 };
 
-#[derive(BotCommands, Clone)]
-// snake_case so `PromoOn` parses as `/promo_on` — the name the mute button
-// has been promising since it shipped. Every other variant here is a single
-// lowercase word, so for them the rule changes nothing.
-#[command(rename_rule = "snake_case", description = "Woody Bot commands:")]
-pub(crate) enum Command {
-    #[command(description = "Start")]
-    Start(String),
-    #[command(description = "Menu")]
-    Menu,
-    #[command(description = "Sets")]
-    Sets,
-    #[command(description = "Sommelier")]
-    Sommelier,
-    #[command(description = "Joke")]
-    Joke,
-    #[command(description = "Fact")]
-    Fact,
-    #[command(description = "Help")]
-    Help,
-    #[command(description = "Language")]
-    Lang,
-    #[command(description = "Engage stats (admin)")]
-    Engage,
-    #[command(description = "Post fact to group (admin)")]
-    Factpost,
-    #[command(description = "Get your referral invite link")]
-    Invite,
-    #[command(description = "Show referral statistics")]
-    Refstats,
-    #[command(description = "Admin panel (owners only)")]
-    Admin,
-    #[command(description = "Unblock user by telegram_id (admin)")]
-    Unblock(String),
-    #[command(description = "List currently blocked users (admin)")]
-    Blocks,
-    #[command(description = "Recent app errors (admin)")]
-    Errors,
-    #[command(description = "Promo sales report (admin)")]
-    Promo,
-    #[command(description = "Turn promo messages back on")]
-    PromoOn,
+mod command_def {
+    // The `BotCommands` derive emits generated code that trips
+    // unreachable_code (item-level allow cannot reach derive spans, same
+    // class as the routes.rs Route wrapper). Wrap + re-export.
+    #![allow(unreachable_code)]
+    use teloxide::utils::command::BotCommands;
+    #[derive(BotCommands, Clone)]
+    // snake_case so `PromoOn` parses as `/promo_on` — the name the mute button
+    // has been promising since it shipped. Every other variant here is a single
+    // lowercase word, so for them the rule changes nothing.
+    #[command(rename_rule = "snake_case", description = "Woody Bot commands:")]
+    pub(crate) enum Command {
+        #[command(description = "Start")]
+        Start(String),
+        #[command(description = "Menu")]
+        Menu,
+        #[command(description = "Sets")]
+        Sets,
+        #[command(description = "Sommelier")]
+        Sommelier,
+        #[command(description = "Joke")]
+        Joke,
+        #[command(description = "Fact")]
+        Fact,
+        #[command(description = "Help")]
+        Help,
+        #[command(description = "Language")]
+        Lang,
+        #[command(description = "Engage stats (admin)")]
+        Engage,
+        #[command(description = "Post fact to group (admin)")]
+        Factpost,
+        #[command(description = "Get your referral invite link")]
+        Invite,
+        #[command(description = "Show referral statistics")]
+        Refstats,
+        #[command(description = "Admin panel (owners only)")]
+        Admin,
+        #[command(description = "Unblock user by telegram_id (admin)")]
+        Unblock(String),
+        #[command(description = "List currently blocked users (admin)")]
+        Blocks,
+        #[command(description = "Recent app errors (admin)")]
+        Errors,
+        #[command(description = "Promo sales report (admin)")]
+        Promo,
+        #[command(description = "Turn promo messages back on")]
+        PromoOn,
+    }
 }
+pub(crate) use command_def::Command;
 
 use crate::util::html_escape;
 
