@@ -358,3 +358,8 @@
   заменяет (aria-label приоритетнее скринридером); кнопки с именами. Код не менялся.
 - Чекпоинт: prune dry-run @7д+keep-index = 0 (сервер 15 дек 05:21 UTC, окно ~17 дек 16:28 UTC);
   SW-проба neo — всё ещё старый wasm 9c8c911c (throttle не истёк).
+
+## Тик 46: check-all гейт закодирован и зелёный + чекпоинт гейтов
+
+- `ops/check-all.sh` одной командой: cargo check --features backend → trunk build --release → check-uikit dist → check-uikit URL (прод) → prune dry-run локального dist. Сводка PASS/FAIL по шагам, exit≠0 при любом FAIL; опции --skip-trunk/--no-url. Прогон: **ALL PASS** (5/5 шагов).
+- Чекпоинт тем же тиком: prune @7д+keep-index на сервере = 0 кандидатов (15 дек 05:36 UTC, окно ~17 дек 16:28 UTC); SW-проба neo — всё ещё старый wasm 9c8c911c (throttle не истёк).
