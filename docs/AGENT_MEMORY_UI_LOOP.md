@@ -51,3 +51,7 @@
 - use-lines may live MID-FILE (home_agency had them directly after a deleted helper fn): a block-del script can swallow imports silently. After any del-block, re-grep the file's use/struct inventory against origin/main.
 - rsx gotchas: bare `t(lang, ...)` as rsx child/attr from l3 rewrite does not parse (needs `{ t(...) }` or `"{t(...)}"`); a bare `let` directly inside an rsx if-branch body does not parse either (dioxus 0.6) — hoist the binding or inline the expression; `onclick: move |_| nav.push(...)` needs a block + `;` (push returns Option → SpawnIfAsync error); closures capturing a Signal they `.set()` need the Signal declared `mut`.
 - Cheapest i18n path (slice 4): before minting new keys, diff candidate ru/en strings against the existing table verbatim — turbobot urgency/tier turned out 1:1 with app.* keys (9 sites, 0 new keys). New keys minted: 8 orb.* (consts + he/ru/en + get_translations list + lock test = 342).
+
+## Proven patterns
+- CI gate parity (iter 36, SHA 2329356): local pre-merge gate = clippy -D warnings on wasm32 target. Routable-derive lints fire on the DERIVE span — item-level #[allow] cannot silence them; wrap the enum in a module + pub use. Empty Err(_) match arm → if let Ok is a safe question_mark rewrite; FixedOffset::east_opt(7*3600) fallback is mathematically unreachable (25200 < 86400).
+- GitHub Actions billing/spend-limit failure ("job was not started...") hits ALL workflows/branches at startup — verify with `gh run view` annotations before blaming workflow files (issue #40, owner action required; no repo fix exists).
