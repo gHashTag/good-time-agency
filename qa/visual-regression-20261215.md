@@ -350,3 +350,11 @@
 - Дефект: focus-visible outline был неоновый `var(--green)` — на белом почти не виден.
   Фикс: outline на `var(--green-text)` + light-цвет фокуса ссылок; после деплоя
   computed на сфокусированной ссылке: outline 2px solid rgb(22,163,74) — виден на скриншоте.
+
+## Тик 45: админ-форма a11y — подписи уже на месте + чекпоинт гейтов
+
+- /admin inputs (evaluate): Telegram ID `aria-label="Telegram ID"`, пароль
+  `aria-label="Пароль админа"` — доступные имена есть, placeholder дублей не
+  заменяет (aria-label приоритетнее скринридером); кнопки с именами. Код не менялся.
+- Чекпоинт: prune dry-run @7д+keep-index = 0 (сервер 15 дек 05:21 UTC, окно ~17 дек 16:28 UTC);
+  SW-проба neo — всё ещё старый wasm 9c8c911c (throttle не истёк).
