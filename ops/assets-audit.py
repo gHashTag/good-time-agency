@@ -14,6 +14,11 @@ import time
 
 root = next((a for a in sys.argv[1:] if not a.startswith("--")), "/opt/good-time-agency/dist/assets")
 full_text = "--full-text" in sys.argv
+code_refs = "--code-refs" in sys.argv
+list_out = None
+if "--list-out" in sys.argv:
+    _li = sys.argv.index("--list-out")
+    list_out = sys.argv[_li + 1] if _li + 1 < len(sys.argv) else None
 external_dirs = []
 if "--external" in sys.argv:
     idx = sys.argv.index("--external")
@@ -131,6 +136,23 @@ try:
                     ext_refs.update(path_re.findall(txt))
         print(f"external refs: {len(ext_refs)} (files scanned={scanned} skipped_big={skipped})")
         refs |= ext_refs
+    if code_refs:
+        dist_root = os.path.dirname(os.path.abspath(root))
+        found = set()
+        for n in os.listdir(dist_root):
+            if not n.lower().endswith((".html", ".js", ".css", ".wasm", ".json")):
+                continue
+            p = os.path.join(dist_root, n)
+            if not os.path.isfile(p):
+                continue
+            try:
+                data = open(p, "rb").read()
+            except OSError:
+                continue
+            for m in re.findall(rb"/assets/[^\s\"',\]\}]+", data):
+                found.add(m.decode("ascii", "ignore"))
+        print(f"code refs: {len(found)}")
+        refs |= found
     on_disk = {"/assets/" + rel for rel, _, _ in files}
     orphans = sorted(on_disk - refs, key=lambda r: -next(s for rel, s, _ in files if "/assets/" + rel == r))
     orphan_bytes = sum(s for rel, s, _ in files if "/assets/" + rel in set(orphans))
@@ -143,5 +165,13 @@ try:
     for r in orphans[:10]:
         s, age = sized[r]
         print(f"  {r} {s}B age={age:.0f}d")
+    if list_out:
+        cand = [r for r in orphans if r.startswith("/assets/uploads/")]
+        cand_bytes = sum(sized[r][0] for r in cand)
+        with open(list_out, "w", encoding="utf-8") as fh:
+            for r in cand:
+                s, age = sized[r]
+                fh.write(f"{r}\t{s}\t{age:.0f}d\n")
+        print(f"candidate list (uploads-only): {len(cand)} files {cand_bytes} bytes -> {list_out}")
 except Exception as e:
     print("DB cross-check skipped:", type(e).__name__, str(e)[:160])
