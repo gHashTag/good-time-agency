@@ -91,3 +91,4 @@ STATE/TASK_ID переопределяются env (PHI_STATE/PHI_TASK) — дл
 - Тик 21: легаси-роуты batch A — catalog/cart алиасят на agency home, /events рабочий легаси-календарь, /profile auth-гейт; крашей нет.
 - Тик 22: легаси batch B (transport/application/menu/sets) — все алиасы на agency home, крашей нет.
 - Тик 23: batch C — sommelier/accessories/tea алиасы на home; event-detail 404 — голый текст без оформления (микрофикс-кандидат).
+- Тик 24: паттерн black-on-black оказался системным (20 мест, 14 файлов) — фикс глобальный regex'ом по `background:var(--text)` + тёмный текст; garden/game/skate/referrals визуально целы, event-detail error оформлен через uikit-events-error.

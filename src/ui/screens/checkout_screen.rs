@@ -1406,7 +1406,7 @@ pub fn CheckoutScreen() -> Element {
                             if can_request_contact && customer_phone().trim().is_empty() {
                                 button {
                                     r#type: "button",
-                                    style: "width:100%;padding:12px;margin-bottom:6px;background:var(--text);color:#000;border:3px solid #2d9e0f;font-size:14px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
+                                    style: "width:100%;padding:12px;margin-bottom:6px;background:var(--text);color:var(--bg);border:3px solid #2d9e0f;font-size:14px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
                                     onclick: move |_| {
                                         TelegramApp::init().request_contact();
                                     },

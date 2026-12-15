@@ -333,7 +333,7 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                                 }
                                 input { r#type: "password", autocomplete: "off", value: "{code_word}", placeholder: "••••••••", style: "box-sizing:border-box;width:100%;height:48px;border-radius:10px;border:1px solid #4a4a60;background:var(--bg2);color:var(--text2);padding:0 13px;font-size:16px;", oninput: move |e| code_word.set(e.value()), onkeydown: move |e| if e.key() == Key::Enter { e.prevent_default(); } }
                                 if !result.read().is_empty() { p { style: if result.read().starts_with('✓') { "color:var(--text);font-size:13px;" } else { "color:#ff6f7d;font-size:13px;" }, "{result}" } }
-                                button { disabled: *unlocking.read() || code_word.read().trim().is_empty(), style: "width:100%;height:50px;border:0;border-radius:10px;background:var(--text);color:#091008;font-weight:800;font-size:15px;margin-top:10px;", onclick: move |_| {
+                                button { disabled: *unlocking.read() || code_word.read().trim().is_empty(), style: "width:100%;height:50px;border:0;border-radius:10px;background:var(--text);color:var(--bg);font-weight:800;font-size:15px;margin-top:10px;", onclick: move |_| {
                                     let id = quest.id;
                                     let entering = quest.locked;
                                     let init = init_for_unlock.clone();

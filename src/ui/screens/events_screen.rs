@@ -438,7 +438,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
     };
 
     let btn_style = if can_book {
-        "margin-top:20px;width:100%;padding:14px;background:var(--text);color:#000;border:none;font-size:14px;font-weight:800;box-shadow:3px 3px 0 #000;cursor:pointer;"
+        "margin-top:20px;width:100%;padding:14px;background:var(--text);color:var(--bg);border:none;font-size:14px;font-weight:800;box-shadow:3px 3px 0 #000;cursor:pointer;"
     } else {
         "margin-top:20px;width:100%;padding:14px;background:var(--bg2);color:#64748b;border:none;font-size:14px;font-weight:800;cursor:not-allowed;"
     };
@@ -970,7 +970,7 @@ pub fn EventDetailScreen(id: String) -> Element {
                     div { style: "margin-top:8px;", Skeleton { shape: SkeletonShape::TextSm, width: Some("80%".into()) } }
                 }
             } else if let Some(err) = error.read().clone() {
-                div { style: "text-align:center;padding:40px 0;color:#ff4757;font-size:12px;", "{err}" }
+                div { class: "uikit-events-error", style: "margin:16px;text-align:center;", "{err}" }
             } else if let Some(ev) = ev {
                 EventBookingModal {
                     ev,
@@ -1178,7 +1178,7 @@ pub fn MyBookingsScreen() -> Element {
                     Skeleton { shape: SkeletonShape::Orders }
                 }
             } else if let Some(err) = error.read().clone() {
-                div { style: "text-align:center;padding:40px 0;color:#ff4757;font-size:12px;", "{err}" }
+                div { class: "uikit-events-error", style: "margin:16px;text-align:center;", "{err}" }
             } else if !has_bookings {
                 div { style: "text-align:center;padding:40px 0;color:#64748b;font-size:12px;", "{no_bookings}" }
             } else {
