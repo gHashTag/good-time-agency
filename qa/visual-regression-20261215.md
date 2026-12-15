@@ -209,3 +209,10 @@
 - `/skate`: «▶ Поехали» — та же black-on-black в light (computed bg black, color black до фикса).
 - `/referrals`: экран реферальной программы рендерится (тёмная легаси-панель вне темы, ссылка ref…N/A без юзера, статистика нули) — ок.
 - Фикс: 20 замен `background:var(--text);color:#000|#081008` → `color:var(--bg)` по 14 файлам фронта; после деплоя computed: сад «Понятно» и скейт «Поехали» — bg чёрный, текст rgb(238,240,243), читаемо; `/events/<fake>` — оформленный `.uikit-events-error` бокс вместо голого «HTTP 404» (скриншот просмотрен).
+
+## Тик 25: инвентарь роутов завершён (32/32)
+
+- `/agency/quests` — тот же auth-гейт, что quest-entry («Войдите в Telegram WebApp заново»), карточек 0.
+- `/tech-tree` — легаси дерево скиллов сада рендерится полностью (прогресс 5/38, карточки Done с XP), тёмная панель вне темы — как success, целостно.
+- Catch-all `/:..route` на несуществующем пути: чистая 404-страница (🔍 404, «Page not found: <path>») без навигации — ок как fallback.
+- Полный инвентарь `routes.rs` (32 роута) визуально проверен: home, catalog, services, transport, application, menu, sets, sommelier, accessories, tea, events, events/:id, my-bookings, quests, calendar, secret-events, about-agency, cart, checkout (закрыт by design), success/:id, orders, orders/:id, profile, agency/quests, agency/quests/:id, garden, game, skate, referrals, tech-tree, admin, catch-all. Непроверенных роутов не осталось.
