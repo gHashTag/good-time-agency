@@ -128,6 +128,20 @@ pub struct OrderCompletion {
     pub cashback_credited: Option<(f64, f64)>,
 }
 
+/// PHI LOOP #20: which completions may trigger referral confirmation.
+/// Default (`mode_post_event=false`): only the customer's first-EVER
+/// completed order. Env-gated variant (`REFERRAL_CONFIRM_MODE=post_event`):
+/// any completion when a completed order exists that was CREATED AFTER the
+/// referral event — existing buyers are no longer permanently excluded.
+/// Ships default-off; flipping the env is the owner's semantic decision.
+fn confirm_gate(is_first: bool, has_completed_after_referral: bool, mode_post_event: bool) -> bool {
+    if mode_post_event {
+        has_completed_after_referral
+    } else {
+        is_first
+    }
+}
+
 #[allow(unreachable_pub)] // Used by tests/integration_use_bonus.rs to set up scenarios.
 pub async fn complete_order_and_update_loyalty(
     orm: &sea_orm::DatabaseConnection,
@@ -414,7 +428,41 @@ pub async fn complete_order_and_update_loyalty(
     //    semantics and a failure here shouldn't roll back the order
     //    completion (the order is already committed; referrals can
     //    be reconciled).
-    let referral_bonus_credited: Option<f64> = if is_first {
+    // PHI LOOP #20/#33: referral-confirm gate, env-switchable semantics.
+    // Default = first-ever completed order (unchanged behavior). With
+    // REFERRAL_CONFIRM_MODE=post_event, confirm instead fires when a
+    // completed order exists that was created AFTER the referral event
+    // (the current order itself counts once completed above, since its
+    // created_at is its birth time, not completion time).
+    let mode_post_event = std::env::var("REFERRAL_CONFIRM_MODE")
+        .map(|v| v.trim().eq_ignore_ascii_case("post_event"))
+        .unwrap_or(false);
+    let has_completed_after_referral = if mode_post_event {
+        match orm
+            .query_one(Statement::from_string(
+                DbBackend::Postgres,
+                format!(
+                    "SELECT count(*) AS c FROM orders o WHERE o.telegram_id = {cid} \
+                     AND o.status = 'completed' \
+                     AND o.created_at > (SELECT MIN(e.created_at) FROM referral_events e WHERE e.referred_id = {cid})"
+                ),
+            ))
+            .await
+        {
+            Ok(Some(row)) => row.try_get::<i64>("", "c").unwrap_or(0) > 0,
+            Ok(None) => false,
+            Err(e) => {
+                tracing::warn!(
+                    "complete_order: post-event referral count failed for cid={cid}: {e:?}"
+                );
+                false
+            }
+        }
+    } else {
+        false
+    };
+    let referral_bonus_credited: Option<f64> =
+        if confirm_gate(is_first, has_completed_after_referral, mode_post_event) {
         let bonus = match orm
             .query_one(Statement::from_string(
                 DbBackend::Postgres,
@@ -1739,5 +1787,19 @@ mod tests {
         };
         let json = serde_json::to_value(&item).unwrap();
         assert!(json.get("strain_id").is_some());
+    }
+
+    #[test]
+    fn confirm_gate_first_ever_mode() {
+        assert!(crate::db::orders::confirm_gate(true, false, false));
+        assert!(!crate::db::orders::confirm_gate(false, true, false));
+        assert!(!crate::db::orders::confirm_gate(false, false, false));
+    }
+
+    #[test]
+    fn confirm_gate_post_event_mode() {
+        assert!(crate::db::orders::confirm_gate(false, true, true));
+        assert!(!crate::db::orders::confirm_gate(true, false, true));
+        assert!(!crate::db::orders::confirm_gate(false, false, true));
     }
 }
