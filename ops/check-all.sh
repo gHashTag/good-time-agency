@@ -1,7 +1,9 @@
 #!/bin/sh
-# PHI LOOP pre-merge gate: backend check + frontend build + uikit checks
-# (local dist + served prod URL) + local prune dry-run. One command, summary
-# at the end, exit nonzero if any step fails.
+# PHI LOOP pre-merge gate: backend check + notify tests + frontend build +
+# uikit checks (local dist + served prod URL) + local prune dry-run. One
+# command, summary at the end, exit nonzero if any step fails.
+# Disk: cargo test debug artifacts + trunk release coexist — keep >=5 GiB free
+# (tick47 hit ENOSPC mid-trunk with 215 MiB free; rm -rf target/debug recovers).
 # Usage: ops/check-all.sh [--skip-trunk] [--no-url]
 set -u
 
@@ -36,6 +38,7 @@ step() {
 }
 
 step "cargo check backend" cargo check --features backend
+step "cargo test notify" cargo test --features backend --bin good-time-agency-server notify
 
 if [ "$skip_trunk" -eq 0 ]; then
   mkdir -p assets

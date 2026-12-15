@@ -363,3 +363,13 @@
 
 - `ops/check-all.sh` одной командой: cargo check --features backend → trunk build --release → check-uikit dist → check-uikit URL (прод) → prune dry-run локального dist. Сводка PASS/FAIL по шагам, exit≠0 при любом FAIL; опции --skip-trunk/--no-url. Прогон: **ALL PASS** (5/5 шагов).
 - Чекпоинт тем же тиком: prune @7д+keep-index на сервере = 0 кандидатов (15 дек 05:36 UTC, окно ~17 дек 16:28 UTC); SW-проба neo — всё ещё старый wasm 9c8c911c (throttle не истёк).
+
+## Тик 47: гейт + cargo test notify; ENOSPC инцидент и восстановление
+
+- Первый прогон расширенного гейта: trunk-шаг упал `No space left on device`
+  (на Mac осталось 215 MiB; debug-артефакты cargo test заняли 2,4 GB) — остальные
+  шаги при этом прошли. Восстановление: удалён `target/debug` worktree + target
+  старого клона (свободно стало 3,1 GiB), повторный полный прогон — **6/6 PASS**
+  (cargo check, cargo test notify, trunk, check-uikit dist, check-uikit URL, prune dry-run).
+- Чекпоинт тем же тиком: prune @7д+keep-index = 0 (окно ~17 дек 16:28 UTC);
+  SW-проба neo — всё ещё старый wasm 9c8c911c (throttle не истёк).
