@@ -18,6 +18,11 @@ echo "prev index backed up -> /opt/good-time-agency/.prev-index.html"
 rsync -av -e 'ssh -o ProxyJump=symbiotic-team2 -o BatchMode=yes' \
   "$dist"/ "$host:$remote_dist/"
 
+# Precompressed siblings for the CURRENT build's hashed assets (Caddy
+# file_server precompressed serves .br/.gz statically — zero per-request CPU).
+ssh -J symbiotic-team2 -o BatchMode=yes "$host" \
+  'cd /opt/good-time-agency/dist && for a in $(grep -oE "[A-Za-z0-9._/-]+-[a-f0-9]{8,}(_bg)?\.(js|wasm|css)" index.html | sed "s|.*/||" | sort -u); do [ -f "$a" ] || continue; [ -f "$a.br" ] || brotli -q 11 -kf "$a"; [ -f "$a.gz" ] || gzip -kf "$a"; done; echo compressed-current-assets'
+
 live_js=$(curl -sk -m 15 https://good-time-agency-130-17-9-230.sslip.io/ \
   | grep -oE 'good-time-agency-[a-f0-9]+\.js' | head -1)
 local_js=$(grep -oE 'good-time-agency-[a-f0-9]+\.js' "$dist/index.html" | head -1)
