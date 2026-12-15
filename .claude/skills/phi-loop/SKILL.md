@@ -102,3 +102,4 @@ STATE/TASK_ID переопределяются env (PHI_STATE/PHI_TASK) — дл
 - Тик 32: прод-confirm e2e доказан (invite→pending→delivered→confirmed+200+milestone100=300); уборка обязана включать notification_queue (не notifications) — там зависают friend_joined/ordered.
 - Тик 33: REFERRAL_CONFIRM_MODE=post_event подготовлен (дефолт off, тесты scratch 4/4+unit 2/2), не задеплоен — семантика за владельцем (#20).
 - Тик 34: br отдаётся только через precompressed .br на диске (encode br в Caddy не включён) — генерировать в deploy-dist.sh для ассетов текущего index; wasm br 676KB vs zstd 937KB vs identity 4,08MB.
+- Тик 35: prune-чекпоинт @7д+keep-index = 0 кандидатов (билды моложе окна); apply не нужен до ~18 дек.
