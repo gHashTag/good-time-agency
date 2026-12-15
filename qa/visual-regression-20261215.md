@@ -373,3 +373,8 @@
   (cargo check, cargo test notify, trunk, check-uikit dist, check-uikit URL, prune dry-run).
 - Чекпоинт тем же тиком: prune @7д+keep-index = 0 (окно ~17 дек 16:28 UTC);
   SW-проба neo — всё ещё старый wasm 9c8c911c (throttle не истёк).
+
+## Тик 48: самоочищающийся гейт + чекпоинт гейтов
+
+- `ops/check-all.sh`: preflight при <5 GiB свободного места удаляет `target/debug`; шаги переставлены (trunk до cargo test). Прогон начался с 762 MiB свободно: префлайт очистил debug, все 6 шагов PASS, ALL PASS — ENOSPC больше не воспроизводится порядком шагов.
+- Чекпоинт: prune dry-run @7д+keep-index = 0 (сервер 15 дек 06:05 UTC, окно ~17 дек 16:28 UTC); SW-проба — всё ещё старый wasm 9c8c911c (throttle ~21 ч до границы).

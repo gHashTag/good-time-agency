@@ -113,3 +113,4 @@ STATE/TASK_ID переопределяются env (PHI_STATE/PHI_TASK) — дл
 - Тик 45: admin-форма подписи на месте (aria-label обоих полей) — a11y-поверхность входа чиста; гейты prune/SW по-прежнему закрыты по времени, пробы каждый тик.
 - Тик 46: ops/check-all.sh — обязательный pre-merge гейт лупа (cargo check + trunk + check-uikit×2 + prune dry-run); гейты prune/SW по-прежнему закрыты по времени, пробы каждый тик.
 - Тик 47: check-all + cargo test notify (6/6); ENOSPC на Mac при тесте+trunk рядом — держать ≥5GiB свободно, recovery rm -rf target/debug; гейты по-прежнему закрыты.
+- Тик 48: check-all самоочищается (preflight <5GiB → rm target/debug; trunk до test) — гейт зелёный даже с 762MiB старта.

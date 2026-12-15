@@ -11,6 +11,15 @@ here=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$here"
 export PATH="$HOME/.cargo/bin:$PATH"   # rustup cargo (Homebrew cargo lacks wasm32 target)
 
+# Disk guard (tick47 ENOSPC lesson): regenerable host debug artifacts are the
+# first thing to go when free space is tight; trunk runs before cargo test so
+# peak disk usage never stacks test artifacts under the wasm archive write.
+avail_kb=$(df -k . | tail -1 | awk '{print $4}')
+if [ "$avail_kb" -lt 5242880 ]; then
+  echo "check-all: only $((avail_kb / 1024)) MiB free — cleaning target/debug (regenerable)"
+  rm -rf target/debug
+fi
+
 skip_trunk=0
 no_url=0
 for a in "$@"; do
@@ -38,12 +47,13 @@ step() {
 }
 
 step "cargo check backend" cargo check --features backend
-step "cargo test notify" cargo test --features backend --bin good-time-agency-server notify
 
 if [ "$skip_trunk" -eq 0 ]; then
   mkdir -p assets
   step "trunk build release" trunk build --release
 fi
+
+step "cargo test notify" cargo test --features backend --bin good-time-agency-server notify
 
 step "check-uikit dist" sh ops/check-uikit.sh dist
 
