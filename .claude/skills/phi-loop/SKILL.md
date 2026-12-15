@@ -97,3 +97,4 @@ STATE/TASK_ID переопределяются env (PHI_STATE/PHI_TASK) — дл
 - Тик 27: деплой только через ops/deploy-dist.sh (prev-index бэкап обязателен перед rsync — окно отката для prune).
 - Тик 28: assets-аудит — orphans по photo/image/url колонкам нельзя удалять без полного поиска по всем текстовым колонкам (риск ложных orphans); missing=0 — целостность ок.
 - Тик 29: assets v2 full-text (366 колонок) подтвердил orphans 1247/1139MiB; перед удалением — проверка внешних ссылок (leadbot state), не только БД.
+- Тик 30: внешние ссылки на assets отсутствуют (2464 файла state/catalog); orphan-множество без кодовых ссылок завышено root-статикой — deletion-кандидаты только с union по коду и subtree uploads/.

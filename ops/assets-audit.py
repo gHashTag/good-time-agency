@@ -14,6 +14,13 @@ import time
 
 root = next((a for a in sys.argv[1:] if not a.startswith("--")), "/opt/good-time-agency/dist/assets")
 full_text = "--full-text" in sys.argv
+external_dirs = []
+if "--external" in sys.argv:
+    idx = sys.argv.index("--external")
+    external_dirs = [a for a in sys.argv[idx + 1:] if not a.startswith("--")] or [
+        "/var/lib/private/turbo-lead",
+        "/opt/givel-leadbot",
+    ]
 now = time.time()
 
 files = []  # (rel_posix, size, mtime)
@@ -103,6 +110,27 @@ try:
         vals = psql(dsn, f'SELECT DISTINCT "{col}"::text FROM "{table}" WHERE {where}')
         for m in path_re.findall(vals):
             refs.add(m.strip())
+    if external_dirs:
+        ext_refs = set()
+        scanned = 0
+        skipped = 0
+        for base in external_dirs:
+            for dp, _dn, fn in os.walk(base):
+                for n in fn:
+                    if not n.lower().endswith((".json", ".jsonl", ".md", ".txt", ".mjs", ".js", ".csv")):
+                        continue
+                    p = os.path.join(dp, n)
+                    try:
+                        if os.path.getsize(p) > 64 * 1024 * 1024:
+                            skipped += 1
+                            continue
+                        txt = open(p, encoding="utf-8", errors="ignore").read()
+                    except OSError:
+                        continue
+                    scanned += 1
+                    ext_refs.update(path_re.findall(txt))
+        print(f"external refs: {len(ext_refs)} (files scanned={scanned} skipped_big={skipped})")
+        refs |= ext_refs
     on_disk = {"/assets/" + rel for rel, _, _ in files}
     orphans = sorted(on_disk - refs, key=lambda r: -next(s for rel, s, _ in files if "/assets/" + rel == r))
     orphan_bytes = sum(s for rel, s, _ in files if "/assets/" + rel in set(orphans))
