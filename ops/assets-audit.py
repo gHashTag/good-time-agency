@@ -12,7 +12,8 @@ import subprocess
 import sys
 import time
 
-root = sys.argv[1] if len(sys.argv) > 1 else "/opt/good-time-agency/dist/assets"
+root = next((a for a in sys.argv[1:] if not a.startswith("--")), "/opt/good-time-agency/dist/assets")
+full_text = "--full-text" in sys.argv
 now = time.time()
 
 files = []  # (rel_posix, size, mtime)
@@ -80,18 +81,26 @@ try:
     dsn = service_dsn()
     if not dsn:
         raise RuntimeError("no DATABASE_URL")
-    cols = psql(
-        dsn,
-        "SELECT table_name||'.'||column_name FROM information_schema.columns "
-        "WHERE table_schema='public' AND (column_name ILIKE '%photo%' OR column_name ILIKE '%image%' "
-        "OR column_name ILIKE '%url%' OR column_name ILIKE '%avatar%') ORDER BY 1",
-    ).strip().splitlines()
-    print("db candidate columns:", cols[:12])
+    if full_text:
+        cols_sql = (
+            "SELECT table_name||'.'||column_name FROM information_schema.columns "
+            "WHERE table_schema='public' AND data_type IN "
+            "('text','character varying','character','jsonb','json') ORDER BY 1"
+        )
+    else:
+        cols_sql = (
+            "SELECT table_name||'.'||column_name FROM information_schema.columns "
+            "WHERE table_schema='public' AND (column_name ILIKE '%photo%' OR column_name ILIKE '%image%' "
+            "OR column_name ILIKE '%url%' OR column_name ILIKE '%avatar%') ORDER BY 1"
+        )
+    cols = psql(dsn, cols_sql).strip().splitlines()
+    print(f"mode={'full-text' if full_text else 'name-filtered'} candidate columns: {len(cols)}")
     refs = set()
     path_re = re.compile(r"/assets/[^\s\"',\]\}]+")
     for tc in cols:
         table, col = tc.split(".", 1)
-        vals = psql(dsn, f'SELECT DISTINCT "{col}"::text FROM "{table}" WHERE "{col}" IS NOT NULL')
+        where = f'"{col}"::text LIKE \'%/assets/%\'' if full_text else f'"{col}" IS NOT NULL'
+        vals = psql(dsn, f'SELECT DISTINCT "{col}"::text FROM "{table}" WHERE {where}')
         for m in path_re.findall(vals):
             refs.add(m.strip())
     on_disk = {"/assets/" + rel for rel, _, _ in files}
