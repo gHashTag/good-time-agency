@@ -19,7 +19,7 @@ all-features = false
 no-default-features = false
 
 [advisories]
-# Mirror the four ignores from .github/workflows/ci.yml (cycle #107).
+# Mirror the ignores from .cargo/audit.toml / docs/SECURITY_AUDIT.md.
 # Each is documented in docs/SECURITY_AUDIT.md with the dependency
 # chain, exploit-reachability analysis, and an upgrade path.
 ignore = [
@@ -27,6 +27,10 @@ ignore = [
     { id = "RUSTSEC-2026-0098", reason = "rustls-webpki name-constraint flaw; aws-sdk-s3 legacy TLS chain, AWS-issued certs only" },
     { id = "RUSTSEC-2026-0099", reason = "rustls-webpki wildcard constraint; same aws-sdk-s3 chain, same mitigation" },
     { id = "RUSTSEC-2026-0104", reason = "rustls-webpki CRL parsing panic; we never enable CRL verification" },
+    # chrono 0.4.44 is unmaintained (RUSTSEC-2026-0543); no fixed 0.4.x exists.
+    # Used only for UI date/time formatting and arithmetic over server-supplied
+    # ISO timestamps. Owner: TBD. Review/migrate by 2027-03-31.
+    { id = "RUSTSEC-2026-0543", reason = "unmaintained, no fixed 0.4.x; UI date/time only; review by 2027-03-31" },
 ]
 
 [licenses]

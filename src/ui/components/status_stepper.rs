@@ -34,11 +34,11 @@ fn status_color(status: &str) -> &'static str {
         "pending" => "#ffe600",
         "confirmed" => "#00e5ff",
         "preparing" => "#ff9d00",
-        "ready" => "#39ff14",
+        "ready" => "var(--green)",
         "out_for_delivery" => "#00e5ff",
-        "completed" | "delivered" => "#39ff14",
+        "completed" | "delivered" => "var(--green)",
         "cancelled" | "rejected" => "#ff4757",
-        _ => "#8b8b9e",
+        _ => "#9ca3b8",
     }
 }
 
@@ -71,7 +71,7 @@ fn step_label(status: &str, lang: crate::trios::core::Lang) -> (String, &'static
 #[component]
 fn PipelineSegment(i: usize, current: usize, last: bool) -> Element {
     let active = i <= current;
-    let bg = if active { "#39ff14" } else { "#2a2a4a" };
+    let bg = if active { "var(--green)" } else { "#2a2a4a" };
     let flex = if last { "0 0 8px" } else { "1" };
     let shape = if last {
         "border-radius: 50%;"
@@ -101,7 +101,7 @@ pub fn StatusStepper(status: String, #[props(default = 8)] margin_bottom: u32) -
     rsx! {
         div { style: "margin-bottom: {margin_bottom}px;",
             div { style: "display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;",
-                span { style: "font-size: 13px; color: #8b8b9e;",
+                span { style: "font-size: 13px; color: #9ca3b8;",
                     "{emoji} {label}"
                 }
                 span { style: "font-size: 12px; color: {color};",

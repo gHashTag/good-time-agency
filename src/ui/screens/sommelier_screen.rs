@@ -338,19 +338,19 @@ pub fn SommelierScreen() -> Element {
             padding-bottom: calc(96px + env(safe-area-inset-bottom));
         ",
             div { style: "padding: 20px 16px 16px; text-align: center;",
-                h1 { style: "font-size: 24px; font-weight: 800; color: #00e5ff; text-shadow: 3px 3px 0 #000, 0 0 10px rgba(0,229,255,0.5); letter-spacing: 2px;", "{somm_title}" }
-                p { style: "font-size: 13px; color: #8b8b9e; margin-top: 4px;", "{somm_desc}" }
+                h1 { style: "font-size: 24px; font-weight: 800; color: #00e5ff; text-shadow: 3px 3px 0 #000, 0 0 10px rgba(0,229,255,0.5); text-shadow: 3px 3px 0 #000, 0 0 10px rgba(0,229,255,0.5); letter-spacing: 2px;", "{somm_title}" }
+                p { style: "font-size: 13px; color: #9ca3b8; margin-top: 4px;", "{somm_desc}" }
             }
 
             if !show_results() {
                 // Question mode
                 div { style: "
                     margin: 0 16px 16px;
-                    background: linear-gradient(135deg, rgba(0,229,255,0.08), rgba(57,255,20,0.08));
+                    background: linear-gradient(135deg, rgba(0,229,255,0.08), rgba(57,255,20,0.08)); background: linear-gradient(135deg, rgba(0,229,255,0.08), rgba(57,255,20,0.08));
                     border: 4px solid #00e5ff;
                     border-radius: 0;
                     padding: 16px;
-                    box-shadow: 0 0 16px rgba(0,229,255,0.1), 4px 4px 0 #000;
+                    box-shadow: 0 0 16px rgba(0,229,255,0.1), 4px 4px 0 #000; box-shadow: 0 0 16px rgba(0,229,255,0.1), 4px 4px 0 #000;
                 ",
                     div { style: "font-size: 13px; font-weight: 700; color: #00e5ff; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin-bottom: 12px;", "{somm_mood_label}" }
                     div { style: "display: grid; grid-template-columns: 1fr 1fr; gap: 8px;",
@@ -358,7 +358,7 @@ pub fn SommelierScreen() -> Element {
                             {
                                 let is_selected = selected_mood() == Some(mood);
                                 let border = if is_selected { "#00e5ff" } else { "#2a2a4a" };
-                                let bg = if is_selected { "rgba(0,229,255,0.15)" } else { "#16213e" };
+                                let bg = if is_selected { "rgba(0,229,255,0.15); color-mix(in srgb, var(--cyan) 15%, transparent)" } else { "#16213e" };
                                 let label = mood_label(lang, mood);
                                 rsx! {
                                     button {
@@ -382,7 +382,7 @@ pub fn SommelierScreen() -> Element {
                             {
                                 let is_selected = selected_time() == time;
                                 let border = if is_selected { "#ffe600" } else { "#2a2a4a" };
-                                let bg = if is_selected { "rgba(255,230,0,0.15)" } else { "#16213e" };
+                                let bg = if is_selected { "rgba(255,230,0,0.15); color-mix(in srgb, var(--yellow) 15%, transparent)" } else { "#16213e" };
                                 let label = time_label(lang, time);
                                 rsx! {
                                     button {
@@ -400,13 +400,13 @@ pub fn SommelierScreen() -> Element {
                         }
                     }
 
-                    div { style: "font-size: 13px; font-weight: 700; color: #b388ff; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin: 14px 0 10px;", "{somm_exp_label}" }
+                    div { style: "font-size: 13px; font-weight: 700; color: var(--purple); text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin: 14px 0 10px;", "{somm_exp_label}" }
                     div { style: "display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;",
                         for exp in [Experience::Beginner, Experience::Medium, Experience::Expert] {
                             {
                                 let is_selected = selected_exp() == exp;
-                                let border = if is_selected { "#b388ff" } else { "#2a2a4a" };
-                                let bg = if is_selected { "rgba(179,136,255,0.15)" } else { "#16213e" };
+                                let border = if is_selected { "var(--purple)" } else { "#2a2a4a" };
+                                let bg = if is_selected { "rgba(179,136,255,0.15); color-mix(in srgb, var(--purple) 15%, transparent)" } else { "#16213e" };
                                 let label = exp_label(lang, exp);
                                 rsx! {
                                     button {
@@ -428,7 +428,7 @@ pub fn SommelierScreen() -> Element {
                         button {
                             style: "
                                 font-size: 14px; font-weight: 700; width: 100%; padding: 12px 20px;
-                                background: #39ff14; color: #000;
+                                background: var(--green); color: #000;
                                 border: 4px solid #2d9e0f; border-radius: 0;
                                 cursor: pointer;
                                 box-shadow: 3px 3px 0 #000;
@@ -442,7 +442,7 @@ pub fn SommelierScreen() -> Element {
             } else {
                 // Results mode
                 div { style: "display: flex; justify-content: space-between; align-items: center; padding: 0 16px 12px;",
-                    div { style: "font-size: 13px; font-weight: 700; color: #39ff14; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000;", "{t(lang, T_SOMM_RECOMMENDED_FOR_YOU)}" }
+                    div { style: "font-size: 13px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000;", "{t(lang, T_SOMM_RECOMMENDED_FOR_YOU)}" }
                     button {
                         style: "
                             font-size: 13px; padding: 4px 8px;
@@ -465,7 +465,7 @@ pub fn SommelierScreen() -> Element {
                             if let Some(sets) = &resp.recommended_sets {
                                 if !sets.is_empty() {
                                     elements.push(rsx! {
-                                        div { style: "font-size: 13px; font-weight: 700; color: #b388ff; padding: 0 16px 8px; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000;", "{t(lang, T_SOMM_RECOMMENDED_SETS)}" }
+                                        div { style: "font-size: 13px; font-weight: 700; color: var(--purple); padding: 0 16px 8px; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000;", "{t(lang, T_SOMM_RECOMMENDED_SETS)}" }
                                     });
                                     for set in sets {
                                         let name = set.name.clone();
@@ -480,7 +480,7 @@ pub fn SommelierScreen() -> Element {
 
                                         elements.push(rsx! {
                                             div { style: "
-                                                background: #16213e; border: 4px solid #b388ff33;
+                                                background: #16213e; border: 4px solid var(--purple)33;
                                                 border-radius: 0; padding: 12px; margin: 0 16px 8px;
                                                 display: flex; gap: 12px; align-items: center;
                                                 box-shadow: 4px 4px 0 #000;
@@ -488,14 +488,14 @@ pub fn SommelierScreen() -> Element {
                                                 div { style: "font-size: 28px; min-width: 40px; text-align: center;", "{icon}" }
                                                 div { style: "flex: 1;",
                                                     div { style: "font-size: 17px; font-weight: 700; margin-bottom: 4px;", "{name}" }
-                                                    div { style: "font-size: 13px; color: #b388ff; margin-bottom: 6px;", "{mood}" }
+                                                    div { style: "font-size: 13px; color: var(--purple); margin-bottom: 6px;", "{mood}" }
                                                     span { style: "font-size: 20px; font-weight: 800; color: #ffe600; text-shadow: 2px 2px 0 #000;", "{price_str}" }
                                                 }
                                                 if !set_id.is_empty() && final_price > 0.0 {
                                                     button {
                                                         style: "
                                                             font-size: 14px; font-weight: 700; padding: 6px 8px;
-                                                            background: #39ff14; color: #000;
+                                                            background: var(--green); color: #000;
                                                             border: 4px solid #2d9e0f; border-radius: 0; cursor: pointer;
                                                             box-shadow: 3px 3px 0 #000;
                                                         ",
@@ -525,7 +525,7 @@ pub fn SommelierScreen() -> Element {
                             if let Some(strains) = &resp.recommended_strains {
                                 if !strains.is_empty() {
                                     elements.push(rsx! {
-                                        div { style: "font-size: 13px; font-weight: 700; color: #39ff14; padding: 6px 10px 8px; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000;", "{t(lang, T_SOMM_RECOMMENDED_STRAINS)}" }
+                                        div { style: "font-size: 13px; font-weight: 700; color: var(--green); padding: 6px 10px 8px; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000;", "{t(lang, T_SOMM_RECOMMENDED_STRAINS)}" }
                                     });
                                     for strain in strains {
                                         let s = strain.clone();
@@ -539,7 +539,7 @@ pub fn SommelierScreen() -> Element {
                                             && (img.starts_with("http://") || img.starts_with("https://")
                                                 || (img.starts_with('/') && !img.starts_with("//")));
                                         let match_pct = s.match_percent.unwrap_or(80);
-                                        let match_color = if match_pct >= 90 { "#39ff14" } else if match_pct >= 80 { "#00e5ff" } else { "#ffe600" };
+                                        let match_color = if match_pct >= 90 { "var(--green)" } else if match_pct >= 80 { "#00e5ff" } else { "#ffe600" };
                                         let match_label = format!("{}% {}", match_pct, t(lang, T_SOMM_MATCH));
                                         let reason = s.match_reason.clone().unwrap_or_default();
                                         let price = s.price_per_gram.filter(|v| v.is_finite()).unwrap_or(0.0).max(0.0);
@@ -575,7 +575,7 @@ pub fn SommelierScreen() -> Element {
                                                         div { style: "font-size: 13px; color: #888; margin-bottom: 2px;", "🍃 {flavor}" }
                                                     }
                                                     if !reason.is_empty() {
-                                                        div { style: "font-size: 13px; color: #8b8b9e; margin-bottom: 6px;", "{reason}" }
+                                                        div { style: "font-size: 13px; color: #9ca3b8; margin-bottom: 6px;", "{reason}" }
                                                     }
                                                     div { style: "display: flex; justify-content: space-between; align-items: center;",
                                                         span { style: "font-size: 20px; font-weight: 800; color: #ffe600; text-shadow: 2px 2px 0 #000;", "{price_str}" }
@@ -586,7 +586,7 @@ pub fn SommelierScreen() -> Element {
                                                     button {
                                                         style: "
                                                             font-size: 14px; font-weight: 700; padding: 6px 8px;
-                                                            background: #39ff14; color: #000;
+                                                            background: var(--green); color: #000;
                                                             border: 4px solid #2d9e0f; border-radius: 0; cursor: pointer;
                                                             box-shadow: 3px 3px 0 #000;
                                                         ",
@@ -617,7 +617,7 @@ pub fn SommelierScreen() -> Element {
                                 rsx! {
                                     div { style: "text-align: center; padding: 40px 16px;",
                                         div { style: "font-size: 70px; margin-bottom: 12px;", "🍷" }
-                                        p { style: "font-size: 13px; color: #8b8b9e;", "{t(lang, T_SOMM_NO_RECOMMENDATIONS)}" }
+                                        p { style: "font-size: 13px; color: #9ca3b8;", "{t(lang, T_SOMM_NO_RECOMMENDATIONS)}" }
                                     }
                                 }
                             } else {

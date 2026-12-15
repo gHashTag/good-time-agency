@@ -79,15 +79,14 @@ fn api_order_item_to_cart_item(item: &ApiOrderItem) -> Option<CartItem> {
             CartItemType::Accessory,
             item.unit_price.unwrap_or(0.0),
         )
-    } else if let Some(ref tid) = item.tea_id {
+    } else {
+        let tid = item.tea_id.as_ref()?;
         (
             tid.clone(),
             item.tea_name.clone().unwrap_or_else(|| "Drink".into()),
             CartItemType::Tea,
             item.unit_price.unwrap_or(0.0),
         )
-    } else {
-        return None;
     };
     Some(CartItem {
         id,
@@ -110,11 +109,11 @@ fn status_color(status: &str) -> &'static str {
         "pending" => "#ffe600",
         "confirmed" => "#00e5ff",
         "preparing" => "#ff9d00",
-        "ready" => "#39ff14",
+        "ready" => "var(--green)",
         "out_for_delivery" => "#00e5ff",
-        "completed" | "delivered" => "#39ff14",
+        "completed" | "delivered" => "var(--green)",
         "cancelled" | "rejected" => "#ff4757",
-        _ => "#8b8b9e",
+        _ => "#9ca3b8",
     }
 }
 
@@ -191,7 +190,7 @@ fn ReviewForm(props: ReviewFormProps) -> Element {
                 div { style: "font-size:18px;font-weight:800;color:var(--text);margin-bottom:4px;text-shadow:1px 1px 0 #000;",
                     {t(lang, T_REVIEW_LEAVE)}
                 }
-                div { style: "font-size:14px;color:#8b8b9e;margin-bottom:12px;", "{props.strain_name}" }
+                div { style: "font-size:14px;color:#9ca3b8;margin-bottom:12px;", "{props.strain_name}" }
 
                 if done() {
                     div { style: "text-align:center;padding:24px 0;",
@@ -200,7 +199,7 @@ fn ReviewForm(props: ReviewFormProps) -> Element {
                     }
                 } else {
                     div { style: "margin-bottom:12px;",
-                        div { style: "font-size:13px;color:#8b8b9e;margin-bottom:6px;", {t(lang, T_REVIEW_RATING)} }
+                        div { style: "font-size:13px;color:#9ca3b8;margin-bottom:6px;", {t(lang, T_REVIEW_RATING)} }
                         div { style: "display:flex;gap:8px;",
                             for star in 1..=5 {
                                 {
@@ -219,9 +218,9 @@ fn ReviewForm(props: ReviewFormProps) -> Element {
                     }
 
                     div { style: "margin-bottom:12px;",
-                        div { style: "font-size:13px;color:#8b8b9e;margin-bottom:6px;", {t(lang, T_REVIEW_COMMENT)} }
+                        div { style: "font-size:13px;color:#9ca3b8;margin-bottom:6px;", {t(lang, T_REVIEW_COMMENT)} }
                         textarea {
-                            style: "width:100%;min-height:80px;background:var(--bg2);border:2px solid #e2e8f0;color:var(--text2);padding:8px;font-size:14px;resize:vertical;",
+                            style: "width:100%;min-height:80px;background:var(--bg2);border:2px solid var(--border);color:var(--text2);padding:8px;font-size:14px;resize:vertical;",
                             value: "{comment()}",
                             oninput: move |e: Event<FormData>| comment.set(e.value().clone()),
                         }
@@ -317,8 +316,8 @@ pub fn OrdersScreen() -> Element {
             padding-bottom: calc(96px + env(safe-area-inset-bottom));
         ",
             div { style: "padding: 20px 16px 16px; text-align: center;",
-                h1 { style: "font-size: 24px; font-weight: 800; color: #39ff14; text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); letter-spacing: 2px;", "{orders_title}" }
-                p { style: "font-size: 15px; color: #8b8b9e; margin-top: 4px;", "{t(lang, T_ORDERS_HISTORY)}" }
+                h1 { style: "font-size: 24px; font-weight: 800; color: var(--green); text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); letter-spacing: 2px;", "{orders_title}" }
+                p { style: "font-size: 15px; color: #9ca3b8; margin-top: 4px;", "{t(lang, T_ORDERS_HISTORY)}" }
             }
 
             // Status filters (pill chips)
@@ -326,9 +325,9 @@ pub fn OrdersScreen() -> Element {
                 for filter in [StatusFilter::All, StatusFilter::Active, StatusFilter::Completed, StatusFilter::Cancelled] {
                     {
                         let is_active = active_filter() == filter;
-                        let bg = if is_active { "#39ff14" } else { "transparent" };
-                        let color = if is_active { "#000" } else { "#8b8b9e" };
-                        let border = if is_active { "#39ff14" } else { "#2a2a4a" };
+                        let bg = if is_active { "var(--green)" } else { "transparent" };
+                        let color = if is_active { "#000" } else { "#9ca3b8" };
+                        let border = if is_active { "var(--green)" } else { "#2a2a4a" };
                         let label = filter.label(lang);
                         rsx! {
                             button {
@@ -352,11 +351,11 @@ pub fn OrdersScreen() -> Element {
                         Some(Ok(orders)) if orders.is_empty() => rsx! {
                             div { style: "text-align: center; padding: 40px 16px;",
                                 div { style: "font-size: 70px; margin-bottom: 12px;", "📦" }
-                                p { style: "font-size: 13px; color: #8b8b9e; margin-bottom: 16px;", "{t(lang, T_ORDERS_NO_ORDERS)}" }
+                                p { style: "font-size: 13px; color: #9ca3b8; margin-bottom: 16px;", "{t(lang, T_ORDERS_NO_ORDERS)}" }
                                 Link { to: Route::Sets {},
                                     button { style: "
                                         font-size: 14px; font-weight: 700; padding: 12px 20px;
-                                        background: #39ff14; color: #000;
+                                        background: var(--green); color: #000;
                                         border: 4px solid #2d9e0f; border-radius: 0; cursor: pointer;
                                         box-shadow: 3px 3px 0 #000;
                                     ", "{t(lang, T_ORDERS_BROWSE_SETS)}" }
@@ -393,7 +392,7 @@ pub fn OrdersScreen() -> Element {
                                                 onclick: move |_| { order_nav.push(Route::OrderDetail { id: order_id_for_card.clone() }); },
                                                 StatusStepper { status: o.status.clone() }
                                                 div { style: "display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;",
-                                                    span { style: "font-size: 15px; color: #e8e8e8;", "{tf(lang, T_ORDERS_ORDER, &[short_id.clone()])}" }
+                                                    span { style: "font-size: 15px; color: #e8e8e8;", "{tf(lang, T_ORDERS_ORDER, std::slice::from_ref(&short_id))}" }
                                                     span { style: "
                                                         font-size: 13px; padding: 3px 8px;
                                                         border-radius: 0;
@@ -403,7 +402,7 @@ pub fn OrdersScreen() -> Element {
                                                 div { style: "margin-bottom: 8px;",
                                                     for item in o.items.iter() {
                                                         div { style: "display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 3px;",
-                                                            span { style: "color: #8b8b9e;", "{item_name(item)} x{item.quantity as i32}" }
+                                                            span { style: "color: #9ca3b8;", "{item_name(item)} x{item.quantity as i32}" }
                                                         }
                                                     }
                                                 }
@@ -416,7 +415,7 @@ pub fn OrdersScreen() -> Element {
                                                     let order_for_review = o.clone();
                                                     rsx! {
                                                         div { style: "margin-bottom: 8px; padding-top: 8px; border-top: 1px dashed #2a2a4a;",
-                                                            div { style: "font-size: 12px; color: #8b8b9e; margin-bottom: 6px;", {t(lang, T_REVIEW_LEAVE)} }
+                                                            div { style: "font-size: 12px; color: #9ca3b8; margin-bottom: 6px;", {t(lang, T_REVIEW_LEAVE)} }
                                                             div { style: "display: flex; flex-wrap: wrap; gap: 6px;",
                                                                 for item in reviewables {{
                                                                     let item_clone = item.clone();
@@ -435,16 +434,16 @@ pub fn OrdersScreen() -> Element {
                                                     }
                                                 })}
                                                 div { style: "display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid #2a2a4a; font-size: 13px;",
-                                                    span { style: "color: #8b8b9e;", "📍 {shop} · {date_str}" }
+                                                    span { style: "color: #9ca3b8;", "📍 {shop} · {date_str}" }
                                                     span { style: "font-size: 20px; font-weight: 800; color: #ffe600; text-shadow: 2px 2px 0 #000;", "{total_str}" }
                                                 }
                                                 if is_terminal_status(&o.status) {
                                                     {
                                                         let order_for_reorder = o.clone();
-                                                        let reorder_nav = nav.clone();
-                                                        let reorder_cart = cart.clone();
+                                                        let reorder_nav = nav;
+                                                        let reorder_cart = cart;
                                                         let reorder_label2 = reorder_label;
-                                                        let loading = reorder_loading.clone();
+                                                        let loading = reorder_loading;
                                                         let init = init_data.clone();
                                                         let tid = telegram_id;
                                                         rsx! {
@@ -455,9 +454,9 @@ pub fn OrdersScreen() -> Element {
                                                                     onclick: move |e: Event<MouseData>| {
                                                                         e.stop_propagation();
                                                                         let order_items = order_for_reorder.items.clone();
-                                                                        let mut cart_sig = reorder_cart.clone();
-                                                                        let nav = reorder_nav.clone();
-                                                                        let mut loading_inner = loading.clone();
+                                                                        let mut cart_sig = reorder_cart;
+                                                                        let nav = reorder_nav;
+                                                                        let mut loading_inner = loading;
                                                                         let init = init.clone();
                                                                         spawn(async move {
                                                                             loading_inner.set(true);

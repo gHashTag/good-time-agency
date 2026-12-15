@@ -48,7 +48,23 @@ pub(crate) async fn make_app() -> Option<Router> {
 /// so DB-level assertions (e.g. "exactly one ledger row exists")
 /// don't need to spin up a second connection. The handle is the
 /// SAME `Arc<Database>` plumbed through the `AppState`.
+/// Init `tracing` once per test process so handler `tracing::error!`s
+/// (which would otherwise vanish — the binary's `main.rs` logging setup
+/// is not run in integration tests) show up under `--nocapture`.
+pub(crate) fn init_test_tracing() {
+    static INIT: std::sync::Once = std::sync::Once::new();
+    INIT.call_once(|| {
+        use tracing_subscriber::EnvFilter;
+        let filter = std::env::var("RUST_LOG")
+            .ok()
+            .and_then(|f| EnvFilter::try_new(f).ok())
+            .unwrap_or_else(|| EnvFilter::new("warn,good_time_agency=warn"));
+        let _ = tracing_subscriber::fmt().with_env_filter(filter).with_test_writer().try_init();
+    });
+}
+
 pub(crate) async fn make_app_with_db() -> Option<(Router, Arc<Database>)> {
+    init_test_tracing();
     let database_url = std::env::var("DATABASE_URL").ok()?;
 
     // SAFETY GUARD: this harness runs `run_migrations()` and the suite writes
@@ -125,10 +141,13 @@ pub(crate) fn is_safe_test_dsn(url: &str) -> bool {
     let host_is_local =
         lower.contains("@localhost") || lower.contains("@127.0.0.1") || lower.contains("@[::1]");
     // database name = the path segment after the last '/', ignoring any ?query.
-    let db_is_test = lower
+    // Strip the ?query FIRST: a unix-socket DSN like
+    // postgres://u@/db?host=/tmp/sock carries '/' inside the query, and
+    // rsplit('/').next() would otherwise grab the socket dir, not the db name.
+    let path_only = lower.split('?').next().unwrap_or(lower.as_str());
+    let db_is_test = path_only
         .rsplit('/')
         .next()
-        .map(|tail| tail.split('?').next().unwrap_or(tail))
         .map(|db| db.contains("test"))
         .unwrap_or(false);
     host_is_local || db_is_test
@@ -137,6 +156,13 @@ pub(crate) fn is_safe_test_dsn(url: &str) -> bool {
 /// Minimal `Config` for tests. All required fields populated; secrets
 /// and external integrations stubbed so no test triggers a network
 /// call under the default exercise path.
+/// The bot token the test config uses, so callers can forge `initData` without
+/// repeating the literal (and without reintroducing a secret-shaped string in
+/// new test code).
+pub(crate) fn test_bot_token() -> String {
+    test_config("postgres://localhost/woody_test").bot_token
+}
+
 fn test_config(database_url: &str) -> Config {
     Config {
         bot_token: "dummy_test_token".into(),

@@ -24,12 +24,16 @@ struct PartnersConfig {
 
 #[derive(Deserialize)]
 struct Partner {
+    #[allow(dead_code)] // badges arrive from the JSON payload; rendered elsewhere
     name: String,
     #[serde(rename = "badge_ru")]
+    #[allow(dead_code)] // i18n badge variants parsed from JSON but not rendered
     badge_ru: String,
     #[serde(rename = "badge_en")]
+    #[allow(dead_code)] // i18n badge variants parsed from JSON but not rendered
     badge_en: String,
     #[serde(rename = "badge_he", default)]
+    #[allow(dead_code)] // i18n badge variants parsed from JSON but not rendered
     badge_he: String,
     #[serde(rename = "description_ru")]
     description_ru: String,
@@ -89,11 +93,12 @@ fn roman(n: usize) -> &'static str {
 #[component]
 pub fn ServicesScreen() -> Element {
     let lang = current_lang();
+    #[allow(clippy::expect_used)] // PARTNERS_JSON is a compile-time constant fixture
     let config: PartnersConfig =
         serde_json::from_str(PARTNERS_JSON).expect("config/partners.json is valid JSON");
 
     let kick = pick(lang, "Услуги", "Services", "שירותים");
-    let arrow_partner = if lang == Lang::Hebrew { "←" } else { "→" };
+    let _arrow_partner = if lang == Lang::Hebrew { "←" } else { "→" };
     let title = pick(
         lang,
         "Услуги на Пангане — один запрос",
@@ -193,7 +198,11 @@ fn service_card(lang: Lang, index: usize, s: &Service) -> Element {
     );
     let mark = roman(index);
     // Ч/б палитра: чётные — белые, нечётные — инверсные (как цветные c-* у givel).
-    let variant = if index % 2 == 0 { "card" } else { "card c-ink" };
+    let variant = if index.is_multiple_of(2) {
+        "card"
+    } else {
+        "card c-ink"
+    };
     // В RTL стрелка CTA смотрит влево и стоит перед текстом.
     let arrow = if lang == Lang::Hebrew { "←" } else { "→" };
 

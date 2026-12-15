@@ -8,6 +8,10 @@
 //! endpoint is added. A Telegram fallback link is provided for real help.
 
 use crate::trios::core::Lang;
+use crate::trios::i18n::{
+    t, T_ORB_ATTACH_NOTE, T_ORB_ASSISTANT_ARIA, T_ORB_ASSISTANT_NAME, T_ORB_CLOSE,
+    T_ORB_GREETING, T_ORB_PLACEHOLDER, T_ORB_TELEGRAM, T_ORB_THINKING,
+};
 // Brand logo (pixel Woody with the W badge) — not the "ava.webp" stoner art.
 use crate::ui::assets::logo::MAIN as BRAND_LOGO;
 use crate::ui::lang::current_lang;
@@ -80,11 +84,7 @@ pub fn ChatOrb() -> Element {
         if MESSAGES.read().is_empty() {
             MESSAGES.write().push(ChatMsg {
                 from_user: false,
-                text: if lang == Lang::Russian {
-                    "Привет! Это ассистент Woody. Задай вопрос — пока ответы сохраняются локально, а реальную помощь можно получить в Telegram.".to_string()
-                } else {
-                    "Hi! This is the Woody assistant. Ask away — replies are stored locally for now; real help is available in Telegram.".to_string()
-                },
+                text: t(lang, T_ORB_GREETING).to_string(),
                 prototype: true,
                 is_ai: false,
             });
@@ -157,11 +157,7 @@ pub fn ChatOrb() -> Element {
     let mut attach_note = move || {
         // Attachments are disabled in prototype mode; show an honest note
         // rather than pretending a file was uploaded.
-        error_msg.set(if lang == Lang::Russian {
-            "Вложения пока недоступны в прототипе.".to_string()
-        } else {
-            "Attachments are not available in prototype mode.".to_string()
-        });
+        error_msg.set(t(lang, T_ORB_ATTACH_NOTE).to_string());
     };
 
     rsx! {
@@ -170,11 +166,11 @@ pub fn ChatOrb() -> Element {
                 div { class: "chat-head",
                     img { class: "chat-head-ava", src: "{BRAND_LOGO}", alt: "assistant" }
                     div { class: "chat-head-name",
-                        {if lang == Lang::Russian { "Ассистент Woody".to_string() } else { "Woody Assistant".to_string() }}
+                        {t(lang, T_ORB_ASSISTANT_NAME).to_string()}
                     }
                     button {
                         class: "chat-close",
-                        "aria-label": if lang == Lang::Russian { "Закрыть" } else { "Close" },
+                        "aria-label": t(lang, T_ORB_CLOSE),
                         onclick: move |_| *CHAT_OPEN.write() = false,
                         "✕"
                     }
@@ -202,7 +198,7 @@ pub fn ChatOrb() -> Element {
                                 span { class: "chat-dot" }
                             }
                             span { class: "chat-proto-tag",
-                                {if lang == Lang::Russian { "ассистент думает…" } else { "assistant is thinking…" }}
+                                {t(lang, T_ORB_THINKING)}
                             }
                         }
                     }
@@ -216,7 +212,7 @@ pub fn ChatOrb() -> Element {
                     button { class: "chat-attach", onclick: move |_| attach_note(), "📎" }
                     input {
                         class: "chat-input",
-                        placeholder: if lang == Lang::Russian { "Сообщение…" } else { "Message…" },
+                        placeholder: t(lang, T_ORB_PLACEHOLDER),
                         value: "{DRAFT}",
                         oninput: move |e| {
                             let v = e.value().clone();
@@ -237,14 +233,14 @@ pub fn ChatOrb() -> Element {
                         onclick: move |_| crate::ui::share::open_telegram_link(
                             &format!("https://t.me/{}", crate::ui::share::BOT_USERNAME)
                         ),
-                        {if lang == Lang::Russian { "Написать в Telegram" } else { "Chat in Telegram" }}
+                        {t(lang, T_ORB_TELEGRAM)}
                     }
                 }
             }
         } else {
             button {
                 class: "chat-orb",
-                aria_label: if lang == Lang::Russian { "Ассистент Woody" } else { "Woody assistant" },
+                aria_label: t(lang, T_ORB_ASSISTANT_ARIA),
                 onclick: move |_| open(),
                 img { class: "chat-orb-ava", src: "{BRAND_LOGO}", alt: "assistant" }
                 span { class: "chat-orb-dot" }

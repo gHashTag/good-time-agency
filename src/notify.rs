@@ -43,7 +43,7 @@ fn deploy_marker_key(subject: &str, changed: &[String], tests: &[String]) -> Str
 }
 
 fn split_deploy_list(raw: &str) -> Vec<String> {
-    raw.split(|c| c == ';' || c == '\n')
+    raw.split([';', '\n'])
         .map(|s| s.trim().trim_start_matches(['-', '•', '*']).trim().to_string())
         .filter(|s| !s.is_empty())
         .collect()

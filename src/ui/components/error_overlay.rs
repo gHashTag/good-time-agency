@@ -40,7 +40,7 @@ pub fn ErrorOverlay() -> Element {
                     position: fixed; top: 6px; right: 6px; z-index: 99999;
                     background: #ff4757; color: #fff; border: none;
                     border-radius: 14px; padding: 4px 10px;
-                    font-family: 'Inter', monospace; font-size: 11px; font-weight: 700;
+                    font-family: 'Inter', monospace; font-size: 12px; font-weight: 700;
                     box-shadow: 0 2px 6px rgba(0,0,0,0.4); cursor: pointer;
                 ",
                 onclick: move |_| expanded.set(true),
@@ -65,7 +65,7 @@ pub fn ErrorOverlay() -> Element {
                     style: "
                         background: rgba(255,255,255,0.2); color: #fff; border: none;
                         padding: 4px 10px; font-weight: 700; cursor: pointer;
-                        font-size: 11px; border-radius: 4px; margin-left: auto; margin-right: 8px;
+                        font-size: 12px; border-radius: 4px; margin-left: auto; margin-right: 8px;
                     ",
                     onclick: move |_| expanded.set(false),
                     "▲ Свернуть"
@@ -74,7 +74,7 @@ pub fn ErrorOverlay() -> Element {
                     style: "
                         background: #fff; color: #ff4757; border: none;
                         padding: 4px 10px; font-weight: 700; cursor: pointer;
-                        font-size: 11px; border-radius: 4px;
+                        font-size: 12px; border-radius: 4px;
                     ",
                     onclick: move |_| {
                         errors.write().clear();
@@ -91,7 +91,7 @@ pub fn ErrorOverlay() -> Element {
                     if let Some(ref stack) = err.stack {
                         pre {
                             style: "
-                                margin: 4px 0 0; font-size: 10px;
+                                margin: 4px 0 0; font-size: 12px;
                                 white-space: pre-wrap; word-break: break-all;
                                 color: #ffe6e6; max-height: 120px; overflow-y: auto;
                                 background: rgba(0,0,0,0.2); padding: 6px; border-radius: 4px;

@@ -93,13 +93,13 @@ fn admin_telegram_id() -> i64 {
     }
     #[cfg(target_arch = "wasm32")]
     {
-        return web_sys::window()
+        web_sys::window()
             .and_then(|w| w.local_storage().ok())
             .flatten()
             .and_then(|s| s.get_item("wwb_admin_telegram_id").ok())
             .flatten()
             .and_then(|value| value.parse().ok())
-            .unwrap_or(0);
+            .unwrap_or(0)
     }
     #[cfg(not(target_arch = "wasm32"))]
     0
@@ -237,7 +237,7 @@ pub(crate) fn ProfileQuestsAdmin() -> Element {
                                                 if !stage.image_url.is_empty() { img { src: "{stage.image_url}", alt: "", style: "width:58px;height:48px;object-fit:cover;border-radius:6px;" } }
                                                 div { style: "flex:1;min-width:0;",
                                                     div { style: "font-weight:800;font-size:13px;", "{stage.stage_order}. {stage.title}" }
-                                                    div { style: "font-size:11px;color:#9292a5;", if stage.code_configured { "🔐 Код задан" } else { "⚠️ Нет кода" } if !stage.is_active { " · выключен" } }
+                                                    div { style: "font-size: 12px;color:#9292a5;", if stage.code_configured { "🔐 Код задан" } else { "⚠️ Нет кода" } if !stage.is_active { " · выключен" } }
                                                 }
                                                 button { class: "admin-btn secondary admin-btn-sm", onclick: move |_| stage_draft.set(Some(StageDraft { id: Some(edit_stage.id), quest_id: qid, title: edit_stage.title.clone(), title_en: edit_stage.title_en.clone(), body: edit_stage.body.clone(), body_en: edit_stage.body_en.clone(), image_url: edit_stage.image_url.clone(), code_word: String::new(), is_active: edit_stage.is_active, code_configured: edit_stage.code_configured })), "✏️" }
                                                 button { class: "admin-btn danger admin-btn-sm", onclick: move |_| {

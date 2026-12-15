@@ -50,7 +50,7 @@ pub fn Input(props: InputProps) -> Element {
         rsx! {
             label {
                 r#for: "{input_id}",
-                style: "display:block;font-size:12px;color:#8b8b9e;margin-bottom:4px;",
+                style: "display:block;font-size:12px;color:#9ca3b8;margin-bottom:4px;",
                 "{label_text}"
             }
         }

@@ -1,10 +1,20 @@
 //! TURBOTBOT CONCIERGE — структурированный опросник из turbobot_concierge.t27
 
 use crate::trios::core::Lang;
+use crate::trios::i18n::{
+    t, T_APP_A_MANAGER_WILL_CONTACT_YOU_SHORTLY, T_APP_BACK, T_APP_BACK_TO_CATALOG, T_APP_BASIC,
+    T_APP_BUDGET_TIER, T_APP_BUSINESS, T_APP_CANCEL, T_APP_CONCIERGE_REQUEST, T_APP_CONFIRMATION,
+    T_APP_CONTACT, T_APP_DESCRIBE_TASK, T_APP_DETAILS, T_APP_DONE, T_APP_FILL_REQUIRED_FIELDS,
+    T_APP_FLEXIBLE, T_APP_HOME, T_APP_IMMEDIATE, T_APP_NEXT, T_APP_PERSONAL, T_APP_PHONE_TELEGRAM,
+    T_APP_PREFERENCES, T_APP_PREMIUM, T_APP_PRICE_MULTIPLIER, T_APP_REQUEST_SUBMITTED,
+    T_APP_REVIEW_DATA_BEFORE_SUBMIT_AFTER_CONFIRMA, T_APP_SERVICE_TYPE, T_APP_STANDARD,
+    T_APP_SUBMIT, T_APP_SUBSERVICE, T_APP_TECH, T_APP_THIS_WEEK, T_APP_TODAY, T_APP_TOMORROW,
+    T_APP_URGENCY, T_APP_VIP,
+};
 use crate::ui::components::bottom_nav::BottomNav;
 use crate::ui::concierge_state::{
-    generate_request_id_ctx, get_session_seq, next_step, pricing_multiplier, step_valid,
-    ConciergeState, ConciergeStep, RequestContext, RequestSurface,
+    generate_request_id_ctx, get_session_seq, next_step, step_valid, ConciergeState, ConciergeStep,
+    RequestContext, RequestSurface,
 };
 use crate::ui::lang::current_lang;
 use crate::ui::routes::Route;
@@ -20,85 +30,38 @@ pub fn ApplicationScreen() -> Element {
     let lang = current_lang();
     let nav = navigator();
     let mut state = use_signal(ConciergeState::default);
-    let mut error_msg = use_signal(|| String::new());
+    let mut error_msg = use_signal(String::new);
+
+    // Consume a category preselected on the catalog screen: select the
+    // service type and advance to the subservice step.
+    use_effect(move || {
+        if let Some(idx) = crate::trios::store::take_category_preselect() {
+            if state.peek().service_type.is_none() {
+                state.write().service_type = Some(idx);
+                state.write().step = ConciergeStep::Subservice;
+            }
+        }
+    });
 
     let step_index = state.read().step as u32;
     let total_steps = 8;
 
     let step_title = match state.read().step {
-        ConciergeStep::ServiceType => {
-            if lang == Lang::Russian {
-                "Тип услуги"
-            } else {
-                "Service type"
-            }
-        }
-        ConciergeStep::Subservice => {
-            if lang == Lang::Russian {
-                "Подуслуга"
-            } else {
-                "Subservice"
-            }
-        }
-        ConciergeStep::Urgency => {
-            if lang == Lang::Russian {
-                "Срочность"
-            } else {
-                "Urgency"
-            }
-        }
-        ConciergeStep::Details => {
-            if lang == Lang::Russian {
-                "Детали"
-            } else {
-                "Details"
-            }
-        }
-        ConciergeStep::Budget => {
-            if lang == Lang::Russian {
-                "Бюджет"
-            } else {
-                "Budget tier"
-            }
-        }
-        ConciergeStep::Preferences => {
-            if lang == Lang::Russian {
-                "Предпочтения"
-            } else {
-                "Preferences"
-            }
-        }
-        ConciergeStep::Contact => {
-            if lang == Lang::Russian {
-                "Контакты"
-            } else {
-                "Contact"
-            }
-        }
-        ConciergeStep::Confirmation => {
-            if lang == Lang::Russian {
-                "Подтверждение"
-            } else {
-                "Confirmation"
-            }
-        }
-        ConciergeStep::Done => {
-            if lang == Lang::Russian {
-                "Готово"
-            } else {
-                "Done"
-            }
-        }
+        ConciergeStep::ServiceType => t(lang, T_APP_SERVICE_TYPE),
+        ConciergeStep::Subservice => t(lang, T_APP_SUBSERVICE),
+        ConciergeStep::Urgency => t(lang, T_APP_URGENCY),
+        ConciergeStep::Details => t(lang, T_APP_DETAILS),
+        ConciergeStep::Budget => t(lang, T_APP_BUDGET_TIER),
+        ConciergeStep::Preferences => t(lang, T_APP_PREFERENCES),
+        ConciergeStep::Contact => t(lang, T_APP_CONTACT),
+        ConciergeStep::Confirmation => t(lang, T_APP_CONFIRMATION),
+        ConciergeStep::Done => t(lang, T_APP_DONE),
     };
 
     let handle_next = move |_| {
         let current = state.read().step;
         if !step_valid(&state.read(), current) {
-            error_msg.set(if lang == Lang::Russian {
-                "Заполните обязательные поля".to_string()
-            } else {
-                "Fill required fields".to_string()
-            });
+            error_msg.set(t(lang, T_APP_FILL_REQUIRED_FIELDS).to_string());
             return;
         }
         error_msg.set(String::new());
@@ -174,7 +137,7 @@ pub fn ApplicationScreen() -> Element {
         let request_id = generate_request_id_ctx(&ctx);
         rsx! {
             div { class: "app-container",
-                BrandBar { title: if lang == Lang::Russian { "Заявка отправлена" } else { "Request submitted" } }
+                BrandBar { title: t(lang, T_APP_REQUEST_SUBMITTED) }
                 div { class: "plain-card",
                     style: "text-align:center;padding:24px;",
                     div { style: "font-weight:600;font-size:18px;margin-bottom:8px;", "{request_id}" }
@@ -183,13 +146,13 @@ pub fn ApplicationScreen() -> Element {
                         div { style: "font-size:13px;color:var(--text-secondary);margin-bottom:4px;", "{sub_display}" }
                     }
                     div { style: "font-size:13px;color:var(--text-secondary);margin-bottom:4px;", "{urgency_disp} • {tier_disp}" }
-                    div { style: "font-size:13px;", if lang == Lang::Russian { "Мультипликатор цены: " } else { "Price multiplier: " } "{mult}" }
-                    div { style: "font-size:13px;margin-top:8px;color:var(--text-secondary);", if lang == Lang::Russian { "Менеджер свяжется с вами в ближайшее время." } else { "A manager will contact you shortly." } }
+                    div { style: "font-size:13px;", "{t(lang, T_APP_PRICE_MULTIPLIER)}{mult}" }
+                    div { style: "font-size:13px;margin-top:8px;color:var(--text-secondary);", "{t(lang, T_APP_A_MANAGER_WILL_CONTACT_YOU_SHORTLY)}" }
                 }
                 button {
                     class: "obj-btn",
                     onclick: move |_| { nav.push(Route::Catalog {}); },
-                    if lang == Lang::Russian { "Вернуться в каталог" } else { "Back to catalog" }
+                    { t(lang, T_APP_BACK_TO_CATALOG) }
                 }
                 BottomNav {}
             }
@@ -197,7 +160,7 @@ pub fn ApplicationScreen() -> Element {
     } else {
         rsx! {
             div { class: "app-container",
-                BrandBar { title: if lang == Lang::Russian { "Консьерж-заявка" } else { "Concierge request" } }
+                BrandBar { title: t(lang, T_APP_CONCIERGE_REQUEST) }
                 div { class: "form-card",
                     div { class: "form-body",
                         div { style: "font-size:12px;color:var(--text-secondary);margin-bottom:8px;", "Шаг {step_index + 1} из {total_steps}" }
@@ -212,11 +175,7 @@ pub fn ApplicationScreen() -> Element {
                                         button {
                                             class: if state.read().service_type == Some(i as u32) { "obj-btn" } else { "obj-btn secondary" },
                                             onclick: move |_| { state.write().service_type = Some(i as u32); },
-                                            { if lang == Lang::Russian {
-                                                match i as u32 { 0 => "Домашние", 1 => "Бизнес", 2 => "Персональные", 3 => "Технические", 4 => "VIP", _ => "" }
-                                            } else {
-                                                match i as u32 { 0 => "Home", 1 => "Business", 2 => "Personal", 3 => "Tech", 4 => "VIP", _ => "" }
-                                            } }
+                                            { t(lang, match i as u32 { 0 => T_APP_HOME, 1 => T_APP_BUSINESS, 2 => T_APP_PERSONAL, 3 => T_APP_TECH, 4 => T_APP_VIP, _ => "" }) }
                                         }
                                     }
                                 }
@@ -249,11 +208,7 @@ pub fn ApplicationScreen() -> Element {
                                         button {
                                             class: if state.read().urgency == Some(i as u32) { "obj-btn" } else { "obj-btn secondary" },
                                             onclick: move |_| { state.write().urgency = Some(i as u32); },
-                                            { if lang == Lang::Russian {
-                                                match i as u32 { 0 => "Срочно", 1 => "Сегодня", 2 => "Завтра", 3 => "На неделе", 4 => "Гибко", _ => "" }
-                                            } else {
-                                                match i as u32 { 0 => "Immediate", 1 => "Today", 2 => "Tomorrow", 3 => "This week", 4 => "Flexible", _ => "" }
-                                            } }
+                                            { t(lang, match i as u32 { 0 => T_APP_IMMEDIATE, 1 => T_APP_TODAY, 2 => T_APP_TOMORROW, 3 => T_APP_THIS_WEEK, 4 => T_APP_FLEXIBLE, _ => "" }) }
                                         }
                                     }
                                 }
@@ -261,7 +216,7 @@ pub fn ApplicationScreen() -> Element {
                             ConciergeStep::Details => rsx! {
                                 textarea {
                                     class: "field",
-                                    placeholder: if lang == Lang::Russian { "Опишите задачу" } else { "Describe task" },
+                                    placeholder: t(lang, T_APP_DESCRIBE_TASK),
                                     value: "{state.read().details}",
                                     oninput: move |e: Event<FormData>| { state.write().details = e.value(); },
                                     style: "min-height:90px;resize:vertical;"
@@ -273,11 +228,7 @@ pub fn ApplicationScreen() -> Element {
                                         button {
                                             class: if state.read().budget == Some(i as u32) { "obj-btn" } else { "obj-btn secondary" },
                                             onclick: move |_| { state.write().budget = Some(i as u32); },
-                                            { if lang == Lang::Russian {
-                                                match i as u32 { 0 => "Базовый", 1 => "Стандарт", 2 => "Премиум", 3 => "VIP", _ => "" }
-                                            } else {
-                                                match i as u32 { 0 => "Basic", 1 => "Standard", 2 => "Premium", 3 => "VIP", _ => "" }
-                                            } }
+                                            { t(lang, match i as u32 { 0 => T_APP_BASIC, 1 => T_APP_STANDARD, 2 => T_APP_PREMIUM, 3 => T_APP_VIP, _ => "" }) }
                                         }
                                     }
                                 }
@@ -285,7 +236,7 @@ pub fn ApplicationScreen() -> Element {
                             ConciergeStep::Preferences => rsx! {
                                 textarea {
                                     class: "field",
-                                    placeholder: if lang == Lang::Russian { "Предпочтения" } else { "Preferences" },
+                                    placeholder: t(lang, T_APP_PREFERENCES),
                                     value: "{state.read().preferences}",
                                     oninput: move |e: Event<FormData>| { state.write().preferences = e.value(); },
                                     style: "min-height:70px;resize:vertical;"
@@ -294,18 +245,14 @@ pub fn ApplicationScreen() -> Element {
                             ConciergeStep::Contact => rsx! {
                                 input {
                                     class: "field",
-                                    placeholder: if lang == Lang::Russian { "Телефон / Telegram" } else { "Phone / Telegram" },
+                                    placeholder: t(lang, T_APP_PHONE_TELEGRAM),
                                     value: "{state.read().contact}",
                                     oninput: move |e: Event<FormData>| { state.write().contact = e.value(); }
                                 }
                             },
                             ConciergeStep::Confirmation => rsx! {
                                 div { style: "font-size:13px;color:var(--text-secondary);",
-                                    if lang == Lang::Russian {
-                                        "Проверьте данные перед отправкой. После подтверждения запрос будет создан с ID TURBO-REQ-*"
-                                    } else {
-                                        "Review data before submit. After confirmation request will be created with ID TURBO-REQ-*"
-                                    }
+                                    { t(lang, T_APP_REVIEW_DATA_BEFORE_SUBMIT_AFTER_CONFIRMA) }
                                 }
                             },
                             _ => rsx! {}
@@ -316,18 +263,18 @@ pub fn ApplicationScreen() -> Element {
                             class: "obj-btn secondary",
                             onclick: handle_back,
                             if state.read().step != ConciergeStep::ServiceType {
-                                if lang == Lang::Russian { "Назад" } else { "Back" }
+                                { t(lang, T_APP_BACK) }
                             } else {
-                                if lang == Lang::Russian { "Отмена" } else { "Cancel" }
+                                { t(lang, T_APP_CANCEL) }
                             }
                         }
                         button {
                             class: "obj-btn",
                             onclick: handle_next,
                             if state.read().step == ConciergeStep::Confirmation {
-                                if lang == Lang::Russian { "Отправить" } else { "Submit" }
+                                { t(lang, T_APP_SUBMIT) }
                             } else {
-                                if lang == Lang::Russian { "Далее" } else { "Next" }
+                                { t(lang, T_APP_NEXT) }
                             }
                         }
                     }

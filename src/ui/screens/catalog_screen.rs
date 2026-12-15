@@ -7,9 +7,7 @@ use crate::ui::components::bottom_nav::BottomNav;
 use crate::ui::lang::current_lang;
 use crate::ui::routes::Route;
 use crate::ui::theme::BrandBar;
-use crate::ui::turbobot_catalog::{
-    category_meta, service_name, ServiceCategory, ServiceCategoryMeta,
-};
+use crate::ui::turbobot_catalog::{category_meta, service_name, ServiceCategory};
 use dioxus::prelude::*;
 
 #[component]
@@ -31,7 +29,10 @@ fn CategoryCard(cat: ServiceCategory) -> Element {
         div {
             class: "obj-card",
             style: "background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;box-shadow:0 8px 24px rgba(28,33,39,0.06);",
-            onclick: move |_| { nav.push(Route::Application {}); },
+            onclick: move |_| {
+                crate::trios::store::set_category_preselect(cat as u32);
+                nav.push(Route::Application {});
+            },
             div {
                 style: "width:100%;height:150px;overflow:hidden;background:var(--bg2);",
                 img {

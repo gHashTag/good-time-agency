@@ -21,78 +21,85 @@ pub fn Routes() -> Element {
 }
 
 /// Application route enum (must be public for use in other modules)
-#[derive(Clone, Routable, PartialEq, Debug)]
-pub enum Route {
-    // Router layout: SiteHeaderLayout renders the sticky site header (only
-    // on public screens — it checks the active route) and the matched route
-    // in its Outlet. Ends at the bottom of the enum.
-    #[layout(crate::ui::components::site_header::SiteHeaderLayout)]
-    #[route("/")]
-    Home {},
-    #[route("/catalog")]
-    Catalog {},
-    #[route("/services")]
-    Services {},
-    #[route("/transport")]
-    Transport {},
-    #[route("/application")]
-    Application {},
-    #[route("/menu")]
-    Menu {},
-    #[route("/sets")]
-    Sets {},
-    #[route("/sommelier")]
-    Sommelier {},
-    #[route("/accessories")]
-    Accessories {},
-    #[route("/tea")]
-    Tea {},
-    #[route("/events")]
-    Events {},
-    #[route("/events/:id")]
-    EventDetail { id: String },
-    #[route("/my-bookings")]
-    MyBookings {},
-    #[route("/quests")]
-    Quests {},
-    #[route("/calendar")]
-    Calendar {},
-    #[route("/secret-events")]
-    SecretEvents {},
-    #[route("/about-agency")]
-    AboutAgency {},
-    #[route("/cart")]
-    Cart {},
-    #[route("/checkout")]
-    Checkout {},
-    #[route("/success/:id")]
-    Success { id: String },
-    #[route("/orders")]
-    Orders {},
-    #[route("/orders/:id")]
-    OrderDetail { id: String },
-    #[route("/profile")]
-    Profile {},
-    #[route("/agency/quests")]
-    ProfileQuests {},
-    #[route("/agency/quests/:id")]
-    ProfileQuestEntry { id: String },
-    #[route("/garden")]
-    Garden {},
-    #[route("/game")]
-    Game {},
-    #[route("/skate")]
-    Skate {},
-    #[route("/referrals")]
-    Referrals {},
-    #[route("/tech-tree")]
-    TechTree {},
-    #[route("/admin")]
-    Admin {},
-    #[end_layout]
-    #[route("/:..route")]
-    NotFound { route: Vec<String> },
+#[allow(unreachable_code)] // dioxus Routable derive emits an unreachable marker call
+mod route_impl {
+    use super::*;
+
+    #[derive(Clone, Routable, PartialEq, Debug)]
+    pub enum Route {
+        // Router layout: SiteHeaderLayout renders the sticky site header (only
+        // on public screens — it checks the active route) and the matched route
+        // in its Outlet. Ends at the bottom of the enum.
+        #[layout(crate::ui::components::site_header::SiteHeaderLayout)]
+        #[route("/")]
+        Home {},
+        #[route("/catalog")]
+        Catalog {},
+        #[route("/services")]
+        Services {},
+        #[route("/transport")]
+        Transport {},
+        #[route("/application")]
+        Application {},
+        #[route("/menu")]
+        Menu {},
+        #[route("/sets")]
+        Sets {},
+        #[route("/sommelier")]
+        Sommelier {},
+        #[route("/accessories")]
+        Accessories {},
+        #[route("/tea")]
+        Tea {},
+        #[route("/events")]
+        Events {},
+        #[route("/events/:id")]
+        EventDetail { id: String },
+        #[route("/my-bookings")]
+        MyBookings {},
+        #[route("/quests")]
+        Quests {},
+        #[route("/calendar")]
+        Calendar {},
+        #[route("/secret-events")]
+        SecretEvents {},
+        #[route("/about-agency")]
+        AboutAgency {},
+        #[route("/cart")]
+        Cart {},
+        #[route("/checkout")]
+        Checkout {},
+        #[route("/success/:id")]
+        Success { id: String },
+        #[route("/orders")]
+        Orders {},
+        #[route("/orders/:id")]
+        OrderDetail { id: String },
+        #[route("/profile")]
+        Profile {},
+        #[route("/agency/quests")]
+        ProfileQuests {},
+        #[route("/agency/quests/:id")]
+        ProfileQuestEntry { id: String },
+        #[route("/garden")]
+        Garden {},
+        #[route("/game")]
+        Game {},
+        #[route("/skate")]
+        Skate {},
+        #[route("/referrals")]
+        Referrals {},
+        #[route("/tech-tree")]
+        TechTree {},
+        #[route("/admin")]
+        Admin {},
+        #[end_layout]
+        #[route("/:..route")]
+        NotFound { route: Vec<String> },
+    }
 }
+
+pub use route_impl::Route;
 
 // Route handlers using screen components — each wrapped in LazyScreen
 // so the browser paints a skeleton before the heavy screen mounts.
@@ -416,7 +423,7 @@ fn NotFound(route: Vec<String>) -> Element {
         ",
             div { style: "font-size: 48px; margin-bottom: 16px;", "🔍" }
             h1 { style: "font-size: 18px; color: #ff4757; margin-bottom: 8px;", "404" }
-            p { style: "font-size: 12px; color: #8b8b9e;", "Page not found: {path}" }
+            p { style: "font-size: 12px; color: #9ca3b8;", "Page not found: {path}" }
         }
     }
 }

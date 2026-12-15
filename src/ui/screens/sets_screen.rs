@@ -186,7 +186,7 @@ pub fn SetsScreen() -> Element {
                 h1 { style: "font-size:24px;font-weight:800;color:var(--text);text-shadow:0 0 10px rgba(16,185,129,0.2);letter-spacing:2px;",
                     "{sets_title}"
                 }
-                p { style: "font-size:13px;color:#64748b;margin-top:4px;", "{sets_desc}" }
+                p { style: "font-size:13px;color:var(--text-secondary);margin-top:4px;", "{sets_desc}" }
             }
 
             {
@@ -194,7 +194,7 @@ pub fn SetsScreen() -> Element {
                     Some(Ok(sets)) if sets.is_empty() => rsx! {
                         div { style: "text-align:center;padding:48px 16px;",
                             div { style: "font-size:36px;margin-bottom:12px;", "📦" }
-                            p { style: "font-size:15px;color:#64748b;", "{catalog_empty}" }
+                            p { style: "font-size:15px;color:var(--text-secondary);", "{catalog_empty}" }
                         }
                     },
                     Some(Ok(_)) => {
@@ -216,9 +216,9 @@ pub fn SetsScreen() -> Element {
                                 for (key, ru, en) in SORTS.iter() {
                                     {
                                         let is_active = active_sort == *key;
-                                        let bg = if is_active { "#b388ff" } else { "transparent" };
-                                        let color = if is_active { "#000" } else { "#8b8b9e" };
-                                        let border = if is_active { "#b388ff" } else { "#2a2a4a" };
+                                        let bg = if is_active { "var(--purple)" } else { "transparent" };
+                                        let color = if is_active { "#000" } else { "#9ca3b8" };
+                                        let border = if is_active { "var(--purple)" } else { "#2a2a4a" };
                                         let label = crate::ui::lang::localized(ru, Some(en));
                                         let k = key.to_string();
                                         rsx! {

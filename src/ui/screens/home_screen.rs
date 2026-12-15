@@ -129,15 +129,14 @@ fn reorder_item_to_cart_item(item: &ReorderOrderItem) -> Option<CartItem> {
             CartItemType::Accessory,
             item.unit_price.unwrap_or(0.0),
         )
-    } else if let Some(ref tid) = item.tea_id {
+    } else {
+        let tid = item.tea_id.as_ref()?;
         (
             tid.clone(),
             item.tea_name.clone().unwrap_or_else(|| "Drink".into()),
             CartItemType::Tea,
             item.unit_price.unwrap_or(0.0),
         )
-    } else {
-        return None;
     };
     Some(CartItem {
         id,
@@ -300,11 +299,11 @@ fn status_color(status: &str) -> &'static str {
         "pending" => "#ffe600",
         "confirmed" => "#00e5ff",
         "preparing" => "#ff9d00",
-        "ready" => "#39ff14",
+        "ready" => "var(--green)",
         "out_for_delivery" => "#00e5ff",
-        "completed" | "delivered" => "#39ff14",
+        "completed" | "delivered" => "var(--green)",
         "cancelled" | "rejected" => "#ff4757",
-        _ => "#8b8b9e",
+        _ => "#9ca3b8",
     }
 }
 
@@ -395,9 +394,9 @@ fn render_home_pack_card(p: HomePack) -> Element {
                     div { style: "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;background:linear-gradient(135deg,var(--bg2),var(--card));", "{icon}" }
                 }
                 // Top-left SET label and discount badge.
-                span { style: "position:absolute;top:6px;left:6px;z-index:2;font-size:11px;font-weight:700;background:#b388ff;color:#000;padding:3px 6px;box-shadow:2px 2px 0 #000;", {t(crate::ui::lang::current_lang(), T_MENU_SET_LABEL)} }
+                span { style: "position:absolute;top:6px;left:6px;z-index:2;font-size: 12px;font-weight:700;background:var(--purple);color:#000;padding:3px 6px;box-shadow:2px 2px 0 #000;", {t(crate::ui::lang::current_lang(), T_MENU_SET_LABEL)} }
                 if let Some(bl) = badge_label.clone() {
-                    span { style: "position:absolute;top:32px;left:6px;z-index:2;font-size:10px;font-weight:700;background:{badge_color};color:#fff;padding:2px 6px;box-shadow:2px 2px 0 #000;", "{bl}" }
+                    span { style: "position:absolute;top:32px;left:6px;z-index:2;font-size: 12px;font-weight:700;background:{badge_color};color:#fff;padding:2px 6px;box-shadow:2px 2px 0 #000;", "{bl}" }
                 }
                 // Share icon: opens Telegram's native share picker with a deep
                 // link directly to this set so forwards don't fall back to the
@@ -418,14 +417,14 @@ fn render_home_pack_card(p: HomePack) -> Element {
                     }
                 }
                 if has_discount {
-                    span { style: "position:absolute;top:52px;right:6px;z-index:2;font-size:11px;font-weight:700;background:#b388ff;color:#000;padding:3px 6px;box-shadow:2px 2px 0 #000;", "{off_label}" }
+                    span { style: "position:absolute;top:52px;right:6px;z-index:2;font-size: 12px;font-weight:700;background:var(--purple);color:#000;padding:3px 6px;box-shadow:2px 2px 0 #000;", "{off_label}" }
                 }
                 // Bottom text overlay with a dark gradient so the white text is readable over any image.
                 div { style: "position:absolute;left:0;right:0;bottom:0;z-index:2;padding:10px 12px;background:linear-gradient(to top,rgba(0,0,0,0.85) 0%,rgba(0,0,0,0.5) 60%,transparent 100%);display:flex;flex-direction:column;justify-content:flex-end;min-height:0;",
                     div { style: "font-size:15px;font-weight:700;color:var(--text2);text-shadow:2px 2px 0 #000;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;", "{name}" }
                     div { style: "display:flex;justify-content:space-between;align-items:flex-end;",
                         if !weight_line.is_empty() {
-                            div { style: "font-size:11px;color:#b388ff;font-weight:600;text-shadow:1px 1px 0 #000;", "⚖️ {weight_line}" }
+                            div { style: "font-size: 12px;color:var(--purple);font-weight:600;text-shadow:1px 1px 0 #000;", "⚖️ {weight_line}" }
                         }
                         span { style: "font-size:18px;font-weight:800;color:#ffe600;text-shadow:2px 2px 0 #000;", "{price_str}" }
                     }
@@ -657,13 +656,19 @@ pub fn HomeScreen() -> Element {
                 img {
                     src: "{assets::logo::MAIN}",
                     alt: "Good Time Agency",
+                    // Clickable image needs button semantics for screen
+                    // readers (issue #7: hidden admin entry lacked a11y
+                    // role). Label stays neutral on purpose — the 5-tap
+                    // admin path must not leak into the accessibility tree.
+                    role: "button",
+                    tabindex: 0,
                     style: "height:120px;width:auto;display:block;margin:0 auto;box-shadow:0 0 20px rgba(16,185,129,0.2);cursor:pointer;user-select:none;transition:transform 0.1s;touch-action:manipulation;",
                     onclick: logo_onclick,
                 }
                 h1 { style: "font-size:24px;font-weight:800;color:var(--text);text-shadow:0 0 10px rgba(16,185,129,0.2);letter-spacing:2px;margin-top:12px;",
                     "GOOD TIME AGENCY"
                 }
-                p { style: "font-size:13px;color:#64748b;margin-top:6px;", "{home_subtitle}" }
+                p { style: "font-size:13px;color:var(--text-secondary);margin-top:6px;", "{home_subtitle}" }
             }
 
             // Partner line (config/partners.json): AvocadoVPN ref link.
@@ -696,7 +701,7 @@ pub fn HomeScreen() -> Element {
                     let nav_badge = nav;
                     let badge_label = t(crate::ui::lang::current_lang(), T_HOME_QUEST_BADGE);
                     rsx! {
-                        button { style: "display:flex;align-items:center;gap:12px;width:calc(100% - 32px);box-sizing:border-box;margin:0 auto 16px;padding:14px 16px;border-radius:14px;border:1px solid #39ff14;background:#16210f;box-shadow:0 0 18px rgba(57,255,20,.22);text-align:left;",
+                        button { style: "display:flex;align-items:center;gap:12px;width:calc(100% - 32px);box-sizing:border-box;margin:0 auto 16px;padding:14px 16px;border-radius:14px;border:1px solid var(--green);background:#16210f;box-shadow: 0 0 18px rgba(57,255,20,0.22); box-shadow: 0 0 18px color-mix(in srgb, var(--green) 22%, transparent);text-align:left;",
                             onclick: move |_| {
                                 nav_badge.push(Route::ProfileQuestEntry { id: quest_id.to_string() });
                             },
@@ -780,31 +785,31 @@ pub fn HomeScreen() -> Element {
                                                 let _ = post_client_event(&base, "garden_reminder_clicked", &kind).await;
                                             });
                                         },
-                                            div { style: "margin:0 16px 16px;background:linear-gradient(135deg,var(--bg2),var(--card));border:4px solid #39ff14;box-shadow:4px 4px 0 #000;padding:14px;cursor:pointer;display:flex;align-items:center;gap:12px;",
+                                            div { style: "margin:0 16px 16px;background:linear-gradient(135deg,var(--bg2),var(--card));border:4px solid var(--green);box-shadow:4px 4px 0 #000;padding:14px;cursor:pointer;display:flex;align-items:center;gap:12px;",
                                             div { style: "font-size:36px;line-height:1;", "{emoji}" }
                                             div { style: "flex:1;min-width:0;",
                                                 div { style: "display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin-bottom:4px;min-width:0;",
                                                     span { style: "font-size:12px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;", {t(lang, T_HOME_GARDEN_TITLE)} }
-                                                    span { style: "font-size:11px;color:#8b8b9e;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{stage_label}" }
+                                                    span { style: "font-size: 12px;color:#9ca3b8;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{stage_label}" }
                                                     if streak > 0 {
-                                                        span { style: "font-size:11px;background:#ff4757;color:#fff;padding:2px 6px;border-radius:8px;", "🔥 {streak}" }
+                                                        span { style: "font-size: 12px;background:#ff4757;color:#fff;padding:2px 6px;border-radius:8px;", "🔥 {streak}" }
                                                     }
                                                 }
                                                 div { style: "font-size:14px;font-weight:700;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px;", "{strain}" }
                                                 div { style: "display:flex;align-items:center;gap:8px;",
-                                                    div { style: "flex:1;height:8px;background:var(--bg2);border:2px solid #e2e8f0;overflow:hidden;",
-                                                        div { style: "width:{pct}%;height:100%;background:linear-gradient(90deg,#39ff14,#2d9e0f);" }
+                                                    div { style: "flex:1;height:8px;background:var(--bg2);border:2px solid var(--border);overflow:hidden;",
+                                                        div { style: "width:{pct}%;height:100%;background:linear-gradient(90deg,var(--green),#2d9e0f);" }
                                                     }
-                                                    span { style: "font-size:12px;font-weight:700;color:#8b8b9e;min-width:38px;text-align:right;", "{pct}% {growing}" }
+                                                    span { style: "font-size:12px;font-weight:700;color:#9ca3b8;min-width:38px;text-align:right;", "{pct}% {growing}" }
                                                 }
                                                 // `space-between` with no wrap squeezed these two
                                                 // sentences into narrow columns that broke mid-word
                                                 // ("Можно / полить / сейчас"). Let them wrap onto
                                                 // their own lines instead of fighting for width.
                                                 div { style: "display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;margin-top:6px;min-width:0;",
-                                                    span { style: "font-size:11px;color:#8b8b9e;min-width:0;", "⏳ {countdown_text}" }
+                                                    span { style: "font-size: 12px;color:#9ca3b8;min-width:0;", "⏳ {countdown_text}" }
                                                     if !milestone_text.is_empty() {
-                                                        span { style: "font-size:11px;color:var(--text);min-width:0;", "🎯 {milestone_text}" }
+                                                        span { style: "font-size: 12px;color:var(--text);min-width:0;", "🎯 {milestone_text}" }
                                                     }
                                                 }
                                             }
@@ -867,11 +872,11 @@ pub fn HomeScreen() -> Element {
                                                 let _ = post_client_event(&base, "garden_choose_product_tapped", "home_empty").await;
                                             });
                                         },
-                                        div { style: "margin:0 16px 16px;background:linear-gradient(135deg,var(--bg2),var(--card));border:4px dashed #39ff14;box-shadow:4px 4px 0 #000;padding:14px;cursor:pointer;display:flex;align-items:center;gap:12px;",
+                                        div { style: "margin:0 16px 16px;background:linear-gradient(135deg,var(--bg2),var(--card));border:4px dashed var(--green);box-shadow:4px 4px 0 #000;padding:14px;cursor:pointer;display:flex;align-items:center;gap:12px;",
                                             div { style: "font-size:36px;line-height:1;", "🌱" }
                                             div { style: "flex:1;min-width:0;",
                                                 div { style: "font-size:14px;font-weight:700;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px;", {t(lang, T_GARDEN_START_FIRST_GARDEN)} }
-                                                div { style: "font-size:12px;color:#8b8b9e;", {t(lang, T_GARDEN_START_FIRST_GARDEN_CTA)} }
+                                                div { style: "font-size:12px;color:#9ca3b8;", {t(lang, T_GARDEN_START_FIRST_GARDEN_CTA)} }
                                             }
                                         }
                                     }
@@ -923,10 +928,10 @@ pub fn HomeScreen() -> Element {
                                         // Link box and ran underneath the reorder button.
                                         div { style: "display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin-bottom:4px;min-width:0;",
                                             span { style: "font-size:12px;font-weight:700;color:{status_color};text-transform:uppercase;letter-spacing:1px;white-space:nowrap;", {t(lang, T_HOME_REORDER_LAST)} }
-                                            span { style: "font-size:11px;color:#8b8b9e;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{t(lang, T_HOME_REORDER_STATUS)}: {t(lang, status_label)}" }
+                                            span { style: "font-size: 12px;color:#9ca3b8;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{t(lang, T_HOME_REORDER_STATUS)}: {t(lang, status_label)}" }
                                         }
                                         div { style: "font-size:14px;font-weight:700;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px;",
-                                            "{tf(lang, crate::trios::i18n::T_ORDERS_ORDER, &[short_id.clone()])} · {total_str}"
+                                            "{tf(lang, crate::trios::i18n::T_ORDERS_ORDER, std::slice::from_ref(&short_id))} · {total_str}"
                                         }
                                     }
                                 }
@@ -987,7 +992,7 @@ pub fn HomeScreen() -> Element {
                         let packs_hdr = t(crate::ui::lang::current_lang(), T_HOME_SETS_PACKS).to_string();
                         rsx! {
                             div { style: "padding:0 16px 8px;",
-                                h2 { style: "font-size:13px;font-weight:700;color:#b388ff;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;text-shadow:2px 2px 0 #000;",
+                                h2 { style: "font-size:13px;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;text-shadow:2px 2px 0 #000;",
                                     "{packs_hdr}"
                                 }
                             }
@@ -999,7 +1004,7 @@ pub fn HomeScreen() -> Element {
                             if count > 1 {
                                 div { style: "display:flex;justify-content:center;gap:6px;margin:0 0 14px;",
                                     for _i in 0..count {
-                                        span { style: "width:8px;height:8px;border-radius:50%;background:#b388ff;opacity:0.55;box-shadow:1px 1px 0 #000;" }
+                                        span { style: "width:8px;height:8px;border-radius:50%;background:var(--purple);opacity:0.55;box-shadow:1px 1px 0 #000;" }
                                     }
                                 }
                             }
@@ -1011,7 +1016,7 @@ pub fn HomeScreen() -> Element {
                         let packs_hdr = t(crate::ui::lang::current_lang(), T_HOME_SETS_PACKS).to_string();
                         rsx! {
                             div { style: "padding:0 16px 8px;",
-                                h2 { style: "font-size:13px;font-weight:700;color:#b388ff;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;text-shadow:2px 2px 0 #000;",
+                                h2 { style: "font-size:13px;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;text-shadow:2px 2px 0 #000;",
                                     "{packs_hdr}"
                                 }
                             }
@@ -1060,7 +1065,7 @@ pub fn HomeScreen() -> Element {
                                 padding:20px;text-align:center;
                             ",
                                 p { style: "font-size:20px;margin-bottom:8px;", "🌟" }
-                                p { style: "font-size:15px;color:#64748b;", "{no_sotd}" }
+                                p { style: "font-size:15px;color:var(--text-secondary);", "{no_sotd}" }
                             }
                         }
                     },
@@ -1169,10 +1174,10 @@ pub fn HomeScreen() -> Element {
                     padding:14px;
                 ",
                     div { style: "display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;",
-                        span { style: "font-size:12px;font-weight:700;background:rgba(57,255,20,0.15);color:var(--text);padding:4px 8px;border:2px solid #39ff14;", {t(crate::ui::lang::current_lang(), T_TRUST_GACP)} }
-                        span { style: "font-size:12px;font-weight:700;background:rgba(255,71,87,0.15);color:#ff4757;padding:4px 8px;border:2px solid #ff4757;", {t(crate::ui::lang::current_lang(), T_TRUST_AGE)} }
+                        span { style: "font-size:12px;font-weight:700;background: rgba(57,255,20,0.15); background: color-mix(in srgb, var(--green) 15%, transparent);color:var(--text);padding:4px 8px;border:2px solid var(--green);", {t(crate::ui::lang::current_lang(), T_TRUST_GACP)} }
+                        span { style: "font-size:12px;font-weight:700;background: rgba(255,71,87,0.15); background: color-mix(in srgb, var(--red) 15%, transparent);color:#ff4757;padding:4px 8px;border:2px solid #ff4757;", {t(crate::ui::lang::current_lang(), T_TRUST_AGE)} }
                     }
-                    p { style: "font-size:12px;color:#8b8b9e;line-height:1.4;margin-bottom:10px;", {t(crate::ui::lang::current_lang(), T_TRUST_MEDICAL)} }
+                    p { style: "font-size:12px;color:#9ca3b8;line-height:1.4;margin-bottom:10px;", {t(crate::ui::lang::current_lang(), T_TRUST_MEDICAL)} }
                     a { style: "font-size:13px;font-weight:700;color:#00e5ff;text-decoration:underline;",
                         href: "https://t.me/GoodTimeAgency_bot",
                         target: "_blank",

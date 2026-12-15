@@ -150,6 +150,17 @@ impl TelegramApp {
         let _ = document::eval("if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.disableClosingConfirmation){ window.Telegram.WebApp.disableClosingConfirmation(); }");
     }
 
+    /// Disable the iOS vertical swipe-to-close gesture (Bot API 7.7+).
+    ///
+    /// Needed on form screens: the swipe can dismiss the Mini App mid-typing
+    /// even with the closing confirmation enabled. On clients without the
+    /// method the JS guard makes this a no-op.
+    pub fn disable_vertical_swipes(&self) {
+        let _ = document::eval(
+            r#"if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.disableVerticalSwipes){ window.Telegram.WebApp.disableVerticalSwipes(); }"#,
+        );
+    }
+
     /// Tint the native Telegram header to match the current screen theme.
     pub fn set_header_color(&self, color: &str) {
         let escaped = Self::js_escape(color);
@@ -179,8 +190,30 @@ impl TelegramApp {
     }
 
     /// Show back button
+    ///
+    /// The native BackButton only acts when an `onClick` handler is attached
+    /// (Telegram WebApps guidelines). Telegram does not navigate by itself, so
+    /// show_back_button wires a one-shot dispatcher that calls history.back();
+    /// the handler is set once via a guard flag to avoid stacking callbacks
+    /// across repeated show()/hide() cycles.
     pub fn show_back_button(&self) {
-        let _ = document::eval("if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton) { window.Telegram.WebApp.BackButton.show(); }");
+        let _ = document::eval(
+            r#"
+            (function(){
+                if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton){
+                    if(!window.__woodyBackWired){
+                        window.__woodyBackWired = true;
+                        window.Telegram.WebApp.BackButton.onClick(function(){
+                            if(window.history && window.history.length > 1){
+                                window.history.back();
+                            }
+                        });
+                    }
+                    window.Telegram.WebApp.BackButton.show();
+                }
+            })();
+        "#,
+        );
     }
 
     /// Hide back button
@@ -194,6 +227,14 @@ impl TelegramApp {
             r#"if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {{ window.Telegram.WebApp.HapticFeedback.impactOccurred("{}"); }}"#,
             style.as_str()
         ));
+    }
+
+    /// Haptic cue for switching a segmented control / tab (Telegram WebApps
+    /// guidelines: `selectionChanged` for changing selections, not impacts).
+    pub fn haptic_selection_changed(&self) {
+        let _ = document::eval(
+            r#"if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) { window.Telegram.WebApp.HapticFeedback.selectionChanged(); }"#,
+        );
     }
 
     /// Trigger haptic feedback notification

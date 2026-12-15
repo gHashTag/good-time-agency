@@ -108,10 +108,11 @@
     })();
     </script>
     <meta charset="utf-8"/>
-    <!-- App-like mini-app: disable pinch / double-tap zoom (the rapid taps in the
-         "ловля шишек" game were triggering browser zoom). maximum-scale +
-         user-scalable=no; viewport-fit=cover for safe-area. -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+    <!-- Pinch zoom is allowed (WCAG 1.4.4, issue #4). Double-tap zoom from
+         rapid game taps is suppressed via `touch-action: manipulation` on
+         body (styles/main.css) instead of disabling zoom for everyone.
+         viewport-fit=cover for safe-area. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
     <title>Good Time Agency</title>
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <!-- PWA: installable standalone app, works outside Telegram -->

@@ -191,17 +191,12 @@ pub(crate) async fn notify_event_application_decision(
         let location = location_text
             .filter(|s| !s.trim().is_empty())
             .unwrap_or("уточняется у организатора / to be confirmed");
-        let body = if lang == "ru" {
-            locale
-                .event_application_approved
-                .replace("{title}", event_title)
-                .replace("{location}", location)
-        } else {
-            locale
-                .event_application_approved
-                .replace("{title}", event_title)
-                .replace("{location}", location)
-        };
+        // Both locales resolve to the same template chain (clippy
+        // if_same_then_else) — hoisted out of the branch.
+        let body = locale
+            .event_application_approved
+            .replace("{title}", event_title)
+            .replace("{location}", location);
         (body, locale.T_NAV_MY_BOOKINGS.clone(), "my-bookings")
     } else {
         let body = locale

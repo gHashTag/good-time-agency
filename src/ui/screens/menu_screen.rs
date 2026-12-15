@@ -89,10 +89,19 @@ fn category_emoji(cat: &str) -> &'static str {
 
 fn category_badge_style(cat: &str) -> String {
     let (color, bg) = match cat {
-        "Sativa" => ("#ffe600", "rgba(255,230,0,0.15)"),
-        "Indica" => ("#b388ff", "rgba(179,136,255,0.15)"),
-        "Hybrid" => ("#39ff14", "rgba(57,255,20,0.15)"),
-        _ => ("#888", "rgba(136,136,136,0.1)"),
+        "Sativa" => (
+            "var(--yellow)",
+            "rgba(255,230,0,0.15); color-mix(in srgb, var(--yellow) 15%, transparent)",
+        ),
+        "Indica" => (
+            "var(--purple)",
+            "rgba(179,136,255,0.15); color-mix(in srgb, var(--purple) 15%, transparent)",
+        ),
+        "Hybrid" => (
+            "var(--green)",
+            "rgba(57,255,20,0.15); color-mix(in srgb, var(--green) 15%, transparent)",
+        ),
+        _ => ("var(--text-secondary)", "rgba(136,136,136,0.1)"),
     };
     format!(
         "font-size:13px;color:{};border:2px solid {};background:{};padding:2px 8px;",
@@ -121,9 +130,9 @@ fn cmp_f64(a: f64, b: f64) -> std::cmp::Ordering {
 
 fn filter_tab_style(is_active: bool) -> String {
     if is_active {
-        "font-size:12px;font-weight:600;padding:8px 16px;background:rgba(57,255,20,0.15);color:var(--text);border:3px solid #39ff14;border-radius:20px;cursor:pointer;white-space:nowrap;".to_string()
+        "font-size:12px;font-weight:600;padding:8px 16px;background: rgba(57,255,20,0.15); background: color-mix(in srgb, var(--green) 15%, transparent);color:var(--text);border:3px solid var(--green);border-radius:20px;cursor:pointer;white-space:nowrap;".to_string()
     } else {
-        "font-size:12px;font-weight:600;padding:8px 16px;background:transparent;color:#64748b;border:3px solid #2a2a4a;border-radius:20px;cursor:pointer;white-space:nowrap;".to_string()
+        "font-size:12px;font-weight:600;padding:8px 16px;background:transparent;color:var(--text-secondary);border:3px solid var(--card-border);border-radius:20px;cursor:pointer;white-space:nowrap;".to_string()
     }
 }
 
@@ -219,7 +228,7 @@ pub fn MenuScreen() -> Element {
                 h1 { style: "font-size:24px;font-weight:800;color:var(--text);text-shadow:0 0 10px rgba(16,185,129,0.2);letter-spacing:2px;",
                     "{menu_title}"
                 }
-                p { style: "font-size:13px;color:#64748b;margin-top:4px;", "{menu_desc}" }
+                p { style: "font-size:13px;color:var(--text-secondary);margin-top:4px;", "{menu_desc}" }
                 if cart_count > 0 {
                     Link { to: Route::Cart {},
                         div { style: "
@@ -244,7 +253,7 @@ pub fn MenuScreen() -> Element {
                         width:100%;box-sizing:border-box;
                         font-size:15px;padding:10px 12px;
                         background:var(--bg2);color:var(--text2);
-                        border:4px solid #2a2a4a;border-radius:0;
+                        border:4px solid var(--card-border);border-radius:0;
                     ",
                     oninput: move |e| search_query.set(e.value()),
                 }
@@ -343,7 +352,7 @@ pub fn MenuScreen() -> Element {
                             rsx! {
                                 div { style: "text-align:center;padding:48px 16px;",
                                     p { style: "font-size:20px;margin-bottom:12px;", "🔍" }
-                                    p { style: "font-size:15px;color:#64748b;", {tf(lang, T_MENU_NO_RESULTS, &[f])} }
+                                    p { style: "font-size:15px;color:var(--text-secondary);", {tf(lang, T_MENU_NO_RESULTS, &[f])} }
                                 }
                             }
                         } else {
@@ -378,7 +387,7 @@ pub fn MenuScreen() -> Element {
                                     rsx! {
                                         div { key: "hero-sotd",
                                             style: "padding:8px 16px 4px;",
-                                            div { style: "font-size:13px;font-weight:800;color:#ffe600;text-shadow:2px 2px 0 #000;letter-spacing:1px;margin-bottom:8px;",
+                                            div { style: "font-size:13px;font-weight:800;color:var(--yellow);text-shadow:2px 2px 0 #000;letter-spacing:1px;margin-bottom:8px;",
                                                 {t(lang, T_MENU_SOTD_HERO)}
                                             }
                                             div { key: "{_sid}",
@@ -395,7 +404,7 @@ pub fn MenuScreen() -> Element {
                                 {(!new_arrivals.is_empty()).then(|| rsx! {
                                     div { key: "hero-new",
                                         style: "padding:12px 16px 4px;",
-                                        div { style: "font-size:13px;font-weight:800;color:#00e5ff;text-shadow:2px 2px 0 #000;letter-spacing:1px;margin-bottom:8px;",
+                                        div { style: "font-size:13px;font-weight:800;color:var(--cyan);text-shadow:2px 2px 0 #000;letter-spacing:1px;margin-bottom:8px;",
                                             {t(lang, T_MENU_NEW_ARRIVALS)}
                                         }
                                         div { style: "display:grid;grid-template-columns:1fr 1fr;gap:12px;",
@@ -424,7 +433,7 @@ pub fn MenuScreen() -> Element {
                         rsx! {
                             div { style: "text-align:center;padding:48px 16px;",
                                 p { style: "font-size:20px;margin-bottom:12px;", "⚠️" }
-                                p { style: "font-size:15px;color:#ff4757;", "{err_msg}" }
+                                p { style: "font-size:15px;color:var(--red);", "{err_msg}" }
                             }
                         }
                     },
@@ -590,15 +599,15 @@ where
     // Border tints by the highest-priority flag — same precedence as the
     // priority CASE that drives sort order.
     let border_color = if is_sotd {
-        "#ffe600"
+        "var(--yellow)"
     } else if new_live {
-        "#00e5ff"
+        "var(--cyan)"
     } else if is_best {
-        "#ff9d00"
+        "var(--yellow)"
     } else if sale_live {
-        "#ff4757"
+        "var(--red)"
     } else {
-        "#2a2a4a"
+        "var(--card-border)"
     };
     let card_style = format!(
         "background:var(--card);border:4px solid {};box-shadow:4px 4px 0 #000;overflow:hidden;position:relative;cursor:pointer;{}",
@@ -660,25 +669,25 @@ where
                 div { style: "position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:4px;z-index:2;align-items:flex-start;",
                     {is_sotd.then(|| rsx! {
                         span { style: "
-                            font-size:13px;font-weight:700;background:#ffe600;color:#000;
+                            font-size:13px;font-weight:700;background:var(--yellow);color:#000;
                             padding:4px 8px;box-shadow:2px 2px 0 #000;
                         ", {t(lang, T_MENU_SOTD_BADGE)} }
                     })}
                     {new_live.then(|| rsx! {
                         span { style: "
-                            font-size:13px;font-weight:700;background:#00e5ff;color:#000;
+                            font-size:13px;font-weight:700;background:var(--cyan);color:#000;
                             padding:4px 8px;box-shadow:2px 2px 0 #000;
                         ", {t(lang, T_MENU_NEW_BADGE)} }
                     })}
                     {is_best.then(|| rsx! {
                         span { style: "
-                            font-size:13px;font-weight:700;background:#ff9d00;color:#000;
+                            font-size:13px;font-weight:700;background:var(--yellow);color:#000;
                             padding:4px 8px;box-shadow:2px 2px 0 #000;
                         ", {t(lang, T_MENU_BEST_BADGE)} }
                     })}
                     {sale_live.then(|| rsx! {
                         span { style: "
-                            font-size:13px;font-weight:700;background:#ff4757;color:#fff;
+                            font-size:13px;font-weight:700;background:var(--red);color:#fff;
                             padding:4px 8px;box-shadow:2px 2px 0 #000;
                         ", {t(lang, T_MENU_SALE_BADGE)} }
                     })}
@@ -694,7 +703,7 @@ where
                         span { style: "font-size:13px;color:var(--text);font-weight:700;", "{thc_str}" }
                     })}
                     {(!cbd_str.is_empty()).then(|| rsx! {
-                        span { style: "font-size:13px;color:#00e5ff;font-weight:600;", "{cbd_str}" }
+                        span { style: "font-size:13px;color:var(--cyan);font-weight:600;", "{cbd_str}" }
                     })}
                 }
                 {(!effect_str.is_empty()).then(|| rsx! {
@@ -703,24 +712,24 @@ where
                     }
                 })}
                 {(!flavor_str.is_empty()).then(|| rsx! {
-                    div { style: "font-size:13px;color:#64748b;margin-bottom:8px;line-height:1.35;",
-                        {tf(lang, T_MENU_FLAVOR_PREFIX, &[flavor_str.clone()])}
+                    div { style: "font-size:13px;color:var(--text-secondary);margin-bottom:8px;line-height:1.35;",
+                        {tf(lang, T_MENU_FLAVOR_PREFIX, std::slice::from_ref(&flavor_str))}
                     }
                 })}
                 div { style: "display:flex;gap:6px;align-items:baseline;margin-bottom:6px;",
                     {if has_real_price {
                         rsx! {
-                            span { style: "font-size:20px;font-weight:800;color:#ffe600;text-shadow:2px 2px 0 #000;", "{display_price}" }
-                            span { style: "font-size:13px;color:#64748b;", {t(lang, T_MENU_PER_GRAM)} }
+                            span { style: "font-size:20px;font-weight:800;color:var(--yellow);text-shadow:2px 2px 0 #000;", "{display_price}" }
+                            span { style: "font-size:13px;color:var(--text-secondary);", {t(lang, T_MENU_PER_GRAM)} }
                             {has_discount.then(|| rsx! {
-                                span { style: "font-size:13px;color:#64748b;text-decoration:line-through;margin-left:4px;",
+                                span { style: "font-size:13px;color:var(--text-secondary);text-decoration:line-through;margin-left:4px;",
                                     "{original_price}"
                                 }
                             })}
                         }
                     } else {
                         rsx! {
-                            span { style: "font-size:13px;color:#64748b;font-style:italic;", {t(lang, T_MENU_PRICE_REQUEST)} }
+                            span { style: "font-size:13px;color:var(--text-secondary);font-style:italic;", {t(lang, T_MENU_PRICE_REQUEST)} }
                         }
                     }}
                 }
@@ -764,8 +773,8 @@ where
                         button { style: "
                             font-size:14px;font-weight:600;
                             width:100%;padding:12px 20px;
-                            background:transparent;color:#64748b;
-                            border:4px solid #2a2a4a;
+                            background:transparent;color:var(--text-secondary);
+                            border:4px solid var(--card-border);
                             box-shadow:3px 3px 0 #000;
                             cursor:not-allowed;
                         ", {t(lang, T_MENU_SOLD_OUT)} }

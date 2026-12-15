@@ -57,14 +57,26 @@ fn icon_tool() -> Element {
 
 #[component]
 pub fn BottomNav(#[props(default)] cart_count: u32) -> Element {
-    let _ = cart_count;
     let route = use_route::<Route>();
     let lang = crate::ui::lang::current_lang();
+    // Prefer the live cart from context; fall back to the prop if the
+    // provider is absent (e.g. standalone renders).
+    let live_cart_count: u32 = match try_use_context::<Signal<crate::trios::store::Cart>>() {
+        Some(cart) => cart.read().item_count,
+        None => cart_count,
+    };
 
-    let item = |active: bool, icon: Element, label: &str| -> Element {
+    let item = |active: bool, icon: Element, label: &str, badge: u32| -> Element {
         rsx! {
             div { class: if active { "nav-item active" } else { "nav-item" },
+                style: "position:relative;",
                 span { class: "nav-icon", {icon} }
+                if badge > 0 {
+                    span {
+                        style: "position:absolute;top:2px;right:12px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--red);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;pointer-events:none;",
+                        "{badge}"
+                    }
+                }
                 span { class: "nav-label", "{label}" }
             }
         }
@@ -73,22 +85,22 @@ pub fn BottomNav(#[props(default)] cart_count: u32) -> Element {
     rsx! {
         nav { class: "bottom-nav",
             Link { to: Route::Quests {},
-                {item(matches!(route, Route::Quests {}), icon_house(), t(lang, T_NAV_QUESTS)) }
+                {item(matches!(route, Route::Quests {}), icon_house(), t(lang, T_NAV_QUESTS), 0) }
             }
             Link { to: Route::Calendar {},
-                {item(matches!(route, Route::Calendar {}), icon_bell(), t(lang, T_NAV_CALENDAR)) }
+                {item(matches!(route, Route::Calendar {}), icon_bell(), t(lang, T_NAV_CALENDAR), 0) }
             }
             Link { to: Route::SecretEvents {},
-                {item(matches!(route, Route::SecretEvents {}), icon_car(), t(lang, T_NAV_SECRET)) }
+                {item(matches!(route, Route::SecretEvents {}), icon_car(), t(lang, T_NAV_SECRET), 0) }
             }
             Link { to: Route::Services {},
-                {item(matches!(route, Route::Services {}), icon_tool(), t(lang, T_NAV_SERVICES)) }
+                {item(matches!(route, Route::Services {}), icon_tool(), t(lang, T_NAV_SERVICES), live_cart_count) }
             }
             Link { to: Route::MyBookings {},
-                {item(matches!(route, Route::MyBookings {}), icon_user(), t(lang, T_NAV_MY_BOOKINGS)) }
+                {item(matches!(route, Route::MyBookings {}), icon_user(), t(lang, T_NAV_MY_BOOKINGS), 0) }
             }
             Link { to: Route::AboutAgency {},
-                {item(matches!(route, Route::AboutAgency {}), icon_note(), t(lang, T_NAV_ABOUT)) }
+                {item(matches!(route, Route::AboutAgency {}), icon_note(), t(lang, T_NAV_ABOUT), 0) }
             }
         }
     }

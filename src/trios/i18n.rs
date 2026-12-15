@@ -31,6 +31,74 @@ pub const T_NAV_MENU: Key = "nav.menu";
 pub const T_NAV_GARDEN: Key = "nav.garden";
 pub const T_NAV_ACCESSORIES: Key = "nav.accessories";
 pub const T_NAV_TEA: Key = "nav.tea";
+pub const T_APP_SERVICE_TYPE: Key = "app.service_type";
+pub const T_APP_SUBSERVICE: Key = "app.subservice";
+pub const T_APP_URGENCY: Key = "app.urgency";
+pub const T_APP_DETAILS: Key = "app.details";
+pub const T_APP_BUDGET_TIER: Key = "app.budget_tier";
+pub const T_APP_PREFERENCES: Key = "app.preferences";
+pub const T_APP_CONTACT: Key = "app.contact";
+pub const T_APP_CONFIRMATION: Key = "app.confirmation";
+pub const T_APP_DONE: Key = "app.done";
+pub const T_APP_REQUEST_SUBMITTED: Key = "app.request_submitted";
+pub const T_APP_PRICE_MULTIPLIER: Key = "app.price_multiplier";
+pub const T_APP_A_MANAGER_WILL_CONTACT_YOU_SHORTLY: Key = "app.a_manager_will_contact_you_shortly";
+pub const T_APP_BACK_TO_CATALOG: Key = "app.back_to_catalog";
+pub const T_APP_CONCIERGE_REQUEST: Key = "app.concierge_request";
+pub const T_APP_DESCRIBE_TASK: Key = "app.describe_task";
+pub const T_APP_PHONE_TELEGRAM: Key = "app.phone_telegram";
+pub const T_APP_REVIEW_DATA_BEFORE_SUBMIT_AFTER_CONFIRMA: Key =
+    "app.review_data_before_submit_after_confirma";
+pub const T_APP_BACK: Key = "app.back";
+pub const T_APP_CANCEL: Key = "app.cancel";
+pub const T_APP_SUBMIT: Key = "app.submit";
+pub const T_APP_NEXT: Key = "app.next";
+pub const T_APP_FILL_REQUIRED_FIELDS: Key = "app.fill_required_fields";
+pub const T_APP_HOME: Key = "app.home";
+pub const T_APP_BUSINESS: Key = "app.business";
+pub const T_APP_PERSONAL: Key = "app.personal";
+pub const T_APP_TECH: Key = "app.tech";
+pub const T_APP_VIP: Key = "app.vip";
+pub const T_APP_IMMEDIATE: Key = "app.immediate";
+pub const T_APP_TODAY: Key = "app.today";
+pub const T_APP_TOMORROW: Key = "app.tomorrow";
+pub const T_APP_THIS_WEEK: Key = "app.this_week";
+pub const T_APP_FLEXIBLE: Key = "app.flexible";
+pub const T_APP_BASIC: Key = "app.basic";
+pub const T_APP_STANDARD: Key = "app.standard";
+pub const T_APP_PREMIUM: Key = "app.premium";
+pub const T_HA_QUESTS: Key = "ha.quests";
+pub const T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE: Key =
+    "ha.island_adventures_and_routes_quads_secre";
+pub const T_HA_EVENTS_CALENDAR: Key = "ha.events_calendar";
+pub const T_HA_MEETINGS_AND_EVENTS_AT_WOODY_WEEDPECKER: Key =
+    "ha.meetings_and_events_at_woody_weedpecker_";
+pub const T_HA_SECRET_EVENTS: Key = "ha.secret_events";
+pub const T_HA_CLOSED_VILLA_PARTIES_BOT_MEMBERS_ONLY_CO: Key =
+    "ha.closed_villa_parties_bot_members_only_co";
+pub const T_HA_MY_BOOKINGS: Key = "ha.my_bookings";
+pub const T_HA_YOUR_QUEST_AND_EVENT_BOOKINGS_IN_ONE_PLA: Key =
+    "ha.your_quest_and_event_bookings_in_one_pla";
+pub const T_HA_ABOUT_THE_AGENCY: Key = "ha.about_the_agency";
+pub const T_HA_WHO_WE_ARE_HOW_WE_WORK_AND_HOW_TO_REACH: Key =
+    "ha.who_we_are_how_we_work_and_how_to_reach_";
+pub const T_HA_ACCESS_TO_ADVENTURES_INTERESTING_PEOPLE: Key =
+    "ha.access_to_adventures_interesting_people_";
+pub const T_HA_UPCOMING_EVENTS: Key = "ha.upcoming_events";
+pub const T_HA_ANNOUNCEMENTS_ARE_COMING_SOON_WATCH_THE: Key =
+    "ha.announcements_are_coming_soon_watch_the_";
+pub const T_HA_ALL_EVENTS: Key = "ha.all_events";
+pub const T_HA_SECRET: Key = "ha.secret";
+pub const T_HA_CONTACT_US: Key = "ha.contact_us";
+pub const T_HA_GOOD_TIME_AGENCY_KOH_PHANGAN_THAILAND: Key =
+    "ha.good_time_agency_koh_phangan_thailand";
+pub const T_HA_VPN_24H_FREE: Key = "ha.vpn_24h_free";
+pub const T_HA_ROUTES: Key = "ha.routes";
+pub const T_HA_OPEN: Key = "ha.open";
+pub const T_HA_EVENTS: Key = "ha.events";
+pub const T_HA_CLOSED: Key = "ha.closed";
+pub const T_HA_BOOKINGS: Key = "ha.bookings";
+pub const T_HA_AGENCY: Key = "ha.agency";
 pub const T_NAV_QUEST: Key = "nav.quest";
 pub const T_NAV_GAME: Key = "nav.game";
 pub const T_NAV_EVENTS: Key = "nav.events";
@@ -753,7 +821,34 @@ pub const T_EVENTS_MONTH_NOV: Key = "events.month.nov";
 pub const T_EVENTS_MONTH_DEC: Key = "events.month.dec";
 pub const T_EVENTS_MY_BOOKINGS: Key = "events.my_bookings";
 pub const T_EVENTS_NO_BOOKINGS: Key = "events.no_bookings";
+pub const T_EVENTS_BROWSE: Key = "events.browse";
+
+pub const T_ORB_GREETING: Key = "orb.greeting";
+pub const T_ORB_ATTACH_NOTE: Key = "orb.attach_note";
+pub const T_ORB_ASSISTANT_NAME: Key = "orb.assistant_name";
+pub const T_ORB_ASSISTANT_ARIA: Key = "orb.assistant_aria";
+pub const T_ORB_CLOSE: Key = "orb.close";
+pub const T_ORB_THINKING: Key = "orb.thinking";
+pub const T_ORB_PLACEHOLDER: Key = "orb.placeholder";
+pub const T_ORB_TELEGRAM: Key = "orb.telegram";
 pub const T_EVENTS_CANCEL: Key = "events.cancel";
+pub const T_HOME_EVENTS_ERROR: Key = "home.events_error";
+pub const T_BOOKING_STATUS_CONFIRMED: Key = "booking.status.confirmed";
+pub const T_BOOKING_STATUS_WAITLISTED: Key = "booking.status.waitlisted";
+pub const T_BOOKING_STATUS_PENDING: Key = "booking.status.pending";
+
+/// Issue #5: raw API statuses must never leak to the UI. Pending gets a
+/// clock prefix; unknown statuses fall back to the raw value instead of an
+/// empty label (fail-visible). Lives here (not in the wasm32-only ui module)
+/// so it is unit-testable in the native lib tests.
+pub fn booking_status_label(status: &str, lang: Lang) -> String {
+    match status {
+        "confirmed" => t(lang, T_BOOKING_STATUS_CONFIRMED).to_string(),
+        "waitlisted" => t(lang, T_BOOKING_STATUS_WAITLISTED).to_string(),
+        "pending_confirmation" => format!("\u{23f3} {}", t(lang, T_BOOKING_STATUS_PENDING)),
+        other => other.to_string(),
+    }
+}
 
 /// Get translation for a key and language
 pub fn t(lang: Lang, key: Key) -> Value {
@@ -951,6 +1046,16 @@ fn get_he_translation(key: Key) -> Value {
         T_EVENTS_MY_BOOKINGS => "ההזמנות שלי",
         T_EVENTS_NEXT_PHOTO => "תמונה הבאה",
         T_EVENTS_NO_BOOKINGS => "אין עדיין הזמנות",
+        T_EVENTS_BROWSE => "לצפות באירועים",
+
+        T_ORB_GREETING => "היי! זה עוזר Woody. שאלו שאלות — התשובות נשמרות מקומית לבינתיים; עזרה אמיתית זמינה בטלגרם.",
+        T_ORB_ATTACH_NOTE => "צירוף קבצים עדיין לא זמין במצב הדגמה.",
+        T_ORB_ASSISTANT_NAME => "עוזר Woody",
+        T_ORB_ASSISTANT_ARIA => "עוזר Woody",
+        T_ORB_CLOSE => "סגור",
+        T_ORB_THINKING => "העוזר חושב…",
+        T_ORB_PLACEHOLDER => "הודעה…",
+        T_ORB_TELEGRAM => "צ'אט בטלגרם",
         T_EVENTS_NO_EVENTS => "אין כלום מתוכנן ליום הזה",
         T_EVENTS_OK => "אישור",
         T_EVENTS_OPEN_DETAILS => "פתח פרטי אירוע",
@@ -1234,6 +1339,65 @@ fn get_he_translation(key: Key) -> Value {
         T_NAV_SERVICES => "שירותים",
         T_NAV_SETS => "חבילות",
         T_NAV_TEA => "משקאות",
+        T_APP_SERVICE_TYPE => "Service type",
+        T_APP_SUBSERVICE => "Subservice",
+        T_APP_URGENCY => "Urgency",
+        T_APP_DETAILS => "Details",
+        T_APP_BUDGET_TIER => "Budget tier",
+        T_APP_PREFERENCES => "Preferences",
+        T_APP_CONTACT => "Contact",
+        T_APP_CONFIRMATION => "Confirmation",
+        T_APP_DONE => "Done",
+        T_APP_REQUEST_SUBMITTED => "Request submitted",
+        T_APP_PRICE_MULTIPLIER => "Price multiplier: ",
+        T_APP_A_MANAGER_WILL_CONTACT_YOU_SHORTLY => "A manager will contact you shortly.",
+        T_APP_BACK_TO_CATALOG => "Back to catalog",
+        T_APP_CONCIERGE_REQUEST => "Concierge request",
+        T_APP_DESCRIBE_TASK => "Describe task",
+        T_APP_PHONE_TELEGRAM => "Phone / Telegram",
+        T_APP_REVIEW_DATA_BEFORE_SUBMIT_AFTER_CONFIRMA => "Review data before submit. After confirmation request will be created with ID TURBO-REQ-*",
+        T_APP_BACK => "Back",
+        T_APP_CANCEL => "Cancel",
+        T_APP_SUBMIT => "Submit",
+        T_APP_NEXT => "Next",
+        T_APP_FILL_REQUIRED_FIELDS => "Fill required fields",
+        T_APP_HOME => "Home",
+        T_APP_BUSINESS => "Business",
+        T_APP_PERSONAL => "Personal",
+        T_APP_TECH => "Tech",
+        T_APP_VIP => "VIP",
+        T_APP_IMMEDIATE => "Immediate",
+        T_APP_TODAY => "Today",
+        T_APP_TOMORROW => "Tomorrow",
+        T_APP_THIS_WEEK => "This week",
+        T_APP_FLEXIBLE => "Flexible",
+        T_APP_BASIC => "Basic",
+        T_APP_STANDARD => "Standard",
+        T_APP_PREMIUM => "Premium",
+        T_HA_QUESTS => "קווסטים",
+        T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE => "הרפתקאות ומסלולים באי: טרקטורונים, חופים סודיים וציד אוצרות",
+        T_HA_EVENTS_CALENDAR => "לוח אירועים",
+        T_HA_MEETINGS_AND_EVENTS_AT_WOODY_WEEDPECKER => "מפגשים ואירועים ב-Woody Weedpecker ובמקומות נוספים",
+        T_HA_SECRET_EVENTS => "אירועים סודיים",
+        T_HA_CLOSED_VILLA_PARTIES_BOT_MEMBERS_ONLY_CO => "מסיבות וילה סגורות — לחברי הבוט בלבד, באישור המארגן",
+        T_HA_MY_BOOKINGS => "ההזמנות שלי",
+        T_HA_YOUR_QUEST_AND_EVENT_BOOKINGS_IN_ONE_PLA => "כל ההזמנות שלך לקווסטים ואירועים במקום אחד",
+        T_HA_ABOUT_THE_AGENCY => "על הסוכנות",
+        T_HA_WHO_WE_ARE_HOW_WE_WORK_AND_HOW_TO_REACH => "מי אנחנו, איך זה עובד ואיך ליצור קשר",
+        T_HA_ACCESS_TO_ADVENTURES_INTERESTING_PEOPLE => "גישה להרפתקאות, אנשים מעניינים ואירועים בלתי נשכחים באי קו פה נגן",
+        T_HA_UPCOMING_EVENTS => "אירועים קרובים",
+        T_HA_ANNOUNCEMENTS_ARE_COMING_SOON_WATCH_THE => "הכרזות בקרוב — עקבו אחר לוח האירועים",
+        T_HA_ALL_EVENTS => "כל האירועים →",
+        T_HA_SECRET => "סודי",
+        T_HA_CONTACT_US => "💬 צור קשר",
+        T_HA_GOOD_TIME_AGENCY_KOH_PHANGAN_THAILAND => "Good Time Agency · קו פה נגן, תאילנד",
+        T_HA_VPN_24H_FREE => "VPN · 24 שעות בחינם",
+        T_HA_ROUTES => "מסלולים",
+        T_HA_OPEN => "פתח",
+        T_HA_EVENTS => "אירועים",
+        T_HA_CLOSED => "סגורים",
+        T_HA_BOOKINGS => "הזמנות",
+        T_HA_AGENCY => "סוכנות",
         T_NAV_TRANSPORT => "הסעות",
         T_NEXT_LOCATION => "הנקודה הבאה נפתחה!",
         T_ORDERS_BROWSE_SETS => "עיין בחבילות 🎁",
@@ -1455,6 +1619,65 @@ fn get_ru_translation(key: Key) -> Value {
         T_NAV_GARDEN => "Сад",
         T_NAV_ACCESSORIES => "Аксессуары",
         T_NAV_TEA => "Напитки",
+        T_APP_SERVICE_TYPE => "Тип услуги",
+        T_APP_SUBSERVICE => "Подуслуга",
+        T_APP_URGENCY => "Срочность",
+        T_APP_DETAILS => "Детали",
+        T_APP_BUDGET_TIER => "Бюджет",
+        T_APP_PREFERENCES => "Предпочтения",
+        T_APP_CONTACT => "Контакты",
+        T_APP_CONFIRMATION => "Подтверждение",
+        T_APP_DONE => "Готово",
+        T_APP_REQUEST_SUBMITTED => "Заявка отправлена",
+        T_APP_PRICE_MULTIPLIER => "Мультипликатор цены: ",
+        T_APP_A_MANAGER_WILL_CONTACT_YOU_SHORTLY => "Менеджер свяжется с вами в ближайшее время.",
+        T_APP_BACK_TO_CATALOG => "Вернуться в каталог",
+        T_APP_CONCIERGE_REQUEST => "Консьерж-заявка",
+        T_APP_DESCRIBE_TASK => "Опишите задачу",
+        T_APP_PHONE_TELEGRAM => "Телефон / Telegram",
+        T_APP_REVIEW_DATA_BEFORE_SUBMIT_AFTER_CONFIRMA => "Проверьте данные перед отправкой. После подтверждения запрос будет создан с ID TURBO-REQ-*",
+        T_APP_BACK => "Назад",
+        T_APP_CANCEL => "Отмена",
+        T_APP_SUBMIT => "Отправить",
+        T_APP_NEXT => "Далее",
+        T_APP_FILL_REQUIRED_FIELDS => "Заполните обязательные поля",
+        T_APP_HOME => "Домашние",
+        T_APP_BUSINESS => "Бизнес",
+        T_APP_PERSONAL => "Персональные",
+        T_APP_TECH => "Технические",
+        T_APP_VIP => "VIP",
+        T_APP_IMMEDIATE => "Срочно",
+        T_APP_TODAY => "Сегодня",
+        T_APP_TOMORROW => "Завтра",
+        T_APP_THIS_WEEK => "На неделе",
+        T_APP_FLEXIBLE => "Гибко",
+        T_APP_BASIC => "Базовый",
+        T_APP_STANDARD => "Стандарт",
+        T_APP_PREMIUM => "Премиум",
+        T_HA_QUESTS => "Квесты",
+        T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE => "Приключения и маршруты по острову: квадры, тайные пляжи, охота за сокровищами",
+        T_HA_EVENTS_CALENDAR => "Календарь мероприятий",
+        T_HA_MEETINGS_AND_EVENTS_AT_WOODY_WEEDPECKER => "Встречи и ивенты в Woody Weedpecker и на других площадках",
+        T_HA_SECRET_EVENTS => "Секретные мероприятия",
+        T_HA_CLOSED_VILLA_PARTIES_BOT_MEMBERS_ONLY_CO => "Закрытые вечеринки на виллах — только для участников бота, подтверждение организатором",
+        T_HA_MY_BOOKINGS => "Мои бронирования",
+        T_HA_YOUR_QUEST_AND_EVENT_BOOKINGS_IN_ONE_PLA => "Ваши записи на квесты и мероприятия в одном месте",
+        T_HA_ABOUT_THE_AGENCY => "Об агентстве",
+        T_HA_WHO_WE_ARE_HOW_WE_WORK_AND_HOW_TO_REACH => "Кто мы, как работаем и как связаться",
+        T_HA_ACCESS_TO_ADVENTURES_INTERESTING_PEOPLE => "Доступ к приключениям, интересным людям и необычным мероприятиям на острове Панган",
+        T_HA_UPCOMING_EVENTS => "Ближайшие события",
+        T_HA_ANNOUNCEMENTS_ARE_COMING_SOON_WATCH_THE => "Анонсы скоро появятся — следите за календарём",
+        T_HA_ALL_EVENTS => "Все события →",
+        T_HA_SECRET => "Секретное",
+        T_HA_CONTACT_US => "💬 Связаться с нами",
+        T_HA_GOOD_TIME_AGENCY_KOH_PHANGAN_THAILAND => "Good Time Agency · Панган, Таиланд",
+        T_HA_VPN_24H_FREE => "VPN · 24 часа бесплатно",
+        T_HA_ROUTES => "маршруты",
+        T_HA_OPEN => "Открыть",
+        T_HA_EVENTS => "события",
+        T_HA_CLOSED => "закрытые",
+        T_HA_BOOKINGS => "брони",
+        T_HA_AGENCY => "агентство",
         T_NAV_QUEST => "Квест",
         T_NAV_GAME => "Игра",
         T_NAV_EVENTS => "События",
@@ -2110,7 +2333,21 @@ fn get_ru_translation(key: Key) -> Value {
         T_EVENTS_MONTH_DEC => "дек",
         T_EVENTS_MY_BOOKINGS => "Мои бронирования",
         T_EVENTS_NO_BOOKINGS => "Бронирований пока нет",
+        T_EVENTS_BROWSE => "Смотреть события",
+
+        T_ORB_GREETING => "Привет! Это ассистент Woody. Задай вопрос — пока ответы сохраняются локально, а реальную помощь можно получить в Telegram.",
+        T_ORB_ATTACH_NOTE => "Вложения пока недоступны в прототипе.",
+        T_ORB_ASSISTANT_NAME => "Ассистент Woody",
+        T_ORB_ASSISTANT_ARIA => "Ассистент Woody",
+        T_ORB_CLOSE => "Закрыть",
+        T_ORB_THINKING => "ассистент думает…",
+        T_ORB_PLACEHOLDER => "Сообщение…",
+        T_ORB_TELEGRAM => "Написать в Telegram",
         T_EVENTS_CANCEL => "Отмена",
+        T_HOME_EVENTS_ERROR => "Не удалось загрузить события.",
+        T_BOOKING_STATUS_CONFIRMED => "Подтверждено",
+        T_BOOKING_STATUS_WAITLISTED => "В листе ожидания",
+        T_BOOKING_STATUS_PENDING => "Ожидает подтверждения организатора",
         // Theme toggle
         T_THEME_DARK => "Тёмная тема",
         T_THEME_LIGHT => "Светлая тема",
@@ -2147,6 +2384,65 @@ fn get_en_translation(key: Key) -> Value {
         T_NAV_GARDEN => "Garden",
         T_NAV_ACCESSORIES => "Accessories",
         T_NAV_TEA => "Drinks",
+        T_APP_SERVICE_TYPE => "Service type",
+        T_APP_SUBSERVICE => "Subservice",
+        T_APP_URGENCY => "Urgency",
+        T_APP_DETAILS => "Details",
+        T_APP_BUDGET_TIER => "Budget tier",
+        T_APP_PREFERENCES => "Preferences",
+        T_APP_CONTACT => "Contact",
+        T_APP_CONFIRMATION => "Confirmation",
+        T_APP_DONE => "Done",
+        T_APP_REQUEST_SUBMITTED => "Request submitted",
+        T_APP_PRICE_MULTIPLIER => "Price multiplier: ",
+        T_APP_A_MANAGER_WILL_CONTACT_YOU_SHORTLY => "A manager will contact you shortly.",
+        T_APP_BACK_TO_CATALOG => "Back to catalog",
+        T_APP_CONCIERGE_REQUEST => "Concierge request",
+        T_APP_DESCRIBE_TASK => "Describe task",
+        T_APP_PHONE_TELEGRAM => "Phone / Telegram",
+        T_APP_REVIEW_DATA_BEFORE_SUBMIT_AFTER_CONFIRMA => "Review data before submit. After confirmation request will be created with ID TURBO-REQ-*",
+        T_APP_BACK => "Back",
+        T_APP_CANCEL => "Cancel",
+        T_APP_SUBMIT => "Submit",
+        T_APP_NEXT => "Next",
+        T_APP_FILL_REQUIRED_FIELDS => "Fill required fields",
+        T_APP_HOME => "Home",
+        T_APP_BUSINESS => "Business",
+        T_APP_PERSONAL => "Personal",
+        T_APP_TECH => "Tech",
+        T_APP_VIP => "VIP",
+        T_APP_IMMEDIATE => "Immediate",
+        T_APP_TODAY => "Today",
+        T_APP_TOMORROW => "Tomorrow",
+        T_APP_THIS_WEEK => "This week",
+        T_APP_FLEXIBLE => "Flexible",
+        T_APP_BASIC => "Basic",
+        T_APP_STANDARD => "Standard",
+        T_APP_PREMIUM => "Premium",
+        T_HA_QUESTS => "Quests",
+        T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE => "Island adventures and routes: quads, secret beaches, treasure hunts",
+        T_HA_EVENTS_CALENDAR => "Events calendar",
+        T_HA_MEETINGS_AND_EVENTS_AT_WOODY_WEEDPECKER => "Meetings and events at Woody Weedpecker and other venues",
+        T_HA_SECRET_EVENTS => "Secret events",
+        T_HA_CLOSED_VILLA_PARTIES_BOT_MEMBERS_ONLY_CO => "Closed villa parties — bot members only, confirmed by the organizer",
+        T_HA_MY_BOOKINGS => "My bookings",
+        T_HA_YOUR_QUEST_AND_EVENT_BOOKINGS_IN_ONE_PLA => "Your quest and event bookings in one place",
+        T_HA_ABOUT_THE_AGENCY => "About the agency",
+        T_HA_WHO_WE_ARE_HOW_WE_WORK_AND_HOW_TO_REACH => "Who we are, how we work and how to reach us",
+        T_HA_ACCESS_TO_ADVENTURES_INTERESTING_PEOPLE => "Access to adventures, interesting people and unusual events on Koh Phangan",
+        T_HA_UPCOMING_EVENTS => "Upcoming events",
+        T_HA_ANNOUNCEMENTS_ARE_COMING_SOON_WATCH_THE => "Announcements are coming soon — watch the calendar",
+        T_HA_ALL_EVENTS => "All events →",
+        T_HA_SECRET => "Secret",
+        T_HA_CONTACT_US => "💬 Contact us",
+        T_HA_GOOD_TIME_AGENCY_KOH_PHANGAN_THAILAND => "Good Time Agency · Koh Phangan, Thailand",
+        T_HA_VPN_24H_FREE => "VPN · 24h free",
+        T_HA_ROUTES => "routes",
+        T_HA_OPEN => "Open",
+        T_HA_EVENTS => "events",
+        T_HA_CLOSED => "closed",
+        T_HA_BOOKINGS => "bookings",
+        T_HA_AGENCY => "agency",
         T_NAV_QUEST => "Quest",
         T_NAV_GAME => "Game",
         T_NAV_EVENTS => "Events",
@@ -2802,7 +3098,21 @@ fn get_en_translation(key: Key) -> Value {
         T_EVENTS_MONTH_DEC => "Dec",
         T_EVENTS_MY_BOOKINGS => "My bookings",
         T_EVENTS_NO_BOOKINGS => "No bookings yet",
+        T_EVENTS_BROWSE => "Browse events",
+
+        T_ORB_GREETING => "Hi! This is the Woody assistant. Ask away — replies are stored locally for now; real help is available in Telegram.",
+        T_ORB_ATTACH_NOTE => "Attachments are not available in prototype mode.",
+        T_ORB_ASSISTANT_NAME => "Woody Assistant",
+        T_ORB_ASSISTANT_ARIA => "Woody assistant",
+        T_ORB_CLOSE => "Close",
+        T_ORB_THINKING => "assistant is thinking…",
+        T_ORB_PLACEHOLDER => "Message…",
+        T_ORB_TELEGRAM => "Chat in Telegram",
         T_EVENTS_CANCEL => "Cancel",
+        T_HOME_EVENTS_ERROR => "Could not load events.",
+        T_BOOKING_STATUS_CONFIRMED => "Confirmed",
+        T_BOOKING_STATUS_WAITLISTED => "Waitlisted",
+        T_BOOKING_STATUS_PENDING => "Awaiting organizer confirmation",
         // Theme toggle
         T_THEME_DARK => "Dark theme",
         T_THEME_LIGHT => "Light theme",
@@ -2856,6 +3166,74 @@ pub fn get_translations(lang: Lang) -> Translations {
         T_NAV_GARDEN,
         T_NAV_ACCESSORIES,
         T_NAV_TEA,
+        T_APP_SERVICE_TYPE,
+        // Woody assistant orb
+        T_ORB_GREETING,
+        T_ORB_ATTACH_NOTE,
+        T_ORB_ASSISTANT_NAME,
+        T_ORB_ASSISTANT_ARIA,
+        T_ORB_CLOSE,
+        T_ORB_THINKING,
+        T_ORB_PLACEHOLDER,
+        T_ORB_TELEGRAM,
+        T_APP_SUBSERVICE,
+        T_APP_URGENCY,
+        T_APP_DETAILS,
+        T_APP_BUDGET_TIER,
+        T_APP_PREFERENCES,
+        T_APP_CONTACT,
+        T_APP_CONFIRMATION,
+        T_APP_DONE,
+        T_APP_REQUEST_SUBMITTED,
+        T_APP_PRICE_MULTIPLIER,
+        T_APP_A_MANAGER_WILL_CONTACT_YOU_SHORTLY,
+        T_APP_BACK_TO_CATALOG,
+        T_APP_CONCIERGE_REQUEST,
+        T_APP_DESCRIBE_TASK,
+        T_APP_PHONE_TELEGRAM,
+        T_APP_REVIEW_DATA_BEFORE_SUBMIT_AFTER_CONFIRMA,
+        T_APP_BACK,
+        T_APP_CANCEL,
+        T_APP_SUBMIT,
+        T_APP_NEXT,
+        T_APP_FILL_REQUIRED_FIELDS,
+        T_APP_HOME,
+        T_APP_BUSINESS,
+        T_APP_PERSONAL,
+        T_APP_TECH,
+        T_APP_VIP,
+        T_APP_IMMEDIATE,
+        T_APP_TODAY,
+        T_APP_TOMORROW,
+        T_APP_THIS_WEEK,
+        T_APP_FLEXIBLE,
+        T_APP_BASIC,
+        T_APP_STANDARD,
+        T_APP_PREMIUM,
+        T_HA_QUESTS,
+        T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE,
+        T_HA_EVENTS_CALENDAR,
+        T_HA_MEETINGS_AND_EVENTS_AT_WOODY_WEEDPECKER,
+        T_HA_SECRET_EVENTS,
+        T_HA_CLOSED_VILLA_PARTIES_BOT_MEMBERS_ONLY_CO,
+        T_HA_MY_BOOKINGS,
+        T_HA_YOUR_QUEST_AND_EVENT_BOOKINGS_IN_ONE_PLA,
+        T_HA_ABOUT_THE_AGENCY,
+        T_HA_WHO_WE_ARE_HOW_WE_WORK_AND_HOW_TO_REACH,
+        T_HA_ACCESS_TO_ADVENTURES_INTERESTING_PEOPLE,
+        T_HA_UPCOMING_EVENTS,
+        T_HA_ANNOUNCEMENTS_ARE_COMING_SOON_WATCH_THE,
+        T_HA_ALL_EVENTS,
+        T_HA_SECRET,
+        T_HA_CONTACT_US,
+        T_HA_GOOD_TIME_AGENCY_KOH_PHANGAN_THAILAND,
+        T_HA_VPN_24H_FREE,
+        T_HA_ROUTES,
+        T_HA_OPEN,
+        T_HA_EVENTS,
+        T_HA_CLOSED,
+        T_HA_BOOKINGS,
+        T_HA_AGENCY,
         T_NAV_QUEST,
         T_NAV_EVENTS,
         T_NAV_CART,
@@ -3238,5 +3616,134 @@ mod tests {
             missing.len(),
             missing.join("\n  ")
         );
+    }
+}
+
+#[cfg(test)]
+mod booking_status_tests {
+    use super::*;
+
+    #[test]
+    fn known_statuses_are_localized() {
+        assert_eq!(
+            booking_status_label("confirmed", Lang::English),
+            "Confirmed"
+        );
+        assert_eq!(
+            booking_status_label("waitlisted", Lang::English),
+            "Waitlisted"
+        );
+        assert_eq!(
+            booking_status_label("pending_confirmation", Lang::Russian),
+            "\u{23f3} Ожидает подтверждения организатора"
+        );
+        assert_eq!(
+            booking_status_label("confirmed", Lang::Russian),
+            "Подтверждено"
+        );
+    }
+
+    #[test]
+    fn unknown_status_falls_back_to_raw() {
+        assert_eq!(
+            booking_status_label("rescheduled", Lang::English),
+            "rescheduled"
+        );
+        assert_eq!(
+            booking_status_label("cancelled", Lang::Russian),
+            "cancelled"
+        );
+    }
+
+    /// Issue #7 i18n consolidation slice 3: application_screen ru/en branches
+    /// migrated to app.* keys. Non-ru locales keep the former else-branch
+    /// (English) text verbatim; he/th/zh native texts await owner review.
+    #[test]
+    fn application_screen_keys_resolve_ru_and_non_ru() {
+        assert_eq!(t(Lang::Russian, T_APP_SERVICE_TYPE), "Тип услуги");
+        assert_eq!(t(Lang::English, T_APP_SERVICE_TYPE), "Service type");
+        assert_eq!(t(Lang::Hebrew, T_APP_SERVICE_TYPE), "Service type");
+        assert_eq!(t(Lang::English, T_APP_IMMEDIATE), "Immediate");
+        assert_eq!(t(Lang::Russian, T_APP_IMMEDIATE), "Срочно");
+    }
+
+    /// Issue #7 i18n consolidation: home_agency l3 triads migrated to keys.
+    /// Locks the ha.* table entries in all three locales.
+    #[test]
+    fn home_agency_keys_resolve_in_ru_en_he() {
+        assert_eq!(t(Lang::Russian, T_HA_QUESTS), "Квесты");
+        assert_eq!(t(Lang::English, T_HA_QUESTS), "Quests");
+        assert_eq!(t(Lang::Hebrew, T_HA_QUESTS), "קווסטים");
+        assert_eq!(t(Lang::Hebrew, T_HA_OPEN), "פתח");
+        assert_eq!(t(Lang::English, T_HA_OPEN), "Open");
+    }
+
+    /// Issue #7 i18n consolidation slice 4: chat_orb triads migrated to orb.*
+    /// keys (turbobot urgency/tier reuse app.* keys — translations were
+    /// verbatim-identical). Non-ru locales keep the former else-branch
+    /// (English) text verbatim; he texts await owner review.
+    #[test]
+    fn chat_orb_keys_resolve_ru_and_non_ru() {
+        assert_eq!(t(Lang::Russian, T_ORB_CLOSE), "Закрыть");
+        assert_eq!(t(Lang::English, T_ORB_CLOSE), "Close");
+        assert_eq!(t(Lang::Hebrew, T_ORB_CLOSE), "סגור");
+        assert_eq!(t(Lang::Russian, T_ORB_ASSISTANT_NAME), "Ассистент Woody");
+        assert_eq!(t(Lang::English, T_ORB_ASSISTANT_NAME), "Woody Assistant");
+        assert_eq!(t(Lang::English, T_ORB_ASSISTANT_ARIA), "Woody assistant");
+    }
+}
+
+#[cfg(test)]
+mod full_table_coverage_tests {
+    use super::*;
+    use std::env;
+    use std::fs;
+    use std::path::Path;
+
+    /// Issue #12: drive `t()` for every declared key across every language.
+    /// This executes the he table arms and the en-fallback arms for
+    /// th/zh/de/fr/es, which the ru/en completeness test never touches.
+    #[test]
+    fn every_key_resolves_in_every_language_without_panicking() {
+        let manifest = env!("CARGO_MANIFEST_DIR");
+        let path = Path::new(manifest).join("src/trios/i18n.rs");
+        let src = fs::read_to_string(path).expect("read src/trios/i18n.rs");
+
+        let mut keys: Vec<&'static str> = Vec::new();
+        for line in src.lines() {
+            let line = line.trim();
+            if !line.starts_with("pub const T_") || !line.contains(": Key") {
+                continue;
+            }
+            if let (Some(open), Some(_)) = (line.find('"'), line.rfind('"')) {
+                if let Some(close) = line[open + 1..].find('"') {
+                    let k: &'static str = Box::leak(
+                        line[open + 1..open + 1 + close]
+                            .to_string()
+                            .into_boxed_str(),
+                    );
+                    keys.push(k);
+                }
+            }
+        }
+        assert!(keys.len() >= 90, "parser broken: {}", keys.len());
+
+        let langs = [
+            Lang::Russian,
+            Lang::English,
+            Lang::Hebrew,
+            Lang::Thai,
+            Lang::Chinese,
+            Lang::German,
+            Lang::French,
+            Lang::Spanish,
+        ];
+        for k in keys {
+            for lang in langs {
+                let v = t(lang, k);
+                // Every key must resolve to non-empty text in every language.
+                assert!(!v.trim().is_empty(), "empty {lang:?} for {k}");
+            }
+        }
     }
 }

@@ -479,12 +479,36 @@ pub async fn complete_order_and_update_loyalty(
                 .unwrap_or(200.0),
             Ok(None) | Err(_) => 200.0,
         };
-        match crate::db::referrals::confirm_referral(orm, cid, bonus, referred_welcome_bonus).await
-        {
-            Ok(crate::db::referrals::ConfirmOutcome::Credited) => {
+        // Issue #20 item 3: confirm runs post-commit and used to be
+        // fire-once — a transient DB error stranded the pending row as
+        // eternal-pending. Retry up to 3 times; confirm_referral is
+        // idempotent (FOR UPDATE + pending-status filter), so a retry
+        // after a partial application resolves to NoPending rather than
+        // double-crediting.
+        let mut outcome = None;
+        for attempt in 1..=3 {
+            match crate::db::referrals::confirm_referral(orm, cid, bonus, referred_welcome_bonus)
+                .await
+            {
+                Ok(o) => {
+                    outcome = Some(o);
+                    break;
+                }
+                Err(e) => {
+                    tracing::warn!(
+                        "complete_order: confirm_referral attempt {attempt}/3 failed for cid={cid}: {e:?}"
+                    );
+                }
+            }
+        }
+        match outcome {
+            Some(crate::db::referrals::ConfirmOutcome::Credited) => {
                 // Loop #21: award 1/3/5-referral milestones and notify the
                 // referrer that their friend ordered. These are best-effort
                 // after the order tx commits; failures are logged, not fatal.
+                // Issue #20 item 2: this entire branch now runs only on
+                // Credited — the NoPending no-op used to fall in here too,
+                // pinging the referrer about a bonus that was never paid.
                 if let Some(referrer_id) = crate::db::referrals::get_referrer_of(orm, cid)
                     .await
                     .ok()
@@ -520,17 +544,17 @@ pub async fn complete_order_and_update_loyalty(
                 }
                 Some(bonus)
             }
-            Ok(crate::db::referrals::ConfirmOutcome::NoPending) => {
-                // PHI LOOP #20: no pending referral for this customer —
-                // nothing credited, no milestone, no referrer ping. (Pre-fix
-                // this Ok(()) no-op was reported as a false credit.)
+            Some(crate::db::referrals::ConfirmOutcome::NoPending) => {
+                // Issue #20 item 2: honest no-op — log it, credit nothing,
+                // ping nobody. The ping signal (Some(bonus) → bot message)
+                // must stay reserved for a real credit.
+                tracing::info!(
+                    "complete_order: no pending referral_event for cid={cid}; skipping referrer ping and milestones"
+                );
                 None
             }
-            Err(e) => {
-                tracing::error!(
-                    "complete_order: confirm_referral failed for cid={}: {:?}",
-                    cid,
-                    e
+            None => {                tracing::error!(
+                    "complete_order: confirm_referral failed 3/3 attempts for cid={cid}; referral row stays pending"
                 );
                 None
             }

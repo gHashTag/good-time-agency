@@ -148,7 +148,9 @@ pub struct RequestContext {
 }
 
 pub fn get_session_seq() -> u32 {
-    let window = web_sys::window().unwrap();
+    let Some(window) = web_sys::window() else {
+        return 1;
+    };
     if let Ok(Some(storage)) = window.session_storage() {
         if let Ok(Some(val)) = storage.get_item("turbo_seq") {
             if let Ok(num) = val.parse::<u32>() {

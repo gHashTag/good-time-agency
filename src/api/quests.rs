@@ -22,7 +22,7 @@ use crate::AppState;
 
 /// Per-telegram-id rate limit for quest bookings (mirrors events).
 static QUEST_BOOK_RATE_LIMIT: std::sync::LazyLock<SlidingWindowStore> =
-    std::sync::LazyLock::new(|| new_store());
+    std::sync::LazyLock::new(new_store);
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -273,7 +273,7 @@ async fn book_quest(
                 id.clone().into(),
                 req.telegram_id.into(),
                 seats.into(),
-                Option::<String>::from(idem_key.clone()).into(),
+                idem_key.clone().into(),
                 booker_username.into(),
                 booker_first_name.into(),
             ],

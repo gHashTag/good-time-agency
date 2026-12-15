@@ -143,7 +143,7 @@ fn render_variant_c_sections(
                             div { style: "background:var(--bg-tertiary);border:var(--pixel-border);padding:10px;",
                                 div { style: "display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;",
                                     span { style: "font-size:14px;color:var(--yellow);", {stars_for(review.rating)} }
-                                    span { style: "font-size:11px;color:var(--text-secondary);", {review.created_at.split('T').next().unwrap_or("").to_string()} }
+                                    span { style: "font-size: 12px;color:var(--text-secondary);", {review.created_at.split('T').next().unwrap_or("").to_string()} }
                                 }
                                 if !review.comment.is_empty() {
                                     div { style: "font-size:13px;color:var(--text-secondary);line-height:1.45;white-space:pre-wrap;", {review.comment.clone()} }
@@ -177,7 +177,7 @@ fn render_variant_c_sections(
                                         span { style: "color:var(--cyan);", {format!("{}: {cbd:.1}%", t(lang, T_LAB_CERT_CBD))} }
                                     }
                                 }
-                                div { style: "font-size:11px;color:var(--text-secondary);",
+                                div { style: "font-size: 12px;color:var(--text-secondary);",
                                     {format!(
                                         "{}: {}",
                                         t(lang, T_LAB_CERT_TESTED),
@@ -378,7 +378,7 @@ pub fn ProductDetailModal(props: ProductDetailModalProps) -> Element {
 
                         if !fulfillment_options.is_empty() {
                             div { style: "margin-bottom:10px;",
-                                div { style: "font-size:12px;color:#8b8b9e;margin-bottom:6px;", "{t(current_lang(), T_FULFILLMENT_LABEL)}" }
+                                div { style: "font-size:12px;color:#9ca3b8;margin-bottom:6px;", "{t(current_lang(), T_FULFILLMENT_LABEL)}" }
                                 div { style: "display:flex;gap:8px;",
                                     for opt in fulfillment_options.iter() {
                                     {
@@ -386,7 +386,7 @@ pub fn ProductDetailModal(props: ProductDetailModalProps) -> Element {
                                         let selected = fulfillment() == opt;
                                         let border = if selected { "var(--green)" } else { "var(--border)" };
                                         let color = if selected { "#000" } else { "var(--text-secondary)" };
-                                        let bg = if selected { "rgba(57,255,20,0.15)" } else { "var(--bg-primary)" };
+                                        let bg = if selected { "rgba(57,255,20,0.15); color-mix(in srgb, var(--green) 15%, transparent)" } else { "var(--bg-primary)" };
                                         let label = match opt.as_str() {
                                             "dine_in" => t(current_lang(), T_FULFILLMENT_DINE_IN).to_string(),
                                             _ => t(current_lang(), T_FULFILLMENT_TAKEAWAY).to_string(),
@@ -413,7 +413,7 @@ pub fn ProductDetailModal(props: ProductDetailModalProps) -> Element {
                         }
 
                         button {
-                            style: "font-size:14px;font-weight:700;width:100%;padding:12px 20px;margin-bottom:8px;background:#39ff14;color:#000;border:4px solid #2d9e0f;box-shadow:3px 3px 0 #000;cursor:pointer;",
+                            style: "font-size:14px;font-weight:700;width:100%;padding:12px 20px;margin-bottom:8px;background:var(--green);color:#000;border:4px solid #2d9e0f;box-shadow:3px 3px 0 #000;cursor:pointer;",
                             onclick: move |e: Event<MouseData>| {
                                 e.stop_propagation();
                                 TelegramApp::init().haptic_notification(crate::ui::telegram::HapticNotification::Success);
@@ -426,7 +426,9 @@ pub fn ProductDetailModal(props: ProductDetailModalProps) -> Element {
                     })}
 
                     {has_share.then(|| {
-                        let share = on_share.clone().unwrap();
+                        let Some(share) = on_share else {
+                            return rsx! { div {} };
+                        };
                         rsx! {
                             button {
                                 style: "font-size:14px;font-weight:700;width:100%;padding:12px 20px;margin-bottom:8px;background:#00e5ff;color:#000;border:4px solid #008ba3;box-shadow:3px 3px 0 #000;cursor:pointer;",

@@ -2,6 +2,10 @@
 //! No network, no JSON, no GIVEL. Statically compiled Rust data.
 
 use crate::trios::core::Lang;
+use crate::trios::i18n::{
+    t, T_APP_BASIC, T_APP_FLEXIBLE, T_APP_IMMEDIATE, T_APP_PREMIUM, T_APP_STANDARD,
+    T_APP_THIS_WEEK, T_APP_TODAY, T_APP_TOMORROW, T_APP_VIP,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ServiceCategory {
@@ -346,74 +350,20 @@ pub fn subservice_name(key: &str, lang: Lang) -> &'static str {
 
 pub fn urgency_name(u: Urgency, lang: Lang) -> &'static str {
     match u {
-        Urgency::Immediate => {
-            if lang == Lang::Russian {
-                "Срочно"
-            } else {
-                "Immediate"
-            }
-        }
-        Urgency::Today => {
-            if lang == Lang::Russian {
-                "Сегодня"
-            } else {
-                "Today"
-            }
-        }
-        Urgency::Tomorrow => {
-            if lang == Lang::Russian {
-                "Завтра"
-            } else {
-                "Tomorrow"
-            }
-        }
-        Urgency::ThisWeek => {
-            if lang == Lang::Russian {
-                "На неделе"
-            } else {
-                "This week"
-            }
-        }
-        Urgency::Flexible => {
-            if lang == Lang::Russian {
-                "Гибко"
-            } else {
-                "Flexible"
-            }
-        }
+        Urgency::Immediate => t(lang, T_APP_IMMEDIATE),
+        Urgency::Today => t(lang, T_APP_TODAY),
+        Urgency::Tomorrow => t(lang, T_APP_TOMORROW),
+        Urgency::ThisWeek => t(lang, T_APP_THIS_WEEK),
+        Urgency::Flexible => t(lang, T_APP_FLEXIBLE),
     }
 }
 
-pub fn tier_name(t: Tier, lang: Lang) -> &'static str {
-    match t {
-        Tier::Basic => {
-            if lang == Lang::Russian {
-                "Базовый"
-            } else {
-                "Basic"
-            }
-        }
-        Tier::Standard => {
-            if lang == Lang::Russian {
-                "Стандарт"
-            } else {
-                "Standard"
-            }
-        }
-        Tier::Premium => {
-            if lang == Lang::Russian {
-                "Премиум"
-            } else {
-                "Premium"
-            }
-        }
-        Tier::Vip => {
-            if lang == Lang::Russian {
-                "VIP"
-            } else {
-                "VIP"
-            }
-        }
+pub fn tier_name(tier: Tier, lang: Lang) -> &'static str {
+    match tier {
+        Tier::Basic => t(lang, T_APP_BASIC),
+        Tier::Standard => t(lang, T_APP_STANDARD),
+        Tier::Premium => t(lang, T_APP_PREMIUM),
+        Tier::Vip => t(lang, T_APP_VIP),
     }
 }
 

@@ -48,5 +48,5 @@ async fn smoke_ping_returns_ok() {
     let bytes = response.into_body().collect().await.unwrap().to_bytes();
     let body: serde_json::Value = serde_json::from_slice(&bytes).expect("json body");
     assert_eq!(body["status"], "ok");
-    assert_eq!(body["service"], "woody-weed-bot");
+    assert_eq!(body["service"], "good-time-agency");
 }

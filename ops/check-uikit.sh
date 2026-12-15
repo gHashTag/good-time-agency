@@ -9,6 +9,11 @@ set -eu
 target=${1:-dist}
 fail=0
 
+case "$target" in
+  http://*|https://*) echo "check-uikit: SERVED mode ($target)" ;;
+  *)                  echo "check-uikit: LOCAL mode ($target) — stale-build FAILs possible; pass a live URL for served audit" ;;
+esac
+
 check_local() {
   if grep -rq -- "$2" "$target" --include='*.css' 2>/dev/null; then
     echo "PASS $1"

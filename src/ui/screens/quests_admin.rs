@@ -293,14 +293,14 @@ pub(crate) fn QuestsAdmin() -> Element {
                                 _ => format!("id {}", b.telegram_id),
                             };
                             let status_color = match b.status.as_str() {
-                                "confirmed" => "#39ff14",
+                                "confirmed" => "var(--green)",
                                 "pending_confirmation" => "#ffe600",
-                                _ => "#64748b",
+                                _ => "var(--text-secondary)",
                             };
                             rsx! { div { key: "qb-{b.id}", style: "display:flex;gap:10px;align-items:center;background:#12121d;border:1px solid #303044;border-radius:8px;padding:9px;margin-top:8px;",
                                 div { style: "flex:1;min-width:0;",
                                     div { style: "font-weight:800;font-size:13px;", "{who}" }
-                                    div { style: "font-size:11px;color:{status_color};", "{b.status} · мест: {b.seats}" }
+                                    div { style: "font-size: 12px;color:{status_color};", "{b.status} · мест: {b.seats}" }
                                 }
                                 if b.status == "confirmed" || b.status == "pending_confirmation" {
                                     button { class: "admin-btn danger admin-btn-sm", onclick: move |_| {

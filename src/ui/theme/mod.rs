@@ -19,7 +19,9 @@ pub const CSS_VARS: &str = r#"
     --bg-tertiary: #0a0a0f;
     --border: #222222;
     --text-primary: #ffffff;
-    --text-secondary: #888888;
+    /* #9ca3b8: raised from #888888 in the contrast pass — WCAG on the
+       #0a0a0f backgrounds. Light theme keeps its own value below. */
+    --text-secondary: #9ca3b8;
     --green: #39ff14;
     --cyan: #00e5ff;
     --yellow: #ffe600;
@@ -32,6 +34,11 @@ pub const CSS_VARS: &str = r#"
     --muted-bg: #0a0a0f;
     --muted-text: #888888;
     --card-bg: #0a0a0f;
+    /* Success/order screens used their own slightly-blue tints; these
+       tokens let those screens join the theme system (issue #13). */
+    --bg-deep: #0a0a0f;
+    --bg-card-alt: #16213e;
+    --card-border: #2a2a4a;
     --shadow: 4px 4px 0 #000;
 }
 
@@ -56,6 +63,9 @@ html[data-theme="light"] {
     --muted-bg: #f1f5f9;
     --muted-text: #64748b;
     --card-bg: #ffffff;
+    --bg-deep: #f1f5f9;
+    --bg-card-alt: #ffffff;
+    --card-border: #e2e8f0;
     --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
@@ -71,7 +81,7 @@ html[data-theme="light"] {
     font-family: 'Inter', monospace;
     border: var(--pixel-border);
     padding: 8px 16px;
-    font-size: 11px;
+    font-size: 12px;
     text-transform: uppercase;
     cursor: pointer;
     box-shadow: var(--pixel-shadow);

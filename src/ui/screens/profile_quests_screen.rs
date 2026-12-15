@@ -184,7 +184,7 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                     let svg = code
                         .render::<qrcode::render::svg::Color>()
                         .min_dimensions(280, 280)
-                        .dark_color(qrcode::render::svg::Color("#39ff14"))
+                        .dark_color(qrcode::render::svg::Color("var(--green)"))
                         .light_color(qrcode::render::svg::Color("#0f0f1a"))
                         .quiet_zone(true)
                         .build();
@@ -287,19 +287,19 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                               let share_quest_id = quest.id;
                               rsx! {
                                 div { style: "display:flex;gap:10px;margin:0 0 16px;",
-                                    button { style: "flex:1;height:46px;border:1px solid #39ff14;border-radius:10px;background:#2d4a2d;color:#d6ffd6;font-weight:700;font-size:14px;", onclick: move |_| {
+                                    button { style: "flex:1;height:46px;border:1px solid var(--green);border-radius:10px;background:#2d4a2d;color:#d6ffd6;font-weight:700;font-size:14px;", onclick: move |_| {
                                         crate::ui::share::share_quest(share_quest_id);
                                     }, "📣 {copy(\"Пригласить друга / Поделиться\", \"Invite a friend / Share\")}" }
                                     button { style: "width:46px;height:46px;border:1px solid #4a4a60;border-radius:10px;background:var(--bg2);color:var(--text);font-size:18px;", aria_label: "{copy(\"Показать QR-код квеста\", \"Show quest QR code\")}", onclick: move |_| { let next = !*show_qr.read(); show_qr.set(next); }, "📱" }
                                 }
                                 if let Some((link, data_uri, qr_alt)) = qr_block {
-                                    div { style: "background:var(--bg2);border:1px dashed #39ff14;border-radius:12px;padding:14px;margin:0 0 16px;text-align:center;",
+                                    div { style: "background:var(--bg2);border:1px dashed var(--green);border-radius:12px;padding:14px;margin:0 0 16px;text-align:center;",
                                         if data_uri.is_empty() {
                                             p { style: "color:#ff6f7d;font-size:13px;margin:0;", "{copy(\"Не удалось построить QR-код\", \"Could not build the QR code\")}" }
                                         } else {
                                             img { src: "{data_uri}", alt: "{qr_alt}", style: "width:240px;height:240px;display:block;margin:0 auto 8px;background:#0f0f1a;border-radius:12px;padding:10px;box-shadow:0 6px 18px rgba(0,0,0,0.35);border:1px solid #2a2a3a;" }
                                         }
-                                        p { style: "color:#9292a5;font-size:11px;margin:0;word-break:break-all;", "{copy(\"Ссылка на квест — сканируй или скопируй\", \"Quest link — scan or copy\")}" }
+                                        p { style: "color:#9292a5;font-size: 12px;margin:0;word-break:break-all;", "{copy(\"Ссылка на квест — сканируй или скопируй\", \"Quest link — scan or copy\")}" }
                                         p { style: "color:#dedee7;font-size:12px;margin:6px 0 0;word-break:break-all;", "{link}" }
                                     }
                                 }
@@ -312,7 +312,7 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                                 rsx! { div { key: "stage-{stage.id}", style: "margin:12px 0;background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;",
                                     if !stage.image_url.trim().is_empty() { img { src: "{stage.image_url}", alt: "{stage_title}", style: "width:100%;aspect-ratio:16/9;object-fit:cover;display:block;" } }
                                     div { style: "padding:13px;",
-                                        div { style: "font-size:11px;color:#9292a5;margin-bottom:4px;", "{copy(\"Этап\", \"Stage\")} {stage.stage_order}" }
+                                        div { style: "font-size: 12px;color:#9292a5;margin-bottom:4px;", "{copy(\"Этап\", \"Stage\")} {stage.stage_order}" }
                                         h3 { style: "font-size:17px;margin:0 0 6px;font-weight:800;", "{stage_title}" }
                                         p { style: "font-size:14px;line-height:1.5;margin:0;white-space:pre-wrap;", "{stage_body}" }
                                         if stage.completed_at.is_some() { div { style: "color:var(--text);font-size:12px;margin-top:9px;font-weight:700;", "✓ {copy(\"Пройдено\", \"Completed\")}" } }

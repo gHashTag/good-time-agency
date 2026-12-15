@@ -58,15 +58,15 @@ fn category_emoji(cat: &str) -> &'static str {
 /// badge, mirroring how strain cards tint by marketing flag (menu_screen).
 fn category_color(cat: &str) -> &'static str {
     match cat.to_lowercase().as_str() {
-        "grinder" | "vaporizer" => "#00e5ff",
-        "papers" | "rolling" => "#ffe600",
-        "pipe" => "#b388ff",
-        "bong" => "#39ff14",
-        "storage" => "#ff9d00",
-        "lighter" => "#ff4757",
-        "clothing" => "#ff6b9d",
-        "souvenir" => "#4ecdc4",
-        _ => "#888",
+        "grinder" | "vaporizer" => "var(--cyan)",
+        "papers" | "rolling" => "var(--yellow)",
+        "pipe" => "var(--purple)",
+        "bong" => "var(--green)",
+        "storage" => "var(--yellow)",
+        "lighter" => "var(--red)",
+        "clothing" => "var(--purple)",
+        "souvenir" => "var(--cyan)",
+        _ => "var(--text-secondary)",
     }
 }
 
@@ -168,17 +168,17 @@ pub fn AccessoriesScreen() -> Element {
     rsx! {
         div { style: "min-height:100vh;background:var(--card);color:var(--text2);padding-bottom:calc(96px + env(safe-area-inset-bottom));",
             div { style: "padding:20px 16px 16px;text-align:center;",
-                h1 { style: "font-size:24px;font-weight:800;color:#00e5ff;text-shadow:0 0 10px rgba(6,182,212,0.2);letter-spacing:2px;", "{acc_title}" }
-                p { style: "font-size:13px;color:#64748b;margin-top:4px;", "{acc_desc}" }
+                h1 { style: "font-size:24px;font-weight:800;color:var(--cyan);text-shadow:0 0 10px rgba(6,182,212,0.2);letter-spacing:2px;", "{acc_title}" }
+                p { style: "font-size:13px;color:var(--text-secondary);margin-top:4px;", "{acc_desc}" }
             }
 
             div { style: "display:flex;gap:6px;padding:0 16px 12px;overflow-x:auto;",
                 for cat in CATEGORIES.iter() {
                     {
                         let is_active = active_category() == *cat;
-                        let bg = if is_active { "#00e5ff" } else { "transparent" };
-                        let color = if is_active { "#000" } else { "#888" };
-                        let border = if is_active { "#00e5ff" } else { "#2a2a4a" };
+                        let bg = if is_active { "var(--cyan)" } else { "transparent" };
+                        let color = if is_active { "#000" } else { "var(--text-secondary)" };
+                        let border = if is_active { "var(--cyan)" } else { "var(--card-border)" };
                         let label = localized_category_label(lang, cat);
                         let cat_val = cat.to_string();
                         rsx! {
@@ -202,7 +202,7 @@ pub fn AccessoriesScreen() -> Element {
                     Some(Ok(accessories)) if accessories.is_empty() => rsx! {
                         div { style: "text-align:center;padding:48px 16px;",
                             div { style: "font-size:70px;margin-bottom:12px;", "🛠️" }
-                            p { style: "font-size:15px;color:#64748b;", "{catalog_empty}" }
+                            p { style: "font-size:15px;color:var(--text-secondary);", "{catalog_empty}" }
                         }
                     },
                     Some(Ok(_)) => rsx! {
@@ -219,7 +219,7 @@ pub fn AccessoriesScreen() -> Element {
                     Some(Err(_e)) => rsx! {
                         div { style: "text-align:center;padding:48px 16px;",
                             div { style: "font-size:70px;margin-bottom:12px;", "⚠️" }
-                            p { style: "font-size:15px;color:#ff4757;", "{catalog_error}" }
+                            p { style: "font-size:15px;color:var(--red);", "{catalog_error}" }
                         }
                     },
                     None => rsx! {
@@ -346,7 +346,7 @@ where
                 div { style: "position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:4px;z-index:2;align-items:flex-start;",
                     span { style: "font-size:13px;font-weight:700;background:{cat_color};color:#000;padding:4px 8px;box-shadow:2px 2px 0 #000;", "{badge_label}" }
                     {show_out_of_stock.then(|| rsx! {
-                        span { style: "font-size:13px;font-weight:700;background:#ff4757;color:#fff;padding:4px 8px;box-shadow:2px 2px 0 #000;", "{sold_out_label}" }
+                        span { style: "font-size:13px;font-weight:700;background:var(--red);color:#fff;padding:4px 8px;box-shadow:2px 2px 0 #000;", "{sold_out_label}" }
                     })}
                 }
             }
@@ -355,15 +355,15 @@ where
                     "{a_name}"
                 }
                 if !desc.is_empty() {
-                    div { style: "font-size:13px;color:#64748b;margin-bottom:4px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;",
+                    div { style: "font-size:13px;color:var(--text-secondary);margin-bottom:4px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;",
                         "{desc}"
                     }
                 }
                 if show_low_stock && !show_out_of_stock {
-                    div { style: "font-size:13px;color:#ffe600;margin-bottom:4px;", "{tf(lang, T_LOW_STOCK, &[stock.to_string()])}" }
+                    div { style: "font-size:13px;color:var(--yellow);margin-bottom:4px;", "{tf(lang, T_LOW_STOCK, &[stock.to_string()])}" }
                 }
                 div { style: "display:flex;gap:6px;align-items:baseline;margin-bottom:6px;",
-                    span { style: "font-size:20px;font-weight:800;color:#ffe600;text-shadow:2px 2px 0 #000;", "{price_str}" }
+                    span { style: "font-size:20px;font-weight:800;color:var(--yellow);text-shadow:2px 2px 0 #000;", "{price_str}" }
                 }
             }
             div { style: "padding:0 12px 12px;",
@@ -399,8 +399,8 @@ where
                         button { style: "
                             font-size:14px;font-weight:600;
                             width:100%;padding:12px 20px;
-                            background:transparent;color:#64748b;
-                            border:4px solid #2a2a4a;
+                            background:transparent;color:var(--text-secondary);
+                            border:4px solid var(--card-border);
                             box-shadow:3px 3px 0 #000;
                             cursor:not-allowed;
                         ", "{sold_out_label}" }

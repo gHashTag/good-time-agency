@@ -1,12 +1,10 @@
 //! GIVEL PHUKET — профиль клиента с реферальной программой.
 
 use crate::trios::core::Lang;
-use crate::trios::i18n::t;
 use crate::ui::api::context::api_base_url;
 use crate::ui::api::http::fetch_text_authed_full;
 use crate::ui::components::bottom_nav::BottomNav;
 use crate::ui::lang::current_lang;
-use crate::ui::routes::Route;
 use crate::ui::telegram::{use_telegram_id, use_telegram_init_data};
 use crate::ui::theme::BrandBar;
 use base64::{engine::general_purpose::STANDARD, Engine as _};
@@ -57,10 +55,11 @@ impl GivelTier {
         }
     }
 
+    #[allow(dead_code)] // reserved for upcoming tier styling work
     fn color(self) -> &'static str {
         match self {
-            Self::Starter => "#8b8b9e",
-            Self::Bronze => "#b388ff",
+            Self::Starter => "#9ca3b8",
+            Self::Bronze => "var(--purple)",
             Self::Silver => "#00e5ff",
             Self::Gold => "#ffe600",
         }
@@ -84,6 +83,7 @@ impl GivelTier {
         }
     }
 
+    #[allow(dead_code)] // reserved for upcoming tier styling work
     fn emoji(self) -> &'static str {
         match self {
             Self::Starter => "🌱",
@@ -93,6 +93,7 @@ impl GivelTier {
         }
     }
 
+    #[allow(dead_code)] // reserved for upcoming tier styling work
     fn css_class(self) -> &'static str {
         match self {
             Self::Starter => "tier-card tier-starter",
@@ -105,7 +106,7 @@ impl GivelTier {
 
 fn format_thb(v: f64) -> String {
     let rounded = v as i64;
-    let mut s = rounded.to_string();
+    let s = rounded.to_string();
     let mut out = String::new();
     for (i, c) in s.chars().rev().enumerate() {
         if i > 0 && i % 3 == 0 {
@@ -202,9 +203,9 @@ pub fn ProfileScreen() -> Element {
     let init_data = use_telegram_init_data();
 
     use_effect(move || {
-        let mut profile = profile.clone();
-        let mut loading = loading.clone();
-        let mut error = error.clone();
+        let mut profile = profile;
+        let mut loading = loading;
+        let mut error = error;
         let tid = telegram_id.unwrap_or(0);
         let init = init_data.clone();
         let lang = lang;
@@ -385,7 +386,7 @@ pub fn ProfileScreen() -> Element {
 
             if is_loading {
                 div {
-                    style: "display:flex;justify-content:center;padding:60px 20px;color:#64748b;font-size:16px;",
+                    style: "display:flex;justify-content:center;padding:60px 20px;color:var(--text-secondary);font-size:16px;",
                     "{ui_loading}"
                 }
             } else if let Some(ref err) = error.read().clone() {
@@ -431,7 +432,7 @@ pub fn ProfileScreen() -> Element {
                     style: "text-align:center;",
                     img {
                         src: "{qr_data_uri}",
-                        style: "width:240px;height:240px;display:block;margin:0 auto;background:#fff;border-radius:16px;padding:12px;box-shadow:0 8px 24px rgba(15,23,42,0.12);border:1px solid #e2e8f0;",
+                        style: "width:240px;height:240px;display:block;margin:0 auto;background:#fff;border-radius:16px;padding:12px;box-shadow:0 8px 24px rgba(15,23,42,0.12);border:1px solid var(--border);",
                         alt: "{ui_qr_alt}"
                     }
                     div {
@@ -478,7 +479,7 @@ pub fn ProfileScreen() -> Element {
                             }
                         }
                         div {
-                            style: "font-size:14px;color:#64748b;margin-top:16px;font-weight:700;",
+                            style: "font-size:14px;color:var(--text-secondary);margin-top:16px;font-weight:700;",
                             "{ui_friends}: {invited_count}"
                         }
                 }
@@ -490,7 +491,7 @@ pub fn ProfileScreen() -> Element {
                         StatCard { value: total_spent_str.clone(), label: ps(lang, "Потрачено", "Spent"), color: "#3e4650" }
                         StatCard { value: bonus_str.clone(), label: ps(lang, "Бонусный баланс", "Bonus balance"), color: "#ffe600" }
                         StatCard { value: orders_count.to_string(), label: ps(lang, "Заказов", "Orders"), color: "#00e5ff" }
-                        StatCard { value: invited_count.to_string(), label: ps(lang, "Приглашено", "Invited"), color: "#b388ff" }
+                        StatCard { value: invited_count.to_string(), label: ps(lang, "Приглашено", "Invited"), color: "var(--purple)" }
                     }
                 }
 
@@ -498,7 +499,7 @@ pub fn ProfileScreen() -> Element {
                     div {
                         style: "padding:0 16px 24px;",
                         div {
-                            style: "font-size:12px;color:#64748b;margin-bottom:6px;font-weight:700;",
+                            style: "font-size:12px;color:var(--text-secondary);margin-bottom:6px;font-weight:700;",
                             "{ui_next_level}: {next_tier.label(lang)}"
                         }
                         div {
@@ -508,7 +509,7 @@ pub fn ProfileScreen() -> Element {
                             }
                         }
                         div {
-                            style: "display:flex;justify-content:space-between;font-size:12px;color:#64748b;margin-top:4px;font-weight:600;",
+                            style: "display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-top:4px;font-weight:600;",
                             span { "{total_spent_str} / {format_thb(next_threshold)}" }
                             span { "{ui_left}: {remaining_str}" }
                         }

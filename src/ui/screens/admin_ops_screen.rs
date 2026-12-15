@@ -42,8 +42,8 @@ const HEALTH_ROUTES: &[&str] = &[
 ];
 
 thread_local! {
-    static LAST_THEME_EVENT: RefCell<String> = RefCell::new(String::new());
-    static THEME_LISTENER_ADDED: RefCell<bool> = RefCell::new(false);
+    static LAST_THEME_EVENT: RefCell<String> = const { RefCell::new(String::new()) };
+    static THEME_LISTENER_ADDED: RefCell<bool> = const { RefCell::new(false) };
 }
 
 fn now_rfc3339() -> String {
@@ -145,15 +145,15 @@ struct TelegramDiagnostics {
 #[component]
 pub fn OpsTab() -> Element {
     let init_data = use_signal(use_telegram_init_data);
-    let telegram_id = use_telegram_id().unwrap_or(0);
+    let _telegram_id = use_telegram_id().unwrap_or(0);
 
     let mut health: Signal<Option<SystemHealth>> = use_signal(|| None);
-    let mut health_error = use_signal(String::new);
-    let mut route_report = use_signal(|| "not run".to_string());
-    let mut release_report = use_signal(|| "not run".to_string());
-    let mut media_files = use_signal(|| "not listed".to_string());
-    let mut audit_rows: Signal<Vec<AuditRecord>> = use_signal(Vec::new);
-    let mut audit_msg = use_signal(String::new);
+    let health_error = use_signal(String::new);
+    let route_report = use_signal(|| "not run".to_string());
+    let release_report = use_signal(|| "not run".to_string());
+    let media_files = use_signal(|| "not listed".to_string());
+    let audit_rows: Signal<Vec<AuditRecord>> = use_signal(Vec::new);
+    let audit_msg = use_signal(String::new);
     let mut show_tg_checklist = use_signal(|| false);
 
     // Initial load of system health (like DashboardTab does with use_resource).
@@ -171,9 +171,9 @@ pub fn OpsTab() -> Element {
             {
                 Ok(r) if r.status().is_success() => match r.json::<SystemHealth>().await {
                     Ok(h) => Some(Some(h)),
-                    Err(e) => Some(None), // surface via error signal below
+                    Err(_e) => Some(None), // surface via error signal below
                 },
-                Ok(r) => Some(None),
+                Ok(_r) => Some(None),
                 Err(_) => Some(None),
             }
             .map(|h| {
@@ -598,7 +598,7 @@ pub fn OpsTab() -> Element {
 
             // ── Release Integrity ──
             Card { title: "Release Integrity".to_string(), anchor: "deploy".to_string(),
-                div { style: "font-family:monospace;font-size:11px;line-height:1.7;color:#9efb9e;white-space:pre-wrap;",
+                div { style: "font-family:monospace;font-size: 12px;line-height:1.7;color:#9efb9e;white-space:pre-wrap;",
                     {format!(
                         "Release: {}\nBuilt: {}\nAsset manifest: {}\nLOCAL/PROD HASH: {}\nROUTE HEALTH: {}\nSTORAGE: {}\nTELEGRAM TOKEN: {}\nAUDIT RECORDS: {}",
                         h.as_ref().map(|x| x.release.version.clone()).unwrap_or_else(|| "…".into()),
@@ -620,7 +620,7 @@ pub fn OpsTab() -> Element {
 
             // ── Media storage ──
             Card { title: "Media Storage".to_string(), anchor: "media".to_string(),
-                div { style: "font-family:monospace;font-size:11px;line-height:1.7;",
+                div { style: "font-family:monospace;font-size: 12px;line-height:1.7;",
                     {format!(
                         "PRIMARY STORAGE: S3 — {}\nFALLBACK STORAGE: /data/uploads — {}\nUPLOAD MODE: {}\nRETENTION: LOCAL DISK (fallback)\nMIGRATION: NOT STARTED\nNOTE: {}",
                         match storage_mode.as_str() {
@@ -634,7 +634,7 @@ pub fn OpsTab() -> Element {
                         h.as_ref().map(|x| x.storage.note.clone()).unwrap_or_else(|| "…".into()),
                     )}
                 }
-                div { style: "font-size:11px;color:#64748b;margin-top:4px;", "local uploads: {media_files}" }
+                div { style: "font-size: 12px;color:var(--text-secondary);margin-top:4px;", "local uploads: {media_files}" }
                 div { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;",
                     OpsButton { label: "RUN STORAGE HEALTH CHECK".to_string(), onclick: move |_| { retry_s3(); } }
                     OpsButton { label: "RETRY S3 CONNECTION".to_string(), onclick: move |_| { retry_s3(); } }
@@ -644,7 +644,7 @@ pub fn OpsTab() -> Element {
 
             // ── Telegram diagnostics ──
             Card { title: "Telegram Mini App".to_string(), anchor: "telegram".to_string(),
-                div { style: "font-family:monospace;font-size:11px;line-height:1.7;",
+                div { style: "font-family:monospace;font-size: 12px;line-height:1.7;",
                     {format!(
                         "ENVIRONMENT: {}\nCOLOR_SCHEME: {}\nTHEME_PARAMS_RECEIVED: {}\nWWB_THEME_EXPLICIT: {}\nBOOT_THEME: {}\nLAST_THEME_EVENT: {}\nBOT TOKEN: {}",
                         tg_diag.environment,
@@ -666,13 +666,13 @@ pub fn OpsTab() -> Element {
                 div { style: "display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;",
                     OpsButton { label: "REFRESH".to_string(), onclick: move |_| { refresh_audit(); } }
                     OpsButton { label: "EXPORT AUDIT LOG".to_string(), onclick: move |_| { export_audit(); } }
-                    span { style: "font-size:11px;color:#64748b;align-self:center;", "{audit_msg}" }
+                    span { style: "font-size: 12px;color:var(--text-secondary);align-self:center;", "{audit_msg}" }
                 }
                 if audit_rows.read().is_empty() {
-                    div { style: "font-size:12px;color:#64748b;", "Нет записей. Нажми REFRESH." }
+                    div { style: "font-size:12px;color:var(--text-secondary);", "Нет записей. Нажми REFRESH." }
                 } else {
                     div { style: "overflow-x:auto;",
-                        table { style: "width:100%;border-collapse:collapse;font-size:11px;font-family:monospace;",
+                        table { style: "width:100%;border-collapse:collapse;font-size: 12px;font-family:monospace;",
                             thead {
                                 tr {
                                     th { style: th_style(), "ts" }
@@ -714,11 +714,11 @@ pub fn OpsTab() -> Element {
                             li { "Нажмите toggle темы один раз, затем второй." }
                             li { "Отправьте отчёт — он запишется в audit log." }
                         }
-                        div { style: "font-size:11px;color:#64748b;margin-bottom:12px;",
+                        div { style: "font-size: 12px;color:var(--text-secondary);margin-bottom:12px;",
                             "Текущий снимок (браузер): env={tg_diag.environment}, scheme={tg_diag.color_scheme}, explicit={tg_diag.wwb_theme_explicit}, boot={tg_diag.boot_theme}. Внутри Telegram env=Telegram_WebApp, снимок берётся из WebApp.colorScheme." }
                         div { style: "display:flex;gap:8px;justify-content:flex-end;",
                             button {
-                                style: "padding:8px 14px;background:var(--bg2);color:#64748b;border:none;border-radius:4px;font-size:12px;cursor:pointer;",
+                                style: "padding:8px 14px;background:var(--bg2);color:var(--text-secondary);border:none;border-radius:4px;font-size:12px;cursor:pointer;",
                                 onclick: move |_| show_tg_checklist.set(false),
                                 "Закрыть"
                             }
@@ -754,8 +754,8 @@ fn StatusChip(
         button {
             style: "background:{bg};border:1px solid {color};border-radius:6px;padding:8px 6px;display:flex;flex-direction:column;gap:2px;cursor:pointer;text-align:left;",
             onclick: move |e| onclick.call(e),
-            span { style: "font-size:9px;letter-spacing:0.08em;color:#64748b;", "{label}" }
-            span { style: "font-size:11px;font-weight:700;color:{color};", "{value}" }
+            span { style: "font-size: 12px;letter-spacing:0.08em;color:var(--text-secondary);", "{label}" }
+            span { style: "font-size: 12px;font-weight:700;color:{color};", "{value}" }
         }
     }
 }
@@ -764,7 +764,7 @@ fn StatusChip(
 fn OpsButton(label: String, onclick: EventHandler<MouseEvent>) -> Element {
     rsx! {
         button {
-            style: "padding:8px 12px;background:var(--bg2);color:#9efb9e;border:1px solid #2a5a2a;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;",
+            style: "padding:8px 12px;background:var(--bg2);color:#9efb9e;border:1px solid #2a5a2a;border-radius:4px;font-size: 12px;font-weight:600;cursor:pointer;",
             onclick: move |e| onclick.call(e),
             "{label}"
         }
@@ -782,7 +782,7 @@ fn Card(title: String, anchor: String, children: Element) -> Element {
 }
 
 fn th_style() -> &'static str {
-    "text-align:left;padding:4px 8px;border-bottom:1px solid #2a2a4a;color:#64748b;font-weight:600;"
+    "text-align:left;padding:4px 8px;border-bottom:1px solid #2a2a4a;color:var(--text-secondary);font-weight:600;"
 }
 
 fn td_style() -> &'static str {

@@ -69,7 +69,7 @@ pub fn IdPicker(props: IdPickerProps) -> Element {
                         color:var(--text-primary);
                         border:none;
                         border-radius:4px;
-                        font-size:11px;
+                        font-size: 12px;
                         cursor:pointer;
                     ",
                     onclick: move |_| expanded.set(!is_expanded),
@@ -129,9 +129,9 @@ pub fn IdPicker(props: IdPickerProps) -> Element {
                                         )
                                     } else {
                                         (
-                                            "#39ff1415",
-                                            "#39ff14",
-                                            "#39ff14",
+                                            "var(--green)15",
+                                            "var(--green)",
+                                            "var(--green)",
                                             "",
                                             String::new(),
                                         )
@@ -139,7 +139,7 @@ pub fn IdPicker(props: IdPickerProps) -> Element {
                                     let pill_style = format!(
                                         "padding:3px 8px;background:{};color:{};\
                                          border:1px solid {};border-radius:12px;\
-                                         font-size:11px;cursor:pointer;",
+                                         font-size: 12px;cursor:pointer;",
                                         bg, color, border
                                     );
                                     let sid_for_remove = sid.clone();

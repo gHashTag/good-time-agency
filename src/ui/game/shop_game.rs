@@ -702,10 +702,10 @@ pub fn WoodyShop() -> Element {
                 div {
                     style: "font-size: 12px; color: #888; text-align: right;",
                     div { span { "{t(lang, T_GAME_SERVED)}: " }
-                        span { style: "color: #39ff14; font-weight: 700;", "{served}" }
+                        span { style: "color: var(--green); font-weight: 700;", "{served}" }
                     }
                     div { span { "{t(lang, T_GAME_HARVESTED)}: " }
-                        span { style: "color: #b388ff; font-weight: 700;", "{harvested}" }
+                        span { style: "color: var(--purple); font-weight: 700;", "{harvested}" }
                     }
                 }
             }
@@ -718,7 +718,7 @@ pub fn WoodyShop() -> Element {
                 div {
                     style: "
                         margin-bottom: 10px; padding: 10px 14px; border-radius: 10px;
-                        background: rgba(255,230,0,0.15); border: 2px solid #ffe600;
+                        background: rgba(255,230,0,0.15); background: color-mix(in srgb, var(--yellow) 15%, transparent); border: 2px solid #ffe600;
                         color: #ffe600; font-size: 13px; font-weight: 700; text-align: center;
                         animation: game-pulse 1s infinite;
                     ",
@@ -783,8 +783,8 @@ pub fn WoodyShop() -> Element {
                 if coins < 30 && upgrades.spawn_level == 1 && upgrades.speed_level == 1 {
                     div {
                         style: "
-                            font-size: 11px; color: #888; margin-bottom: 8px;
-                            background: rgba(57,255,20,0.08); border-radius: 6px;
+                            font-size: 12px; color: #888; margin-bottom: 8px;
+                            background: rgba(57,255,20,0.08); background: color-mix(in srgb, var(--green) 8%, transparent); border-radius: 6px;
                             padding: 4px 8px;
                         ",
                         "{t(lang, T_GAME_TIP)}"
@@ -855,7 +855,7 @@ pub fn WoodyShop() -> Element {
                     button {
                         style: "
                             background: transparent; border: 1px solid #444;
-                            color: #666; font-size: 11px; padding: 4px 8px;
+                            color: #666; font-size: 12px; padding: 4px 8px;
                             border-radius: 6px; cursor: pointer;
                         ",
                         onclick: move |_| {
@@ -902,7 +902,7 @@ fn ZoneTabs(
 ) -> Element {
     let make_tab = |zone: ActiveZone, label: &str| {
         let is_active = active_zone == zone;
-        let bg = if is_active { "#39ff14" } else { "#2a2a4a" };
+        let bg = if is_active { "var(--green)" } else { "#2a2a4a" };
         let fg = if is_active { "#000" } else { "#888" };
         let shadow = if is_active {
             "0 0 12px rgba(57,255,20,0.4)"
@@ -998,7 +998,7 @@ fn ShopZone(
                 style: "
                     position: absolute; top: 0; left: 50%; transform: translateX(-50%);
                     font-size: 13px; font-weight: 700; letter-spacing: 2px;
-                    color: #39ff14; text-shadow: 0 0 10px rgba(57,255,20,0.4);
+                    color: var(--green); text-shadow: 0 0 10px rgba(57,255,20,0.4); text-shadow: 0 0 10px rgba(57,255,20,0.4);
                 ",
                 "{t(lang, T_GAME_SHOP_TITLE)}"
             }
@@ -1009,7 +1009,7 @@ fn ShopZone(
                         idx,
                         table: *table,
                         woody_here: woody_table == idx,
-                        on_click: on_table_click.clone(),
+                        on_click: on_table_click,
                         lang,
                     }
                 }
@@ -1021,7 +1021,7 @@ fn ShopZone(
                     ProgressBar {
                         total_ms: woody_total_ms,
                         remaining_ms: woody_timer_ms,
-                        color: "#39ff14",
+                        color: "var(--green)",
                     }
                 }
             }
@@ -1032,7 +1032,7 @@ fn ShopZone(
                 ActionButton {
                     label: t(lang, T_GAME_ORDER).to_string(),
                     active: matches!(tables[woody_table], TableState::Seated { .. }),
-                    color: "#39ff14",
+                    color: "var(--green)",
                     on_click: {
                         let mut state = state;
                         let mut logs = logs;
@@ -1227,7 +1227,7 @@ fn table_label(lang: crate::trios::core::Lang, table: TableState) -> String {
 fn table_color(table: TableState) -> &'static str {
     match table {
         TableState::Empty => "#666",
-        TableState::Seated { .. } => "#39ff14",
+        TableState::Seated { .. } => "var(--green)",
         TableState::Preparing { .. } => "#ff9d00",
         TableState::Ready { .. } => "#00e5ff",
         TableState::Eating { .. } => "#ffe600",
@@ -1237,7 +1237,7 @@ fn table_color(table: TableState) -> &'static str {
 
 fn border_color(woody_here: bool) -> &'static str {
     if woody_here {
-        "#39ff14"
+        "var(--green)"
     } else {
         "#2a2a4a"
     }
@@ -1262,7 +1262,7 @@ fn FarmZone(
             div {
                 style: "
                     font-size: 13px; font-weight: 700; letter-spacing: 2px;
-                    color: #39ff14; text-align: center;
+                    color: var(--green); text-align: center;
                 ",
                 "{t(lang, T_GAME_FARM_TITLE)}"
             }
@@ -1314,7 +1314,7 @@ fn FarmPlot(
             false,
             true,
             false,
-            "#39ff14",
+            "var(--green)",
         ),
         FarmStage::Watered => (
             "🌿",
@@ -1354,7 +1354,7 @@ fn FarmPlot(
                 ActionButton {
                     label: t(lang, T_GARDEN_PLANT).to_string(),
                     active: can_plant && coins >= PLANT_COST,
-                    color: "#39ff14",
+                    color: "var(--green)",
                     on_click: {
                         let mut state = state;
                         let mut logs = logs;
@@ -1514,7 +1514,7 @@ fn PartyZone(
                 },
             }
             div {
-                style: "font-size: 11px; color: #666; text-align: center;",
+                style: "font-size: 12px; color: #666; text-align: center;",
                 "{t(lang, T_GAME_PARTY_TIP)}"
             }
         }
@@ -1563,7 +1563,7 @@ fn GrillZone(
                 "{t(lang, T_GAME_GRILL_DESC)}"
             }
             div {
-                style: "font-size: 11px; color: #666; text-align: center;",
+                style: "font-size: 12px; color: #666; text-align: center;",
                 "{t(lang, T_GAME_GRILL_TIP)}"
             }
             if grill_cooking {
@@ -1624,7 +1624,7 @@ fn UpgradeButton(
     let bg = if maxed {
         "#1a3a1a"
     } else if coins >= cost {
-        "#39ff14"
+        "var(--green)"
     } else {
         "#2a2a4a"
     };
@@ -1639,7 +1639,7 @@ fn UpgradeButton(
         button {
             style: "
                 flex: 1; min-height: 48px; padding: 12px 6px; border-radius: 10px; border: none;
-                font-size: 11px; font-weight: 700; cursor: pointer;
+                font-size: 12px; font-weight: 700; cursor: pointer;
                 background: {bg}; color: {fg}; opacity: {opacity};
                 transition: all 0.15s; transform: scale(1.0);
                 active: transform: scale(0.96);
@@ -1647,7 +1647,7 @@ fn UpgradeButton(
             disabled: maxed || coins < cost,
             onclick: move |_| on_click.call(()),
             div { "{label}" }
-            div { style: "font-size: 10px; opacity: 0.8;",
+            div { style: "font-size: 12px; opacity: 0.8;",
                 if maxed { "{t(lang, T_GAME_UPGRADE_MAX)}" } else { "{tf(lang, T_GAME_UPGRADE_LEVEL_COST, &[level.to_string(), cost.to_string()])}" }
             }
         }

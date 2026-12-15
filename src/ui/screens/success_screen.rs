@@ -75,15 +75,14 @@ fn api_order_item_to_cart_item(item: &ApiOrderItem) -> Option<CartItem> {
             crate::ui::state::CartItemType::Accessory,
             item.unit_price.unwrap_or(0.0),
         )
-    } else if let Some(ref tid) = item.tea_id {
+    } else {
+        let tid = item.tea_id.as_ref()?;
         (
             tid.clone(),
             item.tea_name.clone().unwrap_or_else(|| "Drink".into()),
             crate::ui::state::CartItemType::Tea,
             item.unit_price.unwrap_or(0.0),
         )
-    } else {
-        return None;
     };
     Some(CartItem {
         id,
@@ -278,18 +277,20 @@ pub fn SuccessScreen(id: String) -> Element {
         .as_ref()
         .map(|s| order_status_label(lang, &s.status))
         .unwrap_or_else(|| t(lang, T_SUCCESS_CONFIRMED).to_string());
+    #[allow(clippy::redundant_closure)] // Signal is Fn but *sig does not compile as or_else arg
     let eta_range = status_result
         .as_ref()
         .and_then(|s| match (s.min_eta_minutes, s.max_eta_minutes) {
             (Some(min), Some(max)) => Some(format!("{min}-{max}")),
             _ => None,
         })
-        .or_else(|| zone_eta().map(|s| s.clone()))
+        .or_else(|| zone_eta()) // Signal is Fn; *sig fails to compile here
         .unwrap_or_else(|| "30-45".to_string());
+    #[allow(clippy::redundant_closure)] // Signal is Fn but *sig does not compile as or_else arg
     let zone_display = status_result
         .as_ref()
         .and_then(|s| s.delivery_zone_name.clone())
-        .or_else(|| zone_name().map(|s| s.clone()));
+        .or_else(|| zone_name()); // Signal is Fn; *sig fails to compile here
     let status_loading = status_res.read().is_none();
 
     let bonus_balance = profile_res
@@ -395,8 +396,8 @@ pub fn SuccessScreen(id: String) -> Element {
     rsx! {
         div { style: "
             min-height: 100vh;
-            background: #0f0f1a;
-            color: #e8e8e8;
+            background: var(--bg-deep);
+            color: var(--text-primary);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -415,8 +416,8 @@ pub fn SuccessScreen(id: String) -> Element {
             h1 { style: "
                 font-size: 24px;
                 font-weight: 800;
-                color: #39ff14;
-                text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5);
+                color: var(--green);
+                text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); text-shadow: 3px 3px 0 #000, 0 0 10px color-mix(in srgb, var(--green) 50%, transparent);
                 letter-spacing: 2px;
                 margin-bottom: 12px;
             ", "{title}" }
@@ -424,20 +425,20 @@ pub fn SuccessScreen(id: String) -> Element {
             // Order ID
             p { style: "
                 font-size: 15px;
-                color: #8b8b9e;
+                color: var(--text-secondary);
                 margin-bottom: 6px;
             ", "{received}" }
 
             p { style: "
                 font-size: 13px;
-                color: #8b8b9e;
+                color: var(--text-secondary);
                 margin-bottom: 32px;
             ", "{contact}" }
 
             // Delivery estimate card
             div { style: "
-                background: #16213e;
-                border: 4px solid #2a2a4a;
+                background: var(--bg-card-alt);
+                border: 4px solid var(--card-border);
                 border-radius: 0;
                 padding: 16px;
                 width: 100%;
@@ -445,32 +446,32 @@ pub fn SuccessScreen(id: String) -> Element {
                 margin-bottom: 24px;
                 box-shadow: 4px 4px 0 #000;
             ",
-                div { style: "font-size: 13px; font-weight: 700; color: #00e5ff; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin-bottom: 4px;", "{delivery_estimate}" }
+                div { style: "font-size: 13px; font-weight: 700; color: var(--cyan); text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin-bottom: 4px;", "{delivery_estimate}" }
                 if status_loading {
-                    div { style: "font-size: 12px; color: #8b8b9e; margin-bottom: 8px;", "{t(lang, T_SUCCESS_STATUS_LOADING)}" }
+                    div { style: "font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;", "{t(lang, T_SUCCESS_STATUS_LOADING)}" }
                 } else if let Some(ref _err) = status_error {
-                    div { style: "font-size: 12px; color: #ff4757; margin-bottom: 6px;",
+                    div { style: "font-size: 12px; color: var(--red); margin-bottom: 6px;",
                         "{t(lang, T_SUCCESS_STATUS_ERROR)}"
                     }
                     button {
-                        style: "font-size: 12px; font-weight: 700; padding: 4px 10px; background: #16213e; color: #00e5ff; border: 3px solid #2a2a4a; cursor: pointer;",
+                        style: "font-size: 12px; font-weight: 700; padding: 8px 14px; min-height: 44px; min-width: 44px; background: var(--bg-card-alt); color: var(--cyan); border: 3px solid var(--card-border); cursor: pointer;",
                         onclick: move |_| { status_retry.set(status_retry() + 1); },
                         "{t(lang, T_SUCCESS_RETRY)}"
                     }
                 }
                 if let Some(name) = zone_display.as_deref() {
-                    div { style: "font-size: 12px; color: #8b8b9e; margin-bottom: 8px;", "{name}" }
+                    div { style: "font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;", "{name}" }
                 }
                 div { style: "display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px;",
-                    span { style: "color: #8b8b9e;", "{status_label}" }
-                    span { style: "color: #39ff14;", "{status_text}" }
+                    span { style: "color: var(--text-secondary);", "{status_label}" }
+                    span { style: "color: var(--green);", "{status_text}" }
                 }
                 div { style: "display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px;",
-                    span { style: "color: #8b8b9e;", "{eta_label}" }
-                    span { "{tf(lang, T_SUCCESS_ETA_VALUE, &[eta_range.clone()])}" }
+                    span { style: "color: var(--text-secondary);", "{eta_label}" }
+                    span { "{tf(lang, T_SUCCESS_ETA_VALUE, std::slice::from_ref(&eta_range))}" }
                 }
                 div { style: "display: flex; justify-content: space-between; font-size: 13px;",
-                    span { style: "color: #8b8b9e;", "{payment_label}" }
+                    span { style: "color: var(--text-secondary);", "{payment_label}" }
                     span { "{cash_on_delivery}" }
                 }
             }
@@ -481,8 +482,8 @@ pub fn SuccessScreen(id: String) -> Element {
                 style: "
                     font-size: 14px; font-weight: 700; width: 100%; max-width: 320px;
                     padding: 12px 20px; margin-bottom: 12px;
-                    background: #00e5ff; color: #000;
-                    border: 4px solid #008db1; border-radius: 0;
+                    background: var(--cyan); color: #000;
+                    border: 4px solid var(--cyan); border-radius: 0;
                     cursor: pointer; box-shadow: 3px 3px 0 #000;
                     transition: transform 0.1s, box-shadow 0.1s;
                 ",
@@ -493,7 +494,7 @@ pub fn SuccessScreen(id: String) -> Element {
             // Push reassurance: remind the customer that tracking the order
             // in Telegram turns on a push for every status milestone.
             div { style: "
-                font-size: 12px; color: #8b8b9e;
+                font-size: 12px; color: var(--text-secondary);
                 width: 100%; max-width: 320px;
                 margin-bottom: 16px; text-align: center;
             ", "{push_reassurance}" }
@@ -503,8 +504,8 @@ pub fn SuccessScreen(id: String) -> Element {
                 Link { to: Route::Menu {},
                     button { style: "
                         font-size: 14px; font-weight: 700; flex: 1; padding: 12px 20px;
-                        background: #39ff14; color: #000;
-                        border: 4px solid #2d9e0f; border-radius: 0;
+                        background: var(--green); color: #000;
+                        border: 4px solid var(--green); border-radius: 0;
                         cursor: pointer; box-shadow: 3px 3px 0 #000;
                         transition: transform 0.1s, box-shadow 0.1s;
                     ", "{back_menu}" }
@@ -512,8 +513,8 @@ pub fn SuccessScreen(id: String) -> Element {
                 Link { to: Route::Orders {},
                     button { style: "
                         font-size: 14px; font-weight: 700; flex: 1; padding: 12px 20px;
-                        background: transparent; color: #e8e8e8;
-                        border: 4px solid #2a2a4a; border-radius: 0;
+                        background: transparent; color: var(--text-primary);
+                        border: 4px solid var(--card-border); border-radius: 0;
                         cursor: pointer; box-shadow: 3px 3px 0 #000;
                         transition: transform 0.1s, box-shadow 0.1s;
                     ", "{my_orders}" }
@@ -523,8 +524,8 @@ pub fn SuccessScreen(id: String) -> Element {
             // Rewards card: surface garden seed progress and current bonus
             // balance right after checkout to reinforce retention value.
             div { style: "
-                background: #16213e;
-                border: 4px solid #2a2a4a;
+                background: var(--bg-card-alt);
+                border: 4px solid var(--card-border);
                 border-radius: 0;
                 padding: 14px 16px;
                 width: 100%;
@@ -533,22 +534,22 @@ pub fn SuccessScreen(id: String) -> Element {
                 box-shadow: 4px 4px 0 #000;
                 text-align: left;
             ",
-                div { style: "font-size: 13px; font-weight: 700; color: #39ff14; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin-bottom: 8px;", "{rewards_title}" }
-                div { style: "font-size: 13px; color: #e8e8e8; margin-bottom: 6px;", "{rewards_garden}" }
-                div { style: "font-size: 13px; color: #e8e8e8; margin-bottom: 6px;", "{bonus_text}" }
+                div { style: "font-size: 13px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin-bottom: 8px;", "{rewards_title}" }
+                div { style: "font-size: 13px; color: var(--text-primary); margin-bottom: 6px;", "{rewards_garden}" }
+                div { style: "font-size: 13px; color: var(--text-primary); margin-bottom: 6px;", "{bonus_text}" }
                 if details_loading {
-                    div { style: "font-size: 12px; color: #8b8b9e;", "{t(lang, T_SUCCESS_STATUS_LOADING)}" }
+                    div { style: "font-size: 12px; color: var(--text-secondary);", "{t(lang, T_SUCCESS_STATUS_LOADING)}" }
                 } else if let Some(ref _err) = details_error {
                     div { style: "display:flex; gap:8px; align-items:center;",
-                        span { style: "font-size: 12px; color: #ff4757;", "{t(lang, T_SUCCESS_CASHBACK_ERROR)}" }
+                        span { style: "font-size: 12px; color: var(--red);", "{t(lang, T_SUCCESS_CASHBACK_ERROR)}" }
                         button {
-                            style: "font-size: 12px; font-weight: 700; padding: 4px 10px; background: #16213e; color: #00e5ff; border: 3px solid #2a2a4a; cursor: pointer;",
+                            style: "font-size: 12px; font-weight: 700; padding: 4px 10px; background: var(--bg-card-alt); color: var(--cyan); border: 3px solid var(--card-border); cursor: pointer;",
                             onclick: move |_| { details_retry.set(details_retry() + 1); },
                             "{t(lang, T_SUCCESS_RETRY)}"
                         }
                     }
                 } else if let Some(ref text) = cashback_text {
-                    div { style: "font-size: 14px; font-weight: 800; color: #39ff14;", "{text}" }
+                    div { style: "font-size: 14px; font-weight: 800; color: var(--green);", "{text}" }
                 }
             }
 
@@ -557,8 +558,8 @@ pub fn SuccessScreen(id: String) -> Element {
                 style: "
                     font-size: 13px; font-weight: 700; width: 100%; max-width: 320px;
                     padding: 10px 16px;
-                    background: transparent; color: #00e5ff;
-                    border: 3px solid #2a2a4a; border-radius: 0;
+                    background: transparent; color: var(--cyan);
+                    border: 3px solid var(--card-border); border-radius: 0;
                     cursor: pointer; box-shadow: 3px 3px 0 #000;
                     transition: transform 0.1s, box-shadow 0.1s;
                 ",
@@ -572,8 +573,8 @@ pub fn SuccessScreen(id: String) -> Element {
                 style: "
                     font-size: 14px; font-weight: 700; width: 100%; max-width: 320px;
                     padding: 12px 20px; margin-bottom: 16px;
-                    background: #39ff14; color: #000;
-                    border: 4px solid #2d9e0f; border-radius: 0;
+                    background: var(--green); color: #000;
+                    border: 4px solid var(--green); border-radius: 0;
                     cursor: pointer; box-shadow: 3px 3px 0 #000;
                     transition: transform 0.1s, box-shadow 0.1s;
                 ",

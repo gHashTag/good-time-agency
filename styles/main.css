@@ -11,6 +11,9 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* issue #4: pinch zoom is now allowed (WCAG 1.4.4); this only suppresses
+     double-tap zoom from rapid game taps - full zoom stays available */
+  touch-action: manipulation;
   min-width: 0;
   min-height: var(--app-viewport-height);
   overflow-x: hidden;
@@ -107,7 +110,7 @@ a:hover, a:focus-visible { color: var(--cyan); }
   width: 100%; min-width: 0;
   gap: 2px; padding: 2px 0; border: none; background: none;
   color: var(--text2); cursor: pointer;
-  transition: all 0.15s; font-size: 10px; font-weight: 600;
+  transition: all 0.15s; font-size: 12px; font-weight: 600;
 }
 .nav-item.active { color: var(--text); filter: none; }
 .nav-svg { width: 22px; height: 22px; display: block; }
@@ -169,7 +172,7 @@ a:hover, a:focus-visible { color: var(--cyan); }
 }
 .brand-place {
   margin-top: 4px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -248,7 +251,7 @@ a:hover, a:focus-visible { color: var(--cyan); }
 }
 .nav-icon { font-size: 20px; line-height: 1.1; }
 .nav-label {
-  font-size: 9px; font-weight: 600; line-height: 1.1;
+  font-size: 12px; font-weight: 600; line-height: 1.1;
   max-width: 100%;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
@@ -500,7 +503,7 @@ a:hover, a:focus-visible { color: var(--cyan); }
   flex-direction: column;
 }
 .set-type {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--cyan);
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -1353,7 +1356,7 @@ a:hover, a:focus-visible { color: var(--cyan); }
   color: var(--text, #111);
   border: 1px solid rgba(255,255,255,0.18);
 }
-.chat-proto-tag { font-size: 10px; color: var(--text2, #aaa); margin-top: 2px; padding: 0 2px; }
+.chat-proto-tag { font-size: 12px; color: var(--text2, #aaa); margin-top: 2px; padding: 0 2px; }
 .chat-input-row {
   display: flex; align-items: center; gap: 8px;
   padding: 10px 12px 8px;
@@ -1390,7 +1393,7 @@ a:hover, a:focus-visible { color: var(--cyan); }
   color: var(--text2, #888); font-size: 13px; text-decoration: underline;
 }
 .chat-ai-tag {
-  display: inline-block; font-size: 10px; font-weight: 700;
+  display: inline-block; font-size: 12px; font-weight: 700;
   color: var(--text2); border: 1px solid var(--border);
   border-radius: 980px; padding: 1px 6px; margin-bottom: 3px;
 }
@@ -1423,7 +1426,7 @@ html[data-theme="light"] .site-header{background:rgba(255,255,255,.92)}
 .site-header .sh-logo-img{height:28px;width:auto;border-radius:4px;display:block}
 .site-header .sh-logo-accent{color:var(--green-text)}
 html[data-theme="light"] .site-header .sh-logo-accent{color:#0f7b0f}
-.site-header .sh-lang{margin-left:8px;background:var(--bg2);border:1px solid var(--border);color:var(--text);font-family:inherit;font-size:11px;font-weight:700;letter-spacing:1px;padding:7px 10px;border-radius:999px;cursor:pointer}
+.site-header .sh-lang{margin-left:8px;background:var(--bg2);border:1px solid var(--border);color:var(--text);font-family:inherit;font-size:12px;font-weight:700;letter-spacing:1px;padding:7px 10px;border-radius:999px;cursor:pointer}
 .site-header .sh-lang:hover{border-color:var(--text2)}
 .site-header .sh-spacer{margin-left:auto;display:flex;align-items:center;gap:10px}
 
@@ -1452,7 +1455,7 @@ html[data-theme="light"] .partner-cta{color:#0f7b0f}
 
 /* ── Услуги: карточки один-в-один с GIVEL PHUKET (.card/.svc-grid) ──── */
 .services-screen .sec-head{margin-bottom:22px}
-.services-screen .kick.on-light{display:inline-block;font-size:11px;letter-spacing:3.5px;text-transform:uppercase;font-weight:600;padding:7px 14px;border-radius:2px;color:var(--text2);border:1px solid var(--border);background:var(--bg2)}
+.services-screen .kick.on-light{display:inline-block;font-size:12px;letter-spacing:3.5px;text-transform:uppercase;font-weight:600;padding:7px 14px;border-radius:2px;color:var(--text2);border:1px solid var(--border);background:var(--bg2)}
 .services-screen .svc-h2{font-size:clamp(24px,4.6vw,34px);font-weight:800;line-height:1.15;color:var(--text);margin:0 0 10px}
 .services-screen .svc-sub{font-size:13.5px;color:var(--text2);margin:0;line-height:1.5}
 .services-screen .svc-group{margin-bottom:28px}
@@ -1491,7 +1494,7 @@ html[data-theme="light"] .services-screen .card.c-ink .single{color:var(--green)
 .gstats .num{display:block;font-size:18px;font-weight:bold;color:var(--green-text)}
 .gstats .lbl{display:block;font-size:11px;color:var(--text2);margin-top:4px}
 /* footer */
-.gfooter{margin-top:28px;padding:20px 0;text-align:center;font-size:11px;color:var(--text2);border-top:1px solid var(--border)}
+.gfooter{margin-top:28px;padding:20px 0;text-align:center;font-size:12px;color:var(--text2);border-top:1px solid var(--border)}
 
 /* Disabled buttons: dim any inline-styled button too */
 button:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -1555,7 +1558,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .uikit-card:hover { border-color: #ffffff; }
 .uikit-card .uikit-title { color: var(--text); font-size: 15.2px; font-weight: 600; }
 .uikit-card .uikit-desc { color: var(--card-desc, #a6a6a6); font-size: 15.2px; font-weight: 400; line-height: 1.5; }
-.uikit-card .uikit-foot { color: var(--card-foot, #8a8a8a); font-size: 11px; font-weight: 600; letter-spacing: 3.52px; text-transform: uppercase; }
+.uikit-card .uikit-foot { color: var(--card-foot, #8a8a8a); font-size: 12px; font-weight: 600; letter-spacing: 3.52px; text-transform: uppercase; }
 
 .badge-uikit {
   display: inline-flex; align-items: center;

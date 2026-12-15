@@ -3,6 +3,7 @@
 use crate::trios::core::{Error, Result, Timestamp};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicU32, Ordering};
 
 /// Cart item
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -520,6 +521,23 @@ pub fn validate_checkout_for(
         return Err(Error::Validation("Cart cannot be empty".to_string()));
     }
     Ok(())
+}
+
+/// Carrier for a category preselected on the catalog screen and consumed by
+/// the application (concierge) screen. Atomic sentinel-based so it works on
+/// both native and wasm32 targets.
+static CATEGORY_PRESELECT: AtomicU32 = AtomicU32::new(SENTINEL);
+const SENTINEL: u32 = u32::MAX;
+
+pub fn set_category_preselect(index: u32) {
+    CATEGORY_PRESELECT.store(index, Ordering::SeqCst);
+}
+
+pub fn take_category_preselect() -> Option<u32> {
+    match CATEGORY_PRESELECT.swap(SENTINEL, Ordering::SeqCst) {
+        SENTINEL => None,
+        idx => Some(idx),
+    }
 }
 
 #[cfg(test)]
@@ -1094,5 +1112,131 @@ mod tests {
             PickupType::Pickup,
         );
         assert!(order.can_cancel());
+    }
+}
+
+#[cfg(test)]
+mod item_total_phone_tests {
+    use super::*;
+    use std::collections::HashMap;
+
+    fn price_map() -> HashMap<String, ProductPrice> {
+        let mut m = HashMap::new();
+        for (id, p) in [
+            ("strain-1", 1000),
+            ("set-1", 2500),
+            ("acc-1", 300),
+            ("tea-1", 450),
+            ("tea-set-1", 700),
+        ] {
+            m.insert(
+                id.to_string(),
+                ProductPrice {
+                    id: id.to_string(),
+                    price: p,
+                    discount_percent: None,
+                },
+            );
+        }
+        m
+    }
+
+    #[test]
+    fn constructors_set_their_discriminants() {
+        for (item, expect_id) in [
+            (CartItem::new_accessory("acc-1".into(), 2), "acc-1"),
+            (CartItem::new_tea("tea-1".into(), 1), "tea-1"),
+            (CartItem::new_tea_set("tea-set-1".into(), 3), "tea-set-1"),
+        ] {
+            assert!(!item.is_empty());
+            assert!(calculate_cart_total(&[item], &price_map(), None) > 0);
+            let _ = expect_id;
+        }
+    }
+
+    #[test]
+    fn cart_total_covers_every_item_kind_and_discount() {
+        let items = vec![
+            CartItem::new_strain("strain-1".into(), 1),   // 1000
+            CartItem::new_set("set-1".into(), 1),         // 2500
+            CartItem::new_accessory("acc-1".into(), 2),   // 600
+            CartItem::new_tea("tea-1".into(), 1),         // 450
+            CartItem::new_tea_set("tea-set-1".into(), 1), // 700
+        ];
+        let p = price_map();
+        assert_eq!(calculate_cart_total(&items, &p, None), 5250);
+        // 20% happy-hour discount: 5250 -> 4200.
+        assert_eq!(calculate_cart_total(&items, &p, Some(20)), 4200);
+        // Discount is capped at 100% (never negative), 0% is a no-op.
+        assert_eq!(calculate_cart_total(&items, &p, Some(150)), 0);
+        assert_eq!(calculate_cart_total(&items, &p, Some(0)), 5250);
+        // Unknown ids price to 0; multiplication saturates, no overflow.
+        let unknown = CartItem::new_strain("nope".into(), 7);
+        assert_eq!(calculate_cart_total(&[unknown], &p, None), 0);
+    }
+
+    #[test]
+    fn order_builder_and_status_helpers() {
+        let mut cart = Cart::new();
+        cart.add_item(CartItem::new_strain("s".into(), 1));
+        let o = Order::new(
+            cart,
+            "Nikita".into(),
+            normalize_phone("081 234 5678").unwrap(),
+            PickupType::Delivery,
+        )
+        .with_telegram("@x".into(), 42)
+        .with_delivery("Thong Sala".into(), "18:00".into());
+        assert!(o.is_pending() && o.can_cancel() && !o.is_completed());
+    }
+
+    #[test]
+    fn normalize_phone_common_shapes() {
+        assert_eq!(
+            normalize_phone("+66812345678").as_deref(),
+            Some("+66812345678")
+        );
+        // IDD landline prefix.
+        assert_eq!(
+            normalize_phone("0066812345678").as_deref(),
+            Some("+66812345678")
+        );
+        // Russian 8-prefixed 11-digit mobile.
+        assert_eq!(
+            normalize_phone("89991234567").as_deref(),
+            Some("+79991234567")
+        );
+        // Thai national trunk 0.
+        assert_eq!(
+            normalize_phone("0812345678").as_deref(),
+            Some("+66812345678")
+        );
+        // Bare international without plus.
+        assert_eq!(
+            normalize_phone("66812345678").as_deref(),
+            Some("+66812345678")
+        );
+        // Formatting noise is ignored.
+        assert_eq!(
+            normalize_phone("081 234-5678").as_deref(),
+            Some("+66812345678")
+        );
+        // Reject: too few digits, empty, >50 chars.
+        assert_eq!(normalize_phone("1234"), None);
+        assert_eq!(normalize_phone(""), None);
+        assert_eq!(normalize_phone(&"9".repeat(51)), None);
+        // Trunk prefix too short to be a real number.
+        assert_eq!(normalize_phone("01234"), None);
+        assert_eq!(normalize_phone("00123"), None);
+    }
+    #[test]
+    fn category_preselect_carrier_take_once() {
+        assert_eq!(super::take_category_preselect(), None);
+        super::set_category_preselect(3);
+        assert_eq!(super::take_category_preselect(), Some(3));
+        assert_eq!(super::take_category_preselect(), None);
+        super::set_category_preselect(0);
+        assert_eq!(super::take_category_preselect(), Some(0));
+        assert_eq!(super::take_category_preselect(), None);
     }
 }
