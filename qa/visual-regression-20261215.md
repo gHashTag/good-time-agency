@@ -216,3 +216,10 @@
 - `/tech-tree` — легаси дерево скиллов сада рендерится полностью (прогресс 5/38, карточки Done с XP), тёмная панель вне темы — как success, целостно.
 - Catch-all `/:..route` на несуществующем пути: чистая 404-страница (🔍 404, «Page not found: <path>») без навигации — ок как fallback.
 - Полный инвентарь `routes.rs` (32 роута) визуально проверен: home, catalog, services, transport, application, menu, sets, sommelier, accessories, tea, events, events/:id, my-bookings, quests, calendar, secret-events, about-agency, cart, checkout (закрыт by design), success/:id, orders, orders/:id, profile, agency/quests, agency/quests/:id, garden, game, skate, referrals, tech-tree, admin, catch-all. Непроверенных роутов не осталось.
+
+## Тик 26: prune-аудит dist (dry-run, без удалений)
+
+- `ops/prune-dist.sh`: кандидаты — топ-левел хэш-ассеты (js/wasm/css), не указанные в текущем index.html и старше окна (`--keep-days`, дефолт 7); пары .gz/.br следуют за базой; `--keep-index` добавляет refs предыдущего билда. Механика apply доказана на локальной копии (старый фейк удалён, свежий и ссылочный целы).
+- Сервер dry-run: при окне 7 дней кандидатов **0**; при окне 0 — 30 файлов / 51,8 MB (старые билды wasm/js/css). Удалять с окном 0 сейчас небезопасно (кэши SW/HTTP клиентов со старым index).
+- Важно: 1,4 GB в dist — это `dist/assets/` (пользовательские загрузки/картинки), НЕ билд-мусор. Prune их никогда не трогает; топ-левел — только ~52 MB максимум.
+- Следующий шаг (тик 27): deploy-обёртка с бэкапом предыдущего index (`--keep-index` для окна отката), затем apply по достижении окном кандидатов.

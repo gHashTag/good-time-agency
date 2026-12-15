@@ -93,3 +93,4 @@ STATE/TASK_ID переопределяются env (PHI_STATE/PHI_TASK) — дл
 - Тик 23: batch C — sommelier/accessories/tea алиасы на home; event-detail 404 — голый текст без оформления (микрофикс-кандидат).
 - Тик 24: паттерн black-on-black оказался системным (20 мест, 14 файлов) — фикс глобальный regex'ом по `background:var(--text)` + тёмный текст; garden/game/skate/referrals визуально целы, event-detail error оформлен через uikit-events-error.
 - Тик 25: инвентарь роутов полный (32/32 визуально); catch-all — чистая 404; tech-tree — легаси тёмная панель вне темы, функциональна.
+- Тик 26: prune-dist (dry-run дефолт, окно 7д, --keep-index для отката); dist/assets — пользовательские данные, никогда не чистить; stale топ-левела при окне 0 = 30 файлов/51,8 MB, при 7д = 0 на момент аудита.
