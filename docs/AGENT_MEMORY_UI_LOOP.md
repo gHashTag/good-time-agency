@@ -59,3 +59,8 @@
 ## Proven patterns
 - Empty-literal trap (iter 37, SHA bbba1e3): a tuple loop with a `('', '#')` pair ran `s.replace('', var)` which inserts the var BETWEEN EVERY CHARACTER of 89 files (python quirk: count('')==len+1). Caught by post-write invariant check (head + grep of an untouched-in-spirit file), healed by `git checkout -- src/ui` (nothing committed) + rewritten one-liner. Rule: batch replaces must be a flat list of (old,new) pairs, each non-empty, with `assert old` and a post-write `git diff --stat` sanity bound BEFORE gates.
 - Neon census (iter 37): `#39ff14` == dark `--green` token value; hardcoded copies were the real debt (133), and #b388ff x23 silently ignored light `--purple: #8b5cf6`. Copy-literals of token VALUES defeat theme switching — census with `grep -rioE` + exclude the theme file itself.
+
+## Issue ledger
+- #20 items 2-3 (334ba29, iter 38): ConfirmOutcome Credited/NoPending kills the false-positive referrer ping; post-commit confirm retries x3 (idempotent via FOR UPDATE + pending filter). Item 1 (attribution semantics) = owner verdict, untouched. DB test in chain_tests is #[ignore] + localhost-guard; runs only with a throwaway DATABASE_URL (no local postgres in this env).
+- Backend-wide clippy debt exists OUTSIDE the wasm gate: bot/commands.rs derive-span, bot/mod.rs dead fn, api/events.rs + bot/notify.rs if_same_then_else, api/quests.rs redundant_closure + useless_conversion. Candidates for a "backend clippy-zero" slice mirroring the wasm pass; derive-span lints may need the route_impl wrapper pattern.
+- Clippy caching trap: `git stash` + re-clippy can report 0 errors from cache — `touch` the changed files to force recompile before believing a delta.
