@@ -44,3 +44,10 @@
 - Live device: zoom/swipes/retry, BackButton, haptic, 12px floor, light contrast;
 - light-theme + color-mix render in Telegram WebView (main open risk for #13/#14);
 - he/th/zh i18n semantics; 3 store.rs lines; wasm coverage (needs GO).
+
+## Proven patterns
+- **wasm-only compile invariant (iter 35, SHAs 1cbfd94 + 9ad389e): `src/ui` + `src/pages` are `#[cfg(target_arch = "wasm32")]` in src/lib.rs, so NATIVE check/test NEVER compiled the ui tree.** 34 commits of l3/color-mix/i18n slices were only verified by the first-ever wasm run. The real UI gate is `cargo check --target wasm32-unknown-unknown --features web` — run it after every ui-tree slice; "0 errors" from native check proves nothing about ui/.
+- Splice damage pattern from bad del-slices: `}; colour:` / `; style: "` fragments surviving INSIDE style strings; duplicated struct-tails + helpers glued inside a fn (menu_screen 89:162); bare `let retry_label =` trios pasted into preambles where their source binding never existed (events 732-734).
+- use-lines may live MID-FILE (home_agency had them directly after a deleted helper fn): a block-del script can swallow imports silently. After any del-block, re-grep the file's use/struct inventory against origin/main.
+- rsx gotchas: bare `t(lang, ...)` as rsx child/attr from l3 rewrite does not parse (needs `{ t(...) }` or `"{t(...)}"`); a bare `let` directly inside an rsx if-branch body does not parse either (dioxus 0.6) — hoist the binding or inline the expression; `onclick: move |_| nav.push(...)` needs a block + `;` (push returns Option → SpawnIfAsync error); closures capturing a Signal they `.set()` need the Signal declared `mut`.
+- Cheapest i18n path (slice 4): before minting new keys, diff candidate ru/en strings against the existing table verbatim — turbobot urgency/tier turned out 1:1 with app.* keys (9 sites, 0 new keys). New keys minted: 8 orb.* (consts + he/ru/en + get_translations list + lock test = 342).
