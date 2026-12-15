@@ -972,6 +972,11 @@ pub fn EventDetailScreen(id: String) -> Element {
                         ));
                     }
                 }
+                Ok((404, _)) => {
+                    error.set(Some(
+                        t(crate::ui::lang::current_lang(), T_EVENTS_EVENT_NOT_FOUND).to_string(),
+                    ));
+                }
                 Ok((status, _)) => error.set(Some(format!("HTTP {status}"))),
                 Err(e) => error.set(Some(e.to_string())),
             }
