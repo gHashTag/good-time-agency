@@ -75,15 +75,14 @@ fn api_order_item_to_cart_item(item: &ApiOrderItem) -> Option<CartItem> {
             crate::ui::state::CartItemType::Accessory,
             item.unit_price.unwrap_or(0.0),
         )
-    } else if let Some(ref tid) = item.tea_id {
+    } else {
+        let tid = item.tea_id.as_ref()?;
         (
             tid.clone(),
             item.tea_name.clone().unwrap_or_else(|| "Drink".into()),
             crate::ui::state::CartItemType::Tea,
             item.unit_price.unwrap_or(0.0),
         )
-    } else {
-        return None;
     };
     Some(CartItem {
         id,
@@ -278,18 +277,20 @@ pub fn SuccessScreen(id: String) -> Element {
         .as_ref()
         .map(|s| order_status_label(lang, &s.status))
         .unwrap_or_else(|| t(lang, T_SUCCESS_CONFIRMED).to_string());
+    #[allow(clippy::redundant_closure)] // Signal is Fn but *sig does not compile as or_else arg
     let eta_range = status_result
         .as_ref()
         .and_then(|s| match (s.min_eta_minutes, s.max_eta_minutes) {
             (Some(min), Some(max)) => Some(format!("{min}-{max}")),
             _ => None,
         })
-        .or_else(|| zone_eta().map(|s| s.clone()))
+        .or_else(|| zone_eta()) // Signal is Fn; *sig fails to compile here
         .unwrap_or_else(|| "30-45".to_string());
+    #[allow(clippy::redundant_closure)] // Signal is Fn but *sig does not compile as or_else arg
     let zone_display = status_result
         .as_ref()
         .and_then(|s| s.delivery_zone_name.clone())
-        .or_else(|| zone_name().map(|s| s.clone()));
+        .or_else(|| zone_name()); // Signal is Fn; *sig fails to compile here
     let status_loading = status_res.read().is_none();
 
     let bonus_balance = profile_res
@@ -467,7 +468,7 @@ pub fn SuccessScreen(id: String) -> Element {
                 }
                 div { style: "display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px;",
                     span { style: "color: var(--text-secondary);", "{eta_label}" }
-                    span { "{tf(lang, T_SUCCESS_ETA_VALUE, &[eta_range.clone()])}" }
+                    span { "{tf(lang, T_SUCCESS_ETA_VALUE, std::slice::from_ref(&eta_range))}" }
                 }
                 div { style: "display: flex; justify-content: space-between; font-size: 13px;",
                     span { style: "color: var(--text-secondary);", "{payment_label}" }

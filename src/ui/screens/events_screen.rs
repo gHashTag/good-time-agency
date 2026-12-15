@@ -5,16 +5,14 @@
 // handling is wired.
 
 use crate::trios::i18n::{
-    t, tf, T_BACK, T_BOOKING_STATUS_CONFIRMED, T_BOOKING_STATUS_PENDING,
-    T_BOOKING_STATUS_WAITLISTED, T_EVENTS_ALREADY_BOOKED, T_EVENTS_BOOK, T_EVENTS_BOOKED,
-    T_EVENTS_BOOK_FREE, T_EVENTS_CANCEL, T_EVENTS_CAPACITY, T_EVENTS_DATE, T_EVENTS_ERROR,
-    T_EVENTS_EVENT_NOT_FOUND,
-    T_EVENTS_BROWSE, T_EVENTS_FREE_BADGE, T_EVENTS_GALLERY, T_EVENTS_INSUFFICIENT_STARS, T_EVENTS_MONTH_APR,
-    T_EVENTS_MONTH_AUG, T_EVENTS_MONTH_DEC, T_EVENTS_MONTH_FEB, T_EVENTS_MONTH_JAN,
-    T_EVENTS_MONTH_JUL, T_EVENTS_MONTH_JUN, T_EVENTS_MONTH_MAR, T_EVENTS_MONTH_MAY,
-    T_EVENTS_MONTH_NOV, T_EVENTS_MONTH_OCT, T_EVENTS_MONTH_SEP, T_EVENTS_MY_BOOKINGS,
-    T_EVENTS_NEXT_PHOTO, T_EVENTS_NO_BOOKINGS, T_EVENTS_NO_EVENTS, T_EVENTS_OK,
-    T_EVENTS_OPEN_DETAILS, T_EVENTS_PHOTO_N, T_EVENTS_PREV_PHOTO, T_EVENTS_PRICE,
+    t, tf, T_BACK, T_EVENTS_ALREADY_BOOKED, T_EVENTS_BOOK, T_EVENTS_BOOKED, T_EVENTS_BOOK_FREE,
+    T_EVENTS_BROWSE, T_EVENTS_CANCEL, T_EVENTS_CAPACITY, T_EVENTS_DATE, T_EVENTS_ERROR,
+    T_EVENTS_EVENT_NOT_FOUND, T_EVENTS_FREE_BADGE, T_EVENTS_GALLERY, T_EVENTS_INSUFFICIENT_STARS,
+    T_EVENTS_MONTH_APR, T_EVENTS_MONTH_AUG, T_EVENTS_MONTH_DEC, T_EVENTS_MONTH_FEB,
+    T_EVENTS_MONTH_JAN, T_EVENTS_MONTH_JUL, T_EVENTS_MONTH_JUN, T_EVENTS_MONTH_MAR,
+    T_EVENTS_MONTH_MAY, T_EVENTS_MONTH_NOV, T_EVENTS_MONTH_OCT, T_EVENTS_MONTH_SEP,
+    T_EVENTS_MY_BOOKINGS, T_EVENTS_NEXT_PHOTO, T_EVENTS_NO_BOOKINGS, T_EVENTS_NO_EVENTS,
+    T_EVENTS_OK, T_EVENTS_OPEN_DETAILS, T_EVENTS_PHOTO_N, T_EVENTS_PREV_PHOTO, T_EVENTS_PRICE,
     T_EVENTS_PRICE_STARS, T_EVENTS_RETRY, T_EVENTS_SEAT, T_EVENTS_SEATS, T_EVENTS_SELECT_SEATS,
     T_EVENTS_SHARE_EVENT, T_EVENTS_SOLD_OUT, T_EVENTS_SOLD_OUT_BADGE, T_EVENTS_SUBTITLE,
     T_EVENTS_TELEGRAM_REQUIRED, T_EVENTS_TIME, T_EVENTS_TITLE, T_EVENTS_VIDEO,
@@ -57,8 +55,9 @@ fn track_event(name: &str, detail: &str) {
 }
 
 fn bangkok_offset() -> FixedOffset {
-    FixedOffset::east_opt(BANGKOK_OFFSET_SECONDS)
-        .unwrap_or_else(|| FixedOffset::east_opt(0).expect("UTC offset 0 is valid"))
+    // BANGKOK_OFFSET_SECONDS is well within the east_opt i32-seconds limit,
+    // so the fallback is unreachable.
+    FixedOffset::east_opt(BANGKOK_OFFSET_SECONDS).unwrap_or_else(|| unreachable!())
 }
 
 fn bangkok_now() -> chrono::DateTime<FixedOffset> {
@@ -257,7 +256,7 @@ fn EventCard(props: EventCardProps) -> Element {
     let lang = crate::ui::lang::current_lang();
     let time_line = start_label
         .as_ref()
-        .map(|label| tf(lang, T_EVENTS_TIME, &[label.clone()]));
+        .map(|label| tf(lang, T_EVENTS_TIME, std::slice::from_ref(label)));
     let avail_label = avail.map(|a| tf(lang, T_EVENTS_SEATS, &[a.to_string()]));
 
     let share_id = ev.id.clone();
@@ -1159,7 +1158,7 @@ pub fn MyBookingsScreen() -> Element {
             return;
         }
         let init = init_data_for_cancel.clone();
-        let mut refresh_sig = refresh.clone();
+        let mut refresh_sig = refresh;
         spawn(async move {
             let url = format!(
                 "{}/api/events/bookings/{}/cancel?telegram_id={}",
@@ -1179,7 +1178,7 @@ pub fn MyBookingsScreen() -> Element {
             return;
         }
         let init = init_data_for_quest_cancel.clone();
-        let mut refresh_sig = refresh.clone();
+        let mut refresh_sig = refresh;
         spawn(async move {
             let quest_url = format!(
                 "{}/api/quests/bookings/{}/cancel?telegram_id={}",

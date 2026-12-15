@@ -5,26 +5,25 @@
 // The legacy product screens stay reachable by their routes but are no longer
 // part of the main user experience.
 
-use crate::ui::api::context::api_base_url;
-use crate::ui::api::http::fetch_text_full;
-use crate::ui::assets::logo;
-use crate::ui::routes::Route;
-use crate::ui::telegram::use_telegram_init_data;
 use crate::trios::i18n::{
     t, T_HA_ABOUT_THE_AGENCY, T_HA_ACCESS_TO_ADVENTURES_INTERESTING_PEOPLE, T_HA_AGENCY,
-    T_HA_ALL_EVENTS, T_HA_ANNOUNCEMENTS_ARE_COMING_SOON_WATCH_THE, T_HA_BOOKINGS,
-    T_HA_CLOSED, T_HA_CLOSED_VILLA_PARTIES_BOT_MEMBERS_ONLY_CO, T_HA_CONTACT_US, T_HA_EVENTS,
+    T_HA_ALL_EVENTS, T_HA_ANNOUNCEMENTS_ARE_COMING_SOON_WATCH_THE, T_HA_BOOKINGS, T_HA_CLOSED,
+    T_HA_CLOSED_VILLA_PARTIES_BOT_MEMBERS_ONLY_CO, T_HA_CONTACT_US, T_HA_EVENTS,
     T_HA_EVENTS_CALENDAR, T_HA_GOOD_TIME_AGENCY_KOH_PHANGAN_THAILAND,
     T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE, T_HA_MEETINGS_AND_EVENTS_AT_WOODY_WEEDPECKER,
     T_HA_MY_BOOKINGS, T_HA_OPEN, T_HA_QUESTS, T_HA_ROUTES, T_HA_SECRET, T_HA_SECRET_EVENTS,
     T_HA_UPCOMING_EVENTS, T_HA_VPN_24H_FREE, T_HA_WHO_WE_ARE_HOW_WE_WORK_AND_HOW_TO_REACH,
     T_HA_YOUR_QUEST_AND_EVENT_BOOKINGS_IN_ONE_PLA,
 };
+use crate::ui::api::context::api_base_url;
+use crate::ui::api::http::fetch_text_full;
+use crate::ui::assets::logo;
 use crate::ui::components::bottom_nav::BottomNav;
 use crate::ui::components::skeleton::{Skeleton, SkeletonShape};
+use crate::ui::routes::Route;
+use crate::ui::telegram::use_telegram_init_data;
 use chrono::{DateTime, FixedOffset, Utc};
 use dioxus::prelude::*;
-use serde_json::json;
 
 #[derive(Clone, PartialEq)]
 struct HomeEvent {
@@ -37,8 +36,9 @@ struct HomeEvent {
 
 /// Три языка для строк главной (RU/EN/HE).
 fn bangkok_offset() -> FixedOffset {
-    FixedOffset::east_opt(7 * 3600)
-        .unwrap_or_else(|| FixedOffset::east_opt(0).unwrap_or_else(|| FixedOffset::east(0)))
+    // 7 * 3600 is well within the east_opt i32-seconds limit, so the
+    // fallback is unreachable.
+    FixedOffset::east_opt(7 * 3600).unwrap_or_else(|| unreachable!())
 }
 
 fn event_from_value(v: &serde_json::Value, offset: FixedOffset) -> Option<HomeEvent> {

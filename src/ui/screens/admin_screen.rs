@@ -7422,6 +7422,7 @@ fn BroadcastTab() -> Element {
     }
 }
 
+#[allow(clippy::too_many_arguments)] // broadcast form passes every field explicitly
 fn send_broadcast(
     sending: &mut Signal<bool>,
     sent: &mut Signal<bool>,

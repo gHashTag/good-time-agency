@@ -18,6 +18,7 @@ use dioxus::prelude::*;
 #[cfg(target_arch = "wasm32")]
 use gloo_storage::{LocalStorage, Storage};
 
+#[allow(dead_code)] // reserved for persisted garden tab state
 const GARDEN_TAB_KEY: &str = "wwb_garden_tab";
 const GARDEN_ONBOARDED_KEY: &str = "wwb_garden_onboarded";
 

@@ -20,7 +20,7 @@ fn pick3(
         _ => en,
     }
 }
-use chrono::{DateTime, Duration, FixedOffset, Local, Utc};
+use chrono::{DateTime, Duration, FixedOffset, Utc};
 use dioxus::prelude::*;
 use serde_json::Value;
 
@@ -42,8 +42,7 @@ fn bangkok_offset() -> FixedOffset {
     // Shop timezone is Asia/Bangkok, UTC+7 — no DST, so a fixed offset is exact.
     // Asia/Bangkok is UTC+7 year-round; these args are far below the
     // east_opt i32-seconds limit, so the fallback chain is unreachable.
-    FixedOffset::east_opt(7 * 3600)
-        .unwrap_or_else(|| FixedOffset::east_opt(0).unwrap_or_else(|| FixedOffset::east(0)))
+    FixedOffset::east_opt(7 * 3600).unwrap_or_else(|| unreachable!())
 }
 
 fn parse_event_start(raw: &str) -> Option<DateTime<FixedOffset>> {

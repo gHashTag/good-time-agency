@@ -89,9 +89,18 @@ fn category_emoji(cat: &str) -> &'static str {
 
 fn category_badge_style(cat: &str) -> String {
     let (color, bg) = match cat {
-        "Sativa" => ("var(--yellow)", "rgba(255,230,0,0.15); color-mix(in srgb, var(--yellow) 15%, transparent)"),
-        "Indica" => ("var(--purple)", "rgba(179,136,255,0.15); color-mix(in srgb, var(--purple) 15%, transparent)"),
-        "Hybrid" => ("var(--green)", "rgba(57,255,20,0.15); color-mix(in srgb, var(--green) 15%, transparent)"),
+        "Sativa" => (
+            "var(--yellow)",
+            "rgba(255,230,0,0.15); color-mix(in srgb, var(--yellow) 15%, transparent)",
+        ),
+        "Indica" => (
+            "var(--purple)",
+            "rgba(179,136,255,0.15); color-mix(in srgb, var(--purple) 15%, transparent)",
+        ),
+        "Hybrid" => (
+            "var(--green)",
+            "rgba(57,255,20,0.15); color-mix(in srgb, var(--green) 15%, transparent)",
+        ),
         _ => ("var(--text-secondary)", "rgba(136,136,136,0.1)"),
     };
     format!(
@@ -704,7 +713,7 @@ where
                 })}
                 {(!flavor_str.is_empty()).then(|| rsx! {
                     div { style: "font-size:13px;color:var(--text-secondary);margin-bottom:8px;line-height:1.35;",
-                        {tf(lang, T_MENU_FLAVOR_PREFIX, &[flavor_str.clone()])}
+                        {tf(lang, T_MENU_FLAVOR_PREFIX, std::slice::from_ref(&flavor_str))}
                     }
                 })}
                 div { style: "display:flex;gap:6px;align-items:baseline;margin-bottom:6px;",

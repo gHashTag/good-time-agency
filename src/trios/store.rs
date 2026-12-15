@@ -1131,7 +1131,11 @@ mod item_total_phone_tests {
         ] {
             m.insert(
                 id.to_string(),
-                ProductPrice { id: id.to_string(), price: p, discount_percent: None },
+                ProductPrice {
+                    id: id.to_string(),
+                    price: p,
+                    discount_percent: None,
+                },
             );
         }
         m
@@ -1153,11 +1157,11 @@ mod item_total_phone_tests {
     #[test]
     fn cart_total_covers_every_item_kind_and_discount() {
         let items = vec![
-            CartItem::new_strain("strain-1".into(), 1),          // 1000
-            CartItem::new_set("set-1".into(), 1),                // 2500
-            CartItem::new_accessory("acc-1".into(), 2),          // 600
-            CartItem::new_tea("tea-1".into(), 1),                // 450
-            CartItem::new_tea_set("tea-set-1".into(), 1),        // 700
+            CartItem::new_strain("strain-1".into(), 1),   // 1000
+            CartItem::new_set("set-1".into(), 1),         // 2500
+            CartItem::new_accessory("acc-1".into(), 2),   // 600
+            CartItem::new_tea("tea-1".into(), 1),         // 450
+            CartItem::new_tea_set("tea-set-1".into(), 1), // 700
         ];
         let p = price_map();
         assert_eq!(calculate_cart_total(&items, &p, None), 5250);
@@ -1188,17 +1192,35 @@ mod item_total_phone_tests {
 
     #[test]
     fn normalize_phone_common_shapes() {
-        assert_eq!(normalize_phone("+66812345678").as_deref(), Some("+66812345678"));
+        assert_eq!(
+            normalize_phone("+66812345678").as_deref(),
+            Some("+66812345678")
+        );
         // IDD landline prefix.
-        assert_eq!(normalize_phone("0066812345678").as_deref(), Some("+66812345678"));
+        assert_eq!(
+            normalize_phone("0066812345678").as_deref(),
+            Some("+66812345678")
+        );
         // Russian 8-prefixed 11-digit mobile.
-        assert_eq!(normalize_phone("89991234567").as_deref(), Some("+79991234567"));
+        assert_eq!(
+            normalize_phone("89991234567").as_deref(),
+            Some("+79991234567")
+        );
         // Thai national trunk 0.
-        assert_eq!(normalize_phone("0812345678").as_deref(), Some("+66812345678"));
+        assert_eq!(
+            normalize_phone("0812345678").as_deref(),
+            Some("+66812345678")
+        );
         // Bare international without plus.
-        assert_eq!(normalize_phone("66812345678").as_deref(), Some("+66812345678"));
+        assert_eq!(
+            normalize_phone("66812345678").as_deref(),
+            Some("+66812345678")
+        );
         // Formatting noise is ignored.
-        assert_eq!(normalize_phone("081 234-5678").as_deref(), Some("+66812345678"));
+        assert_eq!(
+            normalize_phone("081 234-5678").as_deref(),
+            Some("+66812345678")
+        );
         // Reject: too few digits, empty, >50 chars.
         assert_eq!(normalize_phone("1234"), None);
         assert_eq!(normalize_phone(""), None);

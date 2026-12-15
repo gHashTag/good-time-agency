@@ -42,8 +42,8 @@ const HEALTH_ROUTES: &[&str] = &[
 ];
 
 thread_local! {
-    static LAST_THEME_EVENT: RefCell<String> = RefCell::new(String::new());
-    static THEME_LISTENER_ADDED: RefCell<bool> = RefCell::new(false);
+    static LAST_THEME_EVENT: RefCell<String> = const { RefCell::new(String::new()) };
+    static THEME_LISTENER_ADDED: RefCell<bool> = const { RefCell::new(false) };
 }
 
 fn now_rfc3339() -> String {
@@ -145,15 +145,15 @@ struct TelegramDiagnostics {
 #[component]
 pub fn OpsTab() -> Element {
     let init_data = use_signal(use_telegram_init_data);
-    let telegram_id = use_telegram_id().unwrap_or(0);
+    let _telegram_id = use_telegram_id().unwrap_or(0);
 
     let mut health: Signal<Option<SystemHealth>> = use_signal(|| None);
-    let mut health_error = use_signal(String::new);
-    let mut route_report = use_signal(|| "not run".to_string());
-    let mut release_report = use_signal(|| "not run".to_string());
-    let mut media_files = use_signal(|| "not listed".to_string());
-    let mut audit_rows: Signal<Vec<AuditRecord>> = use_signal(Vec::new);
-    let mut audit_msg = use_signal(String::new);
+    let health_error = use_signal(String::new);
+    let route_report = use_signal(|| "not run".to_string());
+    let release_report = use_signal(|| "not run".to_string());
+    let media_files = use_signal(|| "not listed".to_string());
+    let audit_rows: Signal<Vec<AuditRecord>> = use_signal(Vec::new);
+    let audit_msg = use_signal(String::new);
     let mut show_tg_checklist = use_signal(|| false);
 
     // Initial load of system health (like DashboardTab does with use_resource).
@@ -171,9 +171,9 @@ pub fn OpsTab() -> Element {
             {
                 Ok(r) if r.status().is_success() => match r.json::<SystemHealth>().await {
                     Ok(h) => Some(Some(h)),
-                    Err(e) => Some(None), // surface via error signal below
+                    Err(_e) => Some(None), // surface via error signal below
                 },
-                Ok(r) => Some(None),
+                Ok(_r) => Some(None),
                 Err(_) => Some(None),
             }
             .map(|h| {

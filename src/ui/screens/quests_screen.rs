@@ -73,6 +73,7 @@ fn quest_from_value(v: &Value) -> Option<QuestRow> {
     ))
 }
 
+#[allow(dead_code)] // kept for the upcoming quest-detail view
 fn pick3(
     lang: crate::trios::core::Lang,
     ru: &'static str,
@@ -86,6 +87,7 @@ fn pick3(
     }
 }
 
+#[allow(dead_code)] // kept for the upcoming quest-detail view
 fn short_desc(d: &str) -> String {
     let t = d.trim();
     if t.chars().count() <= 70 {
@@ -103,6 +105,7 @@ fn free_label(lang: crate::trios::core::Lang) -> &'static str {
     }
 }
 
+#[allow(dead_code)] // kept for the upcoming quest-detail view
 fn roman(n: usize) -> &'static str {
     match n {
         1 => "I",
@@ -195,7 +198,7 @@ pub fn QuestsScreen() -> Element {
                 }
             } else {
                 div { style: "display: flex; flex-direction: column; gap: 16px;",
-                    for (qidx, (id, title, description, duration_min, difficulty, price_baht, conditions, image_url)) in list.into_iter().enumerate() {
+                    for (qidx, (id, title, _description, duration_min, difficulty, price_baht, _conditions, image_url)) in list.into_iter().enumerate() {
                         div { key: "{id}",
                             class: if qidx % 2 == 1 { "card c-ink" } else { "card" },
                             class: "uikit-card",

@@ -47,7 +47,8 @@ pub const T_APP_BACK_TO_CATALOG: Key = "app.back_to_catalog";
 pub const T_APP_CONCIERGE_REQUEST: Key = "app.concierge_request";
 pub const T_APP_DESCRIBE_TASK: Key = "app.describe_task";
 pub const T_APP_PHONE_TELEGRAM: Key = "app.phone_telegram";
-pub const T_APP_REVIEW_DATA_BEFORE_SUBMIT_AFTER_CONFIRMA: Key = "app.review_data_before_submit_after_confirma";
+pub const T_APP_REVIEW_DATA_BEFORE_SUBMIT_AFTER_CONFIRMA: Key =
+    "app.review_data_before_submit_after_confirma";
 pub const T_APP_BACK: Key = "app.back";
 pub const T_APP_CANCEL: Key = "app.cancel";
 pub const T_APP_SUBMIT: Key = "app.submit";
@@ -67,22 +68,30 @@ pub const T_APP_BASIC: Key = "app.basic";
 pub const T_APP_STANDARD: Key = "app.standard";
 pub const T_APP_PREMIUM: Key = "app.premium";
 pub const T_HA_QUESTS: Key = "ha.quests";
-pub const T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE: Key = "ha.island_adventures_and_routes_quads_secre";
+pub const T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE: Key =
+    "ha.island_adventures_and_routes_quads_secre";
 pub const T_HA_EVENTS_CALENDAR: Key = "ha.events_calendar";
-pub const T_HA_MEETINGS_AND_EVENTS_AT_WOODY_WEEDPECKER: Key = "ha.meetings_and_events_at_woody_weedpecker_";
+pub const T_HA_MEETINGS_AND_EVENTS_AT_WOODY_WEEDPECKER: Key =
+    "ha.meetings_and_events_at_woody_weedpecker_";
 pub const T_HA_SECRET_EVENTS: Key = "ha.secret_events";
-pub const T_HA_CLOSED_VILLA_PARTIES_BOT_MEMBERS_ONLY_CO: Key = "ha.closed_villa_parties_bot_members_only_co";
+pub const T_HA_CLOSED_VILLA_PARTIES_BOT_MEMBERS_ONLY_CO: Key =
+    "ha.closed_villa_parties_bot_members_only_co";
 pub const T_HA_MY_BOOKINGS: Key = "ha.my_bookings";
-pub const T_HA_YOUR_QUEST_AND_EVENT_BOOKINGS_IN_ONE_PLA: Key = "ha.your_quest_and_event_bookings_in_one_pla";
+pub const T_HA_YOUR_QUEST_AND_EVENT_BOOKINGS_IN_ONE_PLA: Key =
+    "ha.your_quest_and_event_bookings_in_one_pla";
 pub const T_HA_ABOUT_THE_AGENCY: Key = "ha.about_the_agency";
-pub const T_HA_WHO_WE_ARE_HOW_WE_WORK_AND_HOW_TO_REACH: Key = "ha.who_we_are_how_we_work_and_how_to_reach_";
-pub const T_HA_ACCESS_TO_ADVENTURES_INTERESTING_PEOPLE: Key = "ha.access_to_adventures_interesting_people_";
+pub const T_HA_WHO_WE_ARE_HOW_WE_WORK_AND_HOW_TO_REACH: Key =
+    "ha.who_we_are_how_we_work_and_how_to_reach_";
+pub const T_HA_ACCESS_TO_ADVENTURES_INTERESTING_PEOPLE: Key =
+    "ha.access_to_adventures_interesting_people_";
 pub const T_HA_UPCOMING_EVENTS: Key = "ha.upcoming_events";
-pub const T_HA_ANNOUNCEMENTS_ARE_COMING_SOON_WATCH_THE: Key = "ha.announcements_are_coming_soon_watch_the_";
+pub const T_HA_ANNOUNCEMENTS_ARE_COMING_SOON_WATCH_THE: Key =
+    "ha.announcements_are_coming_soon_watch_the_";
 pub const T_HA_ALL_EVENTS: Key = "ha.all_events";
 pub const T_HA_SECRET: Key = "ha.secret";
 pub const T_HA_CONTACT_US: Key = "ha.contact_us";
-pub const T_HA_GOOD_TIME_AGENCY_KOH_PHANGAN_THAILAND: Key = "ha.good_time_agency_koh_phangan_thailand";
+pub const T_HA_GOOD_TIME_AGENCY_KOH_PHANGAN_THAILAND: Key =
+    "ha.good_time_agency_koh_phangan_thailand";
 pub const T_HA_VPN_24H_FREE: Key = "ha.vpn_24h_free";
 pub const T_HA_ROUTES: Key = "ha.routes";
 pub const T_HA_OPEN: Key = "ha.open";
@@ -3616,19 +3625,34 @@ mod booking_status_tests {
 
     #[test]
     fn known_statuses_are_localized() {
-        assert_eq!(booking_status_label("confirmed", Lang::English), "Confirmed");
-        assert_eq!(booking_status_label("waitlisted", Lang::English), "Waitlisted");
+        assert_eq!(
+            booking_status_label("confirmed", Lang::English),
+            "Confirmed"
+        );
+        assert_eq!(
+            booking_status_label("waitlisted", Lang::English),
+            "Waitlisted"
+        );
         assert_eq!(
             booking_status_label("pending_confirmation", Lang::Russian),
             "\u{23f3} Ожидает подтверждения организатора"
         );
-        assert_eq!(booking_status_label("confirmed", Lang::Russian), "Подтверждено");
+        assert_eq!(
+            booking_status_label("confirmed", Lang::Russian),
+            "Подтверждено"
+        );
     }
 
     #[test]
     fn unknown_status_falls_back_to_raw() {
-        assert_eq!(booking_status_label("rescheduled", Lang::English), "rescheduled");
-        assert_eq!(booking_status_label("cancelled", Lang::Russian), "cancelled");
+        assert_eq!(
+            booking_status_label("rescheduled", Lang::English),
+            "rescheduled"
+        );
+        assert_eq!(
+            booking_status_label("cancelled", Lang::Russian),
+            "cancelled"
+        );
     }
 
     /// Issue #7 i18n consolidation slice 3: application_screen ru/en branches
@@ -3665,10 +3689,7 @@ mod booking_status_tests {
         assert_eq!(t(Lang::Hebrew, T_ORB_CLOSE), "סגור");
         assert_eq!(t(Lang::Russian, T_ORB_ASSISTANT_NAME), "Ассистент Woody");
         assert_eq!(t(Lang::English, T_ORB_ASSISTANT_NAME), "Woody Assistant");
-        assert_eq!(
-            t(Lang::English, T_ORB_ASSISTANT_ARIA),
-            "Woody assistant"
-        );
+        assert_eq!(t(Lang::English, T_ORB_ASSISTANT_ARIA), "Woody assistant");
     }
 }
 
@@ -3697,7 +3718,9 @@ mod full_table_coverage_tests {
             if let (Some(open), Some(_)) = (line.find('"'), line.rfind('"')) {
                 if let Some(close) = line[open + 1..].find('"') {
                     let k: &'static str = Box::leak(
-                        line[open + 1..open + 1 + close].to_string().into_boxed_str(),
+                        line[open + 1..open + 1 + close]
+                            .to_string()
+                            .into_boxed_str(),
                     );
                     keys.push(k);
                 }
@@ -3706,8 +3729,14 @@ mod full_table_coverage_tests {
         assert!(keys.len() >= 90, "parser broken: {}", keys.len());
 
         let langs = [
-            Lang::Russian, Lang::English, Lang::Hebrew, Lang::Thai,
-            Lang::Chinese, Lang::German, Lang::French, Lang::Spanish,
+            Lang::Russian,
+            Lang::English,
+            Lang::Hebrew,
+            Lang::Thai,
+            Lang::Chinese,
+            Lang::German,
+            Lang::French,
+            Lang::Spanish,
         ];
         for k in keys {
             for lang in langs {

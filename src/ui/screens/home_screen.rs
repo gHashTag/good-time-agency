@@ -129,15 +129,14 @@ fn reorder_item_to_cart_item(item: &ReorderOrderItem) -> Option<CartItem> {
             CartItemType::Accessory,
             item.unit_price.unwrap_or(0.0),
         )
-    } else if let Some(ref tid) = item.tea_id {
+    } else {
+        let tid = item.tea_id.as_ref()?;
         (
             tid.clone(),
             item.tea_name.clone().unwrap_or_else(|| "Drink".into()),
             CartItemType::Tea,
             item.unit_price.unwrap_or(0.0),
         )
-    } else {
-        return None;
     };
     Some(CartItem {
         id,
@@ -932,7 +931,7 @@ pub fn HomeScreen() -> Element {
                                             span { style: "font-size: 12px;color:#9ca3b8;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{t(lang, T_HOME_REORDER_STATUS)}: {t(lang, status_label)}" }
                                         }
                                         div { style: "font-size:14px;font-weight:700;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px;",
-                                            "{tf(lang, crate::trios::i18n::T_ORDERS_ORDER, &[short_id.clone()])} · {total_str}"
+                                            "{tf(lang, crate::trios::i18n::T_ORDERS_ORDER, std::slice::from_ref(&short_id))} · {total_str}"
                                         }
                                     }
                                 }

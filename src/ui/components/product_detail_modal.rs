@@ -426,7 +426,9 @@ pub fn ProductDetailModal(props: ProductDetailModalProps) -> Element {
                     })}
 
                     {has_share.then(|| {
-                        let share = on_share.clone().unwrap();
+                        let Some(share) = on_share else {
+                            return rsx! { div {} };
+                        };
                         rsx! {
                             button {
                                 style: "font-size:14px;font-weight:700;width:100%;padding:12px 20px;margin-bottom:8px;background:#00e5ff;color:#000;border:4px solid #008ba3;box-shadow:3px 3px 0 #000;cursor:pointer;",

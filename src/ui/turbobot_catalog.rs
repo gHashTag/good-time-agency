@@ -350,38 +350,20 @@ pub fn subservice_name(key: &str, lang: Lang) -> &'static str {
 
 pub fn urgency_name(u: Urgency, lang: Lang) -> &'static str {
     match u {
-        Urgency::Immediate => {
-            t(lang, T_APP_IMMEDIATE)
-        }
-        Urgency::Today => {
-            t(lang, T_APP_TODAY)
-        }
-        Urgency::Tomorrow => {
-            t(lang, T_APP_TOMORROW)
-        }
-        Urgency::ThisWeek => {
-            t(lang, T_APP_THIS_WEEK)
-        }
-        Urgency::Flexible => {
-            t(lang, T_APP_FLEXIBLE)
-        }
+        Urgency::Immediate => t(lang, T_APP_IMMEDIATE),
+        Urgency::Today => t(lang, T_APP_TODAY),
+        Urgency::Tomorrow => t(lang, T_APP_TOMORROW),
+        Urgency::ThisWeek => t(lang, T_APP_THIS_WEEK),
+        Urgency::Flexible => t(lang, T_APP_FLEXIBLE),
     }
 }
 
 pub fn tier_name(tier: Tier, lang: Lang) -> &'static str {
     match tier {
-        Tier::Basic => {
-            t(lang, T_APP_BASIC)
-        }
-        Tier::Standard => {
-            t(lang, T_APP_STANDARD)
-        }
-        Tier::Premium => {
-            t(lang, T_APP_PREMIUM)
-        }
-        Tier::Vip => {
-            t(lang, T_APP_VIP)
-        }
+        Tier::Basic => t(lang, T_APP_BASIC),
+        Tier::Standard => t(lang, T_APP_STANDARD),
+        Tier::Premium => t(lang, T_APP_PREMIUM),
+        Tier::Vip => t(lang, T_APP_VIP),
     }
 }
 

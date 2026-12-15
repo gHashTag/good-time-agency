@@ -90,6 +90,7 @@ struct GardenResponse {
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
+#[allow(dead_code)] // server payload fields kept for API shape fidelity
 struct GardenStreakResponse {
     has_plant: bool,
     #[serde(default)]
@@ -147,6 +148,7 @@ struct HarvestPlantResponse {
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
+#[allow(dead_code)] // server payload fields kept for API shape fidelity
 struct Achievement {
     id: String,
     name: String,
@@ -162,6 +164,7 @@ struct Achievement {
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
+#[allow(dead_code)] // server payload fields kept for API shape fidelity
 struct AchievementsResponse {
     achievements: Vec<Achievement>,
     #[serde(default)]
@@ -178,6 +181,7 @@ struct LeaderboardEntry {
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
+#[allow(dead_code)] // server payload fields kept for API shape fidelity
 struct LeaderboardResponse {
     kind: String,
     entries: Vec<LeaderboardEntry>,
@@ -186,6 +190,7 @@ struct LeaderboardResponse {
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
+#[allow(dead_code)] // server payload fields kept for API shape fidelity
 struct Invitee {
     display_name: String,
     /// The Telegram handle without its `@`. Kept apart from `display_name` so
@@ -206,6 +211,7 @@ struct Invitee {
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
+#[allow(dead_code)] // server payload fields kept for API shape fidelity
 struct InviteesResponse {
     count: usize,
     invitees: Vec<Invitee>,
@@ -954,7 +960,7 @@ pub fn Garden() -> Element {
                     button {
                         style: "padding:10px 16px;background:#39ff14;color:#000;border:4px solid #2d9e0f;box-shadow:3px 3px 0 #000;font-size:12px;font-weight:700;cursor:pointer;",
                         onclick: move |_| {
-                            let _ = post_client_event(&api_base_url(), "garden_choose_product_tapped", "");
+                            std::mem::drop(post_client_event(&api_base_url(), "garden_choose_product_tapped", ""));
                             show_chooser.set(true);
                         },
                         if plant_list.is_empty() { "🌱 {choose_product_text}" } else { "🔄 {change_product_text}" }
@@ -963,7 +969,7 @@ pub fn Garden() -> Element {
                         button {
                             style: "padding:10px 16px;background:#ff4757;color:#fff;border:4px solid #c0392b;box-shadow:3px 3px 0 #000;font-size:12px;font-weight:700;cursor:pointer;",
                             onclick: move |_| {
-                                let _ = post_client_event(&api_base_url(), "garden_reset_tapped", "");
+                                std::mem::drop(post_client_event(&api_base_url(), "garden_reset_tapped", ""));
                                 show_reset_warning.set(true);
                             },
                             "⏪ {reset_progress_text}"
@@ -1415,7 +1421,10 @@ fn GardenChooser(
                             }
                         }
                         Some(Ok(_)) => rsx! { div { style: "text-align:center;padding:30px;color:#9ca3b8;", "{t(lang, T_GARDEN_CHOOSER_EMPTY)}" } },
-                        Some(Err(e)) => rsx! { div { style: "text-align:center;padding:30px;color:#ff6b7a;", "{tf(lang, T_GARDEN_CHOOSER_ERROR, &[e.to_string()])}" } },
+                        Some(Err(e)) => {
+                            let msg = e.to_string();
+                            rsx! { div { style: "text-align:center;padding:30px;color:#ff6b7a;", "{tf(lang, T_GARDEN_CHOOSER_ERROR, std::slice::from_ref(&msg))}" } }
+                        }
                         None => rsx! { div { style: "text-align:center;padding:30px;color:#9ca3b8;", "{t(lang, T_GARDEN_CHOOSER_LOADING)}" } },
                     }
                 }

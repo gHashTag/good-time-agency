@@ -82,6 +82,7 @@ struct LoyaltyProfileResp {
 }
 
 #[derive(serde::Deserialize, Clone)]
+#[allow(dead_code)] // server payload fields kept for API shape fidelity
 struct LoyaltyConfigResp {
     cashback_pct: f64,
     max_bonus_usage_pct: f64,
@@ -137,6 +138,7 @@ enum SubmitResult {
 /// 409 Conflict is treated as "already accepted" and we recover the
 /// order id from the user's recent orders so the customer lands on the
 /// success screen instead of an error banner.
+#[allow(clippy::if_same_then_else)] // both branches return NetworkError; had_network_error is tracked for clarity
 async fn submit_order_with_retry(
     url: &str,
     init_data: &str,
@@ -203,7 +205,7 @@ async fn submit_order_with_retry(
         }
     }
 
-    if last_status >= 500 && last_status <= 599 {
+    if (500..=599).contains(&last_status) {
         SubmitResult::HttpError(last_status, last_body)
     } else if had_network_error {
         SubmitResult::NetworkError
@@ -242,21 +244,18 @@ fn fill_address_from_geolocation(mut set_address: Signal<String>) {
             return;
         };
         let fut = wasm_bindgen_futures::JsFuture::from(promise);
-        match fut.await {
-            Ok(val) => {
-                let lat = js_sys::Reflect::get(&val, &wasm_bindgen::JsValue::from_str("lat"))
-                    .ok()
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(f64::NAN);
-                let lng = js_sys::Reflect::get(&val, &wasm_bindgen::JsValue::from_str("lng"))
-                    .ok()
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(f64::NAN);
-                if lat.is_finite() && lng.is_finite() {
-                    set_address.set(format!("📍 {:.6}, {:.6}", lat, lng));
-                }
+        if let Ok(val) = fut.await {
+            let lat = js_sys::Reflect::get(&val, &wasm_bindgen::JsValue::from_str("lat"))
+                .ok()
+                .and_then(|v| v.as_f64())
+                .unwrap_or(f64::NAN);
+            let lng = js_sys::Reflect::get(&val, &wasm_bindgen::JsValue::from_str("lng"))
+                .ok()
+                .and_then(|v| v.as_f64())
+                .unwrap_or(f64::NAN);
+            if lat.is_finite() && lng.is_finite() {
+                set_address.set(format!("📍 {:.6}, {:.6}", lat, lng));
             }
-            Err(_) => {}
         }
     });
 }
@@ -1084,7 +1083,7 @@ pub fn CheckoutScreen() -> Element {
             "customer_name": customer_name(),
             // Send E.164 so the courier-facing number is unambiguous; the
             // customer keeps seeing whatever they typed.
-            "customer_phone": normalize_phone(&phone_raw).unwrap_or_else(|| phone_raw),
+            "customer_phone": normalize_phone(&phone_raw).unwrap_or(phone_raw),
             "customer_telegram": telegram_username.clone(),
             "items": items_json,
             "subtotal": cart_total,
