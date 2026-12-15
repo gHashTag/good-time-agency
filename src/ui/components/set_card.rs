@@ -167,7 +167,7 @@ pub fn render_uniform_set_card(
                         "{set_name}"
                     }
                     if !weight_line.is_empty() {
-                        div { style: "font-size: 12px;color:#b388ff;font-weight:600;text-shadow:1px 1px 0 #000;margin-bottom:3px;", "⚖️ {weight_line}" }
+                        div { style: "font-size: 12px;color:var(--purple);font-weight:600;text-shadow:1px 1px 0 #000;margin-bottom:3px;", "⚖️ {weight_line}" }
                     }
                     if !desc.is_empty() {
                         div { style: "font-size:12px;color:#ccc;margin-bottom:4px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;",
@@ -184,7 +184,7 @@ pub fn render_uniform_set_card(
                         button {
                             style: "
                                 font-size:13px;font-weight:700;width:100%;padding:10px 16px;
-                                background:#39ff14;color:#000;
+                                background:var(--green);color:#000;
                                 border:3px solid #2d9e0f;
                                 box-shadow:2px 2px 0 #000;
                                 cursor:pointer;

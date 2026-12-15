@@ -130,7 +130,7 @@ pub fn Referrals() -> Element {
             div {
                 style: "padding: 20px 16px 12px; text-align: center;",
                 h1 {
-                    style: "font-size: 24px; font-weight: 800; color: #39ff14; text-shadow: 2px 2px 0 #000;",
+                    style: "font-size: 24px; font-weight: 800; color: var(--green); text-shadow: 2px 2px 0 #000;",
                     "{t(lang, T_REFERRAL_TITLE)}"
                 }
                 p {
@@ -141,7 +141,7 @@ pub fn Referrals() -> Element {
 
             if *loading.read() {
                 div { style: "text-align: center; padding: 30px;",
-                    span { style: "font-size: 15px; color: #39ff14;", "{t(lang, T_LOADING)}" }
+                    span { style: "font-size: 15px; color: var(--green);", "{t(lang, T_LOADING)}" }
                 }
             } else {
                 div {
@@ -162,7 +162,7 @@ pub fn Referrals() -> Element {
                             box-shadow: 3px 3px 0 #000;
                             padding: 10px 12px;
                             font-size: 15px;
-                            color: #39ff14;
+                            color: var(--green);
                             word-break: break-all;
                             margin-bottom: 12px;
                         ",
@@ -177,7 +177,7 @@ pub fn Referrals() -> Element {
                                 background: rgba(57,255,20,0.15); background: color-mix(in srgb, var(--green) 15%, transparent);
                                 border: 4px solid #2d9e0f;
                                 box-shadow: 3px 3px 0 #000;
-                                color: #39ff14;
+                                color: var(--green);
                                 font-family: inherit;
                                 font-size: 14px;
                                 font-weight: 700;
@@ -205,7 +205,7 @@ pub fn Referrals() -> Element {
                                 background: rgba(57,255,20,0.15); background: color-mix(in srgb, var(--green) 15%, transparent);
                                 border: 4px solid #2d9e0f;
                                 box-shadow: 3px 3px 0 #000;
-                                color: #39ff14;
+                                color: var(--green);
                                 font-family: inherit;
                                 font-size: 14px;
                                 font-weight: 700;

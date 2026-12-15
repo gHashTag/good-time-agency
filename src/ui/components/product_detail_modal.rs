@@ -413,7 +413,7 @@ pub fn ProductDetailModal(props: ProductDetailModalProps) -> Element {
                         }
 
                         button {
-                            style: "font-size:14px;font-weight:700;width:100%;padding:12px 20px;margin-bottom:8px;background:#39ff14;color:#000;border:4px solid #2d9e0f;box-shadow:3px 3px 0 #000;cursor:pointer;",
+                            style: "font-size:14px;font-weight:700;width:100%;padding:12px 20px;margin-bottom:8px;background:var(--green);color:#000;border:4px solid #2d9e0f;box-shadow:3px 3px 0 #000;cursor:pointer;",
                             onclick: move |e: Event<MouseData>| {
                                 e.stop_propagation();
                                 TelegramApp::init().haptic_notification(crate::ui::telegram::HapticNotification::Success);

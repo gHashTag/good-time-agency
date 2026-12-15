@@ -163,11 +163,11 @@ fn WeekSelector(props: WeekSelectorProps) -> Element {
                         // background is the same green, so the marker has to
                         // invert or it disappears exactly where it is being read.
                         let (bg, border, color, dot) = if is_selected {
-                            ("#39ff14", "#39ff14", "#000", "#000")
+                            ("var(--green)", "var(--green)", "#000", "#000")
                         } else if is_today {
-                            ("rgba(57,255,20,0.15); color-mix(in srgb, var(--green) 15%, transparent)", "#39ff14", "#39ff14", "#39ff14")
+                            ("rgba(57,255,20,0.15); color-mix(in srgb, var(--green) 15%, transparent)", "var(--green)", "var(--green)", "var(--green)")
                         } else {
-                            ("#1a1a2e", "#2a2a4a", "#e8e8e8", "#39ff14")
+                            ("#1a1a2e", "#2a2a4a", "#e8e8e8", "var(--green)")
                         };
                         let label = weekday_label(day.weekday(), lang);
                         // Day number only: the month name now lives in the
@@ -284,7 +284,7 @@ fn EventCard(props: EventCardProps) -> Element {
             }
             // Share button floats above the image.
             button {
-                style: "position:absolute;top:8px;right:8px;z-index:2;background:rgba(0,0,0,0.5);border:2px solid #39ff14;color:var(--text);border-radius:50%;font-size:18px;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;",
+                style: "position:absolute;top:8px;right:8px;z-index:2;background:rgba(0,0,0,0.5);border:2px solid var(--green);color:var(--text);border-radius:50%;font-size:18px;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;",
                 "aria-label": t(lang, T_EVENTS_SHARE_EVENT),
                 onclick: move |e| {
                     e.stop_propagation();
@@ -302,16 +302,16 @@ fn EventCard(props: EventCardProps) -> Element {
                     div { style: "font-size:13px;color:var(--text2);text-shadow:1px 1px 0 #000;", "{line}" }
                 }
                 if let Some(ref loc) = ev.location_text {
-                    div { style: "font-size:12px;color:#b388ff;text-shadow:1px 1px 0 #000;", "📍 {loc}" }
+                    div { style: "font-size:12px;color:var(--purple);text-shadow:1px 1px 0 #000;", "📍 {loc}" }
                 }
                 div { style: "display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;",
                     if ev.is_sold_out() {
                         span { style: "font-size: 12px;color:#ff4757;background:rgba(0,0,0,0.5);border:2px solid #ff4757;padding:2px 6px;", {t(lang, T_EVENTS_SOLD_OUT_BADGE)} }
                     } else if let Some(ref seats_line) = avail_label {
-                        span { style: "font-size: 12px;color:var(--text);background:rgba(0,0,0,0.5);border:2px solid #39ff14;padding:2px 6px;", "{seats_line}" }
+                        span { style: "font-size: 12px;color:var(--text);background:rgba(0,0,0,0.5);border:2px solid var(--green);padding:2px 6px;", "{seats_line}" }
                     }
                     if is_free {
-                        span { style: "font-size: 12px;color:var(--text);background:rgba(0,0,0,0.5);border:2px solid #39ff14;padding:2px 6px;", {t(lang, T_EVENTS_FREE_BADGE)} }
+                        span { style: "font-size: 12px;color:var(--text);background:rgba(0,0,0,0.5);border:2px solid var(--green);padding:2px 6px;", {t(lang, T_EVENTS_FREE_BADGE)} }
                     } else if let Some(ref p) = price_label {
                         span { style: "font-size: 12px;color:#ffe600;background:rgba(0,0,0,0.5);border:2px solid #ffe600;padding:2px 6px;", "{p}" }
                     }
@@ -395,7 +395,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
             let price_label = t(lang, T_EVENTS_PRICE_STARS).to_string();
             let price_str = ev.price_stars.unwrap_or(0).to_string();
             rsx! {
-                div { style: "font-size:12px;color:var(--text);background: rgba(57,255,20,0.1); background: color-mix(in srgb, var(--green) 10%, transparent);padding:6px 10px;border:2px solid #39ff14;",
+                div { style: "font-size:12px;color:var(--text);background: rgba(57,255,20,0.1); background: color-mix(in srgb, var(--green) 10%, transparent);padding:6px 10px;border:2px solid var(--green);",
                     "{price_label}: {price_str} ⭐"
                 }
             }
@@ -403,14 +403,14 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
             let price_label = t(lang, T_EVENTS_PRICE).to_string();
             let price_str = format!("{:.0}", ev.price_baht.unwrap_or(0.0));
             rsx! {
-                div { style: "font-size:12px;color:var(--text);background: rgba(57,255,20,0.1); background: color-mix(in srgb, var(--green) 10%, transparent);padding:6px 10px;border:2px solid #39ff14;",
+                div { style: "font-size:12px;color:var(--text);background: rgba(57,255,20,0.1); background: color-mix(in srgb, var(--green) 10%, transparent);padding:6px 10px;border:2px solid var(--green);",
                     "{price_label}: {price_str} ฿"
                 }
             }
         } else {
             let free_label = t(lang, T_EVENTS_BOOK_FREE).to_string();
             rsx! {
-                div { style: "font-size:12px;color:var(--text);background: rgba(57,255,20,0.1); background: color-mix(in srgb, var(--green) 10%, transparent);padding:6px 10px;border:2px solid #39ff14;",
+                div { style: "font-size:12px;color:var(--text);background: rgba(57,255,20,0.1); background: color-mix(in srgb, var(--green) 10%, transparent);padding:6px 10px;border:2px solid var(--green);",
                     "{free_label}"
                 }
             }
@@ -537,11 +537,11 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
             let seat_word = t(lang, T_EVENTS_SEAT).to_string();
             let ok = t(lang, T_EVENTS_OK).to_string();
             rsx! {
-                div { style: "margin-top:20px;padding:14px;background: rgba(57,255,20,0.15); background: color-mix(in srgb, var(--green) 15%, transparent);border:2px solid #39ff14;color:var(--text);font-size:13px;text-align:center;",
+                div { style: "margin-top:20px;padding:14px;background: rgba(57,255,20,0.15); background: color-mix(in srgb, var(--green) 15%, transparent);border:2px solid var(--green);color:var(--text);font-size:13px;text-align:center;",
                     "✅ {booked} ({seats} {seat_word})"
                 }
                 button {
-                    style: "margin-top:12px;width:100%;padding:12px;background:var(--bg2);color:var(--text2);border:2px solid #39ff14;font-size:13px;cursor:pointer;",
+                    style: "margin-top:12px;width:100%;padding:12px;background:var(--bg2);color:var(--text2);border:2px solid var(--green);font-size:13px;cursor:pointer;",
                     onclick: move |_| {
                         state.set(BookingState::Idle);
                         props.on_booked.call(());
@@ -558,7 +558,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                     "⚠ {err_text}: {msg}"
                 }
                 button {
-                    style: "margin-top:12px;width:100%;padding:12px;background:var(--bg2);color:var(--text2);border:2px solid #39ff14;font-size:13px;cursor:pointer;",
+                    style: "margin-top:12px;width:100%;padding:12px;background:var(--bg2);color:var(--text2);border:2px solid var(--green);font-size:13px;cursor:pointer;",
                     onclick: move |_| state.set(BookingState::Idle),
                     "{retry}"
                 }
@@ -574,7 +574,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
             style: "position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.85);display:flex;align-items:flex-end;justify-content:center;",
             onclick: move |_: Event<MouseData>| props.on_close.call(()),
             div {
-                style: "width:100%;max-height:90vh;background:var(--bg2);border-top:4px solid #39ff14;border-radius:20px 20px 0 0;padding:20px 16px 80px;overflow-y:auto;",
+                style: "width:100%;max-height:90vh;background:var(--bg2);border-top:4px solid var(--green);border-radius:20px 20px 0 0;padding:20px 16px 80px;overflow-y:auto;",
                 onclick: move |e: Event<MouseData>| e.stop_propagation(),
                 div { style: "display:flex;justify-content:space-between;align-items:flex-start;",
                     h2 { style: "font-size:18px;font-weight:800;color:var(--text);text-shadow:2px 2px 0 #000;margin:0;", "{title}" }
@@ -700,7 +700,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                     div { style: "font-size:12px;color:var(--text-secondary);margin-top:8px;", "🗓️ {label}" }
                 }
                 if let Some(ref loc) = ev.location_text {
-                    div { style: "font-size:12px;color:#b388ff;margin-top:4px;", "📍 {loc}" }
+                    div { style: "font-size:12px;color:var(--purple);margin-top:4px;", "📍 {loc}" }
                 }
                 if let Some(ref d) = desc {
                     p { style: "font-size:13px;color:var(--text2);line-height:1.5;margin-top:12px;", "{d}" }
@@ -924,7 +924,7 @@ pub fn EventsScreen() -> Element {
                             div { style: "text-align:center;padding:40px 0;",
                                 p { style: "color:#ff4757;font-size:12px;", "{err_msg}" }
                                 button {
-                                    style: "margin-top:12px;padding:8px 16px;background:var(--bg2);border:2px solid #39ff14;color:var(--text);font-size:12px;cursor:pointer;",
+                                    style: "margin-top:12px;padding:8px 16px;background:var(--bg2);border:2px solid var(--green);color:var(--text);font-size:12px;cursor:pointer;",
                                     onclick: refresh,
                                     "↻ {retry}"
                                 }
@@ -1246,7 +1246,7 @@ pub fn MyBookingsScreen() -> Element {
                             let status_label = crate::trios::i18n::booking_status_label(&b.status, lang);
                             let pending = b.status == "pending_confirmation";
                             let status_color = if b.status == "confirmed" {
-                                "#39ff14"
+                                "var(--green)"
                             } else if b.status == "waitlisted" || pending {
                                 "#ffe600"
                             } else {
@@ -1257,7 +1257,7 @@ pub fn MyBookingsScreen() -> Element {
                                     div { style: "font-size:14px;font-weight:700;color:var(--text2);", "{show_title}" }
                                     div { style: "font-size: 12px;color:var(--text-secondary);", "{start}" }
                                     if let Some(loc) = b.event_location_text {
-                                        div { style: "font-size: 12px;color:#b388ff;", "📍 {loc}" }
+                                        div { style: "font-size: 12px;color:var(--purple);", "📍 {loc}" }
                                     }
                                     div { style: "font-size: 12px;color:{status_color};text-transform:uppercase;", "{status_label}" }
                                     if can_cancel {
@@ -1287,7 +1287,7 @@ pub fn MyBookingsScreen() -> Element {
                             let qid = qb.id.clone();
                             let qid2 = qb.id.clone();
                             let q_status_color = if qb.status == "confirmed" {
-                                "#39ff14"
+                                "var(--green)"
                             } else if qb.status == "pending_confirmation" {
                                 "#ffe600"
                             } else {
@@ -1298,7 +1298,7 @@ pub fn MyBookingsScreen() -> Element {
                                     div { style: "font-size:14px;font-weight:700;color:var(--text2);", "🧭 {qb.title}" }
                                     div { style: "font-size: 12px;color:var(--text-secondary);", "⏱ {qb.duration_minutes} мин · 👥 {qb.seats}" }
                                     if let Some(mp) = qb.meeting_point {
-                                        div { style: "font-size: 12px;color:#b388ff;", "📍 {mp}" }
+                                        div { style: "font-size: 12px;color:var(--purple);", "📍 {mp}" }
                                     }
                                     div { style: "font-size: 12px;color:{q_status_color};text-transform:uppercase;", "{qb.status}" }
                                     if can_cancel_q {

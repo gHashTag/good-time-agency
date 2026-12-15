@@ -136,7 +136,7 @@ pub fn TeaScreen() -> Element {
             padding-bottom: calc(96px + env(safe-area-inset-bottom));
         ",
             div { style: "padding: 20px 16px 16px; text-align: center;",
-                h1 { style: "font-size: 24px; font-weight: 800; color: #39ff14; text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); text-shadow: 3px 3px 0 #000, 0 0 10px color-mix(in srgb, var(--green) 50%, transparent); letter-spacing: 2px;", "{tea_title}" }
+                h1 { style: "font-size: 24px; font-weight: 800; color: var(--green); text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); text-shadow: 3px 3px 0 #000, 0 0 10px color-mix(in srgb, var(--green) 50%, transparent); letter-spacing: 2px;", "{tea_title}" }
                 p { style: "font-size: 13px; color: #9ca3b8; margin-top: 4px;", "{tea_desc}" }
             }
 
@@ -146,9 +146,9 @@ pub fn TeaScreen() -> Element {
                 // "All" chip first.
                 {
                     let is_active = active_sub() == "All";
-                    let bg = if is_active { "#39ff14" } else { "transparent" };
+                    let bg = if is_active { "var(--green)" } else { "transparent" };
                     let color = if is_active { "#000" } else { "#9ca3b8" };
-                    let border = if is_active { "#39ff14" } else { "#2a2a4a" };
+                    let border = if is_active { "var(--green)" } else { "#2a2a4a" };
                     rsx! {
                         button {
                             style: "
@@ -165,9 +165,9 @@ pub fn TeaScreen() -> Element {
                 for cat in categories.iter() {
                     {
                         let is_active = active_sub() == cat.key;
-                        let bg = if is_active { "#39ff14" } else { "transparent" };
+                        let bg = if is_active { "var(--green)" } else { "transparent" };
                         let color = if is_active { "#000" } else { "#9ca3b8" };
-                        let border = if is_active { "#39ff14" } else { "#2a2a4a" };
+                        let border = if is_active { "var(--green)" } else { "#2a2a4a" };
                         let label = crate::ui::lang::localized(&cat.ru, Some(&cat.en));
                         let emoji = dcat::emoji(&cat.key);
                         let key_val = cat.key.clone();
@@ -248,7 +248,7 @@ pub fn TeaScreen() -> Element {
                                                 }
                                             }
                                             div { style: "padding: 8px;",
-                                                div { style: "font-size: 13px; font-weight: 700; color: #b388ff; margin-bottom: 2px; text-transform: uppercase;", "{sub_disp}" }
+                                                div { style: "font-size: 13px; font-weight: 700; color: var(--purple); margin-bottom: 2px; text-transform: uppercase;", "{sub_disp}" }
                                                 div { style: "font-size: 17px; font-weight: 700; margin-bottom: 2px;", "{t_name}" }
                                                 if !desc.is_empty() {
                                                     div { style: "font-size: 13px; color: #9ca3b8; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;", "{desc}" }
@@ -269,7 +269,7 @@ pub fn TeaScreen() -> Element {
                                                     button {
                                                         style: "
                                                             font-size: 14px; font-weight: 700; width: 100%; padding: 8px;
-                                                            background: #39ff14; color: #000;
+                                                            background: var(--green); color: #000;
                                                             border: 4px solid #2d9e0f; border-radius: 0; cursor: pointer;
                                                             box-shadow: 3px 3px 0 #000;
                                                             transition: transform 0.1s, box-shadow 0.1s;

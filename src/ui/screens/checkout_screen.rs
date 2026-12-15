@@ -345,9 +345,9 @@ fn CheckoutStepper(props: CheckoutStepperProps) -> Element {
                     let is_active = idx == current;
                     let is_completed = idx < current;
                     let (bg, border, color) = if is_active {
-                        ("#39ff14", "#39ff14", "#000")
+                        ("var(--green)", "var(--green)", "#000")
                     } else if is_completed {
-                        ("rgba(57,255,20,0.15); color-mix(in srgb, var(--green) 15%, transparent)", "#39ff14", "#39ff14")
+                        ("rgba(57,255,20,0.15); color-mix(in srgb, var(--green) 15%, transparent)", "var(--green)", "var(--green)")
                     } else {
                         ("transparent", "#2a2a4a", "#9ca3b8")
                     };
@@ -1224,7 +1224,7 @@ pub fn CheckoutScreen() -> Element {
         ",
                 CheckoutStepper { current: 1 }
                 div { style: "padding: 4px 16px 16px; text-align: center;",
-                    h1 { style: "font-size: 24px; font-weight: 800; color: #39ff14; text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); letter-spacing: 2px;", "{checkout_title}" }
+                    h1 { style: "font-size: 24px; font-weight: 800; color: var(--green); text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); letter-spacing: 2px;", "{checkout_title}" }
                 }
 
                 div { style: "padding: 0 16px;",
@@ -1269,7 +1269,7 @@ pub fn CheckoutScreen() -> Element {
                                             let d = *disc;
                                             let is_on = applied_reward.read().as_ref().map(|(id, _)| id == &rid).unwrap_or(false);
                                             let disc_str = crate::trios::pricing::format_baht(d);
-                                            let border = if is_on { "#39ff14" } else { "#2a2a4a" };
+                                            let border = if is_on { "var(--green)" } else { "#2a2a4a" };
                                             let amt_style = if is_on { "font-size:12px;color:var(--text);font-weight:700;" } else { "font-size:12px;color:#9ca3b8;" };
                                             let reward_label = tf(lang, T_CHECKOUT_GARDEN_DISCOUNT_PCT, &[pct.to_string(), tname]);
                                             rsx! {
@@ -1443,7 +1443,7 @@ pub fn CheckoutScreen() -> Element {
                                 r#type: "checkbox",
                                 id: "age-confirm",
                                 checked: "{age_confirmed()}",
-                                style: "width: 20px; height: 20px; margin-top: 2px; cursor: pointer; accent-color: #39ff14;",
+                                style: "width: 20px; height: 20px; margin-top: 2px; cursor: pointer; accent-color: var(--green);",
                                 onclick: move |_| {
                                     age_confirmed.set(!age_confirmed());
                                 },
@@ -1467,7 +1467,7 @@ pub fn CheckoutScreen() -> Element {
                         for (idx, (name, address)) in shops.iter().enumerate() {
                             {
                                 let is_selected = shop_selected() == idx;
-                                let border = if is_selected { "#39ff14" } else { "#2a2a4a" };
+                                let border = if is_selected { "var(--green)" } else { "#2a2a4a" };
                                 let bg = if is_selected { "rgba(57,255,20,0.08); color-mix(in srgb, var(--green) 8%, transparent)" } else { "transparent" };
                                 let shop_name = name.to_string();
                                 let shop_addr = address.to_string();
@@ -1510,9 +1510,9 @@ pub fn CheckoutScreen() -> Element {
                             ] {
                                 {
                                     let is_on = fulfillment() == mode;
-                                    let border = if is_on { "#39ff14" } else { "#2a2a4a" };
+                                    let border = if is_on { "var(--green)" } else { "#2a2a4a" };
                                     let bg = if is_on { "rgba(57,255,20,0.08); color-mix(in srgb, var(--green) 8%, transparent)" } else { "transparent" };
-                                    let color = if is_on { "#39ff14" } else { "#9ca3b8" };
+                                    let color = if is_on { "var(--green)" } else { "#9ca3b8" };
                                     rsx! {
                                         button {
                                             r#type: "button",
@@ -1561,7 +1561,7 @@ pub fn CheckoutScreen() -> Element {
                             }
                             button {
                                 style: "
-                                margin-top: 6px; font-size: 13px; color: #39ff14;
+                                margin-top: 6px; font-size: 13px; color: var(--green);
                                 background: transparent; border: none; padding: 0;
                                 cursor: pointer; min-width: 44px; min-height: 44px;
                                 text-align: left;
@@ -1651,7 +1651,7 @@ pub fn CheckoutScreen() -> Element {
                         border-radius: 0; padding: 10px;
                     ",
                             div { style: "font-size: 13px; margin-bottom: 6px;", "{delivery_eta_text}" }
-                            div { style: "font-size: 15px; color: #39ff14;", "{delivery_fee_text}" }
+                            div { style: "font-size: 15px; color: var(--green);", "{delivery_fee_text}" }
                         }
                     }
 
@@ -1665,11 +1665,11 @@ pub fn CheckoutScreen() -> Element {
                         div { style: "
                         display: flex; align-items: center; gap: 8px;
                         background: rgba(57,255,20,0.05); background: color-mix(in srgb, var(--green) 5%, transparent);
-                        border: 4px solid #39ff14; border-radius: 0; padding: 10px;
+                        border: 4px solid var(--green); border-radius: 0; padding: 10px;
                     ",
                             div { style: "font-size: 13px;", "💳" }
                             div { style: "flex: 1;",
-                                div { style: "font-size: 15px; color: #39ff14;", "{t(lang, T_CHECKOUT_CASH_ON_DELIVERY)}" }
+                                div { style: "font-size: 15px; color: var(--green);", "{t(lang, T_CHECKOUT_CASH_ON_DELIVERY)}" }
                                 div { style: "font-size: 13px; color: #9ca3b8; margin-top: 2px;", "{t(lang, T_CHECKOUT_PAY_ON_RECEIVE)}" }
                             }
                         }
@@ -1683,7 +1683,7 @@ pub fn CheckoutScreen() -> Element {
                     border: 4px solid rgba(57,255,20,0.2); border: 4px solid color-mix(in srgb, var(--green) 20%, transparent);
                     border-radius: 0; padding: 12px; margin-bottom: 16px;
                 ",
-                        div { style: "font-size: 13px; color: #39ff14; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;", "{t(lang, T_CHECKOUT_TRUST_TITLE)}" }
+                        div { style: "font-size: 13px; color: var(--green); font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;", "{t(lang, T_CHECKOUT_TRUST_TITLE)}" }
                         div { style: "display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #9ca3b8;",
                             div { "{t(lang, T_CHECKOUT_TRUST_VERIFIED)}" }
                             div { "{t(lang, T_CHECKOUT_TRUST_COD)}" }
@@ -1770,7 +1770,7 @@ pub fn CheckoutScreen() -> Element {
                                 age_confirmed(),
                             );
                             let can_order = blockers.is_empty() && !is_processing();
-                            let btn_bg = if can_order { "#39ff14" } else { "#2a2a4a" };
+                            let btn_bg = if can_order { "var(--green)" } else { "#2a2a4a" };
                             let btn_color = if can_order { "#000" } else { "#9ca3b8" };
                             let btn_cursor = if can_order { "pointer" } else { "not-allowed" };
                             let processing = is_processing();

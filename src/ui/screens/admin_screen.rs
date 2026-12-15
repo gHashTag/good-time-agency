@@ -733,7 +733,7 @@ fn TabMount(tab: Tab, expected: Tab, children: Element) -> Element {
                 div { style: "
                     width: 32px; height: 32px;
                     border: 3px solid #2a2a4a;
-                    border-top-color: #39ff14;
+                    border-top-color: var(--green);
                     border-radius: 50%;
                     animation: tab-spin 0.8s linear infinite;
                 " }
@@ -3728,7 +3728,7 @@ fn render_status(mut status: Signal<String>) -> Element {
         if !status.read().is_empty() {
             {
                 let msg = status.read().clone();
-                let color = if msg.starts_with("✅") { "#39ff14" } else if msg.starts_with("❌") { "#ff4757" } else { "#39ff14" };
+                let color = if msg.starts_with("✅") { "var(--green)" } else if msg.starts_with("❌") { "#ff4757" } else { "var(--green)" };
                 rsx! {
                     div {
                         style: "padding:10px;background:{color}10;color:{color};font-size:13px;border-radius:4px;border:1px solid {color}30;display:flex;justify-content:space-between;align-items:center;margin-top:4px;",
@@ -3803,7 +3803,7 @@ fn ItemRow(
     #[props(default)] on_sotd: Option<EventHandler<()>>,
 ) -> Element {
     let badge = if is_available {
-        ("#39ff14", "ВКЛ")
+        ("var(--green)", "ВКЛ")
     } else {
         ("#666", "ВЫКЛ")
     };
@@ -6590,7 +6590,7 @@ fn EventsTab() -> Element {
                                 b.first_name.as_deref(),
                                 b.telegram_id,
                             );
-                            let who_color = if who.reachable_by_handle { "#39ff14" } else { "#9ca3b8" };
+                            let who_color = if who.reachable_by_handle { "var(--green)" } else { "#9ca3b8" };
                             rsx! {
                                 div { key: "{b.id}", style: "display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg2);padding:8px;border:1px solid #2a2a4a;",
                                     div { style: "font-size:13px;min-width:0;",
@@ -7225,7 +7225,7 @@ fn BroadcastTab() -> Element {
 
     rsx! {
         div { style: "padding: 16px;",
-            div { style: "font-size: 18px; font-weight: 800; color: #39ff14; margin-bottom: 12px; text-shadow: 2px 2px 0 #000;",
+            div { style: "font-size: 18px; font-weight: 800; color: var(--green); margin-bottom: 12px; text-shadow: 2px 2px 0 #000;",
                 {t(lang, T_BROADCAST)}
             }
             div { style: "font-size: 13px; color: #9ca3b8; margin-bottom: 12px;",
@@ -7366,7 +7366,7 @@ fn BroadcastTab() -> Element {
                 }
             }
             if sent() {
-                div { style: "padding: 12px; background: #1a2e1a; border: 2px solid #39ff14; color: #39ff14; font-size: 14px; margin-bottom: 12px;",
+                div { style: "padding: 12px; background: #1a2e1a; border: 2px solid var(--green); color: var(--green); font-size: 14px; margin-bottom: 12px;",
                     {t(lang, T_BROADCAST_SENT)}
                 }
             }
@@ -7378,7 +7378,7 @@ fn BroadcastTab() -> Element {
                     if let (Some(sent_n), Some(recipients_n)) = (sent_n, recipients_n) {
                         if is_test {
                             rsx! {
-                                div { style: "padding: 12px; background: #1a2e1a; border: 2px solid #39ff14; color: #39ff14; font-size: 14px; margin-bottom: 12px;",
+                                div { style: "padding: 12px; background: #1a2e1a; border: 2px solid var(--green); color: var(--green); font-size: 14px; margin-bottom: 12px;",
                                     "🧪 "
                                     {t(lang, T_BROADCAST_TEST_SENT)}
                                     " ({sent_n}/{recipients_n})"
@@ -7386,7 +7386,7 @@ fn BroadcastTab() -> Element {
                             }
                         } else {
                             rsx! {
-                                div { style: "padding: 12px; background: #1a2e1a; border: 2px solid #39ff14; color: #39ff14; font-size: 14px; margin-bottom: 12px;",
+                                div { style: "padding: 12px; background: #1a2e1a; border: 2px solid var(--green); color: var(--green); font-size: 14px; margin-bottom: 12px;",
                                     "✅ Отправлено {sent_n} из {recipients_n} пользователей"
                                 }
                             }

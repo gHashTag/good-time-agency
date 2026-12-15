@@ -129,9 +129,9 @@ pub fn IdPicker(props: IdPickerProps) -> Element {
                                         )
                                     } else {
                                         (
-                                            "#39ff1415",
-                                            "#39ff14",
-                                            "#39ff14",
+                                            "var(--green)15",
+                                            "var(--green)",
+                                            "var(--green)",
                                             "",
                                             String::new(),
                                         )

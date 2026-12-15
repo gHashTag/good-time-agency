@@ -59,7 +59,7 @@ impl GivelTier {
     fn color(self) -> &'static str {
         match self {
             Self::Starter => "#9ca3b8",
-            Self::Bronze => "#b388ff",
+            Self::Bronze => "var(--purple)",
             Self::Silver => "#00e5ff",
             Self::Gold => "#ffe600",
         }
@@ -491,7 +491,7 @@ pub fn ProfileScreen() -> Element {
                         StatCard { value: total_spent_str.clone(), label: ps(lang, "Потрачено", "Spent"), color: "#3e4650" }
                         StatCard { value: bonus_str.clone(), label: ps(lang, "Бонусный баланс", "Bonus balance"), color: "#ffe600" }
                         StatCard { value: orders_count.to_string(), label: ps(lang, "Заказов", "Orders"), color: "#00e5ff" }
-                        StatCard { value: invited_count.to_string(), label: ps(lang, "Приглашено", "Invited"), color: "#b388ff" }
+                        StatCard { value: invited_count.to_string(), label: ps(lang, "Приглашено", "Invited"), color: "var(--purple)" }
                     }
                 }
 

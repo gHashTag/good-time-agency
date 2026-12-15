@@ -293,7 +293,7 @@ pub(crate) fn QuestsAdmin() -> Element {
                                 _ => format!("id {}", b.telegram_id),
                             };
                             let status_color = match b.status.as_str() {
-                                "confirmed" => "#39ff14",
+                                "confirmed" => "var(--green)",
                                 "pending_confirmation" => "#ffe600",
                                 _ => "var(--text-secondary)",
                             };

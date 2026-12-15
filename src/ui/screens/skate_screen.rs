@@ -285,7 +285,7 @@ pub fn SkateGame() -> Element {
                     img {
                         src: crate::ui::assets::logo::MAIN,
                         alt: "Good Time Agency",
-                        style: "width:104px;height:104px;object-fit:contain;padding:4px;background:#0b1218;border:4px solid #39ff14;box-shadow: 0 0 24px rgba(57,255,20,0.45), 4px 4px 0 #000; box-shadow: 0 0 24px color-mix(in srgb, var(--green) 45%, transparent), 4px 4px 0 #000;",
+                        style: "width:104px;height:104px;object-fit:contain;padding:4px;background:#0b1218;border:4px solid var(--green);box-shadow: 0 0 24px rgba(57,255,20,0.45), 4px 4px 0 #000; box-shadow: 0 0 24px color-mix(in srgb, var(--green) 45%, transparent), 4px 4px 0 #000;",
                     }
                     h1 { style: "font-size:26px;font-weight:800;color:#fff;text-shadow:3px 3px 0 rgba(0,0,0,0.4);letter-spacing:2px;margin:0;",
                         "{title}"

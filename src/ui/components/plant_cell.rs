@@ -14,7 +14,7 @@ pub fn PlantCell(plant: Plant, on_harvest: EventHandler<String>) -> Element {
     let pid = plant.id.clone();
     let color = match plant.current_stage {
         GrowthStage::Seed => "#8b5a2b",
-        GrowthStage::Sprout | GrowthStage::FirstLeaf => "#39ff14",
+        GrowthStage::Sprout | GrowthStage::FirstLeaf => "var(--green)",
         GrowthStage::YoungBush | GrowthStage::VegStart | GrowthStage::BigVeg => "#00e5ff",
         GrowthStage::PreFlower | GrowthStage::SmallBuds | GrowthStage::BigBuds => "#ff6b35",
         GrowthStage::Trimming | GrowthStage::Curing => "#a78bfa",

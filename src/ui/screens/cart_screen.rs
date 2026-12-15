@@ -150,7 +150,7 @@ pub fn CartScreen() -> Element {
         ",
             // Header
             div { style: "padding: 20px 16px 16px; text-align: center;",
-                h1 { style: "font-size: 24px; font-weight: 800; color: #39ff14; text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); text-shadow: 3px 3px 0 #000, 0 0 10px color-mix(in srgb, var(--green) 50%, transparent); letter-spacing: 2px;", "{cart_title}" }
+                h1 { style: "font-size: 24px; font-weight: 800; color: var(--green); text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); text-shadow: 3px 3px 0 #000, 0 0 10px color-mix(in srgb, var(--green) 50%, transparent); letter-spacing: 2px;", "{cart_title}" }
                 if !items.is_empty() {
                     p { style: "font-size: 15px; color: #9ca3b8; margin-top: 4px;", "{items_label}" }
                 }
@@ -177,7 +177,7 @@ pub fn CartScreen() -> Element {
                                         Link { to: Route::Menu {},
                                             button { style: "
                                                 font-size: 15px; font-weight: 700; padding: 14px 20px;
-                                                background: #39ff14; color: #000;
+                                                background: var(--green); color: #000;
                                                 border: 4px solid #2d9e0f; border-radius: 0;
                                                 cursor: pointer; box-shadow: 3px 3px 0 #000;
                                                 width: 100%; max-width: 320px;
@@ -218,10 +218,10 @@ pub fn CartScreen() -> Element {
                                 }
                                 div { style: "display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 15px;",
                                     span { style: "color: #9ca3b8;", "{t(lang, T_CART_DELIVERY)}" }
-                                    span { style: "color: #39ff14;", "{t(lang, T_CART_DELIVERY_FREE)}" }
+                                    span { style: "color: var(--green);", "{t(lang, T_CART_DELIVERY_FREE)}" }
                                 }
                                 if let Some(ref nudge) = bonus_nudge_text {
-                                    div { style: "display: flex; justify-content: space-between; font-size: 13px; color: #39ff14; margin-bottom: 6px;",
+                                    div { style: "display: flex; justify-content: space-between; font-size: 13px; color: var(--green); margin-bottom: 6px;",
                                         span { "{nudge}" }
                                     }
                                 }
@@ -245,7 +245,7 @@ pub fn CartScreen() -> Element {
                                 Link { to: Route::Checkout {},
                                     button { style: "
                                         font-size: 14px; font-weight: 700; flex: 2; padding: 12px 20px;
-                                        background: #39ff14; color: #000;
+                                        background: var(--green); color: #000;
                                         border: 4px solid #2d9e0f; border-radius: 0;
                                         cursor: pointer; box-shadow: 3px 3px 0 #000;
                                         transition: transform 0.1s, box-shadow 0.1s;
@@ -316,14 +316,14 @@ fn cart_item_row(item: CartItem, lang: crate::trios::core::Lang) -> Element {
                         let id_take = item.id.clone();
                         let din_style = format!(
                             "font-size:12px;padding:4px 8px;border:3px solid {};background:{};color:{};border-radius:0;cursor:pointer;white-space:nowrap;",
-                            if din_active { "#39ff14" } else { "#2a2a4a" },
-                            if din_active { "#39ff14" } else { "transparent" },
+                            if din_active { "var(--green)" } else { "#2a2a4a" },
+                            if din_active { "var(--green)" } else { "transparent" },
                             if din_active { "#000" } else { "#9ca3b8" },
                         );
                         let take_style = format!(
                             "font-size:12px;padding:4px 8px;border:3px solid {};background:{};color:{};border-radius:0;cursor:pointer;white-space:nowrap;",
-                            if !din_active { "#39ff14" } else { "#2a2a4a" },
-                            if !din_active { "#39ff14" } else { "transparent" },
+                            if !din_active { "var(--green)" } else { "#2a2a4a" },
+                            if !din_active { "var(--green)" } else { "transparent" },
                             if !din_active { "#000" } else { "#9ca3b8" },
                         );
                         rsx! {

@@ -702,10 +702,10 @@ pub fn WoodyShop() -> Element {
                 div {
                     style: "font-size: 12px; color: #888; text-align: right;",
                     div { span { "{t(lang, T_GAME_SERVED)}: " }
-                        span { style: "color: #39ff14; font-weight: 700;", "{served}" }
+                        span { style: "color: var(--green); font-weight: 700;", "{served}" }
                     }
                     div { span { "{t(lang, T_GAME_HARVESTED)}: " }
-                        span { style: "color: #b388ff; font-weight: 700;", "{harvested}" }
+                        span { style: "color: var(--purple); font-weight: 700;", "{harvested}" }
                     }
                 }
             }
@@ -902,7 +902,7 @@ fn ZoneTabs(
 ) -> Element {
     let make_tab = |zone: ActiveZone, label: &str| {
         let is_active = active_zone == zone;
-        let bg = if is_active { "#39ff14" } else { "#2a2a4a" };
+        let bg = if is_active { "var(--green)" } else { "#2a2a4a" };
         let fg = if is_active { "#000" } else { "#888" };
         let shadow = if is_active {
             "0 0 12px rgba(57,255,20,0.4)"
@@ -998,7 +998,7 @@ fn ShopZone(
                 style: "
                     position: absolute; top: 0; left: 50%; transform: translateX(-50%);
                     font-size: 13px; font-weight: 700; letter-spacing: 2px;
-                    color: #39ff14; text-shadow: 0 0 10px rgba(57,255,20,0.4); text-shadow: 0 0 10px rgba(57,255,20,0.4);
+                    color: var(--green); text-shadow: 0 0 10px rgba(57,255,20,0.4); text-shadow: 0 0 10px rgba(57,255,20,0.4);
                 ",
                 "{t(lang, T_GAME_SHOP_TITLE)}"
             }
@@ -1021,7 +1021,7 @@ fn ShopZone(
                     ProgressBar {
                         total_ms: woody_total_ms,
                         remaining_ms: woody_timer_ms,
-                        color: "#39ff14",
+                        color: "var(--green)",
                     }
                 }
             }
@@ -1032,7 +1032,7 @@ fn ShopZone(
                 ActionButton {
                     label: t(lang, T_GAME_ORDER).to_string(),
                     active: matches!(tables[woody_table], TableState::Seated { .. }),
-                    color: "#39ff14",
+                    color: "var(--green)",
                     on_click: {
                         let mut state = state;
                         let mut logs = logs;
@@ -1227,7 +1227,7 @@ fn table_label(lang: crate::trios::core::Lang, table: TableState) -> String {
 fn table_color(table: TableState) -> &'static str {
     match table {
         TableState::Empty => "#666",
-        TableState::Seated { .. } => "#39ff14",
+        TableState::Seated { .. } => "var(--green)",
         TableState::Preparing { .. } => "#ff9d00",
         TableState::Ready { .. } => "#00e5ff",
         TableState::Eating { .. } => "#ffe600",
@@ -1237,7 +1237,7 @@ fn table_color(table: TableState) -> &'static str {
 
 fn border_color(woody_here: bool) -> &'static str {
     if woody_here {
-        "#39ff14"
+        "var(--green)"
     } else {
         "#2a2a4a"
     }
@@ -1262,7 +1262,7 @@ fn FarmZone(
             div {
                 style: "
                     font-size: 13px; font-weight: 700; letter-spacing: 2px;
-                    color: #39ff14; text-align: center;
+                    color: var(--green); text-align: center;
                 ",
                 "{t(lang, T_GAME_FARM_TITLE)}"
             }
@@ -1314,7 +1314,7 @@ fn FarmPlot(
             false,
             true,
             false,
-            "#39ff14",
+            "var(--green)",
         ),
         FarmStage::Watered => (
             "🌿",
@@ -1354,7 +1354,7 @@ fn FarmPlot(
                 ActionButton {
                     label: t(lang, T_GARDEN_PLANT).to_string(),
                     active: can_plant && coins >= PLANT_COST,
-                    color: "#39ff14",
+                    color: "var(--green)",
                     on_click: {
                         let mut state = state;
                         let mut logs = logs;
@@ -1624,7 +1624,7 @@ fn UpgradeButton(
     let bg = if maxed {
         "#1a3a1a"
     } else if coins >= cost {
-        "#39ff14"
+        "var(--green)"
     } else {
         "#2a2a4a"
     };

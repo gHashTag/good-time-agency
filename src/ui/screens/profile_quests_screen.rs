@@ -184,7 +184,7 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                     let svg = code
                         .render::<qrcode::render::svg::Color>()
                         .min_dimensions(280, 280)
-                        .dark_color(qrcode::render::svg::Color("#39ff14"))
+                        .dark_color(qrcode::render::svg::Color("var(--green)"))
                         .light_color(qrcode::render::svg::Color("#0f0f1a"))
                         .quiet_zone(true)
                         .build();
@@ -287,13 +287,13 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                               let share_quest_id = quest.id;
                               rsx! {
                                 div { style: "display:flex;gap:10px;margin:0 0 16px;",
-                                    button { style: "flex:1;height:46px;border:1px solid #39ff14;border-radius:10px;background:#2d4a2d;color:#d6ffd6;font-weight:700;font-size:14px;", onclick: move |_| {
+                                    button { style: "flex:1;height:46px;border:1px solid var(--green);border-radius:10px;background:#2d4a2d;color:#d6ffd6;font-weight:700;font-size:14px;", onclick: move |_| {
                                         crate::ui::share::share_quest(share_quest_id);
                                     }, "📣 {copy(\"Пригласить друга / Поделиться\", \"Invite a friend / Share\")}" }
                                     button { style: "width:46px;height:46px;border:1px solid #4a4a60;border-radius:10px;background:var(--bg2);color:var(--text);font-size:18px;", aria_label: "{copy(\"Показать QR-код квеста\", \"Show quest QR code\")}", onclick: move |_| { let next = !*show_qr.read(); show_qr.set(next); }, "📱" }
                                 }
                                 if let Some((link, data_uri, qr_alt)) = qr_block {
-                                    div { style: "background:var(--bg2);border:1px dashed #39ff14;border-radius:12px;padding:14px;margin:0 0 16px;text-align:center;",
+                                    div { style: "background:var(--bg2);border:1px dashed var(--green);border-radius:12px;padding:14px;margin:0 0 16px;text-align:center;",
                                         if data_uri.is_empty() {
                                             p { style: "color:#ff6f7d;font-size:13px;margin:0;", "{copy(\"Не удалось построить QR-код\", \"Could not build the QR code\")}" }
                                         } else {

@@ -502,12 +502,12 @@ fn format_countdown_ms(remaining_ms: i64) -> String {
 fn stage_color(stage: &GrowthStage) -> &'static str {
     match stage {
         GrowthStage::Seed => "#8b5a2b",
-        GrowthStage::Sprout => "#39ff14",
+        GrowthStage::Sprout => "var(--green)",
         GrowthStage::FirstLeaf => "#4ade80",
         GrowthStage::YoungBush => "#22c55e",
         GrowthStage::VegStart => "#16a34a",
         GrowthStage::BigVeg => "#00e5ff",
-        GrowthStage::PreFlower => "#a855f7",
+        GrowthStage::PreFlower => "var(--purple)",
         GrowthStage::SmallBuds => "#f472b6",
         GrowthStage::BigBuds => "#ff6b35",
         GrowthStage::Trimming => "#fb923c",
@@ -521,14 +521,14 @@ fn stage_color(stage: &GrowthStage) -> &'static str {
 fn progress_bar_gradient(stage: &GrowthStage) -> &'static str {
     match stage {
         GrowthStage::Seed => "#8b5a2b",
-        GrowthStage::Sprout | GrowthStage::FirstLeaf => "#39ff14",
+        GrowthStage::Sprout | GrowthStage::FirstLeaf => "var(--green)",
         GrowthStage::YoungBush | GrowthStage::VegStart | GrowthStage::BigVeg => {
-            "linear-gradient(90deg, #39ff14, #00e5ff)"
+            "linear-gradient(90deg, var(--green), #00e5ff)"
         }
         GrowthStage::PreFlower | GrowthStage::SmallBuds => {
-            "linear-gradient(90deg, #00e5ff, #a855f7)"
+            "linear-gradient(90deg, #00e5ff, var(--purple))"
         }
-        GrowthStage::BigBuds | GrowthStage::Trimming => "linear-gradient(90deg, #a855f7, #ff6b35)",
+        GrowthStage::BigBuds | GrowthStage::Trimming => "linear-gradient(90deg, var(--purple), #ff6b35)",
         GrowthStage::Curing | GrowthStage::Lab => "linear-gradient(90deg, #ff6b35, #a78bfa)",
         GrowthStage::Delivery | GrowthStage::Final => "linear-gradient(90deg, #a78bfa, #ffd700)",
     }
@@ -753,7 +753,7 @@ pub fn Garden() -> Element {
         div { style: "min-height: 100vh; background: {bg}; color: #0f172a; font-family: 'Press Start 2P', monospace; padding-bottom: 80px;",
 
             div { style: "padding: 20px 16px 12px; text-align: center;",
-                h1 { style: "font-size: 18px; color: #39ff14; text-shadow: 0 0 8px rgba(57,255,20,0.5); text-shadow: 0 0 8px color-mix(in srgb, var(--green) 50%, transparent); display:flex; align-items:center; justify-content:center; gap:8px;",
+                h1 { style: "font-size: 18px; color: var(--green); text-shadow: 0 0 8px rgba(57,255,20,0.5); text-shadow: 0 0 8px color-mix(in srgb, var(--green) 50%, transparent); display:flex; align-items:center; justify-content:center; gap:8px;",
                     "{title_text}"
                     if let Some(ref s) = streak_opt {
                         if s.has_plant {
@@ -852,10 +852,10 @@ pub fn Garden() -> Element {
                     let ordered_label = t(lang, T_GARDEN_INVITEE_ORDERED).to_string();
                     rsx! {
                         div { style: "margin-top:14px;padding:10px;background:{bg_card};border:2px solid {border_subtle};border-radius:12px;text-align:left;",
-                            div { style: "font-size:12px;font-weight:800;color:#39ff14;margin-bottom:8px;display:flex;align-items:center;gap:6px;",
+                            div { style: "font-size:12px;font-weight:800;color:var(--green);margin-bottom:8px;display:flex;align-items:center;gap:6px;",
                                 "🤝 {invitees_title}"
                                 if !list.is_empty() {
-                                    span { style: "font-size: 12px;background:#39ff14;color:#000;padding:2px 6px;border-radius:10px;", "{list.len()}" }
+                                    span { style: "font-size: 12px;background:var(--green);color:#000;padding:2px 6px;border-radius:10px;", "{list.len()}" }
                                 }
                             }
                             if list.is_empty() {
@@ -958,7 +958,7 @@ pub fn Garden() -> Element {
             if !is_loading {
                 div { style: "text-align:center;padding:0 16px 14px;display:flex;gap:8px;justify-content:center;",
                     button {
-                        style: "padding:10px 16px;background:#39ff14;color:#000;border:4px solid #2d9e0f;box-shadow:3px 3px 0 #000;font-size:12px;font-weight:700;cursor:pointer;",
+                        style: "padding:10px 16px;background:var(--green);color:#000;border:4px solid #2d9e0f;box-shadow:3px 3px 0 #000;font-size:12px;font-weight:700;cursor:pointer;",
                         onclick: move |_| {
                             std::mem::drop(post_client_event(&api_base_url(), "garden_choose_product_tapped", ""));
                             show_chooser.set(true);
@@ -988,7 +988,7 @@ pub fn Garden() -> Element {
                     div { style: "font-size: 48px; margin-bottom: 16px;", "🌱" }
                     p { style: "font-size: 12px; color: #9ca3b8; margin-bottom: 8px;", "{empty_label}" }
                     p { style: "font-size: 13px; color: #9ca3b8;", "{empty_cta}" }
-                    p { style: "font-size: 13px; color: #39ff14; margin-top: 12px;", "↑ {choose_product_hint}" }
+                    p { style: "font-size: 13px; color: var(--green); margin-top: 12px;", "↑ {choose_product_hint}" }
                 }
             } else {
                 div { style: "max-width: 400px; margin: 0 auto; padding: 0 16px;",
@@ -1153,8 +1153,8 @@ pub fn Garden() -> Element {
                                     // discount this bush is growing.
                                     if let Some(timg) = product_thumb.clone() {
                                         div { style: "position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,0.65);padding:4px 8px;border-radius:8px;z-index:2;",
-                                            img { src: "{timg}", alt: "{product_alt}", style: "width:34px;height:34px;object-fit:cover;border-radius:6px;border:1px solid #39ff14;" }
-                                            span { style: "font-size: 12px;color:#39ff14;font-weight:700;", "{discount_badge}" }
+                                            img { src: "{timg}", alt: "{product_alt}", style: "width:34px;height:34px;object-fit:cover;border-radius:6px;border:1px solid var(--green);" }
+                                            span { style: "font-size: 12px;color:var(--green);font-weight:700;", "{discount_badge}" }
                                         }
                                     }
                                     // Gradient overlay at bottom
@@ -1205,7 +1205,7 @@ pub fn Garden() -> Element {
                                         if milestone > 0 {
                                             let hint = tf(lang, T_GARDEN_MILESTONE_HINT, &[milestone.to_string(), days_left.to_string()]);
                                             rsx! {
-                                                div { style: "margin-bottom: 10px; padding: 4px 8px; background: rgba(57,255,20,0.1); background: color-mix(in srgb, var(--green) 10%, transparent); border: 1px solid rgba(57,255,20,0.35); border: 1px solid color-mix(in srgb, var(--green) 35%, transparent); border-radius: 8px; font-size: 12px; color: #39ff14; text-align: center;",
+                                                div { style: "margin-bottom: 10px; padding: 4px 8px; background: rgba(57,255,20,0.1); background: color-mix(in srgb, var(--green) 10%, transparent); border: 1px solid rgba(57,255,20,0.35); border: 1px solid color-mix(in srgb, var(--green) 35%, transparent); border-radius: 8px; font-size: 12px; color: var(--green); text-align: center;",
                                                     "🎯 {hint}"
                                                 }
                                             }
@@ -1236,7 +1236,7 @@ pub fn Garden() -> Element {
                                                     flex: 1; padding: 10px; border: none; border-radius: 8px;
                                                     font-family: 'Inter', sans-serif; font-size: 14px;
                                                     font-weight: 700; cursor: pointer; color: #0a0a0a;
-                                                    background: linear-gradient(135deg, #39ff14, #22c55e);
+                                                    background: linear-gradient(135deg, var(--green), #22c55e);
                                                 ",
                                                 onclick: water_click,
                                                 "💧 {wt}"
@@ -1582,7 +1582,7 @@ fn LeaderboardModal(
                                         "{rank_label}{rank}"
                                     }
                                     div { style: "flex:1;font-size:13px;font-weight:700;color:var(--text-primary);", "{name}" }
-                                    div { style: "font-size:13px;font-weight:700;color:#39ff14;", "{score}" }
+                                    div { style: "font-size:13px;font-weight:700;color:var(--green);", "{score}" }
                                 }
                             }
                         })
@@ -1628,7 +1628,7 @@ fn LeaderboardModal(
                     }
                     button {
                         style: if kind.read().as_str() == "harvest" {
-                            "flex:1;padding:10px;background:#39ff14;color:#000;border:2px solid #39ff14;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;"
+                            "flex:1;padding:10px;background:var(--green);color:#000;border:2px solid var(--green);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;"
                         } else {
                             "flex:1;padding:10px;background:transparent;color:#9ca3b8;border:2px solid #2a2a4a;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;"
                         },

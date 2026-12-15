@@ -216,9 +216,9 @@ pub fn SetsScreen() -> Element {
                                 for (key, ru, en) in SORTS.iter() {
                                     {
                                         let is_active = active_sort == *key;
-                                        let bg = if is_active { "#b388ff" } else { "transparent" };
+                                        let bg = if is_active { "var(--purple)" } else { "transparent" };
                                         let color = if is_active { "#000" } else { "#9ca3b8" };
-                                        let border = if is_active { "#b388ff" } else { "#2a2a4a" };
+                                        let border = if is_active { "var(--purple)" } else { "#2a2a4a" };
                                         let label = crate::ui::lang::localized(ru, Some(en));
                                         let k = key.to_string();
                                         rsx! {
