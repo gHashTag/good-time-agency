@@ -48,6 +48,11 @@ case "$target" in
     check_str "url tg theme text token" "--tg-theme-text-color" "$allcss"
     check_str "url green-text token"    "--green-text: #16a34a" "$allcss"
     check_str "url reduced motion"      "prefers-reduced-motion" "$allcss"
+    wasm=$(echo "$index" | grep -oE 'good-time-agency-[a-f0-9]+_bg\.wasm' | head -1)
+    if [ -n "$wasm" ]; then
+      enc=$(curl -sk -m 20 -o /dev/null -D - -H "Accept-Encoding: br" "$base/$wasm" | grep -i "^content-encoding:" | tr -d "\r")
+      check_str "url wasm br encoding" "br" "$enc"
+    fi
     ;;
   *)
     check_local "btn-animated class"          ".btn-animated"
