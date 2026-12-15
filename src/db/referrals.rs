@@ -300,12 +300,23 @@ pub(crate) async fn record_referral(
 /// race guard is preserved via `QuerySelect::lock_exclusive()`. All five
 /// statements run inside `db.begin().await?` and commit atomically; early
 /// `Err` returns auto-rollback via `DatabaseTransaction::drop`.
+/// Issue #20: distinguishes a real credit from a no-op. `Ok(())` used to
+/// cover both, so callers read "no pending row" as "bonus paid" and pinged
+/// the referrer about money that was never credited.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ConfirmOutcome {
+    /// Pending event found, credited, ledger row written.
+    Credited,
+    /// No pending event for this user — nothing was credited.
+    NoPending,
+}
+
 pub(crate) async fn confirm_referral(
     orm: &sea_orm::DatabaseConnection,
     referred_id: i64,
     bonus: f64,
     referred_welcome_bonus: f64,
-) -> Result<()> {
+) -> Result<ConfirmOutcome> {
     use crate::db::entities::{
         bonus_transaction::{ActiveModel as BonusTxAm, Entity as BonusTxEntity},
         loyalty_profile::{ActiveModel as LpAm, Column as LpCol, Entity as LoyaltyProfileEntity},
@@ -353,7 +364,7 @@ pub(crate) async fn confirm_referral(
                     e
                 );
             }
-            return Ok(());
+            return Ok(ConfirmOutcome::NoPending);
         }
     };
     let event_id = pending.id;
@@ -485,7 +496,7 @@ pub(crate) async fn confirm_referral(
     }
 
     tx.commit().await.context("commit SeaORM referral tx")?;
-    Ok(())
+    Ok(ConfirmOutcome::Credited)
 }
 
 // ──────────────────────────────────────────────────────────────────
@@ -1082,5 +1093,117 @@ mod chain_tests {
             "one friend counted {} times",
             stats.total_invited
         );
+    }
+
+    /// Issue #20: `confirm_referral` must tell Credited from NoPending.
+    /// The old `Ok(())`-for-both contract made `complete_order` ping the
+    /// referrer about a bonus that was never paid whenever the referred
+    /// user had no pending event. Also proves idempotency: a second call
+    /// after a successful credit is a NoPending, not a double credit.
+    #[tokio::test]
+    #[ignore]
+    async fn confirm_referral_distinguishes_credited_from_no_pending() {
+        let Some(orm) = db().await else {
+            eprintln!("DATABASE_URL unset — skipping");
+            return;
+        };
+        use sea_orm::{ConnectionTrait, DbBackend, Statement};
+
+        let referrer = 990_101i64;
+        let invitee = 990_102i64;
+        for id in [referrer, invitee] {
+            let _ = orm
+                .execute(Statement::from_sql_and_values(
+                    DbBackend::Postgres,
+                    "DELETE FROM referral_events WHERE referrer_id = $1 OR referred_id = $1",
+                    [id.into()],
+                ))
+                .await;
+            let _ = orm
+                .execute(Statement::from_sql_and_values(
+                    DbBackend::Postgres,
+                    "DELETE FROM loyalty_profiles WHERE telegram_id = $1",
+                    [id.into()],
+                ))
+                .await;
+            let _ = orm
+                .execute(Statement::from_sql_and_values(
+                    DbBackend::Postgres,
+                    "DELETE FROM bonus_transactions WHERE telegram_id = $1",
+                    [id.into()],
+                ))
+                .await;
+        }
+
+        // No pending event anywhere: the honest no-op.
+        let outcome = confirm_referral(&orm, invitee, 200.0, 100.0)
+            .await
+            .expect("confirm with no pending row");
+        assert_eq!(
+            outcome,
+            ConfirmOutcome::NoPending,
+            "a missing pending row must not read as a credit"
+        );
+
+        // Seed a pending event the production way, then confirm it.
+        let code = get_or_create_referral_code(&orm, referrer)
+            .await
+            .expect("code");
+        record_referral(&orm, referrer, invitee, &code, Some("telegram_start"))
+            .await
+            .expect("record");
+
+        let outcome = confirm_referral(&orm, invitee, 200.0, 100.0)
+            .await
+            .expect("confirm with pending row");
+        assert_eq!(outcome, ConfirmOutcome::Credited);
+
+        let ledger: i64 = orm
+            .query_one(Statement::from_sql_and_values(
+                DbBackend::Postgres,
+                "SELECT COUNT(*) AS cnt FROM bonus_transactions WHERE telegram_id = $1 AND amount > 0",
+                [referrer.into()],
+            ))
+            .await
+            .expect("ledger count")
+            .expect("a row")
+            .try_get("", "cnt")
+            .expect("cnt");
+        assert!(ledger > 0, "Credited must come with a bonus_transactions row");
+
+        let status: String = orm
+            .query_one(Statement::from_sql_and_values(
+                DbBackend::Postgres,
+                "SELECT status FROM referral_events WHERE referred_id = $1",
+                [invitee.into()],
+            ))
+            .await
+            .expect("status query")
+            .expect("a row")
+            .try_get("", "status")
+            .expect("status");
+        assert_eq!(status, "confirmed");
+
+        // Idempotency: re-confirming is NoPending, not a second credit.
+        let again = confirm_referral(&orm, invitee, 200.0, 100.0)
+            .await
+            .expect("re-confirm");
+        assert_eq!(
+            again,
+            ConfirmOutcome::NoPending,
+            "a confirmed event must not credit twice"
+        );
+        let ledger2: i64 = orm
+            .query_one(Statement::from_sql_and_values(
+                DbBackend::Postgres,
+                "SELECT COUNT(*) AS cnt FROM bonus_transactions WHERE telegram_id = $1 AND amount > 0",
+                [referrer.into()],
+            ))
+            .await
+            .expect("ledger recount")
+            .expect("a row")
+            .try_get("", "cnt")
+            .expect("cnt");
+        assert_eq!(ledger, ledger2, "re-confirm must not add ledger rows");
     }
 }
