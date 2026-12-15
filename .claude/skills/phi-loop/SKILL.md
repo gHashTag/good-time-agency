@@ -109,3 +109,4 @@ STATE/TASK_ID переопределяются env (PHI_STATE/PHI_TASK) — дл
 - Тик 41: чекпоинт — prune @7д всё ещё 0 (окно с ~17 дек 16:28 UTC), SW-миграция ещё не наступила (throttle); обе пробы повторять каждый тик.
 - Тик 42: лендинг givelphuket-site шлёт лиды в /api/service-request {service_slug,name,contact,comment} (smart-search :8890), не в turbo-lead; turbo schema — только из исходника фронта с Playras.
 - Тик 43: check-uikit стережёт SW-заголовки/регистрацию в обоих режимах; гейты (prune окно ~17.12 16:28Z, SW throttle ~16.12 03:20Z) перепробуются каждый тик.
+- Тик 44: a11y home — имена/alt полны (alt="" у декоративного логотипа в labelled-кнопке — норма); focus-outline на --green-text в обеих темах.

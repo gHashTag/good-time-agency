@@ -341,3 +341,12 @@
 - `ops/check-uikit.sh` расширен: local-mode — `sw.js?v=3` в dist/index.html; URL-mode — регистрация v3 в живом index + `Cache-Control: no-store` на `/`, `/index.html`, `/sw.js` (curl-заголовки). Оба режима ALL PASS (local 13 чеков, URL 17 чеков).
 - Prune dry-run @7д+keep-index: **0 кандидатов** (сервер 15 дек 04:50 UTC; окно с ~17 дек 16:28 UTC).
 - SW-проба neo (1 навигация): всё ещё старый wasm `9c8c911c…` — throttle ~1,5 ч реального времени с деплоя фикса, окно ~16 дек 03:20 UTC.
+
+## Тик 44: a11y-аудит главной + focus-outline фикс
+
+- Замеры (harness, home): кнопки 4 / без имени 0; ссылки 14 / без имени 0; inputs 0.
+  Изображений 2: одно с alt «Good Time Agency», второе — декоративный логотип
+  в шапке с alt="" внутри кнопки с aria-label (корректно, не дефект).
+- Дефект: focus-visible outline был неоновый `var(--green)` — на белом почти не виден.
+  Фикс: outline на `var(--green-text)` + light-цвет фокуса ссылок; после деплоя
+  computed на сфокусированной ссылке: outline 2px solid rgb(22,163,74) — виден на скриншоте.

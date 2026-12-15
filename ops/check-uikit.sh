@@ -47,6 +47,7 @@ case "$target" in
     check_str "url tg theme bg token"   "--tg-theme-bg-color" "$allcss"
     check_str "url tg theme text token" "--tg-theme-text-color" "$allcss"
     check_str "url green-text token"    "--green-text: #16a34a" "$allcss"
+    check_str "url focus outline token" "outline: 2px solid var(--green-text)" "$allcss"
     check_str "url reduced motion"      "prefers-reduced-motion" "$allcss"
     wasm=$(echo "$index" | grep -oE 'good-time-agency-[a-f0-9]+_bg\.wasm' | head -1)
     if [ -n "$wasm" ]; then
@@ -72,6 +73,7 @@ case "$target" in
     check_local "tg theme bg token"           "--tg-theme-bg-color"
     check_local "tg theme text token"         "--tg-theme-text-color"
     check_local "green-text token"            "--green-text: #16a34a"
+    check_local "focus outline token"         "outline: 2px solid var(--green-text)"
     check_local "reduced motion guard"        "prefers-reduced-motion"
     if grep -q "sw.js?v=3" "$target/index.html" 2>/dev/null; then
       echo "PASS local sw registration v3"

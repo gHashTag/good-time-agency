@@ -1603,7 +1603,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 * { -webkit-tap-highlight-color: transparent; }
 .home-agency-scope button, .home-agency-scope a { transition: transform .18s cubic-bezier(.4,0,.2,1), opacity .18s; }
 .home-agency-scope button:active, .home-agency-scope a:active { transform: scale(.98); }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--green-text); outline-offset: 2px; }
+html[data-theme="light"] a:focus-visible { color: var(--green-text); }
 @media (prefers-reduced-motion: reduce) {
   .home-agency-scope button, .home-agency-scope a, .card, .services-screen .svc-tap, .home-agency-scope .svc-tap { transition: none; }
   .home-agency-scope button:active, .home-agency-scope a:active, .services-screen .svc-tap:active, .home-agency-scope .svc-tap:active { transform: none; }
