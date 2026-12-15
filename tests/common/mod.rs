@@ -125,10 +125,13 @@ pub(crate) fn is_safe_test_dsn(url: &str) -> bool {
     let host_is_local =
         lower.contains("@localhost") || lower.contains("@127.0.0.1") || lower.contains("@[::1]");
     // database name = the path segment after the last '/', ignoring any ?query.
-    let db_is_test = lower
+    // Strip the ?query FIRST: a unix-socket DSN like
+    // postgres://u@/db?host=/tmp/sock carries '/' inside the query, and
+    // rsplit('/').next() would otherwise grab the socket dir, not the db name.
+    let path_only = lower.split('?').next().unwrap_or(lower.as_str());
+    let db_is_test = path_only
         .rsplit('/')
         .next()
-        .map(|tail| tail.split('?').next().unwrap_or(tail))
         .map(|db| db.contains("test"))
         .unwrap_or(false);
     host_is_local || db_is_test
