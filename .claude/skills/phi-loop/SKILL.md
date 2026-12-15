@@ -107,3 +107,4 @@ STATE/TASK_ID переопределяются env (PHI_STATE/PHI_TASK) — дл
 - Тик 37: чекпоинт — prune @7д всё ещё 0 (окно с 17 дек), SW-миграция профиля ещё не наступила (throttle); повторять обе пробы каждый тик до открытия гейтов.
 - Тики 38–39: admin-создание событий доказано e2e на проде (API+browser+cleanup); конкурент СВОИХ — практики в qa/competitor-svoi-20261215.md, issues #54–#56.
 - Тик 41: чекпоинт — prune @7д всё ещё 0 (окно с ~17 дек 16:28 UTC), SW-миграция ещё не наступила (throttle); обе пробы повторять каждый тик.
+- Тик 42: лендинг givelphuket-site шлёт лиды в /api/service-request {service_slug,name,contact,comment} (smart-search :8890), не в turbo-lead; turbo schema — только из исходника фронта с Playras.

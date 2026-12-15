@@ -329,3 +329,9 @@
 - Prune dry-run @7д + keep-index: **0 файлов / 0 байт** (старейший wasm 10 дек 16:28 UTC, сейчас 15 дек 04:20 UTC — окно откроется ~17 дек 16:28 UTC).
 - SW-проба neo (1 навигация): всё ещё старый wasm `9c8c911c…`, классов нового билда нет — throttle/эвристика не истекли (~1 ч реального времени с фикса тика 36).
 - Оба гейта перепробуются каждый тик; apply только при кандидатах старше окна.
+
+## Тик 42: чекпоинт + схема лендинга найдена (turbo-lead — нет)
+
+- Prune dry-run @7д+keep-index: снова **0 кандидатов** (старейший wasm 10 дек 16:28 UTC; окно ~17 дек 16:28 UTC). Apply не запускался.
+- SW-проба neo: всё ещё старый wasm `9c8c911c…` — throttle не истёк.
+- GitHub-поиск caller'а turbo-lead: `gHashTag/givel-leadbot` — turbo-refs нет (бот ходит только bridge); `Trinity-S-AI-DNA/givelphuket-site` — лендинг шлёт формы в `/api/service-request` (smart-search :8890) с payload `{service_slug, name, contact, comment}` — это НЕ turbo-lead web-lead. Точная схема turbo-lead остаётся только в исходнике фронта tri-claw (дерево на Playras) и бинаре.
