@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: Apache-2.0
+// Proposal spec (issue #54) — user-generated event proposals with admin
+// moderation. Reference pattern: @palo_robot (SVOI community): anyone can
+// propose a meeting through the bot; hosted here in @GoodTimeAgency_bot.
+// Status: DRAFT for owner approval (2026-12-15) — implementation NOT started.
+// Approve reuses the existing event-creation path (POST /api/admin/events);
+// no new calendar logic.
+
+module Proposals;
+
+// ---- Model (serialization field names) ----
+pub const FIELD_ID : str = "id";
+pub const FIELD_AUTHOR_TG_ID : str = "author_tg_id";
+pub const FIELD_TITLE : str = "title";
+pub const FIELD_DESCRIPTION : str = "description";
+pub const FIELD_STARTS_AT : str = "starts_at";
+pub const FIELD_ENDS_AT : str = "ends_at";
+pub const FIELD_LOCATION_TEXT : str = "location_text";
+pub const FIELD_IMAGE_URL : str = "image_url";
+pub const FIELD_STATUS : str = "status";
+pub const FIELD_REJECT_REASON : str = "reject_reason";
+pub const FIELD_EVENT_ID : str = "event_id";
+pub const FIELD_IDEMPOTENCY_KEY : str = "idempotency_key";
+pub const FIELD_CREATED_AT : str = "created_at";
+pub const FIELD_MODERATED_BY : str = "moderated_by";
+pub const FIELD_MODERATED_AT : str = "moderated_at";
+
+// ---- Statuses ----
+pub const STATUS_PENDING : u8 = 0;
+pub const STATUS_APPROVED : u8 = 1;
+pub const STATUS_REJECTED : u8 = 2;
+pub const STATUS_WITHDRAWN : u8 = 3;
+pub const STATUS_EXPIRED : u8 = 4;
+pub const STATUS_COUNT : u8 = 5;
+
+// Allowed transitions (from -> to, actor):
+//   pending -> approved   (admin; creates event via POST /api/admin/events path)
+//   pending -> rejected   (admin; reason required, <= REJECT_REASON_MAX_CHARS)
+//   pending -> withdrawn  (author only, own proposal)
+//   pending -> expired    (system sweep, age > EXPIRY_DAYS)
+// approved/rejected/withdrawn/expired are terminal (resubmit = new proposal).
+pub const APPROVED_TERMINAL : bool = true;
+pub const REJECTED_TERMINAL : bool = true;
+
+// ---- API contract ----
+pub const API_CREATE : str = "POST /api/proposals";
+pub const API_MINE : str = "GET /api/proposals/mine";
+pub const API_ADMIN_LIST : str = "GET /api/admin/proposals?status=";
+pub const API_APPROVE : str = "POST /api/admin/proposals/:id/approve";
+pub const API_REJECT : str = "POST /api/admin/proposals/:id/reject";
+
+// ---- Idempotency & limits ----
+pub const IDEMPOTENCY_KEY_REQUIRED : bool = true;
+pub const IDEMPOTENCY_SCOPE : str = "(author_tg_id, idempotency_key) unique; replay returns existing proposal, no duplicate";
+pub const MAX_ACTIVE_PER_USER : u8 = 3;
+pub const EXPIRY_DAYS : u8 = 14;
+pub const REJECT_REASON_MAX_CHARS : u16 = 500;
+// Tiered limits by membership level (#56) replace MAX_ACTIVE_PER_USER when
+// tiers land; until then the flat cap above applies to everyone.
+
+// ---- Integrations ----
+pub const BOT_DIALOG : str = "@GoodTimeAgency_bot create-dialog + decision notification to author (pattern: @palo_robot)";
+pub const MINIAPP_FORM : str = "proposal form in MiniApp (home/services entry point)";
+pub const WELCOME_TONE : str = "chat is the means; live meetings are the value";
+pub const DIGEST_LINK : str = "approved proposals enter digest #55; no per-proposal push notifications";
+
+test proposal_invariants {
+    assert STATUS_PENDING == 0;
+    assert STATUS_APPROVED == 1;
+    assert STATUS_REJECTED == 2;
+    assert STATUS_WITHDRAWN == 3;
+    assert STATUS_EXPIRED == 4;
+    assert STATUS_COUNT == 5;
+    assert MAX_ACTIVE_PER_USER == 3;
+    assert EXPIRY_DAYS == 14;
+    assert REJECT_REASON_MAX_CHARS == 500;
+    assert IDEMPOTENCY_KEY_REQUIRED == true;
+    assert APPROVED_TERMINAL == true;
+    assert REJECTED_TERMINAL == true;
+}
