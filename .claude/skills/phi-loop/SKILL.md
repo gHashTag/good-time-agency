@@ -105,3 +105,4 @@ STATE/TASK_ID переопределяются env (PHI_STATE/PHI_TASK) — дл
 - Тик 35: prune-чекпоинт @7д+keep-index = 0 кандидатов (билды моложе окна); apply не нужен до ~18 дек.
 - Тик 36: SW-миграция существующих клиентов ограничена 24ч throttle Chromium + эвристикой HTTP-кэша index; регистрация /sw.js?v=N в свежем index обходит throttle для тех, кто index уже получил. CDP clear cache/storage в neo недоступны (target_scope_unsupported).
 - Тик 37: чекпоинт — prune @7д всё ещё 0 (окно с 17 дек), SW-миграция профиля ещё не наступила (throttle); повторять обе пробы каждый тик до открытия гейтов.
+- Тики 38–39: admin-создание событий доказано e2e на проде (API+browser+cleanup); конкурент СВОИХ — практики в qa/competitor-svoi-20261215.md, issues #54–#56.
