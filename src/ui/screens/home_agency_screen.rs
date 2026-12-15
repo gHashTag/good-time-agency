@@ -8,6 +8,32 @@
 use crate::ui::api::context::api_base_url;
 use crate::ui::api::http::fetch_text_full;
 use crate::ui::assets::logo;
+use crate::ui::routes::Route;
+use crate::ui::telegram::use_telegram_init_data;
+use crate::trios::i18n::{
+    t, T_HA_ABOUT_THE_AGENCY, T_HA_ACCESS_TO_ADVENTURES_INTERESTING_PEOPLE, T_HA_AGENCY,
+    T_HA_ALL_EVENTS, T_HA_ANNOUNCEMENTS_ARE_COMING_SOON_WATCH_THE, T_HA_BOOKINGS,
+    T_HA_CLOSED, T_HA_CLOSED_VILLA_PARTIES_BOT_MEMBERS_ONLY_CO, T_HA_CONTACT_US, T_HA_EVENTS,
+    T_HA_EVENTS_CALENDAR, T_HA_GOOD_TIME_AGENCY_KOH_PHANGAN_THAILAND,
+    T_HA_ISLAND_ADVENTURES_AND_ROUTES_QUADS_SECRE, T_HA_MEETINGS_AND_EVENTS_AT_WOODY_WEEDPECKER,
+    T_HA_MY_BOOKINGS, T_HA_OPEN, T_HA_QUESTS, T_HA_ROUTES, T_HA_SECRET, T_HA_SECRET_EVENTS,
+    T_HA_UPCOMING_EVENTS, T_HA_VPN_24H_FREE, T_HA_WHO_WE_ARE_HOW_WE_WORK_AND_HOW_TO_REACH,
+    T_HA_YOUR_QUEST_AND_EVENT_BOOKINGS_IN_ONE_PLA,
+};
+use crate::ui::components::bottom_nav::BottomNav;
+use crate::ui::components::skeleton::{Skeleton, SkeletonShape};
+use chrono::{DateTime, FixedOffset, Utc};
+use dioxus::prelude::*;
+use serde_json::json;
+
+#[derive(Clone, PartialEq)]
+struct HomeEvent {
+    id: String,
+    title: String,
+    starts_label: String,
+    sort_ts: i64,
+    is_secret: bool,
+}
 
 /// Три языка для строк главной (RU/EN/HE).
 fn bangkok_offset() -> FixedOffset {
@@ -228,15 +254,13 @@ pub fn AgencyHomeScreen() -> Element {
                     Skeleton { shape: SkeletonShape::Rectangle, width: Some("100%".into()), height: Some("64".into()) }
                 }
             } else if *failed.read() {
-                let retry_label =
-                    crate::trios::i18n::t(lang, crate::trios::i18n::T_EVENTS_RETRY).to_string();
                 div { style: "padding:12px;background:#fee2e2;color:#b91c1c;border-radius:10px;font-size:13px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;",
-                    span { "{t(lang, T_HOME_EVENTS_ERROR)}" }
+                    span { "{t(lang, crate::trios::i18n::T_HOME_EVENTS_ERROR)}" }
                     button {
                         style: "min-height:44px;min-width:44px;padding:8px 14px;font-size:13px;font-weight:700;background:#b91c1c;color:#fff;border:none;border-radius:8px;cursor:pointer;",
-                        "aria-label": "{retry_label}",
+                        "aria-label": "{t(lang, crate::trios::i18n::T_EVENTS_RETRY)}",
                         onclick: move |_| reload.set(reload() + 1),
-                        "{retry_label}"
+                        "{t(lang, crate::trios::i18n::T_EVENTS_RETRY)}"
                     }
                 }
             } else if !has_events {

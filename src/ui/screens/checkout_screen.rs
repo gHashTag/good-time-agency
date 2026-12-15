@@ -1646,18 +1646,6 @@ pub fn CheckoutScreen() -> Element {
                             }
                         }
                         div { style: "
-                        background: rgba(0,229,255,0.05); background: color-mix(in srgb, var(--cyan) 5%, transparent); key: "{zid}",
-                                                    value: "{zid}",
-                                                    selected: is_selected,
-                                                    "{zname}"
-                                                }
-                                            }
-                                        })
-                                    }
-                                }
-                            }
-                        }
-                        div { style: "
                         background: rgba(0,229,255,0.05);
                         background: color-mix(in srgb, var(--cyan) 5%, transparent);
                         border: 4px solid rgba(0,229,255,0.2); border: 4px solid color-mix(in srgb, var(--cyan) 20%, transparent);
@@ -1690,7 +1678,7 @@ pub fn CheckoutScreen() -> Element {
 
                     // Trust micro-copy
                     div { style: "
-                    background: rgba(57,255,20,0.05); background: color-mix(in srgb, var(--green) 5%, transparent); style: "
+                    background: rgba(57,255,20,0.05); background: color-mix(in srgb, var(--green) 5%, transparent);
                     background: rgba(57,255,20,0.05);
                     background: color-mix(in srgb, var(--green) 5%, transparent);
                     border: 4px solid rgba(57,255,20,0.2); border: 4px solid color-mix(in srgb, var(--green) 20%, transparent);
@@ -1744,7 +1732,7 @@ pub fn CheckoutScreen() -> Element {
                         } else {
                             rsx! {
                                 div { style: "
-                                background: rgba(255,71,87,0.08); background: color-mix(in srgb, var(--red) 8%, transparent); style: "
+                                background: rgba(255,71,87,0.08); background: color-mix(in srgb, var(--red) 8%, transparent);
                                 background: rgba(255,71,87,0.08);
                                 background: color-mix(in srgb, var(--red) 8%, transparent);
                                 border: 4px solid rgba(255,71,87,0.35); border: 4px solid color-mix(in srgb, var(--red) 35%, transparent);

@@ -9,7 +9,7 @@ use crate::trios::i18n::{
     T_BOOKING_STATUS_WAITLISTED, T_EVENTS_ALREADY_BOOKED, T_EVENTS_BOOK, T_EVENTS_BOOKED,
     T_EVENTS_BOOK_FREE, T_EVENTS_CANCEL, T_EVENTS_CAPACITY, T_EVENTS_DATE, T_EVENTS_ERROR,
     T_EVENTS_EVENT_NOT_FOUND,
-    T_EVENTS_FREE_BADGE, T_EVENTS_GALLERY, T_EVENTS_INSUFFICIENT_STARS, T_EVENTS_MONTH_APR,
+    T_EVENTS_BROWSE, T_EVENTS_FREE_BADGE, T_EVENTS_GALLERY, T_EVENTS_INSUFFICIENT_STARS, T_EVENTS_MONTH_APR,
     T_EVENTS_MONTH_AUG, T_EVENTS_MONTH_DEC, T_EVENTS_MONTH_FEB, T_EVENTS_MONTH_JAN,
     T_EVENTS_MONTH_JUL, T_EVENTS_MONTH_JUN, T_EVENTS_MONTH_MAR, T_EVENTS_MONTH_MAY,
     T_EVENTS_MONTH_NOV, T_EVENTS_MONTH_OCT, T_EVENTS_MONTH_SEP, T_EVENTS_MY_BOOKINGS,
@@ -161,16 +161,6 @@ fn WeekSelector(props: WeekSelectorProps) -> Element {
                     .map(|day| {
                         let is_selected = day == *selected.read();
                         let is_today = day == today;
-                        // `dot` is the marker colour: on the selected chip the
-                        // background is the same green, so the marker has to
-                        // invert or it disappears exactly where it is being read.
-                        let (bg, border, color, dot) = if is_selected {
-                            ("#39ff14", "#39ff14", "#000", "#000")
-                        } else if is_today {
-                            ("rgba(57,255,20,0.15); color-mix(in srgb, var(--green) 15%, transparent)", "#39ff14", "#39ff14", "#39ff14")
-                        } else {
-                            ("#1a1a2e", "#2a2a4a", "#e8e8e8", "#39ff14")
-                        }; colour: on the selected chip the
                         // background is the same green, so the marker has to
                         // invert or it disappears exactly where it is being read.
                         let (bg, border, color, dot) = if is_selected {
@@ -739,9 +729,6 @@ pub fn EventsScreen() -> Element {
     // Deep-link events: if the app opened with a shared event, jump to the
     // event detail route instead of the calendar list.
     let nav = use_navigator();
-    let retry_label = t(lang, T_EVENTS_RETRY).to_string();
-    let retry_label_q = retry_label.clone();
-    let mut refresh_sig = refresh.clone();
     let mut pending = use_context::<Signal<Option<SharedProduct>>>();
     use_effect(move || {
         let target = pending.read().clone();
@@ -963,6 +950,9 @@ pub fn EventDetailScreen(id: String) -> Element {
     let mut error = use_signal(|| None::<String>);
     let nav = use_navigator();
 
+    let lang = crate::ui::lang::current_lang();
+    let retry_label = t(lang, T_EVENTS_RETRY).to_string();
+    let mut refresh_sig = use_signal(|| 0u32);
     use_effect(move || {
         let id = id.clone();
         spawn(async move {
@@ -1088,7 +1078,7 @@ pub fn MyBookingsScreen() -> Element {
     let mut quest_bookings: Signal<Vec<QuestBooking>> = use_signal(Vec::new);
     let mut loading = use_signal(|| true);
     let mut error = use_signal(|| None::<String>);
-    let refresh = use_signal(|| 0u32);
+    let mut refresh = use_signal(|| 0u32);
 
     let init_data_for_effect = init_data.clone();
     let init_data_for_cancel = init_data.clone();
@@ -1237,7 +1227,7 @@ pub fn MyBookingsScreen() -> Element {
                     div { "{no_bookings}" }
                     button {
                         style: "margin-top:14px;padding:12px 20px;min-height:44px;background:var(--green);color:#000;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;",
-                        onclick: move |_| nav.push(Route::Events {}),
+                        onclick: move |_| { nav.push(Route::Events {}); },
                         "{browse_label}"
                     }
                 }
@@ -1255,6 +1245,7 @@ pub fn MyBookingsScreen() -> Element {
                             let bid = b.id.clone();
                             let bid2 = b.id.clone();
                             let status_label = crate::trios::i18n::booking_status_label(&b.status, lang);
+                            let pending = b.status == "pending_confirmation";
                             let status_color = if b.status == "confirmed" {
                                 "#39ff14"
                             } else if b.status == "waitlisted" || pending {

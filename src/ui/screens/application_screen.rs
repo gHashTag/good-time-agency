@@ -1,6 +1,44 @@
 //! TURBOTBOT CONCIERGE — структурированный опросник из turbobot_concierge.t27
 
 use crate::trios::core::Lang;
+use crate::trios::i18n::{
+    t,
+    T_APP_A_MANAGER_WILL_CONTACT_YOU_SHORTLY,
+    T_APP_BACK,
+    T_APP_BACK_TO_CATALOG,
+    T_APP_BASIC,
+    T_APP_BUDGET_TIER,
+    T_APP_BUSINESS,
+    T_APP_CANCEL,
+    T_APP_CONCIERGE_REQUEST,
+    T_APP_CONFIRMATION,
+    T_APP_CONTACT,
+    T_APP_DESCRIBE_TASK,
+    T_APP_DETAILS,
+    T_APP_DONE,
+    T_APP_FILL_REQUIRED_FIELDS,
+    T_APP_FLEXIBLE,
+    T_APP_HOME,
+    T_APP_IMMEDIATE,
+    T_APP_NEXT,
+    T_APP_PERSONAL,
+    T_APP_PHONE_TELEGRAM,
+    T_APP_PREFERENCES,
+    T_APP_PREMIUM,
+    T_APP_PRICE_MULTIPLIER,
+    T_APP_REQUEST_SUBMITTED,
+    T_APP_REVIEW_DATA_BEFORE_SUBMIT_AFTER_CONFIRMA,
+    T_APP_SERVICE_TYPE,
+    T_APP_STANDARD,
+    T_APP_SUBMIT,
+    T_APP_SUBSERVICE,
+    T_APP_TECH,
+    T_APP_THIS_WEEK,
+    T_APP_TODAY,
+    T_APP_TOMORROW,
+    T_APP_URGENCY,
+    T_APP_VIP,
+};
 use crate::ui::components::bottom_nav::BottomNav;
 use crate::ui::concierge_state::{
     generate_request_id_ctx, get_session_seq, next_step, pricing_multiplier, step_valid,
@@ -154,13 +192,13 @@ pub fn ApplicationScreen() -> Element {
                         div { style: "font-size:13px;color:var(--text-secondary);margin-bottom:4px;", "{sub_display}" }
                     }
                     div { style: "font-size:13px;color:var(--text-secondary);margin-bottom:4px;", "{urgency_disp} • {tier_disp}" }
-                    div { style: "font-size:13px;", t(lang, T_APP_PRICE_MULTIPLIER) "{mult}" }
-                    div { style: "font-size:13px;margin-top:8px;color:var(--text-secondary);", t(lang, T_APP_A_MANAGER_WILL_CONTACT_YOU_SHORTLY) }
+                    div { style: "font-size:13px;", "{t(lang, T_APP_PRICE_MULTIPLIER)}{mult}" }
+                    div { style: "font-size:13px;margin-top:8px;color:var(--text-secondary);", "{t(lang, T_APP_A_MANAGER_WILL_CONTACT_YOU_SHORTLY)}" }
                 }
                 button {
                     class: "obj-btn",
                     onclick: move |_| { nav.push(Route::Catalog {}); },
-                    t(lang, T_APP_BACK_TO_CATALOG)
+                    { t(lang, T_APP_BACK_TO_CATALOG) }
                 }
                 BottomNav {}
             }
@@ -260,7 +298,7 @@ pub fn ApplicationScreen() -> Element {
                             },
                             ConciergeStep::Confirmation => rsx! {
                                 div { style: "font-size:13px;color:var(--text-secondary);",
-                                    t(lang, T_APP_REVIEW_DATA_BEFORE_SUBMIT_AFTER_CONFIRMA)
+                                    { t(lang, T_APP_REVIEW_DATA_BEFORE_SUBMIT_AFTER_CONFIRMA) }
                                 }
                             },
                             _ => rsx! {}
@@ -271,18 +309,18 @@ pub fn ApplicationScreen() -> Element {
                             class: "obj-btn secondary",
                             onclick: handle_back,
                             if state.read().step != ConciergeStep::ServiceType {
-                                t(lang, T_APP_BACK)
+                                { t(lang, T_APP_BACK) }
                             } else {
-                                t(lang, T_APP_CANCEL)
+                                { t(lang, T_APP_CANCEL) }
                             }
                         }
                         button {
                             class: "obj-btn",
                             onclick: handle_next,
                             if state.read().step == ConciergeStep::Confirmation {
-                                t(lang, T_APP_SUBMIT)
+                                { t(lang, T_APP_SUBMIT) }
                             } else {
-                                t(lang, T_APP_NEXT)
+                                { t(lang, T_APP_NEXT) }
                             }
                         }
                     }
