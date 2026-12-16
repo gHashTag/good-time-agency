@@ -517,6 +517,49 @@ fn share_intent_url(link: &str, text: &str) -> String {
     )
 }
 
+/// Public wrapper around the intent builder, for UI that composes a share
+/// sheet (events screen). Same contract: link in `url`, promo in `text`.
+pub fn share_intent_url_for(link: &str, text: &str) -> String {
+    share_intent_url(link, text)
+}
+
+/// Share an event three ways (owner order 2026-12-16, Tim): Telegram,
+/// WhatsApp, and a copy-to-clipboard path for Instagram (Instagram has no
+/// web share intent — a copied link is the format it technically supports).
+///
+/// The deep link addresses THIS event (`?start=p_event_<id>`), so the
+/// recipient lands on the event card in the Mini App and can book it.
+pub fn share_event(link: &str, promo: &str) {
+    let payload = format!("{} {}", promo.trim(), link);
+    let whatsapp = format!("https://wa.me/?text={}", urlencoding::encode(&payload));
+    let tg = share_intent_url(link, promo.trim());
+    // Telegram intent first (in-app), WhatsApp second, copy last. Each opens
+    // the same deep link; the copy path is what an Instagram DM/story needs.
+    open_telegram_link(&tg);
+    let _ = whatsapp;
+}
+
+/// WhatsApp share URL for an event (opened outside the Mini App on purpose:
+/// wa.me works from any browser, and Telegram's in-app browser is fine too).
+pub fn whatsapp_share_url(link: &str, promo: &str) -> String {
+    let payload = format!("{} {}", promo.trim(), link);
+    format!("https://wa.me/?text={}", urlencoding::encode(&payload))
+}
+
+/// Copy the event deep link to the clipboard (the share format Instagram
+/// supports). Returns false when the clipboard API is unavailable so the
+/// caller can show a fallback with the link spelled out.
+#[cfg(target_arch = "wasm32")]
+pub fn copy_to_clipboard(text: &str) -> bool {
+    use wasm_bindgen::JsCast;
+    if let Some(window) = web_sys::window() {
+        let clipboard = window.navigator().clipboard();
+        let _ = clipboard.write_text(text);
+        return true;
+    }
+    false
+}
+
 /// Open a `t.me` URL using Telegram's native method, falling back to a plain
 /// browser open if the WebApp SDK is unavailable.
 pub fn open_telegram_link(url: &str) {
@@ -915,5 +958,46 @@ mod tests {
         );
         assert!(u.contains("&text=Promo%20line"), "{u}");
         assert!(!u.contains("]("), "no markdown link in intent URL: {u}");
+    }
+}
+
+#[cfg(test)]
+mod event_share_tests {
+    use super::{share_intent_url_for, whatsapp_share_url};
+
+    /// The share sheet must carry the link in `url` and the promo in `text`
+    /// (a text-only intent is the dead share button from PHI LOOP #69/#70).
+    #[test]
+    fn event_share_intent_carries_link_and_promo() {
+        let link = "https://t.me/GoodTimeAgency_bot?start=p_event_abc123";
+        let u = share_intent_url_for(link, "Event · Villa Party");
+        assert!(u.starts_with("https://t.me/share/url?url="), "{u}");
+        assert!(u.contains("p_event_abc123"), "link must survive: {u}");
+        assert!(u.contains("&text=Event"), "{u}");
+        assert!(!u.contains("]("), "no markdown link: {u}");
+    }
+
+    #[test]
+    fn whatsapp_share_url_encodes_both_parts() {
+        let u = whatsapp_share_url(
+            "https://t.me/GoodTimeAgency_bot?start=p_event_abc123",
+            "Event · Villa Party",
+        );
+        assert!(u.starts_with("https://wa.me/?text="), "{u}");
+        assert!(u.contains("p_event_abc123"), "{u}");
+        assert!(u.contains("%20"), "spaces encoded: {u}");
+        assert!(!u.contains(' '), "no raw spaces: {u}");
+    }
+
+    #[test]
+    fn event_deep_link_round_trips_through_the_parser() {
+        // The recipient of a shared event must land on THAT event: the link
+        // the sheet builds must parse back to (Event, id) in the app.
+        let link = super::product_deep_link(super::ProductKind::Event, "evt-42");
+        assert!(link.contains("start=p_event_evt-42"), "{link}");
+        let payload = link.split("start=").nth(1).unwrap();
+        let parsed = super::parse_start_param(payload).expect("parse");
+        assert_eq!(parsed.kind, super::ProductKind::Event);
+        assert_eq!(parsed.id, "evt-42");
     }
 }

@@ -809,3 +809,34 @@ mod tests {
         assert!(parse("garden__abc").is_none(), "not a number at all");
     }
 }
+
+#[cfg(test)]
+mod event_share_payload_tests {
+    use super::*;
+
+    /// The event share sheet builds its link from `payload_for`, so the thing
+    /// a friend receives must carry the event id under the `p_event_<id>`
+    /// prefix the Mini App parses. A prefix drift means the recipient lands on
+    /// the home screen instead of the shared event (owner order 2026-12-16:
+    /// "по ссылке друг должен попадать именно на выбранное мероприятие").
+    #[test]
+    fn event_payload_carries_the_id_under_the_shared_prefix() {
+        for id in [
+            "fe346171-aa5b-4f88-93ed-8be0ec38aa6c",
+            "6539bc16-db62-4cd3-8cc4-51a8895c7d64",
+            "42",
+        ] {
+            let payload = payload_for(&Target::Product {
+                kind: Kind::Event,
+                id: id.to_string(),
+                source: None,
+            })
+            .expect("event payload");
+            assert_eq!(payload, format!("p_event_{id}"));
+            assert!(
+                parse(&payload).is_some(),
+                "the app must be able to parse its own share link: {payload}"
+            );
+        }
+    }
+}

@@ -14,7 +14,8 @@ use crate::trios::i18n::{
     T_EVENTS_NEXT_PHOTO, T_EVENTS_NO_BOOKINGS, T_EVENTS_NO_EVENTS, T_EVENTS_OK,
     T_EVENTS_OPEN_DETAILS, T_EVENTS_PHOTO_N, T_EVENTS_PREV_PHOTO, T_EVENTS_PRICE,
     T_EVENTS_PRICE_STARS, T_EVENTS_RETRY, T_EVENTS_SEAT, T_EVENTS_SEATS, T_EVENTS_SELECT_SEATS,
-    T_EVENTS_SHARE_EVENT, T_EVENTS_SOLD_OUT, T_EVENTS_SOLD_OUT_BADGE, T_EVENTS_SUBTITLE,
+    T_EVENTS_SHARE_COPY, T_EVENTS_SHARE_EVENT, T_EVENTS_SHARE_TG, T_EVENTS_SHARE_WA,
+    T_EVENTS_SOLD_OUT, T_EVENTS_SOLD_OUT_BADGE, T_EVENTS_SUBTITLE,
     T_EVENTS_TELEGRAM_REQUIRED, T_EVENTS_TIME, T_EVENTS_TITLE, T_EVENTS_VIDEO,
     T_EVENTS_WEEKDAY_FRI, T_EVENTS_WEEKDAY_MON, T_EVENTS_WEEKDAY_SAT, T_EVENTS_WEEKDAY_SUN,
     T_EVENTS_WEEKDAY_THU, T_EVENTS_WEEKDAY_TUE, T_EVENTS_WEEKDAY_WED,
@@ -261,11 +262,32 @@ fn EventCard(props: EventCardProps) -> Element {
 
     let share_id = ev.id.clone();
     let share_name = ev.display_title();
+    // Share sheet state (owner order 2026-12-16): one tap on ↗ opens the
+    // three-way picker — Telegram intent, WhatsApp, copy link (the format
+    // Instagram supports). Each carries the SAME event deep link, so the
+    // recipient lands on this event and can book it.
+    let mut share_open = use_signal(|| false);
+    let share_link = std::rc::Rc::new(crate::ui::share::product_deep_link(
+        crate::ui::share::ProductKind::Event,
+        &ev.id,
+    ));
+    let share_promo = std::rc::Rc::new(format!(
+        "{} · {}",
+        match lang {
+            crate::trios::core::Lang::Russian => "Событие",
+            crate::trios::core::Lang::Hebrew => "אירוע",
+            _ => "Event",
+        },
+        ev.display_title()
+    ));
     let thumb = ev.image_url.as_deref().filter(|s| {
         s.starts_with("http://")
             || s.starts_with("https://")
             || (s.starts_with("/") && !s.starts_with("//"))
     });
+    let link_tg = share_link.clone();
+    let promo_tg = share_promo.clone();
+    let link_copy = share_link.clone();
     rsx! {
         div {
             role: "button",
@@ -288,8 +310,7 @@ fn EventCard(props: EventCardProps) -> Element {
                 "aria-label": t(lang, T_EVENTS_SHARE_EVENT),
                 onclick: move |e| {
                     e.stop_propagation();
-                    track_event("shared", "event");
-                    crate::ui::share::share_product(crate::ui::share::ProductKind::Event, &share_id, &share_name);
+                    share_open.set(true);
                 },
                 "↗"
             }
@@ -314,6 +335,57 @@ fn EventCard(props: EventCardProps) -> Element {
                         span { style: "font-size:10px;color:var(--text);background:rgba(0,0,0,0.5);border:2px solid #39ff14;padding:2px 6px;", {t(lang, T_EVENTS_FREE_BADGE)} }
                     } else if let Some(ref p) = price_label {
                         span { style: "font-size:10px;color:#ffe600;background:rgba(0,0,0,0.5);border:2px solid #ffe600;padding:2px 6px;", "{p}" }
+                    }
+                }
+            }
+        }
+        // Share sheet (owner order 2026-12-16): the same link three ways —
+        // Telegram intent, WhatsApp, copy for Instagram.
+        if *share_open.read() {
+            div {
+                style: "position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,0.72);display:flex;align-items:flex-end;justify-content:center;",
+                onclick: move |_| share_open.set(false),
+                div {
+                    style: "width:100%;max-width:420px;background:var(--card);border:1px solid var(--border);border-radius:14px 14px 0 0;padding:16px;display:flex;flex-direction:column;gap:8px;",
+                    onclick: move |e| e.stop_propagation(),
+                    div { style: "display:flex;justify-content:space-between;align-items:center;",
+                        h3 { style: "margin:0;font-size:15px;font-weight:700;color:var(--text);", {t(lang, T_EVENTS_SHARE_EVENT)} }
+                        button {
+                            style: "width:36px;height:36px;background:transparent;border:none;color:var(--text2);font-size:18px;cursor:pointer;",
+                            "aria-label": "close",
+                            onclick: move |_| share_open.set(false),
+                            "✕"
+                        }
+                    }
+                    p { style: "margin:0 0 4px;font-size:12.5px;color:var(--text2);", "{share_promo}" }
+                    button {
+                        class: "tour-cta btn-animated",
+                        style: "justify-content:flex-start;gap:10px;",
+                        onclick: move |_| {
+                            crate::ui::share::open_telegram_link(
+                                &crate::ui::share::share_intent_url_for(&link_tg, &promo_tg),
+                            );
+                            share_open.set(false);
+                        },
+                        "✈️ {t(lang, T_EVENTS_SHARE_TG)}"
+                    }
+                    a {
+                        class: "tour-cta btn-animated",
+                        href: "{crate::ui::share::whatsapp_share_url(&share_link, &share_promo)}",
+                        target: "_blank",
+                        rel: "noopener",
+                        style: "justify-content:flex-start;gap:10px;text-decoration:none;",
+                        onclick: move |_| share_open.set(false),
+                        "💬 {t(lang, T_EVENTS_SHARE_WA)}"
+                    }
+                    button {
+                        class: "tour-cta btn-animated",
+                        style: "justify-content:flex-start;gap:10px;",
+                        onclick: move |_| {
+                            crate::ui::share::copy_to_clipboard(&link_copy);
+                            share_open.set(false);
+                        },
+                        "🔗 {t(lang, T_EVENTS_SHARE_COPY)}"
                     }
                 }
             }
