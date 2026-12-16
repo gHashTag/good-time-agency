@@ -390,7 +390,8 @@ fn garden_share_link_only(referrer_id: Option<i64>, source: Option<&str>) {
         }
     }
     let text = crate::trios::referrals::garden_share_text(&link, current_lang());
-    let share_url = format!("https://t.me/share/url?text={}", urlencoding::encode(&text));
+    let promo = text.lines().next().unwrap_or("");
+    let share_url = share_intent_url(&link, promo);
     open_telegram_link(&share_url);
 }
 
@@ -489,7 +490,8 @@ pub fn share_quest(quest_id: i64) {
 fn quest_share_link_only(quest_id: i64) {
     let link = quest_deep_link(quest_id, None);
     let text = crate::trios::referrals::quest_share_text(&link, current_lang());
-    let share_url = format!("https://t.me/share/url?text={}", urlencoding::encode(&text));
+    let promo = text.lines().next().unwrap_or("");
+    let share_url = share_intent_url(&link, promo);
     open_telegram_link(&share_url);
 }
 
@@ -501,6 +503,18 @@ pub fn parse_reorder_start_param(param: &str) -> Option<String> {
         crate::trios::deeplink::Target::Reorder(id) => Some(id),
         _ => None,
     }
+}
+
+/// Build a proper Telegram share-intent URL: link in the `url` param
+/// (URL-encoded, so markdown italic-pairing can never eat its underscores),
+/// promo line only in `text`. The old text-only form silently no-ops in
+/// Telegram clients — that was the dead share button (PHI LOOP #70).
+fn share_intent_url(link: &str, text: &str) -> String {
+    format!(
+        "https://t.me/share/url?url={}&text={}",
+        urlencoding::encode(link),
+        urlencoding::encode(text)
+    )
 }
 
 /// Open a `t.me` URL using Telegram's native method, falling back to a plain
@@ -553,13 +567,8 @@ fn share_kind_wire(kind: ProductKind) -> &'static str {
 fn share_product_link_only(kind: ProductKind, id: &str, name: &str) {
     let link = deep_link_url(kind, id);
     let lang = current_lang();
-    let text = format!(
-        "{}\n[{}]({})",
-        tf(lang, T_SHARE_MESSAGE, &[name.to_string()]),
-        tf(lang, T_SHARE_OPEN_APP, &[]),
-        link
-    );
-    let share_url = format!("https://t.me/share/url?text={}", urlencoding::encode(&text));
+    let promo = tf(lang, T_SHARE_MESSAGE, &[name.to_string()]);
+    let share_url = share_intent_url(&link, &promo);
     open_telegram_link(&share_url);
 }
 
@@ -705,7 +714,8 @@ fn invite_share_link_only(code: &str) {
     let bot = bot_username();
     let link = crate::trios::referrals::invite_link(&bot, code);
     let text = crate::trios::referrals::invite_share_text(&link, current_lang());
-    let share_url = format!("https://t.me/share/url?text={}", urlencoding::encode(&text));
+    let promo = text.lines().next().unwrap_or("");
+    let share_url = share_intent_url(&link, promo);
     open_telegram_link(&share_url);
 }
 
@@ -894,5 +904,16 @@ mod tests {
         assert!(parse_quest_start_param("quest_9__0").is_none());
         assert!(parse_quest_start_param("quest_abc").is_none());
         assert!(parse_quest_start_param("garden__9").is_none());
+    }
+
+    #[test]
+    fn share_intent_url_carries_url_and_plain_text() {
+        let u = share_intent_url("https://t.me/GoodTimeAgency_bot?start=refABC", "Promo line");
+        assert!(
+            u.starts_with("https://t.me/share/url?url=https%3A%2F%2Ft.me%2FGoodTimeAgency_bot%3Fstart%3DrefABC"),
+            "{u}"
+        );
+        assert!(u.contains("&text=Promo%20line"), "{u}");
+        assert!(!u.contains("]("), "no markdown link in intent URL: {u}");
     }
 }
