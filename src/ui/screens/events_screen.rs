@@ -294,15 +294,19 @@ fn EventCard(props: EventCardProps) -> Element {
             "aria-label": t(lang, T_EVENTS_OPEN_DETAILS),
             style: "width:100%;min-height:300px;text-align:left;background:var(--bg2);border:3px solid #2a2a4a;border-radius:12px;overflow:hidden;cursor:pointer;box-shadow:3px 3px 0 #000;position:relative;display:flex;flex-direction:column;",
             onclick: move |_| props.on_select.call(ev.clone()),
-            // Full-card cover image like strain cards.
-            div { style: "position:absolute;inset:0;z-index:0;",
+            // Preview band: a FIXED-height strip of the poster, not the whole
+            // card (owner 2026-12-16: "картинки большие в карточке максимально
+            // по высоте — чтобы смотрелось"). The image fills that band edge to
+            // edge (`cover`, nothing letterboxed), the text below sits on the
+            // card background where it stays readable regardless of the poster.
+            div { style: "position:relative;z-index:0;width:100%;height:190px;overflow:hidden;background:var(--bg2);",
                 if let Some(ref url) = thumb {
-                    img { src: "{url}", alt: "{share_name}", style: "width:100%;height:100%;object-fit:contain;background:var(--bg2);" }
+                    img { src: "{url}", alt: "{share_name}", style: "width:100%;height:100%;object-fit:cover;display:block;" }
                 } else {
                     div { style: "width:100%;height:100%;background:linear-gradient(135deg,var(--bg2),var(--card));display:flex;align-items:center;justify-content:center;font-size:48px;", "📅" }
                 }
-                // Bottom gradient so text is readable over any image.
-                div { style: "position:absolute;inset:0;background:linear-gradient(to bottom, rgba(15,23,42,0.2) 0%, rgba(15,23,42,0.4) 60%, rgba(15,23,42,0.6) 100%);" }
+                // Bottom fade so a bright poster never fights the card edge.
+                div { style: "position:absolute;inset:0;background:linear-gradient(to bottom, rgba(15,23,42,0) 55%, rgba(10,10,15,0.55) 100%);" }
             }
             // Share button floats above the image.
             button {
@@ -314,8 +318,8 @@ fn EventCard(props: EventCardProps) -> Element {
                 },
                 "↗"
             }
-            // Text content sits at the bottom over the gradient.
-            div { style: "position:relative;z-index:1;margin-top:auto;padding:14px;display:flex;flex-direction:column;gap:6px;",
+            // Text content under the preview band.
+            div { style: "position:relative;z-index:1;padding:14px;display:flex;flex-direction:column;gap:6px;flex:1;",
                 div { style: "display:flex;justify-content:space-between;align-items:flex-start;",
                     div { style: "font-size:17px;font-weight:800;color:#fff;text-shadow:2px 2px 0 #000;", "{ev.display_title()}" }
                 }

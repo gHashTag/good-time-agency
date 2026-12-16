@@ -180,7 +180,20 @@ pub fn CalendarScreen() -> Element {
                 div { style: "display:flex; flex-direction:column; gap:12px;",
                     for (id, title, description, start, is_secret, max_seats, seats_taken, price_baht, image_url)
                         in events.read().iter().cloned() {
-                        div { style: "background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; gap:12px;",
+                        div { style: "background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; display:flex; flex-direction:column;",
+                            // Preview band: the poster at full width and a real
+                            // height (owner 2026-12-16: "картинки маленькие —
+                            // максимально по высоте, чтобы смотрелось"). The
+                            // 72px corner thumbnail made the listing look like
+                            // a table, not an event.
+                            if let Some(img) = image_url.clone().filter(|u| !u.is_empty()) {
+                                img {
+                                    src: "{img}",
+                                    alt: "{title}",
+                                    style: "width:100%; height:170px; object-fit:cover; display:block; background:var(--bg2);",
+                                }
+                            }
+                            div { style: "padding:14px; display:flex; gap:12px;",
                             // Date badge column
                             div { style: "min-width:56px; text-align:center; flex-shrink:0;",
                                 div { style: "font-size:18px; font-weight:700; color:var(--text);",
@@ -289,9 +302,6 @@ pub fn CalendarScreen() -> Element {
                                     }
                                 }
                             }
-                            // Optional thumbnail
-                            if let Some(img) = image_url {
-                                img { src: "{img}", alt: "{title}", style: "width:72px; height:72px; object-fit:cover; border-radius:8px; flex-shrink:0;" }
                             }
                         }
                     }
