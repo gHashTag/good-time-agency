@@ -39,6 +39,12 @@ pub(crate) enum Command {
     Fact,
     #[command(description = "Help")]
     Help,
+    /// Any member of the group can propose an improvement for the project:
+    /// `/idea <text>` forwards the idea to every admin (owner order
+    /// 2026-12-16, group 5428755757). No AI call, so it is free and is not
+    /// rate-limited like the chat commands.
+    #[command(description = "Suggest an improvement for the project")]
+    Idea(String),
     #[command(description = "Language")]
     Lang,
     #[command(description = "Engage stats (admin)")]
@@ -174,6 +180,25 @@ pub(crate) async fn handle_command(
         "⏳ Too fast! Wait a few seconds."
     };
 
+    // Groups vs private: Telegram REJECTS inline `web_app` buttons in group
+    // chats (400 BUTTON_TYPE_INVALID), so every Mini App entry becomes a plain
+    // URL button there. The t.me deep link opens the bot chat, and `/start`
+    // answers with the Mini App button — the closest a group can get to an
+    // inline launch, and it keeps /menu, /sets, /sommelier, /help usable by
+    // every group member instead of erroring out.
+    let is_public = matches!(msg.chat.kind, teloxide::types::ChatKind::Public(_));
+    let bot_username = config.bot_username.clone();
+    let open_app_btn = |text: &str, page: Option<&str>| -> InlineKeyboardButton {
+        if is_public {
+            url_btn(
+                text,
+                &crate::bot::miniapp_deep_link(&bot_username, "channel"),
+            )
+        } else {
+            web_app_btn(text, &build_app_url(base, &lang, page))
+        }
+    };
+
     match cmd {
         Command::Start(args) => {
             // Handle referral: /start ref<code> (current) or ref_<code>
@@ -260,10 +285,7 @@ pub(crate) async fn handle_command(
                 };
                 bot.send_message(msg.chat.id, title)
                     .parse_mode(teloxide::types::ParseMode::Html)
-                    .reply_markup(InlineKeyboardMarkup::new(vec![vec![web_app_btn(
-                        btn,
-                        &build_app_url(base, &lang, None),
-                    )]]))
+                    .reply_markup(InlineKeyboardMarkup::new(vec![vec![open_app_btn(btn, None)]]))
                     .await?;
                 return Ok(());
             }
@@ -294,15 +316,7 @@ pub(crate) async fn handle_command(
                 };
                 bot.send_message(msg.chat.id, title)
                     .parse_mode(teloxide::types::ParseMode::Html)
-                    .reply_markup(InlineKeyboardMarkup::new(vec![vec![web_app_btn(
-                        btn,
-                        &build_app_url_with_start(
-                            base,
-                            &lang,
-                            Some(&format!("agency/quests/{id}")),
-                            Some(&args),
-                        ),
-                    )]]))
+                    .reply_markup(InlineKeyboardMarkup::new(vec![vec![open_app_btn(btn, Some(&format!("agency/quests/{id}")))]]))
                     .await?;
                 return Ok(());
             }
@@ -326,10 +340,7 @@ pub(crate) async fn handle_command(
                 };
                 bot.send_message(msg.chat.id, title)
                     .parse_mode(teloxide::types::ParseMode::Html)
-                    .reply_markup(InlineKeyboardMarkup::new(vec![vec![web_app_btn(
-                        btn,
-                        &build_app_url_with_start(base, &lang, None, Some(&args)),
-                    )]]))
+                    .reply_markup(InlineKeyboardMarkup::new(vec![vec![open_app_btn(btn, None)]]))
                     .await?;
                 return Ok(());
             }
@@ -371,14 +382,14 @@ pub(crate) async fn handle_command(
 
             bot.send_message(msg.chat.id, agency_menu_text(&lang))
                 .parse_mode(teloxide::types::ParseMode::Html)
-                .reply_markup(agency_menu_markup(base, &lang))
+                .reply_markup(agency_menu_markup(base, &lang, is_public, &bot_username))
                 .await?;
         }
 
         Command::Menu => {
             bot.send_message(msg.chat.id, agency_menu_text(&lang))
                 .parse_mode(teloxide::types::ParseMode::Html)
-                .reply_markup(agency_menu_markup(base, &lang))
+                .reply_markup(agency_menu_markup(base, &lang, is_public, &bot_username))
                 .await?;
         }
 
@@ -392,14 +403,8 @@ pub(crate) async fn handle_command(
             )
             .parse_mode(teloxide::types::ParseMode::Html)
             .reply_markup(InlineKeyboardMarkup::new(vec![
-                vec![web_app_btn(
-                    &format!("🎁 {}", locale.view_sets),
-                    &build_app_url(base, &lang, Some("sets")),
-                )],
-                vec![web_app_btn(
-                    &format!("🛒 {}", locale.open_menu),
-                    &build_app_url(base, &lang, None),
-                )],
+                vec![open_app_btn(&format!("🎁 {}", locale.view_sets), Some("sets"))],
+                vec![open_app_btn(&format!("🛒 {}", locale.open_menu), None)],
             ]))
             .await?;
         }
@@ -414,14 +419,8 @@ pub(crate) async fn handle_command(
             )
             .parse_mode(teloxide::types::ParseMode::Html)
             .reply_markup(InlineKeyboardMarkup::new(vec![
-                vec![web_app_btn(
-                    &format!("🍷 {}", locale.start_sommelier),
-                    &build_app_url(base, &lang, Some("sommelier")),
-                )],
-                vec![web_app_btn(
-                    &format!("🛒 {}", locale.open_menu),
-                    &build_app_url(base, &lang, None),
-                )],
+                vec![open_app_btn(&format!("🍷 {}", locale.start_sommelier), Some("sommelier"))],
+                vec![open_app_btn(&format!("🛒 {}", locale.open_menu), None)],
             ]))
             .await?;
         }
@@ -489,16 +488,72 @@ pub(crate) async fn handle_command(
             )
             .parse_mode(teloxide::types::ParseMode::Html)
             .reply_markup(InlineKeyboardMarkup::new(vec![
-                vec![web_app_btn(
-                    &format!("🛒 {}", locale.open_menu),
-                    &build_app_url(base, &lang, None),
-                )],
+                vec![open_app_btn(&format!("🛒 {}", locale.open_menu), None)],
                 vec![callback_btn(
                     &format!("🌐 {}", locale.choose_lang),
                     "show_lang",
                 )],
             ]))
             .await?;
+        }
+
+        Command::Idea(raw) => {
+            // The improvement inbox for the group (owner order 2026-12-16):
+            // any member types `/idea <text>` and the team hears about it.
+            // Pure relay — no AI call, so it costs nothing and cannot be
+            // rate-limited into uselessness the way the chat commands are.
+            let body = crate::util::truncate_string(raw.trim(), 1500);
+            if body.is_empty() {
+                bot.send_message(
+                    msg.chat.id,
+                    "💡 Напишите идею после команды: /idea <что улучшить>\n\
+                     💡 Type your idea after the command: /idea <what to improve>\n\
+                     💡 כתבו את הרעיון אחרי הפקודה: /idea <מה לשפר>",
+                )
+                .await?;
+                return Ok(());
+            }
+            let who = msg
+                .from
+                .as_ref()
+                .map(|u| {
+                    let name = if u.first_name.is_empty() {
+                        u.username.clone().unwrap_or_else(|| "друг".to_string())
+                    } else {
+                        u.first_name.clone()
+                    };
+                    let uname = u
+                        .username
+                        .as_ref()
+                        .map(|x| format!(" (@{})", html_escape(x)))
+                        .unwrap_or_default();
+                    format!(
+                        "<a href=\"tg://user?id={}\">{}</a>{} · <code>{}</code>",
+                        u.id.0,
+                        html_escape(&name),
+                        uname,
+                        u.id.0
+                    )
+                })
+                .unwrap_or_else(|| "неизвестный отправитель".to_string());
+            let admin_text = format!(
+                "💡 <b>Идея по проекту</b>\nОт: {}\nЧат: {}\n━━━━━━━━━━━━━━━━\n\n{}",
+                who,
+                chat_label(&msg),
+                html_escape(&body),
+            );
+            let sent = crate::notify::notify_admins(&bot, &config, &admin_text).await;
+            let ack = if lang == "he" {
+                "💡 הרעיון נשלח לקבוצה! תודה 🙌"
+            } else if lang == "ru" {
+                "💡 Спасибо! Идея отправлена команде ✅"
+            } else {
+                "💡 Thanks! Your idea reached the team ✅"
+            };
+            bot.send_message(msg.chat.id, ack).await?;
+            if sent == 0 {
+                tracing::warn!("/idea: notify_admins delivered to 0 admins");
+            }
         }
 
         Command::Lang => {
@@ -653,9 +708,9 @@ pub(crate) async fn handle_command(
             );
             bot.send_message(msg.chat.id, text)
                 .parse_mode(teloxide::types::ParseMode::Html)
-                .reply_markup(InlineKeyboardMarkup::new(vec![vec![web_app_btn(
+                .reply_markup(InlineKeyboardMarkup::new(vec![vec![open_app_btn(
                     &format!("📈 {}", locale.referral_leaderboard),
-                    &build_app_url(base, &lang, Some("referrals")),
+                    Some("referrals"),
                 )]]))
                 .await?;
         }
@@ -833,6 +888,24 @@ pub(crate) async fn handle_command(
     Ok(())
 }
 
+/// Where an `/idea` came from, for the admin notification. A plain `Group`
+/// carries no title (Telegram only names supergroups via the API), so fall
+/// back to the chat id — the admin needs to know which group to look at even
+/// when the title is missing.
+fn chat_label(msg: &Message) -> String {
+    match &msg.chat.kind {
+        teloxide::types::ChatKind::Public(_) => match msg.chat.title() {
+            Some(t) => format!(
+                "группа «{}» (<code>{}</code>)",
+                html_escape(t),
+                msg.chat.id.0
+            ),
+            None => format!("чат <code>{}</code>", msg.chat.id.0),
+        },
+        teloxide::types::ChatKind::Private(_) => "личные сообщения".to_string(),
+    }
+}
+
 /// Good Time Agency: shared text for `/start` and `/menu` replies.
 fn agency_menu_text(lang: &str) -> String {
     if lang == "ru" {
@@ -843,7 +916,25 @@ fn agency_menu_text(lang: &str) -> String {
 }
 
 /// Good Time Agency: shared keyboard for `/start` and `/menu` replies.
-fn agency_menu_markup(base: &str, lang: &str) -> InlineKeyboardMarkup {
+fn agency_menu_markup(
+    base: &str,
+    lang: &str,
+    is_public: bool,
+    bot_username: &str,
+) -> InlineKeyboardMarkup {
+    // Groups reject inline `web_app` buttons (400 BUTTON_TYPE_INVALID): the
+    // same destination is a t.me deep-link button that opens the bot chat,
+    // where `/start` answers with the Mini App button.
+    let open_app_btn = |text: &str, page: Option<&str>| -> InlineKeyboardButton {
+        if is_public {
+            url_btn(
+                text,
+                &crate::bot::miniapp_deep_link(bot_username, "channel"),
+            )
+        } else {
+            web_app_btn(text, &build_app_url(base, lang, page))
+        }
+    };
     let (b_open, b_quests, b_cal, b_secret, b_book, b_contact, b_joke, b_fact, b_help) =
         if lang == "ru" {
             (
@@ -871,14 +962,14 @@ fn agency_menu_markup(base: &str, lang: &str) -> InlineKeyboardMarkup {
             )
         };
     InlineKeyboardMarkup::new(vec![
-        vec![web_app_btn(b_open, &build_app_url(base, lang, None))],
+        vec![open_app_btn(b_open, None)],
         vec![
-            web_app_btn(b_quests, &build_app_url(base, lang, Some("quests"))),
-            web_app_btn(b_cal, &build_app_url(base, lang, Some("calendar"))),
+            open_app_btn(b_quests, Some("quests")),
+            open_app_btn(b_cal, Some("calendar")),
         ],
         vec![
-            web_app_btn(b_secret, &build_app_url(base, lang, Some("secret-events"))),
-            web_app_btn(b_book, &build_app_url(base, lang, Some("my-bookings"))),
+            open_app_btn(b_secret, Some("secret-events")),
+            open_app_btn(b_book, Some("my-bookings")),
         ],
         vec![url_btn(b_contact, "https://t.me/GoodTimeAgency_bot")],
         vec![
@@ -892,8 +983,11 @@ fn agency_menu_markup(base: &str, lang: &str) -> InlineKeyboardMarkup {
 #[cfg(test)]
 mod tests {
     use super::{
-        build_admin_url, build_app_url, build_app_url_with_start, calculate_discounted_price,
+        agency_menu_markup, build_admin_url, build_app_url, build_app_url_with_start,
+        calculate_discounted_price, Command,
     };
+    use teloxide::types::InlineKeyboardButtonKind;
+    use teloxide::utils::command::BotCommands as _;
 
     #[test]
     fn test_build_app_url_basic() {
@@ -1068,6 +1162,83 @@ mod tests {
     #[test]
     fn test_calculate_discounted_price_over_discount() {
         assert_eq!(calculate_discounted_price(100.0, 150.0), 0.0);
+    }
+
+    // ─── /idea: the group improvement inbox (owner order 2026-12-16) ───
+
+    #[test]
+    fn idea_command_parses_body() {
+        let cmd = Command::parse("/idea Add a Tours tab second", "").expect("parse /idea");
+        match cmd {
+            Command::Idea(body) => assert_eq!(body, "Add a Tours tab second"),
+            other => panic!("expected Idea"),
+        }
+    }
+
+    #[test]
+    fn idea_command_parses_with_group_bot_username() {
+        // In a group Telegram appends `@GoodTimeAgency_bot`; the parser must
+        // strip it or every group command silently falls through to no branch.
+        let cmd =
+            Command::parse("/idea@GoodTimeAgency_bot dark mode for the header", "GoodTimeAgency_bot")
+                .expect("parse /idea@bot");
+        match cmd {
+            Command::Idea(body) => assert_eq!(body, "dark mode for the header"),
+            other => panic!("expected Idea"),
+        }
+    }
+
+    #[test]
+    fn idea_command_takes_russian_text() {
+        let cmd = Command::parse("/idea сделать туры вторым табом", "").expect("parse");
+        match cmd {
+            Command::Idea(body) => assert_eq!(body, "сделать туры вторым табом"),
+            other => panic!("expected Idea"),
+        }
+    }
+
+    // ─── group-safe Mini App buttons (BUTTON_TYPE_INVALID guard) ───
+
+    #[test]
+    fn menu_markup_in_group_uses_url_buttons_not_web_app() {
+        // Inline web_app buttons are rejected with 400 BUTTON_TYPE_INVALID in
+        // group chats, which made /menu, /sets and /sommelier fail for every
+        // group member. The group variant must be plain URL buttons.
+        let markup = agency_menu_markup("https://x.test", "ru", true, "GoodTimeAgency_bot");
+        // Callback buttons (joke / fact / language) are legal in groups and
+        // stay callbacks; only the Mini App entries must downgrade to URLs.
+        let entry_rows = &markup.inline_keyboard[..3];
+        for row in entry_rows.iter() {
+            for btn in row.iter() {
+                assert!(
+                    matches!(btn.kind, InlineKeyboardButtonKind::Url(_)),
+                    "group menu entry {:?} must be a URL button, not web_app",
+                    btn.text
+                );
+            }
+        }
+        let all_buttons: Vec<_> = markup.inline_keyboard.iter().flatten().collect();
+        assert!(
+            all_buttons
+                .iter()
+                .all(|b| !matches!(b.kind, InlineKeyboardButtonKind::WebApp(_))),
+            "no button at all may be web_app in a group — Telegram answers 400"
+        );
+    }
+
+    #[test]
+    fn menu_markup_in_private_keeps_web_app_buttons() {
+        let markup = agency_menu_markup("https://x.test", "ru", false, "GoodTimeAgency_bot");
+        let web_app_count = markup
+            .inline_keyboard
+            .iter()
+            .flatten()
+            .filter(|b| matches!(b.kind, InlineKeyboardButtonKind::WebApp(_)))
+            .count();
+        assert!(
+            web_app_count >= 5,
+            "private chat keeps the inline Mini App buttons (found {web_app_count})"
+        );
     }
 
     #[test]

@@ -15,6 +15,29 @@ fn should_ignore_message(text: &str) -> bool {
     text.starts_with('/') || text.starts_with(['🎁', '🍷', '😜', '🧠', '🌐', '⚙', '🛒'])
 }
 
+/// In a group, does this message address the bot?
+///
+/// Two ways a group message can name the bot: an `@username` mention, or a
+/// reply to one of its messages. Without this, turning privacy mode off in
+/// BotFather (which the owner needs for group chat) would bill one paid AI
+/// call per group message — every "привет" from a hundred members. With it,
+/// the bot answers when spoken to and stays quiet otherwise. Commands never
+/// reach this function; they are handled by the command branch.
+pub(crate) fn group_message_addresses_bot(
+    text: &str,
+    replied_to_username: Option<&str>,
+    bot_username: &str,
+) -> bool {
+    let mention = format!("@{}", bot_username.to_lowercase());
+    let lowered = text.to_lowercase();
+    if lowered.contains(&mention) {
+        return true;
+    }
+    replied_to_username
+        .map(|u| u.eq_ignore_ascii_case(bot_username))
+        .unwrap_or(false)
+}
+
 fn is_web_app_data_too_large(len: usize, max: usize) -> bool {
     len > max
 }
@@ -49,6 +72,23 @@ pub(crate) async fn handle_text(
     // Blocked-user guard
     if db.is_user_blocked(user_id).await.unwrap_or(false) {
         return Ok(());
+    }
+
+    // Group chat: answer only when addressed. Otherwise a busy group turns
+    // every message into a paid AI call (OWASP LLM10 denial-of-wallet).
+    if is_group {
+        let replied_to = msg
+            .reply_to_message()
+            .as_ref()
+            .and_then(|m| m.from.as_ref())
+            .and_then(|u| u.username.clone());
+        if !group_message_addresses_bot(
+            &text,
+            replied_to.as_deref(),
+            &config.bot_username,
+        ) {
+            return Ok(());
+        }
     }
 
     let lang = detect_language(&text);
@@ -155,7 +195,7 @@ pub(crate) async fn handle_web_app_data(
 
 #[cfg(test)]
 mod tests {
-    use super::{is_web_app_data_too_large, should_ignore_message};
+    use super::{group_message_addresses_bot, is_web_app_data_too_large, should_ignore_message};
 
     #[test]
     fn test_should_ignore_message_command() {
@@ -180,5 +220,48 @@ mod tests {
     #[test]
     fn test_is_web_app_data_too_large_false() {
         assert!(!is_web_app_data_too_large(100_000, 100_000));
+    }
+
+    #[test]
+    fn group_message_with_mention_answers() {
+        assert!(group_message_addresses_bot(
+            "@GoodTimeAgency_bot какой завтра ивент?",
+            None,
+            "GoodTimeAgency_bot"
+        ));
+    }
+
+    #[test]
+    fn group_message_with_reply_to_bot_answers() {
+        assert!(group_message_addresses_bot(
+            "а на выходных?",
+            Some("GoodTimeAgency_bot"),
+            "GoodTimeAgency_bot"
+        ));
+    }
+
+    #[test]
+    fn group_message_without_addressing_stays_silent() {
+        // The expensive case: 100 members, 100 "привет" — none of them may
+        // cost an AI call.
+        assert!(!group_message_addresses_bot(
+            "привет всем",
+            None,
+            "GoodTimeAgency_bot"
+        ));
+        assert!(!group_message_addresses_bot(
+            "привет",
+            Some("some_other_user"),
+            "GoodTimeAgency_bot"
+        ));
+    }
+
+    #[test]
+    fn group_mention_is_case_insensitive() {
+        assert!(group_message_addresses_bot(
+            "ЭЙ @goodtimeagency_bot",
+            None,
+            "GoodTimeAgency_bot"
+        ));
     }
 }
