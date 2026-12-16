@@ -384,8 +384,84 @@ pub(crate) async fn handle_command(
                 .parse_mode(teloxide::types::ParseMode::Html)
                 .reply_markup(agency_menu_markup(base, &lang, is_public, &bot_username))
                 .await?;
-        }
 
+        // Tour packages shared from the Mini App (`?start=web_tours_<slug>`,
+        // tick 69). Before this branch every such link fell through to the
+        // generic welcome: the guest saw "choose a section" and the organizer
+        // never learned WHICH package was picked. Now the bot answers with
+        // the package name and tells the admins.
+        if let Some(slug) = args.strip_prefix("web_tours_") {
+            let slug = slug.trim();
+            let title = tour_package_title(slug, &lang).map(str::to_string);
+            let (head, open_btn, unknown) = if lang == "he" {
+                (
+                    "🧭 <b>טור</b>",
+                    "פתחו את טורים",
+                    "החבילה ancora נמצאת בעבודה — נחזור אליכם עם הפרטים.",
+                )
+            } else if lang == "ru" {
+                (
+                    "🧭 <b>Тур</b>",
+                    "Открыть туры",
+                    "Пакет ещё в проработке — вернёмся с деталями.",
+                )
+            } else {
+                (
+                    "🧭 <b>Tour</b>",
+                    "Open tours",
+                    "This package is still being finalised — we will get back with the details.",
+                )
+            };
+            let body = match &title {
+                Some(t) => format!("{}\n━━━━━━━━━━━━━━━━\n<b>{}</b>", head, html_escape(t)),
+                None => format!("{}\n━━━━━━━━━━━━━━━━\n{}", head, unknown),
+            };
+            bot.send_message(msg.chat.id, body)
+                .parse_mode(teloxide::types::ParseMode::Html)
+                .reply_markup(InlineKeyboardMarkup::new(vec![vec![web_app_btn(
+                    open_btn,
+                    &build_app_url(base, &lang, Some("tours")),
+                )]]))
+                .await?;
+            // The organizer must see the choice, with a reachable handle.
+            if let Some(t) = title {
+                let who = msg
+                    .from
+                    .as_ref()
+                    .map(|u| {
+                        let uname = u
+                            .username
+                            .as_ref()
+                            .map(|x| format!(" (@{})", html_escape(x)))
+                            .unwrap_or_default();
+                        format!(
+                            "<a href=\"tg://user?id={}\">{}</a>{} · <code>{}</code>",
+                            u.id.0,
+                            html_escape(&u.first_name),
+                            uname,
+                            user_id
+                        )
+                    })
+                    .unwrap_or_else(|| format!("#{user_id}"));
+                let admin_text = format!(
+                    "🧭 <b>Выбор тура из мини-аппа</b>\nПакет: <b>{}</b> (<code>{}</code>)\nОт: {}",
+                    html_escape(&t),
+                    html_escape(slug),
+                    who
+                );
+                crate::notify::notify_admins(&bot, &config, &admin_text).await;
+                // Which packages get picked is the demand signal the
+                // organizer asked for; without this line the tour branch is
+                // invisible in production logs.
+                tracing::info!(
+                    tour_pick = slug,
+                    telegram_id = user_id,
+                    "tour picked from the Mini App"
+                );
+            }
+            return Ok(());
+        }
+        }
         Command::Menu => {
             bot.send_message(msg.chat.id, agency_menu_text(&lang))
                 .parse_mode(teloxide::types::ParseMode::Html)
@@ -906,6 +982,30 @@ fn chat_label(msg: &Message) -> String {
     }
 }
 
+/// Tour package titles by slug (PHI LOOP tick 69). Mirrors
+/// `src/ui/screens/tours_screen.rs::PACKAGES`; `tour_slugs_match_the_miniapp`
+/// in the test module fails when the two lists drift apart.
+fn tour_package_title(slug: &str, lang: &str) -> Option<&'static str> {
+    let ru: &[(&str, &str)] = &[
+        ("base-5", "Базовый тур 5 дней"),
+        ("base-7", "Базовый тур 7 дней"),
+        ("base-10", "Базовый тур 10 дней"),
+        ("yoga-5", "Йога ретрит тур 5 дней"),
+        ("yoga-7", "Йога ретрит тур 7 дней"),
+        ("party-5", "Пати тур 5 дней"),
+        ("party-7", "Пати тур 7 дней"),
+        ("unknown-phangan-7", "Неизведанный Панган 7 дней"),
+        ("moto-7", "Мото тур 7 дней"),
+        ("secret", "Секретный тур"),
+    ];
+    let found = ru.iter().find(|(s, _)| *s == slug).map(|(_, t)| *t);
+    match (found, lang) {
+        (Some(t), _) if lang == "en" => Some("Tour package"),
+        (Some(t), _) => Some(t),
+        (None, _) => None,
+    }
+}
+
 /// Good Time Agency: shared text for `/start` and `/menu` replies.
 fn agency_menu_text(lang: &str) -> String {
     if lang == "ru" {
@@ -1285,5 +1385,49 @@ mod deep_link_button_tests {
                  the home screen: {built}"
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod tour_payload_tests {
+    use super::tour_package_title;
+    use std::path::Path;
+
+    /// The bot's answer for `?start=web_tours_<slug>` must name the SAME
+    /// package the Mini App linked. If the two slug lists drift, the guest
+    /// hears "this package is still being finalised" for a tour that
+    /// actually exists — a lie that reads as a bug in the product.
+    #[test]
+    fn tour_slugs_match_the_miniapp() {
+        let src = std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("src/ui/screens/tours_screen.rs"),
+        )
+        .expect("read tours_screen.rs");
+        let block = src
+            .split("const PACKAGES:")
+            .nth(1)
+            .and_then(|b| b.split("const TOUR1_DAYS:").next())
+            .expect("PACKAGES block");
+        let mut app_slugs: Vec<&str> = block
+            .split("slug: \"")
+            .skip(1)
+            .map(|c| c.split('"').next().unwrap())
+            .collect();
+        let mut bot_known: Vec<&str> = [
+            "base-5", "base-7", "base-10", "yoga-5", "yoga-7", "party-5", "party-7",
+            "unknown-phangan-7", "moto-7", "secret",
+        ]
+        .iter()
+        .filter(|s| tour_package_title(s, "ru").is_some())
+        .copied()
+        .collect();
+        app_slugs.sort();
+        bot_known.sort();
+        assert_eq!(app_slugs, bot_known, "bot and Mini App slug lists drifted");
+
+        // A package that exists must name itself, not apologise.
+        assert!(tour_package_title("base-7", "ru").is_some());
+        // An unknown slug must be honest about it (None → fallback text).
+        assert!(tour_package_title("nope", "ru").is_none());
     }
 }

@@ -660,6 +660,10 @@ async fn main() -> Result<()> {
     };
 
     if bot_token_ok {
+        // Observable proof in production that the dispatcher is configured
+        // (long-polling has no log of its own; a silent bot and a working
+        // one look identical from the outside).
+        tracing::info!("bot dispatcher starting (long-polling)");
         tokio::spawn(async move {
             use teloxide::types::AllowedUpdate;
             use teloxide::update_listeners::Polling;
