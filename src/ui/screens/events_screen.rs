@@ -5,7 +5,9 @@
 // handling is wired.
 
 use crate::trios::i18n::{
-    t, tf, T_BACK, T_EVENTS_ALREADY_BOOKED, T_EVENTS_BOOK, T_EVENTS_BOOKED, T_EVENTS_BOOK_FREE,
+    t, tf, T_BACK, T_EVENTS_ALREADY_BOOKED, T_EVENTS_BOOK, T_EVENTS_BOOK_CONTACT_LABEL,
+    T_EVENTS_BOOK_CONTACT_PLACEHOLDER, T_EVENTS_BOOK_MANAGER_NOTE, T_EVENTS_BOOKED,
+    T_EVENTS_BOOK_FREE,
     T_EVENTS_CANCEL, T_EVENTS_CAPACITY, T_EVENTS_DATE, T_EVENTS_ERROR, T_EVENTS_EVENT_NOT_FOUND,
     T_EVENTS_FREE_BADGE, T_EVENTS_GALLERY, T_EVENTS_INSUFFICIENT_STARS, T_EVENTS_MONTH_APR,
     T_EVENTS_MONTH_AUG, T_EVENTS_MONTH_DEC, T_EVENTS_MONTH_FEB, T_EVENTS_MONTH_JAN,
@@ -616,11 +618,15 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
         },
         BookingState::Done { seats } => {
             let booked = t(lang, T_EVENTS_BOOKED).to_string();
+            let manager_note = t(lang, T_EVENTS_BOOK_MANAGER_NOTE).to_string();
             let seat_word = t(lang, T_EVENTS_SEAT).to_string();
             let ok = t(lang, T_EVENTS_OK).to_string();
             rsx! {
                 div { style: "margin-top:20px;padding:14px;background:rgba(57,255,20,0.15);border:2px solid #39ff14;color:var(--text);font-size:13px;text-align:center;",
                     "✅ {booked} ({seats} {seat_word})"
+                    p { style: "margin:8px 0 0;font-size:12.5px;color:var(--text);line-height:1.5;",
+                        "{manager_note}"
+                    }
                 }
                 button {
                     style: "margin-top:12px;width:100%;padding:12px;background:var(--bg2);color:var(--text2);border:2px solid #39ff14;font-size:13px;cursor:pointer;",

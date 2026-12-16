@@ -196,6 +196,9 @@ pub const T_EVENTS_PRICE: Key = "events.price";
 pub const T_EVENTS_PRICE_STARS: Key = "events.price_stars";
 pub const T_EVENTS_BOOK: Key = "events.book";
 pub const T_EVENTS_BOOKED: Key = "events.booked";
+pub const T_EVENTS_BOOK_MANAGER_NOTE: Key = "events.book_manager_note";
+pub const T_EVENTS_BOOK_CONTACT_LABEL: Key = "events.book_contact_label";
+pub const T_EVENTS_BOOK_CONTACT_PLACEHOLDER: Key = "events.book_contact_placeholder";
 pub const T_EVENTS_BOOK_FREE: Key = "events.book_free";
 pub const T_EVENTS_SOLD_OUT: Key = "events.sold_out";
 pub const T_EVENTS_ERROR: Key = "events.error";
@@ -928,6 +931,9 @@ fn get_he_translation(key: Key) -> Value {
         T_EVENTS_ALREADY_BOOKED => "כבר הוזמן. בדוק ב«ההזמנות שלי».",
         T_EVENTS_BOOK => "הזמן עכשיו",
         T_EVENTS_BOOKED => "ההזמנה אושרה",
+        T_EVENTS_BOOK_MANAGER_NOTE => "הבקשה נשלחה — המנהל יצור איתך קשר לאישור ותשלום מקדמה.",
+        T_EVENTS_BOOK_CONTACT_LABEL => "אין לכם @username בטלגרם — השאירו יצירת קשר",
+        T_EVENTS_BOOK_CONTACT_PLACEHOLDER => "@כינוי / טלפון / אחר",
         T_EVENTS_BOOK_FREE => "חינם",
         T_EVENTS_CANCEL => "ביטול",
         T_EVENTS_CAPACITY => "מקומות",
@@ -1607,6 +1613,9 @@ fn get_ru_translation(key: Key) -> Value {
         T_EVENTS_PRICE_STARS => "Цена в Stars",
         T_EVENTS_BOOK => "Забронировать",
         T_EVENTS_BOOKED => "Бронь подтверждена",
+        T_EVENTS_BOOK_MANAGER_NOTE => "Заявка отправлена — менеджер свяжется с вами для подтверждения и предоплаты.",
+        T_EVENTS_BOOK_CONTACT_LABEL => "У вас нет @username в Telegram — оставьте контакт для связи",
+        T_EVENTS_BOOK_CONTACT_PLACEHOLDER => "@ник / телефон / другое",
         T_EVENTS_BOOK_FREE => "Бесплатно",
         T_EVENTS_SOLD_OUT => "Мест нет",
         T_EVENTS_ERROR => "Не удалось забронировать",
@@ -2303,6 +2312,9 @@ fn get_en_translation(key: Key) -> Value {
         T_EVENTS_PRICE_STARS => "Price in Stars",
         T_EVENTS_BOOK => "Book now",
         T_EVENTS_BOOKED => "Booking confirmed",
+        T_EVENTS_BOOK_MANAGER_NOTE => "Request sent — a manager will contact you to confirm and arrange the deposit.",
+        T_EVENTS_BOOK_CONTACT_LABEL => "You have no Telegram @username — leave a contact",
+        T_EVENTS_BOOK_CONTACT_PLACEHOLDER => "@nick / phone / other",
         T_EVENTS_BOOK_FREE => "Free",
         T_EVENTS_SOLD_OUT => "Sold out",
         T_EVENTS_ERROR => "Booking failed",
@@ -3254,5 +3266,39 @@ mod tests {
             missing.len(),
             missing.join("\n  ")
         );
+    }
+}
+
+#[cfg(test)]
+mod book_confirm_i18n_tests {
+    use super::*;
+
+    /// The booking confirmation is the last thing a guest sees before the
+    /// manager contacts them (owner report 2026-12-16). All three keys must
+    /// exist in all three languages, or a Hebrew user gets English text in a
+    /// Hebrew flow — the exact defect this feature set exists to close.
+    #[test]
+    fn book_confirmation_keys_exist_in_all_languages() {
+        for key in [
+            T_EVENTS_BOOK_MANAGER_NOTE,
+            T_EVENTS_BOOK_CONTACT_LABEL,
+            T_EVENTS_BOOK_CONTACT_PLACEHOLDER,
+        ] {
+            for lang in [Lang::Russian, Lang::English, Lang::Hebrew] {
+                assert!(
+                    has_translation(lang, key),
+                    "key {:?} missing for {:?}",
+                    key,
+                    lang
+                );
+                let text = t(lang, key);
+                assert!(
+                    !text.is_empty(),
+                    "key {:?} empty for {:?}",
+                    key,
+                    lang
+                );
+            }
+        }
     }
 }
