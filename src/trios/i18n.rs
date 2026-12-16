@@ -43,6 +43,7 @@ pub const T_NAV_TRANSPORT: Key = "nav.transport";
 pub const T_NAV_APPLICATION: Key = "nav.application";
 
 pub const T_NAV_QUESTS: Key = "nav.quests";
+pub const T_NAV_TOURS: Key = "nav.tours";
 pub const T_NAV_CALENDAR: Key = "nav.calendar";
 pub const T_NAV_SECRET: Key = "nav.secret";
 pub const T_NAV_MY_BOOKINGS: Key = "nav.my_bookings";
@@ -1230,6 +1231,7 @@ fn get_he_translation(key: Key) -> Value {
         T_NAV_PROFILE => "פרופיל",
         T_NAV_QUEST => "קווסט",
         T_NAV_QUESTS => "קווסטים",
+        T_NAV_TOURS => "טורים",
         T_NAV_SECRET => "אירועים סודיים",
         T_NAV_SERVICES => "שירותים",
         T_NAV_SETS => "חבילות",
@@ -2129,6 +2131,7 @@ fn get_ru_translation(key: Key) -> Value {
         T_APPLICATION => "Заявка",
         // Pirate treasure hunt
         "nav.quests" => "Квесты",
+        "nav.tours" => "Туры",
         "nav.calendar" => "Календарь",
         "nav.secret" => "Секретные",
         "nav.my_bookings" => "Мои брони",
@@ -2821,6 +2824,7 @@ fn get_en_translation(key: Key) -> Value {
         T_APPLICATION => "Application",
         // Pirate treasure hunt
         "nav.quests" => "Quests",
+        "nav.tours" => "Tours",
         "nav.calendar" => "Calendar",
         "nav.secret" => "Secret",
         "nav.my_bookings" => "Bookings",

@@ -7,7 +7,7 @@ use crate::ui::components::lazy_screen::LazyScreen;
 use crate::ui::screens::{
     AboutAgencyScreen, AdminScreen, AgencyHomeScreen, CalendarScreen, EventDetailScreen,
     EventsScreen, GameScreen, GardenScreen, MyBookingsScreen, OrderDetailScreen, OrdersScreen,
-    ProfileQuestsScreen, ProfileScreen as GivelProfileScreen, QuestsScreen, ReferralsScreen,
+    ProfileQuestsScreen, ProfileScreen as GivelProfileScreen, QuestsScreen, ReferralsScreen, ToursScreen,
     SecretEventsScreen, ServicesScreen, SkateScreen, SuccessScreen, TechTreeScreen,
 };
 use dioxus::prelude::*;
@@ -55,6 +55,8 @@ pub enum Route {
     MyBookings {},
     #[route("/quests")]
     Quests {},
+    #[route("/tours")]
+    Tours {},
     #[route("/calendar")]
     Calendar {},
     #[route("/secret-events")]
@@ -244,6 +246,15 @@ fn Quests() -> Element {
     rsx! {
         LazyScreen {
             QuestsScreen {}
+        }
+    }
+}
+
+#[component]
+fn Tours() -> Element {
+    rsx! {
+        LazyScreen {
+            ToursScreen {}
         }
     }
 }

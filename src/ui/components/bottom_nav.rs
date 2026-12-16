@@ -3,6 +3,7 @@
 
 use crate::trios::i18n::{
     t, T_NAV_ABOUT, T_NAV_CALENDAR, T_NAV_MY_BOOKINGS, T_NAV_QUESTS, T_NAV_SECRET, T_NAV_SERVICES,
+    T_NAV_TOURS,
 };
 use crate::ui::routes::Route;
 use dioxus::prelude::*;
@@ -47,6 +48,13 @@ fn icon_user() -> Element {
         }
     }
 }
+fn icon_map() -> Element {
+    rsx! {
+        svg { class: "nav-svg", view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.6", stroke_linejoin: "round",
+            path { d: "M9 4 15 4 15 6.6 13.6 8.2 13.6 12.4 17 16.4 17 20 7 20 7 16.4 10.4 12.4 10.4 8.2 9 6.6z" }
+        }
+    }
+}
 fn icon_tool() -> Element {
     rsx! {
         svg { class: "nav-svg", view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.6", stroke_linecap: "round", stroke_linejoin: "round",
@@ -74,6 +82,9 @@ pub fn BottomNav(#[props(default)] cart_count: u32) -> Element {
         nav { class: "bottom-nav",
             Link { to: Route::Quests {},
                 {item(matches!(route, Route::Quests {}), icon_house(), t(lang, T_NAV_QUESTS)) }
+            }
+            Link { to: Route::Tours {},
+                {item(matches!(route, Route::Tours {}), icon_map(), t(lang, T_NAV_TOURS)) }
             }
             Link { to: Route::Calendar {},
                 {item(matches!(route, Route::Calendar {}), icon_bell(), t(lang, T_NAV_CALENDAR)) }

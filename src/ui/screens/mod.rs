@@ -57,6 +57,7 @@ pub mod transport_screen;
 
 pub mod quests_admin;
 pub mod quests_screen;
+pub mod tours_screen;
 
 pub mod calendar_screen;
 
@@ -123,5 +124,7 @@ pub use about_agency_screen::AboutAgencyScreen;
 pub use calendar_screen::CalendarScreen;
 
 pub use quests_screen::QuestsScreen;
+
+pub use tours_screen::ToursScreen;
 
 pub use secret_events_screen::SecretEventsScreen;
