@@ -4,6 +4,7 @@ pub mod api_errors;
 pub mod attendees;
 pub mod calendar;
 pub mod checkout_errors;
+pub mod config_guards;
 pub mod core;
 pub mod deeplink;
 pub mod drink_categories;
