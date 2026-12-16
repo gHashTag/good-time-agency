@@ -26,6 +26,13 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 cp -a dist/. "$serve"/
+# Local dist has no assets/ (gitignored user uploads live only on the server);
+# pull just the brand logo so the harness header is not a broken image.
+mkdir -p "$serve/assets"
+ssh -J symbiotic-team2 -o BatchMode=yes root@130.17.9.230 \
+  'cat /opt/good-time-agency/dist/assets/good-time-logo.jpeg' \
+  > "$serve/assets/good-time-logo.jpeg" 2>/dev/null \
+  || echo "warn: logo fetch failed (broken img in harness only)" >&2
 
 init_file="$serve/.initdata"
 if [ -n "${PHI_INITDATA:-}" ]; then
@@ -51,11 +58,23 @@ p = pathlib.Path(os.environ["SERVE_DIR"]) / "index.html"
 lines = p.read_text(encoding="utf-8").splitlines()
 out = []
 done = False
+in_telegram_tag = False
 for l in lines:
     out.append(l)
-    if "telegram-web-app.js" in l and "<script" in l and not done:
-        out.append(mock)
-        done = True
+    if done:
+        continue
+    if in_telegram_tag:
+        if "</script>" in l:
+            out.append(mock)
+            done = True
+            in_telegram_tag = False
+        continue
+    if "telegram-web-app.js" in l and "<script" in l:
+        if "</script>" in l:
+            out.append(mock)
+            done = True
+        else:
+            in_telegram_tag = True
 p.write_text("\n".join(out) + "\n", encoding="utf-8")
 assert done, "telegram-web-app.js script tag not found in index.html"
 print("mock injected")
