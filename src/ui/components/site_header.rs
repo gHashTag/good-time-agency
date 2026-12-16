@@ -30,6 +30,7 @@ pub fn SiteHeaderLayout() -> Element {
             | Route::MyBookings {}
             | Route::AboutAgency {}
             | Route::Services {}
+            | Route::Tours {}
     );
     rsx! {
         if public {

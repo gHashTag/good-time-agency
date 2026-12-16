@@ -1615,6 +1615,12 @@ html[data-theme="light"] a:focus-visible { color: var(--green-text); }
   .home-agency-scope button:active, .home-agency-scope a:active, .services-screen .svc-tap:active, .home-agency-scope .svc-tap:active { transform: none; }
 }
 
+/* Event poster/gallery imagery fills its frame edge to edge (owner request
+   2026-12-16, "как были 3D календаря — фото на полный экран по ширине и
+   высоте"). Tap a gallery photo for the uncropped fullscreen viewer. */
+.event-poster-img,
+.ev-gallery-img { width: 100%; height: 100%; object-fit: cover; }
+
 /* ── Tours (/tours) — packages from Eugene's spec + Tour 1 itinerary ── */
 .tour-card{background:var(--card);border:1px solid var(--border);border-radius:2px;padding:16px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
 .tour-card-accent{border-left:3px solid var(--green-text)}

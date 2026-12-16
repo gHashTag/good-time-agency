@@ -830,6 +830,12 @@ async fn book_event(
         stars_tx_id = Some(tx_id);
     }
 
+    // Column-order-matched binding (issue #45, owner screenshot 2026-12-16:
+    // "Не удалось забронировать: HTTP 500"). The values must follow the
+    // COLUMN list, not the logical order of the code above: status is the
+    // 5th column but `initial_status` was bound 8th, so `status` silently
+    // received the idempotency key — a CHECK/enum violation in Postgres,
+    // which surfaced to the user as a bare 500. A unit test pins the pairing.
     tx.execute(Statement::from_sql_and_values(
         DbBackend::Postgres,
         "INSERT INTO event_bookings (id, event_id, telegram_id, seats, status, idempotency_key, stars_paid, stars_tx_id, username, first_name) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
@@ -838,10 +844,10 @@ async fn book_event(
             id.clone().into(),
             req.telegram_id.into(),
             seats.into(),
+            initial_status.into(),
             idem_key.into(),
             stars_cost.into(),
             stars_tx_id.into(),
-            initial_status.into(),
             booker_username.clone().into(),
             booker_first_name.clone().into(),
         ],

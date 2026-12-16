@@ -367,6 +367,15 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
         .is_some();
     let mut selected_photo = use_signal(|| 0usize);
     let mut seats_to_book = use_signal(|| 1u32);
+    // Fullscreen photo viewer: the poster/gallery images are `cover` (fill the
+    // card edge to edge, like the old 3D poster cards); tapping opens the
+    // uncropped, full-viewport view. Owner request 2026-12-16.
+    let mut viewer_open = use_signal(|| false);
+    let viewer_photos = valid_photos.clone();
+    let viewer_total = viewer_photos.len();
+    let viewer_idx = (*selected_photo.read()).min(viewer_total.saturating_sub(1));
+    let viewer_url = viewer_photos.get(viewer_idx).cloned();
+    let viewer_title = title.clone();
 
     let starts = parse_event_start(&ev.starts_at);
     let has_started = starts.is_some_and(|dt| Utc::now() >= dt.with_timezone(&Utc));
@@ -605,7 +614,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                     img {
                         src: "{url}",
                         alt: "{title}",
-                        style: "width:100%;height:auto;max-height:60vh;object-fit:contain;background:var(--bg2);border-radius:8px;margin-top:12px;display:block;",
+                        style: "width:100%;height:auto;max-height:70vh;object-fit:cover;border-radius:8px;margin-top:12px;display:block;",
                     }
                 }
                 if has_gallery {
@@ -628,7 +637,13 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                                         if let Some(url) = photos.get(idx) {
                                             let u = url.clone();
                                             let alt = title.clone();
-                                            rsx! { img { src: "{u}", alt: "{alt}", style: "width:100%;height:100%;object-fit:contain;" } }
+                                            let open_viewer = move |_| viewer_open.set(true);
+                                            rsx! { img {
+                                                src: "{u}",
+                                                alt: "{alt}",
+                                                style: "width:100%;height:100%;object-fit:cover;cursor:zoom-in;",
+                                                onclick: open_viewer,
+                                            } }
                                         } else {
                                             rsx! {}
                                         }
@@ -692,6 +707,65 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                 }
                 { seat_selector }
                 { booking_area }
+            }
+
+            // Fullscreen photo viewer (owner request 2026-12-16): the photo
+            // fills the whole viewport by width and height; every photo of the
+            // gallery is reachable here via the arrows or the dots, uncropped
+            // (`contain`), so nothing is lost the way the poster crop loses it.
+            if *viewer_open.read() {
+                div {
+                    style: "position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.96);display:flex;flex-direction:column;",
+                    div { style: "display:flex;justify-content:space-between;align-items:center;padding:12px 16px;color:#fff;",
+                        span { style: "font-size:13px;font-weight:600;", "{viewer_title} · {viewer_idx + 1}/{viewer_total}" }
+                        button {
+                            style: "width:44px;height:44px;background:rgba(255,255,255,0.12);color:#fff;border:none;border-radius:50%;font-size:18px;cursor:pointer;",
+                            "aria-label": "close",
+                            onclick: move |_| viewer_open.set(false),
+                            "✕"
+                        }
+                    }
+                    div { style: "flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;padding:0 8px;",
+                        if let Some(u) = viewer_url.clone() {
+                            img {
+                                src: "{u}",
+                                alt: "{viewer_title}",
+                                style: "max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;",
+                            }
+                        }
+                        if viewer_total > 1 {
+                            button {
+                                style: "position:absolute;left:8px;top:50%;transform:translateY(-50%);width:48px;height:48px;background:rgba(255,255,255,0.14);color:#fff;border:none;border-radius:50%;font-size:20px;cursor:pointer;",
+                                "aria-label": t(lang, T_EVENTS_PREV_PHOTO),
+                                onclick: move |_| { let n = selected_photo.read().saturating_sub(1); selected_photo.set(n); },
+                                "‹"
+                            }
+                            button {
+                                style: "position:absolute;right:8px;top:50%;transform:translateY(-50%);width:48px;height:48px;background:rgba(255,255,255,0.14);color:#fff;border:none;border-radius:50%;font-size:20px;cursor:pointer;",
+                                "aria-label": t(lang, T_EVENTS_NEXT_PHOTO),
+                                onclick: move |_| { let n = (*selected_photo.read() + 1).min(viewer_total - 1); selected_photo.set(n); },
+                                "›"
+                            }
+                        }
+                    }
+                    if viewer_total > 1 {
+                        div { style: "display:flex;justify-content:center;gap:6px;padding:12px 0 20px;",
+                            {
+                                (0..viewer_total).map(move |i| {
+                                    let active = i == *selected_photo.read();
+                                    rsx! {
+                                        button {
+                                            key: "v{i}",
+                                            style: if active { "width:9px;height:9px;border-radius:50%;border:none;background:#fff;cursor:pointer;" } else { "width:9px;height:9px;border-radius:50%;border:none;background:rgba(255,255,255,0.35);cursor:pointer;" },
+                                            "aria-label": tf(lang, T_EVENTS_PHOTO_N, &[(i + 1).to_string()]),
+                                            onclick: move |_| selected_photo.set(i),
+                                        }
+                                    }
+                                })
+                            }
+                        }
+                    }
+                }
             }
         }
     }
