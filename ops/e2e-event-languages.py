@@ -134,6 +134,20 @@ check("admin row carries telegram_id + first_name",
 share_link = "https://t.me/GoodTimeAgency_bot?start=p_event_%s" % eid
 check("share link carries the event payload", "start=p_event_%s" % eid in share_link)
 
+# ── tours tab: reachable over HTTPS ────────────────────────────────────
+# The CTA payloads are built in the wasm at runtime, so the served HTML
+# cannot be grepped for them — that check would be a lie. The tours tab is
+# proved by tours_catalog_tests (host suite: 10 unique slugs, 8-day Tour 1,
+# CTA payloads, agency bot) plus a browser probe; here we only assert the
+# route serves.
+_tours_req = urllib.request.Request(BASE + "/tours", headers={"Content-Type": "application/json"})
+try:
+    with urllib.request.urlopen(_tours_req, timeout=30) as _tr:
+        _tours_code = _tr.status
+except urllib.error.HTTPError as _te:
+    _tours_code = _te.code
+check("/tours serves over HTTPS", _tours_code == 200, _tours_code)
+
 # ── cleanup ───────────────────────────────────────────────────────────
 if row.get("id"):
     req("POST", "/api/events/bookings/%s/cancel" % row["id"],

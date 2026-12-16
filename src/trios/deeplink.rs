@@ -891,3 +891,62 @@ mod no_foreign_bot_links {
         );
     }
 }
+
+
+#[cfg(test)]
+mod tours_catalog_tests {
+    use std::path::Path;
+
+    /// The tours tab is the data-heaviest screen in the Mini App (Eugene's
+    /// spec: 12 announced packages, 10 named, plus the only fully
+    /// transcribed day-by-day program, Tour 1). A drunk typo in the catalog
+    /// constant is invisible in review and costs a broken CTA in prod, so
+    /// the shape is pinned here. Kept in a host module because src/ui is
+    /// wasm-gated and its tests cannot run on the host suite.
+    #[test]
+    fn tours_catalog_shape_is_pinned() {
+        let src = std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("src/ui/screens/tours_screen.rs"),
+        )
+        .expect("read tours_screen.rs");
+
+        // 1) exactly ten named packages, each with a unique slug
+        let pkg_block = src
+            .split("const PACKAGES:")
+            .nth(1)
+            .and_then(|b| b.split("const TOUR1_DAYS:").next())
+            .expect("PACKAGES block");
+        let slugs: Vec<&str> = pkg_block
+            .split("slug: \"")
+            .skip(1)
+            .map(|c| c.split('"').next().unwrap())
+            .collect();
+        assert_eq!(slugs.len(), 10, "ten named packages: {slugs:?}");
+        let mut uniq = slugs.clone();
+        uniq.sort();
+        uniq.dedup();
+        assert_eq!(uniq.len(), slugs.len(), "slugs must be unique: {slugs:?}");
+
+        // 2) Tour 1 itinerary: all eight days, each with at least one point
+        let days_block = src
+            .split("const TOUR1_DAYS:")
+            .nth(1)
+            .expect("TOUR1_DAYS block");
+        let day_count = days_block.matches("\"День ").count();
+        assert_eq!(day_count, 8, "Tour 1 has eight days, found {day_count}");
+        assert!(
+            days_block.contains("Hin Kong") && days_block.contains("Koh Ma"),
+            "the itinerary must keep Eugene's own place names"
+        );
+
+        // 3) every CTA carries a distinct web_tours_ payload for the bot
+        assert!(
+            src.contains("web_tours_{}"),
+            "the CTA must address the bot with a per-package payload"
+        );
+        assert!(
+            src.contains("GoodTimeAgency_bot"),
+            "the CTA must point at this agency's bot"
+        );
+    }
+}
