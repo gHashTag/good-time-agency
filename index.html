@@ -544,7 +544,7 @@
     </script>
 </head>
 <body>
-    <div id="preloader">
+    <div id="preloader" class="lang-he">
         <div class="spinner" aria-hidden="true"></div>
         <div class="loading-text" id="loader-step" role="status" aria-live="polite">Инициализация... / Initializing...</div>
         <div id="loader-progress">
@@ -578,10 +578,13 @@
                 if (stored.toLowerCase().indexOf('en') === 0) lang = 'en';
                 else if (stored.toLowerCase().indexOf('he') === 0) lang = 'he';
             } catch (e) {}
-            // RTL для иврита — прелоадер и документ.
-            if (lang === 'he') {
-                document.documentElement.setAttribute('dir', 'rtl');
-            }
+            // PHI LOOP #70: never put an RTL direction attribute on the html
+            // element — that switch mirrors every flex row and the header
+            // language pill "ran away to the left" (owner report
+            // 2026-12-15). Language tag only: Hebrew text is right-to-left
+            // by Unicode bidi inside the LTR container, and the preloader
+            // block opts in with the .lang-he class below.
+            document.documentElement.setAttribute('lang', lang);
             var L = lang === 'en' ? {
                 init: 'Initializing...',
                 js: 'Loading JS…',
