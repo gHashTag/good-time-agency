@@ -33,6 +33,49 @@
   `main` → гейт `ops/check-all.sh` (6/6 PASS) → `ops/deploy-dist.sh` (rsync,
   БЕЗ `--delete`) → пуш в `main`.
 
+## 🥖 Урок: клиенты видели СТАРУЮ сборку — причина была не в SW, а в устаревшем `index.html.br` (2026-12-16)
+
+Симптом: деплой «прошёл» (`live js == local js`, curl без `Accept-Encoding` показывает
+новый HTML), но владелец и браузеры продолжали видеть дизайн/логику 5-дневной
+давности; в браузере грузился wasm `9c8c911c…` при живом новом на сервере.
+
+**Настоящая причина:** Caddy раздаёт `file_server { precompressed br zstd gzip }`.
+`rsync` без `--delete` кладёт свежий `index.html`, но лежащий рядом с ним
+`index.html.br` от 11 декабря остаётся на сервере — и Caddy отдаёт **его**
+всем br-клиентам (все современные браузеры и Telegram WebView). `sw.js.br` той же
+сборки тащил старую логику service worker'а. `curl` без `Accept-Encoding: br`
+видит свежий HTML — поэтому все проверки были зелёные, а пользователи — нет.
+
+Диагностика (в этом порядке):
+1. `curl -skI <url> | grep -i cache-control` — SPA-роуты (`/quests` и прочие) были
+   БЕЗ `no-store` → эвристический кэш документа на дни. Теперь в Caddy
+   `@shell path …` перечисляет все роуты + `/ /index.html /sw.js` → `no-store`.
+2. `curl -sk -H 'Accept-Encoding: br' <url> | brotli -dc - | grep wasm` — сравнить,
+   ЧТО реально получает браузер. Расхождение с бес-компрессионным ответом = stale sibling.
+3. `ls -la dist/index.html*` на сервере — даты `.br`/`.gz` vs дата `index.html`.
+
+Фикс (все три обязательны вместе):
+- `ops/deploy-dist.sh` регенерирует `index.html.br/.gz` и `sw.js.br/.gz` при КАЖДОМ
+  деплое (блок `compressed-shell`), а не только хешированные ассеты.
+- Имя SW-кэша тегируется хешем сборки: `woody-pwa-v3-<wasm hash>` — было
+  постоянное `woody-pwa-v3`, и cache-first ветка SW месяц кормила клиентов
+  ассетами мёртвых сборок. Активация SW удаляет все прочие `woody-pwa-*`.
+- Проверять деплой И через br: `ops/check-uikit.sh <url>` дополнять при
+  необходимости; `curl -skI https://…/quests | grep cache-control` → `no-store`.
+
+**Урок:** зелёный `deploy-dist: OK` НЕ доказывает, что клиенты получили сборку.
+Рsync-деплой без `--delete` оставляет сжатых соседей — их надо перегенерировать
+явно. Компрессия проверяется только через `Accept-Encoding`.
+
+## Иврит: язык ≠ направление (2026-12-16, issue #70)
+
+Переключение на иврит ставило `dir="rtl"` на `<html>` (в WASM, в boot-скрипте
+`index.html`, и в обоих местах сразу) — `dir` это layout-переключатель: он
+зеркалит каждый flex-row, и пилюля языка в шапке «убегала» влево вместе с
+логотипом. Правильно: `lang=` + Unicode-bidi внутри LTR-контейнера, а текстовая
+ориентация — точечно через класс `.lang-he` (`direction:rtl;unicode-bidi:isolate`).
+Проверено в проде: на ru/en/he лого слева, пилюля и тема справа, иврит читается.
+
 ## Стек
 - **Backend**: Axum + tokio-postgres + SQLx migrations
 - **Frontend**: Dioxus 0.6 WASM, собирается Trunk
