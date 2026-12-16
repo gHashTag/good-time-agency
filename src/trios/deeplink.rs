@@ -840,3 +840,54 @@ mod event_share_payload_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod no_foreign_bot_links {
+    use std::path::Path;
+
+    /// Every user-facing deep link must point at THIS agency's bot. The
+    /// profile screen spent its life building the referral QR on
+    /// `givel_phuket_bot` — a bot of the old project — so every scan invited
+    /// the friend to the wrong bot and the referral never attributed (found
+    /// in tick 66). A link nobody clicks is invisible; this guard makes it a
+    /// test failure. Lives here (not in src/ui) because that module is
+    /// wasm-gated and its tests cannot run on the host suite.
+    #[test]
+    fn no_user_facing_link_points_at_a_foreign_bot() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let mut offenders = Vec::new();
+        for rel in [
+            "src/ui/screens/profile_screen.rs",
+            "src/ui/screens/services_screen.rs",
+            "src/ui/screens/home_agency_screen.rs",
+            "src/ui/screens/events_screen.rs",
+            "src/ui/screens/tours_screen.rs",
+            "config/partners.json",
+        ] {
+            let Ok(src) = std::fs::read_to_string(root.join(rel)) else {
+                continue;
+            };
+            for bad in ["givel_phuket_bot", "givelphuket.com"] {
+                if !src.contains(bad) {
+                    continue;
+                }
+                for line in src.lines() {
+                    let trimmed = line.trim_start();
+                    if line.contains(bad)
+                        && (line.contains("t.me/") || line.contains("https://"))
+                        && !trimmed.starts_with("//")
+                        && !trimmed.starts_with("///")
+                        && !trimmed.starts_with("//!")
+                    {
+                        offenders.push(format!("{}: {}", rel, trimmed));
+                    }
+                }
+            }
+        }
+        assert!(
+            offenders.is_empty(),
+            "user-facing links to the old project found:\n  {}",
+            offenders.join("\n  ")
+        );
+    }
+}
