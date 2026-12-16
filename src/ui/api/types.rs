@@ -331,10 +331,14 @@ pub struct Event {
     pub title: String,
     #[serde(default)]
     pub title_en: Option<String>,
+    /// Hebrew title (owner order 2026-12-16). Preferred over English when the
+    /// UI language is Hebrew; English remains the fallback for other locales.
+    pub title_he: Option<String>,
     #[serde(default)]
     pub description: Option<String>,
     #[serde(default)]
     pub description_en: Option<String>,
+    pub description_he: Option<String>,
     pub starts_at: String,
     #[serde(default)]
     pub ends_at: Option<String>,
@@ -377,14 +381,14 @@ pub struct Event {
 impl Event {
     /// Localized display title.
     pub fn display_title(&self) -> String {
-        crate::ui::lang::localized(&self.title, self.title_en.as_deref())
+        crate::ui::lang::localized3(&self.title, self.title_en.as_deref(), self.title_he.as_deref())
     }
 
     /// Localized description, if any.
     pub fn display_description(&self) -> Option<String> {
-        self.description
-            .as_deref()
-            .map(|d| crate::ui::lang::localized(d, self.description_en.as_deref()))
+        self.description.as_deref().map(|d| {
+            crate::ui::lang::localized3(d, self.description_en.as_deref(), self.description_he.as_deref())
+        })
     }
 
     /// True when the event has a finite capacity and all seats are taken.

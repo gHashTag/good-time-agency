@@ -299,9 +299,9 @@ fn EventCard(props: EventCardProps) -> Element {
             // по высоте — чтобы смотрелось"). The image fills that band edge to
             // edge (`cover`, nothing letterboxed), the text below sits on the
             // card background where it stays readable regardless of the poster.
-            div { style: "position:relative;z-index:0;width:100%;height:190px;overflow:hidden;background:var(--bg2);",
+            div { style: "position:relative;z-index:0;width:100%;height:300px;overflow:hidden;background:var(--card);",
                 if let Some(ref url) = thumb {
-                    img { src: "{url}", alt: "{share_name}", style: "width:100%;height:100%;object-fit:cover;display:block;" }
+                    img { src: "{url}", alt: "{share_name}", style: "width:100%;height:100%;object-fit:contain;display:block;background:var(--card);" }
                 } else {
                     div { style: "width:100%;height:100%;background:linear-gradient(135deg,var(--bg2),var(--card));display:flex;align-items:center;justify-content:center;font-size:48px;", "📅" }
                 }

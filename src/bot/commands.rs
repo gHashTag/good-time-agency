@@ -1171,7 +1171,7 @@ mod tests {
         let cmd = Command::parse("/idea Add a Tours tab second", "").expect("parse /idea");
         match cmd {
             Command::Idea(body) => assert_eq!(body, "Add a Tours tab second"),
-            other => panic!("expected Idea"),
+            _other => panic!("expected Idea"),
         }
     }
 
@@ -1184,7 +1184,7 @@ mod tests {
                 .expect("parse /idea@bot");
         match cmd {
             Command::Idea(body) => assert_eq!(body, "dark mode for the header"),
-            other => panic!("expected Idea"),
+            _other => panic!("expected Idea"),
         }
     }
 
@@ -1193,7 +1193,7 @@ mod tests {
         let cmd = Command::parse("/idea сделать туры вторым табом", "").expect("parse");
         match cmd {
             Command::Idea(body) => assert_eq!(body, "сделать туры вторым табом"),
-            other => panic!("expected Idea"),
+            _other => panic!("expected Idea"),
         }
     }
 

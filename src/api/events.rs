@@ -58,8 +58,12 @@ pub(crate) fn routes() -> Router<AppState> {
 pub(crate) struct CreateEventRequest {
     pub title: String,
     pub title_en: Option<String>,
+    /// Hebrew title (owner order 2026-12-16): the admin form was ru/en only,
+    /// so Hebrew-speaking users fell back to English.
+    pub title_he: Option<String>,
     pub description: Option<String>,
     pub description_en: Option<String>,
+    pub description_he: Option<String>,
     pub starts_at: String,
     pub ends_at: Option<String>,
     pub location_text: Option<String>,
@@ -82,8 +86,10 @@ pub(crate) struct CreateEventRequest {
 pub(crate) struct UpdateEventRequest {
     pub title: Option<String>,
     pub title_en: Option<String>,
+    pub title_he: Option<String>,
     pub description: Option<String>,
     pub description_en: Option<String>,
+    pub description_he: Option<String>,
     pub starts_at: Option<String>,
     pub ends_at: Option<String>,
     pub location_text: Option<String>,
@@ -390,8 +396,10 @@ fn event_row_with_disclosure(r: &sea_orm::QueryResult, disclose_location: bool) 
         "id": r.try_get::<String>("", "id").unwrap_or_default(),
         "title": r.try_get::<String>("", "title").unwrap_or_default(),
         "title_en": r.try_get::<Option<String>>("", "title_en").ok().flatten(),
+        "title_he": r.try_get::<Option<String>>("", "title_he").ok().flatten(),
         "description": r.try_get::<Option<String>>("", "description").ok().flatten(),
         "description_en": r.try_get::<Option<String>>("", "description_en").ok().flatten(),
+        "description_he": r.try_get::<Option<String>>("", "description_he").ok().flatten(),
         "starts_at": starts_at.to_rfc3339(),
         "ends_at": ends_at.map(|d| d.to_rfc3339()),
         "location_text": loc_text,
@@ -515,7 +523,7 @@ async fn list_events(
 
     let where_sql = clauses.join(" AND ");
     let sql = format!(
-        "SELECT e.id, e.title, e.title_en, e.description, e.description_en, e.starts_at, e.ends_at, \
+        "SELECT e.id, e.title, e.title_en, e.title_he, e.description, e.description_en, e.description_he, e.starts_at, e.ends_at, \
          e.location_text, e.image_url, e.video_url, e.max_seats, e.price_baht::float8 AS price_baht, e.price_stars, e.is_public, e.is_secret, e.confirmation_required, e.hidden_location, e.location_lat, e.location_lon, e.place_id, e.created_at, \
          COALESCE((SELECT SUM(b.seats) FROM event_bookings b WHERE b.event_id = e.id AND b.status = 'confirmed'), 0)::bigint AS seats_taken , \
          COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id), '[]'::json) AS photos_json \
@@ -555,7 +563,7 @@ async fn get_event(
     use sea_orm::{ConnectionTrait, DbBackend, Statement};
     let row = state.db.orm.query_one(Statement::from_sql_and_values(
         DbBackend::Postgres,
-        "SELECT e.id, e.title, e.title_en, e.description, e.description_en, e.starts_at, e.ends_at, \
+        "SELECT e.id, e.title, e.title_en, e.title_he, e.description, e.description_en, e.description_he, e.starts_at, e.ends_at, \
          e.location_text, e.image_url, e.video_url, e.max_seats, e.price_baht::float8 AS price_baht, e.price_stars, e.is_public, e.created_at, \
          COALESCE((SELECT SUM(b.seats) FROM event_bookings b WHERE b.event_id = e.id AND b.status = 'confirmed'), 0)::bigint AS seats_taken , \
          COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id), '[]'::json) AS photos_json \
@@ -1493,7 +1501,7 @@ async fn list_admin_events(
     use sea_orm::{ConnectionTrait, DbBackend, Statement};
     let rows = state.db.orm.query_all(Statement::from_string(
         DbBackend::Postgres,
-        "SELECT e.id, e.title, e.title_en, e.description, e.description_en, e.starts_at, e.ends_at, \
+        "SELECT e.id, e.title, e.title_en, e.title_he, e.description, e.description_en, e.description_he, e.starts_at, e.ends_at, \
          e.location_text, e.image_url, e.video_url, e.max_seats, e.price_baht::float8 AS price_baht, e.price_stars, e.is_public, e.created_at, \
          e.is_secret, e.confirmation_required, e.hidden_location, e.location_lat, e.location_lon, e.place_id, \
          COALESCE((SELECT SUM(b.seats) FROM event_bookings b WHERE b.event_id = e.id AND b.status = 'confirmed'), 0)::bigint AS seats_taken, \
@@ -1535,14 +1543,16 @@ async fn create_event(
     })?;
     tx.execute(Statement::from_sql_and_values(
         DbBackend::Postgres,
-        "INSERT INTO events (id, title, title_en, description, description_en, starts_at, ends_at, location_text, image_url, video_url, max_seats, price_baht, price_stars, is_public, is_secret, confirmation_required, hidden_location, location_lat, location_lon, place_id) \
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)",
+        "INSERT INTO events (id, title, title_en, title_he, description, description_en, description_he, starts_at, ends_at, location_text, image_url, video_url, max_seats, price_baht, price_stars, is_public, is_secret, confirmation_required, hidden_location, location_lat, location_lon, place_id) \
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)",
         [
             id.clone().into(),
             req.title.trim().into(),
             req.title_en.filter(|s| !s.is_empty()).into(),
+            req.title_he.filter(|s| !s.is_empty()).into(),
             req.description.filter(|s| !s.is_empty()).into(),
             req.description_en.filter(|s| !s.is_empty()).into(),
+            req.description_he.filter(|s| !s.is_empty()).into(),
             sea_orm::Value::ChronoDateTimeUtc(Some(Box::new(starts_at))),
             ends_at.map(|d| sea_orm::Value::ChronoDateTimeUtc(Some(Box::new(d)))).unwrap_or(sea_orm::Value::ChronoDateTimeUtc(None)),
             req.location_text.filter(|s| !s.is_empty()).into(),
@@ -1624,7 +1634,7 @@ async fn get_admin_event(
     use sea_orm::{ConnectionTrait, DbBackend, Statement};
     let row = state.db.orm.query_one(Statement::from_sql_and_values(
         DbBackend::Postgres,
-        "SELECT e.id, e.title, e.title_en, e.description, e.description_en, e.starts_at, e.ends_at, \
+        "SELECT e.id, e.title, e.title_en, e.title_he, e.description, e.description_en, e.description_he, e.starts_at, e.ends_at, \
          e.location_text, e.image_url, e.video_url, e.max_seats, e.price_baht::float8 AS price_baht, e.price_stars, e.is_public, e.created_at, \
          COALESCE((SELECT SUM(b.seats) FROM event_bookings b WHERE b.event_id = e.id AND b.status = 'confirmed'), 0)::bigint AS seats_taken , \
          COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id), '[]'::json) AS photos_json \
@@ -1665,25 +1675,27 @@ async fn update_event(
         "UPDATE events SET \
             title = COALESCE($1, title), \
             title_en = COALESCE($2, title_en), \
-            description = COALESCE($3, description), \
-            description_en = COALESCE($4, description_en), \
-            starts_at = COALESCE($5, starts_at), \
-            ends_at = COALESCE($6, ends_at), \
-            location_text = COALESCE($7, location_text), \
-            image_url = COALESCE($8, image_url), \
-            video_url = COALESCE($9, video_url), \
-            max_seats = COALESCE($10, max_seats), \
-            price_baht = COALESCE($11, price_baht), \
-            price_stars = COALESCE($12, price_stars), \
-            is_public = COALESCE($13, is_public), \
-            is_secret = COALESCE($14, is_secret), \
-            confirmation_required = COALESCE($15, confirmation_required), \
-            hidden_location = COALESCE($16, hidden_location), \
-            location_lat = COALESCE($17, location_lat), \
-            location_lon = COALESCE($18, location_lon), \
-            place_id = COALESCE($19, place_id), \
+            title_he = COALESCE($3, title_he), \
+            description = COALESCE($4, description), \
+            description_en = COALESCE($5, description_en), \
+            description_he = COALESCE($6, description_he), \
+            starts_at = COALESCE($7, starts_at), \
+            ends_at = COALESCE($8, ends_at), \
+            location_text = COALESCE($9, location_text), \
+            image_url = COALESCE($10, image_url), \
+            video_url = COALESCE($11, video_url), \
+            max_seats = COALESCE($12, max_seats), \
+            price_baht = COALESCE($13, price_baht), \
+            price_stars = COALESCE($14, price_stars), \
+            is_public = COALESCE($15, is_public), \
+            is_secret = COALESCE($16, is_secret), \
+            confirmation_required = COALESCE($17, confirmation_required), \
+            hidden_location = COALESCE($18, hidden_location), \
+            location_lat = COALESCE($19, location_lat), \
+            location_lon = COALESCE($20, location_lon), \
+            place_id = COALESCE($21, place_id), \
             updated_at = NOW() \
-         WHERE id = $20",
+         WHERE id = $22",
         [
             req.title
                 .as_deref()
@@ -1692,8 +1704,10 @@ async fn update_event(
                 .map(|s| s.to_string())
                 .into(),
             req.title_en.filter(|s| !s.is_empty()).into(),
+            req.title_he.filter(|s| !s.is_empty()).into(),
             req.description.filter(|s| !s.is_empty()).into(),
             req.description_en.filter(|s| !s.is_empty()).into(),
+            req.description_he.filter(|s| !s.is_empty()).into(),
             starts_at
                 .map(|d| sea_orm::Value::ChronoDateTimeUtc(Some(Box::new(d))))
                 .unwrap_or(sea_orm::Value::ChronoDateTimeUtc(None)),
@@ -2049,8 +2063,10 @@ mod tests {
         CreateEventRequest {
             title: "Smoke Session".into(),
             title_en: Some("Smoke Session".into()),
+            title_he: None,
             description: Some("Join us".into()),
             description_en: Some("Join us".into()),
+            description_he: None,
             starts_at: "2026-08-01T19:00:00+07:00".into(),
             ends_at: Some("2026-08-01T22:00:00+07:00".into()),
             location_text: Some("Bangkok".into()),

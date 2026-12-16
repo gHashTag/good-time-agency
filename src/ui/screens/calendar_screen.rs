@@ -190,7 +190,7 @@ pub fn CalendarScreen() -> Element {
                                 img {
                                     src: "{img}",
                                     alt: "{title}",
-                                    style: "width:100%; height:170px; object-fit:cover; display:block; background:var(--bg2);",
+                                    style: "width:100%; height:300px; object-fit:contain; display:block; background:var(--card);",
                                 }
                             }
                             div { style: "padding:14px; display:flex; gap:12px;",

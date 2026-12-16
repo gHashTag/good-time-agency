@@ -6150,8 +6150,10 @@ fn EventsTab() -> Element {
 
     let mut title = use_signal(String::new);
     let mut title_en = use_signal(String::new);
+    let mut title_he = use_signal(String::new);
     let mut description = use_signal(String::new);
     let mut description_en = use_signal(String::new);
+    let mut description_he = use_signal(String::new);
     let mut starts_at = use_signal(String::new);
     let mut ends_at = use_signal(String::new);
     let mut location_text = use_signal(String::new);
@@ -6189,8 +6191,10 @@ fn EventsTab() -> Element {
     let clear_form = use_callback(move |()| {
         title.set(String::new());
         title_en.set(String::new());
+        title_he.set(String::new());
         description.set(String::new());
         description_en.set(String::new());
+        description_he.set(String::new());
         starts_at.set(String::new());
         ends_at.set(String::new());
         location_text.set(String::new());
@@ -6329,8 +6333,10 @@ fn EventsTab() -> Element {
         // Snapshot form values for optimistic cache update after API success.
         let title_clone = title.read().clone();
         let title_en_clone = title_en.read().clone();
+        let title_he_clone = title_he.read().clone();
         let description_clone = description.read().clone();
         let description_en_clone = description_en.read().clone();
+        let description_he_clone = description_he.read().clone();
         let location_text_clone = location_text.read().clone();
         let image_url_clone = image_url.read().clone();
         let video_url_clone = video_url.read().clone();
@@ -6342,8 +6348,10 @@ fn EventsTab() -> Element {
         let body = json!({
             "title": title.read().clone(),
             "title_en": if title_en.read().trim().is_empty() { serde_json::Value::Null } else { title_en.read().clone().into() },
+            "title_he": if title_he.read().trim().is_empty() { serde_json::Value::Null } else { title_he.read().clone().into() },
             "description": if description.read().trim().is_empty() { serde_json::Value::Null } else { description.read().clone().into() },
             "description_en": if description_en.read().trim().is_empty() { serde_json::Value::Null } else { description_en.read().clone().into() },
+            "description_he": if description_he.read().trim().is_empty() { serde_json::Value::Null } else { description_he.read().clone().into() },
             // Reuse the values validated above — building them a second time
             // here let the request and the optimistic cache entry drift apart.
             "starts_at": starts_at_api.clone(),
@@ -6411,8 +6419,10 @@ fn EventsTab() -> Element {
                             id: returned_id.unwrap_or_default(),
                             title: title_clone.clone(),
                             title_en: empty_or_none(&title_en_clone),
+                            title_he: empty_or_none(&title_he_clone),
                             description: empty_or_none(&description_clone),
                             description_en: empty_or_none(&description_en_clone),
+                            description_he: empty_or_none(&description_he_clone),
                             starts_at: starts_at_api.clone(),
                             ends_at: ends_at_api.clone().filter(|s| !s.is_empty()),
                             location_text: empty_or_none(&location_text_clone),
@@ -6531,8 +6541,10 @@ fn EventsTab() -> Element {
     let mut start_edit = move |ev: AdminEvent| {
         title.set(ev.title.clone());
         title_en.set(ev.title_en.clone().unwrap_or_default());
+        title_he.set(ev.title_he.clone().unwrap_or_default());
         description.set(ev.description.clone().unwrap_or_default());
         description_en.set(ev.description_en.clone().unwrap_or_default());
+        description_he.set(ev.description_he.clone().unwrap_or_default());
         starts_at.set(
             parse_event_start(&ev.starts_at)
                 .map(|dt| dt.format("%Y-%m-%dT%H:%M").to_string())
@@ -6792,8 +6804,10 @@ fn EventsTab() -> Element {
             div { style: "display:flex;flex-direction:column;gap:10px;",
                 input { style: input_style(), r#type: "text", placeholder: "Название", value: "{title}", oninput: move |evt| title.set(evt.value()) }
                 input { style: input_style(), r#type: "text", placeholder: "Название (EN)", value: "{title_en}", oninput: move |evt| title_en.set(evt.value()) }
+                input { style: input_style(), r#type: "text", placeholder: "Название (HE) — иврит", value: "{title_he}", oninput: move |evt| title_he.set(evt.value()) }
                 textarea { style: textarea_style(), placeholder: "Описание", value: "{description}", oninput: move |evt| description.set(evt.value()) }
                 textarea { style: textarea_style(), placeholder: "Описание (EN)", value: "{description_en}", oninput: move |evt| description_en.set(evt.value()) }
+                textarea { style: textarea_style(), placeholder: "Описание (HE) — иврит", value: "{description_he}", oninput: move |evt| description_he.set(evt.value()) }
                 label { style: "font-size:12px;color:#64748b;", "Начало (дата и время)" }
                 input { style: input_style(), r#type: "datetime-local", value: "{starts_at}", oninput: move |evt| starts_at.set(evt.value()) }
                 label { style: "font-size:12px;color:#64748b;", "Окончание (необязательно)" }

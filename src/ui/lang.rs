@@ -61,6 +61,26 @@ pub fn current_lang() -> Lang {
     }
 }
 
+/// Three-language pick for data-driven copy (catalog/events): Hebrew wins
+/// when the UI language is Hebrew, otherwise English wins for any
+/// non-Russian language, with Russian as the base. A missing Hebrew string
+/// falls back to English rather than to Russian — the same shape of choice
+/// `localized` already makes for English.
+pub fn localized3(ru: &str, en: Option<&str>, he: Option<&str>) -> String {
+    match current_lang() {
+        Lang::Hebrew => he
+            .filter(|h| !h.trim().is_empty())
+            .or_else(|| en.filter(|e| !e.trim().is_empty()))
+            .unwrap_or(ru)
+            .to_string(),
+        Lang::Russian => ru.to_string(),
+        _ => en
+            .filter(|e| !e.trim().is_empty())
+            .unwrap_or(ru)
+            .to_string(),
+    }
+}
+
 /// Pick a localized string for the current rendering language.
 ///
 /// The catalog stores Russian as the primary text plus an optional English
