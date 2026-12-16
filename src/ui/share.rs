@@ -15,7 +15,7 @@
 //! `Telegram.WebApp.openTelegramLink` so it stays inside Telegram instead of
 //! falling back to an external browser.
 
-use crate::trios::i18n::{tf, T_SHARE_MESSAGE, T_SHARE_OPEN_APP};
+use crate::trios::i18n::{tf, T_SHARE_MESSAGE};
 use crate::ui::lang::current_lang;
 use crate::ui::routes::Route;
 
@@ -551,7 +551,6 @@ pub fn whatsapp_share_url(link: &str, promo: &str) -> String {
 /// caller can show a fallback with the link spelled out.
 #[cfg(target_arch = "wasm32")]
 pub fn copy_to_clipboard(text: &str) -> bool {
-    use wasm_bindgen::JsCast;
     if let Some(window) = web_sys::window() {
         let clipboard = window.navigator().clipboard();
         let _ = clipboard.write_text(text);

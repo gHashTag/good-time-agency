@@ -530,7 +530,7 @@ async fn upload_video() -> Result<Option<String>, String> {
 
 #[component]
 pub fn AdminScreen() -> Element {
-    let active_tab = use_signal(|| Tab::Strains);
+    let active_tab = use_signal(|| Tab::Dashboard);
     let build_version: &'static str = env!("BUILD_VERSION");
 
     // Admin auth, in two steps: a saved ADMIN_PASSWORD token first, then the
@@ -778,23 +778,21 @@ fn AdminPanel(active_tab: Signal<Tab>, mut password_token: Signal<String>) -> El
                     "🚪 Выйти"
                 }
             }
+            // PHI LOOP tick 60 (owner order 2026-12-16): the legacy shop and
+            // game tabs are out of the interface — Strains / Gear / Tea /
+            // Sets / Acc.Sets / Tea Sets and the garden were the old bot's
+            // catalogue. Data and API stay untouched (old orders reference
+            // those products), only the navigation is gone.
             div { class: "admin-tabs",
                 {tab_btn(Tab::Dashboard, "📊 Дашборд")}
-                {tab_btn(Tab::Ops, "🛠 Ops")}
-                {tab_btn(Tab::Orders, "📦 Заказы")}
-                {tab_btn(Tab::Strains, "🌿 Strains")}
-                {tab_btn(Tab::Accessories, "⚙️ Gear")}
-                {tab_btn(Tab::Tea, "🍵 Tea")}
-                {tab_btn(Tab::Sets, "📦 Sets")}
-                {tab_btn(Tab::AccessorySets, "🔧 Acc.Sets")}
-                {tab_btn(Tab::TeaSets, "🫖 Tea Sets")}
-                {tab_btn(Tab::ProfileQuests, "🎯 Квесты")}
-                {tab_btn(Tab::Garden, "🌱 Сад")}
-                {tab_btn(Tab::Loyalty, "💎 Лояльность")}
-                {tab_btn(Tab::Managers, "👥 Менеджеры")}
                 {tab_btn(Tab::Events, "📅 События")}
-                {tab_btn(Tab::AgencyQuests, "🧭 Квесты GTA")}
+                {tab_btn(Tab::AgencyQuests, "🧭 Квесты")}
+                {tab_btn(Tab::Orders, "📦 Заказы")}
+                {tab_btn(Tab::Loyalty, "💎 Лояльность")}
+                {tab_btn(Tab::ProfileQuests, "🎯 Квесты профиля")}
+                {tab_btn(Tab::Managers, "👥 Менеджеры")}
                 {tab_btn(Tab::Broadcast, "📣 Рассылка")}
+                {tab_btn(Tab::Ops, "🛠 Ops")}
             }
             match current {
                 Tab::Strains => rsx!(TabMount { tab: current, expected: Tab::Strains, StrainsTab {} }),
