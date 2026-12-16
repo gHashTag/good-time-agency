@@ -19,6 +19,8 @@ description: PHI LOOP continuous improvement cycle — worktree discipline, evid
 
 - `trunk` на этой Mac: PATH должен начинаться с rustup (`export PATH="$HOME/.cargo/bin:$PATH"`), иначе Homebrew-cargo без wasm32 таргета падает `can't find crate for core`.
 - `cargo` на сервере: там же, `~/.cargo/bin` не в PATH не-login оболочки.
+- **Рабочая папка (приказ владельца 2026-12-16): `/Users/playom/good-time-agency` — единственное место работы по проекту.** Петля `good-time-loop` историческая (вся история + незакоммиченное влиты в `main` 2026-12-16), новых правок там не делать. На этой Mac PATH начинается с homebrew, и `~/.cargo/bin` в конце — поэтому в командах берём тулчейн явно: `RUSTC=~/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rustc ~/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo <cmd>` (или `rustup which rustc` в подстановке). Проверено: с этим `check --target wasm32-unknown-unknown` и `trunk build --release` зелёные, `ops/check-all.sh` 6/6.
+- Тик 54: перенос всей полезной работы из `good-time-loop` в `/Users/playom/good-time-agency` (issue #70 parity), gate 6/6, деплой, правила в AGENTS.md.
 - `t27c test-report` на наших спеках даёт VACUOUS (0 runtime asserts) — это норма инструмента, не доказательство; честно помечай в отчётах.
 - Build бинаря ~6–12 мин; тест-сьют лидбота — `node host_test.mjs --selftest` внутри (66 pass, offline, Telegram не трогает).
 

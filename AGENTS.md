@@ -12,6 +12,27 @@
 > - Реальный деплой: `rsync dist/` → `givel-vps:/opt/good-time-agency/dist/` (без `--delete`), затем `systemctl is-active caddy givel-leadbot`.
 > - Все упоминания ниже `woody-weed-bot`, Railway, TURBOTBOT, `/opt/woody-weed-bot`, `woody-weed-bot.service` — исторический легаси, не текущее состояние.
 
+## 📁 ЕДИНАЯ РАБОЧАЯ ПАПКА (hard rule, 2026-12-16)
+
+**Вся работа по good-time-agency ведётся ТОЛЬКО в `/Users/playom/good-time-agency`.**
+
+Приказ владельца 2026-12-16: «найти всю полезную работу по good-time-agency,
+положить в эту папку и вести всю работу внутри».
+
+- Каноничный клон: `/Users/playom/good-time-agency` — origin
+  `https://github.com/gHashTag/good-time-agency`, ветка `main`, рабочий
+  клон ВЛАДЕЛЬЦА. Все правки — коммиты — пуш идут отсюда.
+- `/Users/playom/good-time-loop` (worktree `loop/ui-ux-pareto-20261215`,
+  петля PHI LOOP тиков 1–53) — **историческая зона, новых правок не делать**:
+  вся её история влита в `main` (проверено: `git merge-base --is-ancestor
+  origin/loop/ui-ux-pareto-20261215 main` → ok), незакоммиченная работа
+  перенесена патчем `git diff` 2026-12-16 (share-intent fix #69-область,
+  rtl fix #70, harness fix, check-uikit правило). Удаление worktree — по ГО
+  владельца, не по своей инициативе.
+- Любая новая задача: `cd /Users/playom/good-time-agency` → ветка/коммит от
+  `main` → гейт `ops/check-all.sh` (6/6 PASS) → `ops/deploy-dist.sh` (rsync,
+  БЕЗ `--delete`) → пуш в `main`.
+
 ## Стек
 - **Backend**: Axum + tokio-postgres + SQLx migrations
 - **Frontend**: Dioxus 0.6 WASM, собирается Trunk
