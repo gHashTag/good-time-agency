@@ -410,7 +410,35 @@ fn event_row_with_disclosure(r: &sea_orm::QueryResult, disclose_location: bool) 
         "seats_taken": seats_taken,
         "seats_available": max_seats.map(|cap| (cap - seats_taken as i32).max(0)),
         "created_at": r.try_get::<DateTime<Utc>>("", "created_at").ok().map(|d| d.to_rfc3339()),
+        // Photo report (event_photos, migration 055). The admin panel writes
+        // it and every read path used to drop it, so the gallery the owner
+        // filled in never reached the Mini App (owner report 2026-12-16:
+        // "в админке можно добавить фотоотчёт, в боте его не видно").
+        "photos": parse_photos_json(r),
     })
+}
+
+/// Read the `photos_json` aggregate produced by the event SELECTs into a
+/// string array. A missing column (an older SELECT shape) or malformed JSON
+/// means an empty gallery, never a failed request.
+fn parse_photos_json(r: &sea_orm::QueryResult) -> Vec<String> {
+    // A Postgres `json` column reaches sea-orm as text, as a parsed Value or
+    // (some drivers) already as an array — read whichever shape arrived, and
+    // an empty gallery on any mismatch rather than a failed request.
+    if let Ok(s) = r.try_get::<String>("", "photos_json") {
+        if let Ok(v) = serde_json::from_str::<Vec<String>>(&s) {
+            return v;
+        }
+    }
+    if let Ok(v) = r.try_get::<serde_json::Value>("", "photos_json") {
+        if let Some(arr) = v.as_array() {
+            return arr
+                .iter()
+                .filter_map(|x| x.as_str().map(String::from))
+                .collect();
+        }
+    }
+    r.try_get::<Vec<String>>("", "photos_json").unwrap_or_default()
 }
 
 /// Public wrapper: always hides exact location for secret events in list views.
@@ -489,7 +517,8 @@ async fn list_events(
     let sql = format!(
         "SELECT e.id, e.title, e.title_en, e.description, e.description_en, e.starts_at, e.ends_at, \
          e.location_text, e.image_url, e.video_url, e.max_seats, e.price_baht::float8 AS price_baht, e.price_stars, e.is_public, e.is_secret, e.confirmation_required, e.hidden_location, e.location_lat, e.location_lon, e.place_id, e.created_at, \
-         COALESCE((SELECT SUM(b.seats) FROM event_bookings b WHERE b.event_id = e.id AND b.status = 'confirmed'), 0)::bigint AS seats_taken \
+         COALESCE((SELECT SUM(b.seats) FROM event_bookings b WHERE b.event_id = e.id AND b.status = 'confirmed'), 0)::bigint AS seats_taken , \
+         COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id), '[]'::json) AS photos_json \
          FROM events e \
          WHERE {where_sql} \
          ORDER BY e.starts_at ASC \
@@ -528,7 +557,8 @@ async fn get_event(
         DbBackend::Postgres,
         "SELECT e.id, e.title, e.title_en, e.description, e.description_en, e.starts_at, e.ends_at, \
          e.location_text, e.image_url, e.video_url, e.max_seats, e.price_baht::float8 AS price_baht, e.price_stars, e.is_public, e.created_at, \
-         COALESCE((SELECT SUM(b.seats) FROM event_bookings b WHERE b.event_id = e.id AND b.status = 'confirmed'), 0)::bigint AS seats_taken \
+         COALESCE((SELECT SUM(b.seats) FROM event_bookings b WHERE b.event_id = e.id AND b.status = 'confirmed'), 0)::bigint AS seats_taken , \
+         COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id), '[]'::json) AS photos_json \
          FROM events e \
          WHERE e.id = $1 AND e.is_public = TRUE",
         [id.clone().into()],
@@ -1468,6 +1498,7 @@ async fn list_admin_events(
          e.is_secret, e.confirmation_required, e.hidden_location, e.location_lat, e.location_lon, e.place_id, \
          COALESCE((SELECT SUM(b.seats) FROM event_bookings b WHERE b.event_id = e.id AND b.status = 'confirmed'), 0)::bigint AS seats_taken, \
          (SELECT COUNT(*)::bigint FROM event_bookings b WHERE b.event_id = e.id) AS bookings_count \
+         COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id), '[]'::json) AS photos_json \
          FROM events e \
          ORDER BY e.starts_at DESC \
          LIMIT 500".to_string(),
@@ -1595,7 +1626,8 @@ async fn get_admin_event(
         DbBackend::Postgres,
         "SELECT e.id, e.title, e.title_en, e.description, e.description_en, e.starts_at, e.ends_at, \
          e.location_text, e.image_url, e.video_url, e.max_seats, e.price_baht::float8 AS price_baht, e.price_stars, e.is_public, e.created_at, \
-         COALESCE((SELECT SUM(b.seats) FROM event_bookings b WHERE b.event_id = e.id AND b.status = 'confirmed'), 0)::bigint AS seats_taken \
+         COALESCE((SELECT SUM(b.seats) FROM event_bookings b WHERE b.event_id = e.id AND b.status = 'confirmed'), 0)::bigint AS seats_taken , \
+         COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id), '[]'::json) AS photos_json \
          FROM events e \
          WHERE e.id = $1",
         [id.clone().into()],
@@ -2128,5 +2160,42 @@ mod tests {
         assert!(event_id_ok(&"x".repeat(37)).is_err());
         assert!(event_id_ok(&"").is_err());
         assert!(event_id_ok("550e8400-e29b-41d4-a716-446655440000").is_ok());
+    }
+}
+
+#[cfg(test)]
+mod photo_report_tests {
+    use std::path::Path;
+
+    /// Every SELECT that feeds `event_row_with_disclosure` must carry the
+    /// `photos_json` aggregate. Before this guard the admin panel wrote the
+    /// photo report into `event_photos` and no read path selected it, so the
+    /// gallery never reached the Mini App (owner report 2026-12-16). A new
+    /// SELECT that forgets the subquery fails the suite instead of shipping
+    /// another invisible gallery.
+    #[test]
+    fn every_event_select_carries_the_photo_report() {
+        let src = std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("src/api/events.rs"),
+        )
+        .expect("read src/api/events.rs");
+        let selects: Vec<&str> = src
+            .split("SELECT e.id")
+            .skip(1)
+            .filter(|chunk| chunk.contains("FROM events e"))
+            .collect();
+        assert!(
+            selects.len() >= 4,
+            "expected the four event SELECTs (list, detail, admin list, admin detail), found {}",
+            selects.len()
+        );
+        for (i, sel) in selects.iter().enumerate() {
+            assert!(
+                sel.contains("photos_json"),
+                "event SELECT #{} feeds the row builder without photos_json — \
+                 the photo report would be invisible again",
+                i + 1
+            );
+        }
     }
 }
