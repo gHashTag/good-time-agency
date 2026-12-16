@@ -1497,7 +1497,7 @@ async fn list_admin_events(
          e.location_text, e.image_url, e.video_url, e.max_seats, e.price_baht::float8 AS price_baht, e.price_stars, e.is_public, e.created_at, \
          e.is_secret, e.confirmation_required, e.hidden_location, e.location_lat, e.location_lon, e.place_id, \
          COALESCE((SELECT SUM(b.seats) FROM event_bookings b WHERE b.event_id = e.id AND b.status = 'confirmed'), 0)::bigint AS seats_taken, \
-         (SELECT COUNT(*)::bigint FROM event_bookings b WHERE b.event_id = e.id) AS bookings_count \
+         (SELECT COUNT(*)::bigint FROM event_bookings b WHERE b.event_id = e.id) AS bookings_count , \
          COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id), '[]'::json) AS photos_json \
          FROM events e \
          ORDER BY e.starts_at DESC \
