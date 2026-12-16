@@ -44,32 +44,6 @@
       "ico": "события"
     },
     {
-      "id": "concierge",
-      "icon": "🏝️",
-      "title_ru": "Консьерж и жизнь на острове",
-      "title_en": "Concierge & island life",
-      "description_ru": "Трансфер, жильё, управление объектами и услуги для жизни. Русскоязычная команда, 24/7.",
-      "description_en": "Transfers, housing, property management and life services. Russian-speaking team, 24/7.",
-      "link": "https://givelphuket.com/",
-      "internal": false,
-      "title_he": "קונסיירז' וחיים באי",
-      "description_he": "העברות, דיור, ניהול נכסים ושירותי חיים. צוות דובר רוסית, 24/7.",
-      "ico": "остров"
-    },
-    {
-      "id": "givel_bot",
-      "icon": "💬",
-      "title_ru": "GIVEL PHUKET — заявка в боте",
-      "title_en": "GIVEL PHUKET — request via bot",
-      "description_ru": "Недвижимость, аренда и сервисы: заявка в пару тапов.",
-      "description_en": "Real estate, rent and services: a request in a couple of taps.",
-      "link": "https://t.me/givel_phuket_bot?start=web_services",
-      "internal": false,
-      "title_he": "GIVEL PHUKET — בקשה בבוט",
-      "description_he": "נדל״ן, השכרה ושירותים — בקשה בשני לחיצות.",
-      "ico": "заявка"
-    },
-    {
       "id": "support",
       "icon": "🛟",
       "title_ru": "Поддержка Good Time Agency",

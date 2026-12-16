@@ -337,7 +337,11 @@ pub fn ProfileScreen() -> Element {
     let bonus_str = format!("B{}", bonus_balance as i32);
     let remaining_str = format_thb(remaining);
 
-    let bot_user = "givel_phuket_bot";
+    // PHI LOOP tick 66: the referral QR/link pointed at givel_phuket_bot —
+    // a bot of the OLD project. Every scan of that QR invited the friend to
+    // the wrong bot, so the referral never attributed. The agency's own bot
+    // is the only correct target.
+    let bot_user = "GoodTimeAgency_bot";
     let ref_link = format!("https://t.me/{bot_user}?start=ref{referral_code}");
     let ref_link_for_qr = ref_link.clone();
     let qr_data_uri = QrCode::new(ref_link_for_qr.as_bytes())
