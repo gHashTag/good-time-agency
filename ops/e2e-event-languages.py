@@ -148,6 +148,20 @@ except urllib.error.HTTPError as _te:
     _tours_code = _te.code
 check("/tours serves over HTTPS", _tours_code == 200, _tours_code)
 
+# ── every route the bottom nav exposes serves over HTTPS ───────────────
+# A broken route is invisible to the API tests above (they hit /api/*), yet
+# it is the first thing a guest sees. One raw fetch per public route: any
+# non-200 is a regression that belongs to this tick, not to a guest.
+for route in ["/", "/quests", "/tours", "/calendar", "/secret-events",
+              "/services", "/my-bookings", "/about-agency", "/events"]:
+    rr = urllib.request.Request(BASE + route, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(rr, timeout=30) as resp:
+            code = resp.status
+    except urllib.error.HTTPError as te:
+        code = te.code
+    check("route %s serves" % route, code == 200, code)
+
 # ── cleanup ───────────────────────────────────────────────────────────
 if row.get("id"):
     req("POST", "/api/events/bookings/%s/cancel" % row["id"],
