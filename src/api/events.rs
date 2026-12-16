@@ -838,7 +838,12 @@ async fn book_event(
     // which surfaced to the user as a bare 500. A unit test pins the pairing.
     tx.execute(Statement::from_sql_and_values(
         DbBackend::Postgres,
-        "INSERT INTO event_bookings (id, event_id, telegram_id, seats, status, idempotency_key, stars_paid, stars_tx_id, username, first_name) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
+        // Explicit casts: a raw sea-orm `Statement` binds integer params as text, and
+        // `stars_paid` is the only BIGINT column in this insert — Postgres answers
+        // `column "stars_paid" is of type bigint but expression is of type text`
+        // and the user sees a bare HTTP 500 (issue #45, owner screenshot
+        // 2026-12-16). `::bigint`/`::int` coerce either binding style.
+        "INSERT INTO event_bookings (id, event_id, telegram_id, seats, status, idempotency_key, stars_paid, stars_tx_id, username, first_name) VALUES ($1,$2,$3::bigint,$4::int,$5,$6,$7::bigint,$8,$9,$10)",
         [
             booking_id.clone().into(),
             id.clone().into(),
