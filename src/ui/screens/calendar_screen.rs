@@ -190,7 +190,7 @@ pub fn CalendarScreen() -> Element {
                                 img {
                                     src: "{img}",
                                     alt: "{title}",
-                                    style: "width:100%; height:300px; object-fit:contain; display:block; background:var(--card);",
+                                    style: "width:100%; height:420px; object-fit:contain; display:block; background:var(--card);",
                                 }
                             }
                             div { style: "padding:14px; display:flex; gap:12px;",
@@ -211,9 +211,18 @@ pub fn CalendarScreen() -> Element {
                                     }
                                     "{title}"
                                 }
+                                // Readable paragraphs (owner 2026-12-17: "текст,
+                                // отступы и параграфы не читаются"): each blank-line
+                                // separated block becomes its own paragraph with real
+                                // spacing between blocks, and single line breaks keep
+                                // their own line instead of collapsing.
                                 if !description.is_empty() {
-                                    p { style: "font-size:12px; color:var(--text2); margin:0 0 6px 0; line-height:1.5;",
-                                        "{description}"
+                                    div { style: "display:flex;flex-direction:column;gap:8px;margin:2px 0 8px;",
+                                        for para in description.split("\n\n").filter(|p| !p.trim().is_empty()) {
+                                            p { style: "font-size:14px;color:var(--text);line-height:1.65;margin:0;white-space:pre-line;",
+                                                "{para.trim()}"
+                                            }
+                                        }
                                     }
                                 }
                                 div { style: "display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--text2); margin-bottom:10px;",

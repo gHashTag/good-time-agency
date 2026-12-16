@@ -775,7 +775,13 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                     div { style: "font-size:12px;color:#b388ff;margin-top:4px;", "📍 {loc}" }
                 }
                 if let Some(ref d) = desc {
-                    p { style: "font-size:13px;color:var(--text2);line-height:1.5;margin-top:12px;", "{d}" }
+                    div { style: "display:flex;flex-direction:column;gap:10px;margin-top:14px;",
+                        for para in d.split("\n\n").filter(|p| !p.trim().is_empty()) {
+                            p { style: "font-size:14px;color:var(--text);line-height:1.65;margin:0;white-space:pre-line;",
+                                "{para.trim()}"
+                            }
+                        }
+                    }
                 }
                 div { style: "margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;",
                     { cap_badge }
