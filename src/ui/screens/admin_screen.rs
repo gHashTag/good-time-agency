@@ -733,7 +733,7 @@ fn TabMount(tab: Tab, expected: Tab, children: Element) -> Element {
                 div { style: "
                     width: 32px; height: 32px;
                     border: 3px solid #2a2a4a;
-                    border-top-color: #39ff14;
+                    border-top-color: var(--green-text);
                     border-radius: 50%;
                     animation: tab-spin 0.8s linear infinite;
                 " }
@@ -7233,7 +7233,7 @@ fn BroadcastTab() -> Element {
 
     rsx! {
         div { style: "padding: 16px;",
-            div { style: "font-size: 18px; font-weight: 800; color: #39ff14; margin-bottom: 12px; text-shadow: 2px 2px 0 #000;",
+            div { style: "font-size: 18px; font-weight: 800; color: var(--green-text); margin-bottom: 12px; text-shadow: 2px 2px 0 #000;",
                 {t(lang, T_BROADCAST)}
             }
             div { style: "font-size: 13px; color: #8b8b9e; margin-bottom: 12px;",
@@ -7374,7 +7374,7 @@ fn BroadcastTab() -> Element {
                 }
             }
             if sent() {
-                div { style: "padding: 12px; background: #1a2e1a; border: 2px solid #39ff14; color: #39ff14; font-size: 14px; margin-bottom: 12px;",
+                div { style: "padding: 12px; background: #1a2e1a; border: 2px solid #39ff14; color: var(--green-text); font-size: 14px; margin-bottom: 12px;",
                     {t(lang, T_BROADCAST_SENT)}
                 }
             }
@@ -7386,7 +7386,7 @@ fn BroadcastTab() -> Element {
                     if let (Some(sent_n), Some(recipients_n)) = (sent_n, recipients_n) {
                         if is_test {
                             rsx! {
-                                div { style: "padding: 12px; background: #1a2e1a; border: 2px solid #39ff14; color: #39ff14; font-size: 14px; margin-bottom: 12px;",
+                                div { style: "padding: 12px; background: #1a2e1a; border: 2px solid #39ff14; color: var(--green-text); font-size: 14px; margin-bottom: 12px;",
                                     "🧪 "
                                     {t(lang, T_BROADCAST_TEST_SENT)}
                                     " ({sent_n}/{recipients_n})"
@@ -7394,7 +7394,7 @@ fn BroadcastTab() -> Element {
                             }
                         } else {
                             rsx! {
-                                div { style: "padding: 12px; background: #1a2e1a; border: 2px solid #39ff14; color: #39ff14; font-size: 14px; margin-bottom: 12px;",
+                                div { style: "padding: 12px; background: #1a2e1a; border: 2px solid #39ff14; color: var(--green-text); font-size: 14px; margin-bottom: 12px;",
                                     "✅ Отправлено {sent_n} из {recipients_n} пользователей"
                                 }
                             }

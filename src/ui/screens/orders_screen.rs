@@ -317,7 +317,7 @@ pub fn OrdersScreen() -> Element {
             padding-bottom: calc(96px + env(safe-area-inset-bottom));
         ",
             div { style: "padding: 20px 16px 16px; text-align: center;",
-                h1 { style: "font-size: 24px; font-weight: 800; color: #39ff14; text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); letter-spacing: 2px;", "{orders_title}" }
+                h1 { style: "font-size: 24px; font-weight: 800; color: var(--green-text); text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5); letter-spacing: 2px;", "{orders_title}" }
                 p { style: "font-size: 15px; color: #8b8b9e; margin-top: 4px;", "{t(lang, T_ORDERS_HISTORY)}" }
             }
 

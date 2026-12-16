@@ -702,7 +702,7 @@ pub fn WoodyShop() -> Element {
                 div {
                     style: "font-size: 12px; color: #888; text-align: right;",
                     div { span { "{t(lang, T_GAME_SERVED)}: " }
-                        span { style: "color: #39ff14; font-weight: 700;", "{served}" }
+                        span { style: "color: var(--green-text); font-weight: 700;", "{served}" }
                     }
                     div { span { "{t(lang, T_GAME_HARVESTED)}: " }
                         span { style: "color: #b388ff; font-weight: 700;", "{harvested}" }
@@ -998,7 +998,7 @@ fn ShopZone(
                 style: "
                     position: absolute; top: 0; left: 50%; transform: translateX(-50%);
                     font-size: 13px; font-weight: 700; letter-spacing: 2px;
-                    color: #39ff14; text-shadow: 0 0 10px rgba(57,255,20,0.4);
+                    color: var(--green-text); text-shadow: 0 0 10px rgba(57,255,20,0.4);
                 ",
                 "{t(lang, T_GAME_SHOP_TITLE)}"
             }
@@ -1262,7 +1262,7 @@ fn FarmZone(
             div {
                 style: "
                     font-size: 13px; font-weight: 700; letter-spacing: 2px;
-                    color: #39ff14; text-align: center;
+                    color: var(--green-text); text-align: center;
                 ",
                 "{t(lang, T_GAME_FARM_TITLE)}"
             }

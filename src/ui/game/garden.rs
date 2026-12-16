@@ -747,7 +747,7 @@ pub fn Garden() -> Element {
         div { style: "min-height: 100vh; background: {bg}; color: #0f172a; font-family: 'Press Start 2P', monospace; padding-bottom: 80px;",
 
             div { style: "padding: 20px 16px 12px; text-align: center;",
-                h1 { style: "font-size: 18px; color: #39ff14; text-shadow: 0 0 8px rgba(57,255,20,0.5); display:flex; align-items:center; justify-content:center; gap:8px;",
+                h1 { style: "font-size: 18px; color: var(--green-text); text-shadow: 0 0 8px rgba(57,255,20,0.5); display:flex; align-items:center; justify-content:center; gap:8px;",
                     "{title_text}"
                     if let Some(ref s) = streak_opt {
                         if s.has_plant {
@@ -846,7 +846,7 @@ pub fn Garden() -> Element {
                     let ordered_label = t(lang, T_GARDEN_INVITEE_ORDERED).to_string();
                     rsx! {
                         div { style: "margin-top:14px;padding:10px;background:{bg_card};border:2px solid {border_subtle};border-radius:12px;text-align:left;",
-                            div { style: "font-size:12px;font-weight:800;color:#39ff14;margin-bottom:8px;display:flex;align-items:center;gap:6px;",
+                            div { style: "font-size:12px;font-weight:800;color: var(--green-text);margin-bottom:8px;display:flex;align-items:center;gap:6px;",
                                 "🤝 {invitees_title}"
                                 if !list.is_empty() {
                                     span { style: "font-size:11px;background:#39ff14;color:#000;padding:2px 6px;border-radius:10px;", "{list.len()}" }
@@ -982,7 +982,7 @@ pub fn Garden() -> Element {
                     div { style: "font-size: 48px; margin-bottom: 16px;", "🌱" }
                     p { style: "font-size: 11px; color: #8b8b9e; margin-bottom: 8px;", "{empty_label}" }
                     p { style: "font-size: 13px; color: #8b8b9e;", "{empty_cta}" }
-                    p { style: "font-size: 13px; color: #39ff14; margin-top: 12px;", "↑ {choose_product_hint}" }
+                    p { style: "font-size: 13px; color: var(--green-text); margin-top: 12px;", "↑ {choose_product_hint}" }
                 }
             } else {
                 div { style: "max-width: 400px; margin: 0 auto; padding: 0 16px;",
@@ -1148,7 +1148,7 @@ pub fn Garden() -> Element {
                                     if let Some(timg) = product_thumb.clone() {
                                         div { style: "position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,0.65);padding:4px 8px;border-radius:8px;z-index:2;",
                                             img { src: "{timg}", alt: "{product_alt}", style: "width:34px;height:34px;object-fit:cover;border-radius:6px;border:1px solid #39ff14;" }
-                                            span { style: "font-size:10px;color:#39ff14;font-weight:700;", "{discount_badge}" }
+                                            span { style: "font-size:10px;color: var(--green-text);font-weight:700;", "{discount_badge}" }
                                         }
                                     }
                                     // Gradient overlay at bottom
@@ -1199,7 +1199,7 @@ pub fn Garden() -> Element {
                                         if milestone > 0 {
                                             let hint = tf(lang, T_GARDEN_MILESTONE_HINT, &[milestone.to_string(), days_left.to_string()]);
                                             rsx! {
-                                                div { style: "margin-bottom: 10px; padding: 4px 8px; background: rgba(57,255,20,0.1); border: 1px solid rgba(57,255,20,0.35); border-radius: 8px; font-size: 11px; color: #39ff14; text-align: center;",
+                                                div { style: "margin-bottom: 10px; padding: 4px 8px; background: rgba(57,255,20,0.1); border: 1px solid rgba(57,255,20,0.35); border-radius: 8px; font-size: 11px; color: var(--green-text); text-align: center;",
                                                     "🎯 {hint}"
                                                 }
                                             }
@@ -1573,7 +1573,7 @@ fn LeaderboardModal(
                                         "{rank_label}{rank}"
                                     }
                                     div { style: "flex:1;font-size:13px;font-weight:700;color:var(--text-primary);", "{name}" }
-                                    div { style: "font-size:13px;font-weight:700;color:#39ff14;", "{score}" }
+                                    div { style: "font-size:13px;font-weight:700;color: var(--green-text);", "{score}" }
                                 }
                             }
                         })

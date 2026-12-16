@@ -76,3 +76,55 @@ mod partners_config_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod no_hardcoded_neon_text {
+    use std::path::Path;
+
+    /// Screens a user can actually reach (legacy shop routes alias to the
+    /// agency home, so their neon is dead code nobody sees). Text coloured
+    /// with the raw neon `#39ff14` is unreadable on the light theme — the
+    /// token `--green-text` exists precisely for that (#14/#13). This guard
+    /// fails when new text-neon sneaks into a reachable screen.
+    #[test]
+    fn reachable_screens_use_the_theme_token_for_green_text() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let reachable = [
+            "src/ui/screens/events_screen.rs",
+            "src/ui/screens/orders_screen.rs",
+            "src/ui/screens/admin_screen.rs",
+            "src/ui/screens/quests_screen.rs",
+            "src/ui/screens/calendar_screen.rs",
+            "src/ui/screens/secret_events_screen.rs",
+            "src/ui/screens/tours_screen.rs",
+            "src/ui/screens/home_agency_screen.rs",
+            "src/ui/game/garden.rs",
+            "src/ui/game/shop_game.rs",
+        ];
+        let mut offenders = Vec::new();
+        for rel in reachable {
+            let Ok(src) = std::fs::read_to_string(root.join(rel)) else {
+                continue;
+            };
+            for (i, line) in src.lines().enumerate() {
+                // Only TEXT colour counts: `color:` — not `background:`,
+                // `border:` or box-shadow, which are fills and stay neon on
+                // purpose (the token is deliberately light-theme-only).
+                let trimmed = line.trim_start();
+                if trimmed.starts_with("//") || trimmed.starts_with("///") {
+                    continue;
+                }
+                if (line.contains("color: #39ff14") || line.contains("color:#39ff14"))
+                    && !line.contains("--green-text")
+                {
+                    offenders.push(format!("{}:{}: {}", rel, i + 1, trimmed));
+                }
+            }
+        }
+        assert!(
+            offenders.is_empty(),
+            "hardcoded neon TEXT in reachable screens (use var(--green-text)):\n  {}",
+            offenders.join("\n  ")
+        );
+    }
+}
