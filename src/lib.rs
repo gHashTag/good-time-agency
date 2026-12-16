@@ -81,15 +81,18 @@ pub fn run() {
         crate::trios::core::pick_lang(None, tg_lang_code.as_deref())
     };
     crate::ui::lang::init_app_lang(resolved);
-    // RTL для иврита сразу при старте (до монтирования приложения).
+    // Hebrew: language tag ONLY, never `dir="rtl"` on <html> — `dir`
+    // mirrors the whole flex layout (the language pill jumps to the
+    // left, PHI LOOP #70). Hebrew text is right-to-left by Unicode
+    // bidi inside an LTR container; blocks that really need it opt in
+    // with the `.lang-he` class. `set_app_lang` keeps the tag in sync
+    // when the user switches language at runtime.
     #[cfg(target_arch = "wasm32")]
-    if resolved == crate::trios::core::Lang::Hebrew {
-        if let Some(window) = web_sys::window() {
-            if let Some(document) = window.document() {
-                let _ = document
-                    .document_element()
-                    .map(|el| el.set_attribute("dir", "rtl"));
-            }
+    if let Some(window) = web_sys::window() {
+        if let Some(document) = window.document() {
+            let _ = document
+                .document_element()
+                .map(|el| el.set_attribute("lang", resolved.as_str()));
         }
     }
     web_sys::console::log_1(&format!("[WASM] Step 3: lang resolved to {}", resolved).into());

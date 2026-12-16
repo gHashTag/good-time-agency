@@ -1416,6 +1416,11 @@ a:hover, a:focus-visible { color: var(--cyan); }
 }
 
 /* ── Sticky site header (givel-style: blur bar, wordmark, nav, theme) ── */
+/* Hebrew: text direction only. NEVER `dir="rtl"` on <html> — it mirrors
+   every flex row and the header controls fly to the left (PHI LOOP #70).
+   Hebrew runs right-to-left by Unicode bidi inside this LTR container;
+   a block that mixes Hebrew with numbers/Latin can opt in explicitly. */
+.lang-he,.lang-he p,.lang-he h1,.lang-he h2,.lang-he h3,.lang-he li{direction:rtl;unicode-bidi:isolate}
 .site-header{position:sticky;top:0;z-index:60;background:rgba(10,10,15,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
 html[data-theme="light"] .site-header{background:rgba(255,255,255,.92)}
 .site-header .sh-wrap{display:flex;align-items:center;gap:16px;padding:12px 16px;max-width:720px;margin:0 auto}

@@ -89,13 +89,16 @@ pub fn set_app_lang(lang: Lang) {
     #[cfg(target_arch = "wasm32")]
     {
         if let Some(window) = web_sys::window() {
-            // RTL для иврита: документ целиком, чтобы текст и навигация
-            // шли справа налево сразу после переключения.
+            // Language tag only — NEVER `dir="rtl"` on <html>. `dir` is a
+            // layout switch: it mirrors every flex row in the app, which is
+            // how the header's language pill "ran away to the left" when the
+            // owner switched to Hebrew (PHI LOOP #70). Hebrew *text* gets its
+            // direction from Unicode bidi inside the LTR container, and the
+            // few mixed/numeric blocks opt in via `.lang-he` in CSS.
             if let Some(document) = window.document() {
-                let dir = if lang == Lang::Hebrew { "rtl" } else { "ltr" };
                 let _ = document
                     .document_element()
-                    .map(|el| el.set_attribute("dir", dir));
+                    .map(|el| el.set_attribute("lang", lang.as_str()));
             }
             if let Ok(Some(storage)) = window.local_storage() {
                 let _ = storage.set_item("wwb_lang", lang_code(lang));

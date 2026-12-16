@@ -84,6 +84,35 @@ case "$target" in
     ;;
 esac
 
+# PHI LOOP #70: no global RTL. `dir="rtl"` on <html> mirrors every flex
+# row, which is how the header language pill "ran away to the left"
+# (owner report 2026-12-15). The wasm sets `lang=`, not `dir=`. Text
+# direction is opt-in per block via the `.lang-he` class.
+# local mode  : `.lang-he` must be present in the built CSS (the fix is in)
+# URL mode    : prod must carry no attribute-level rtl (the bug is out)
+# NOTE: `grep -c` exits 1 on zero hits — guard with `|| echo 0` so
+# `set -e` doesn't kill the script before it can print its verdict.
+rtl_attr=$(grep -hoE 'dir[[:space:]]*=[[:space:]]*["'"'"']?rtl' "$target"/index.html 2>/dev/null | head -1 || true)
+case "$target" in
+  http://*|https://*)
+    if [ -z "$rtl_attr" ]; then
+      echo "PASS no global rtl (prod html carries no dir=rtl)"
+    else
+      echo "FAIL global rtl in prod html: $rtl_attr"
+      fail=1
+    fi
+    ;;
+  *)
+    rtl_ctx=$(sed 's:/\*[^*]*\*\+\([^/*][^*]*\*\+\)*/::g' "$target"/*.css 2>/dev/null | grep -c "direction: *rtl" || echo 0)
+    if [ -z "$rtl_attr" ] && [ "$rtl_ctx" -ge 1 ]; then
+      echo "PASS no global rtl (attr absent, text-only .lang-he class present)"
+    else
+      echo "FAIL no global rtl (attr=${rtl_attr:-none} lang-he_hits=$rtl_ctx)"
+      fail=1
+    fi
+    ;;
+esac
+
 if [ "$fail" -eq 0 ]; then
   echo "check-uikit: ALL PASS"
 else
