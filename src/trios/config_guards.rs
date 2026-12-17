@@ -324,7 +324,7 @@ mod theme_coverage_tests {
     /// Baselines, each lowered by a measured cleanup: 96 (t81 discovery) → 93
     /// (t82 status_stepper/set_card + quest QR, the last also a bug fix —
     /// neon-on-dark QR made phone cameras fail) → 88 (t83 ops panel) → 81
-    /// (t84 events screen) → 47 (t85 admin panel: 27 borders + 5 dashed/top + 2 loading chips). Lower it when you clean up; a ratchet that can
+    /// (t84 events screen) → 31 (t86 success+order_detail, 58 literals) (t85 admin panel: 27 borders + 5 dashed/top + 2 loading chips). Lower it when you clean up; a ratchet that can
     /// only fall is a debt meter, not a cage.
     ///
     /// Deliberate exceptions, NOT debt: the hidden #error-box diagnostic in
@@ -353,8 +353,8 @@ mod theme_coverage_tests {
             }
         }
         assert!(
-            total <= 47,
-            "legacy dark surfaces grew to {total} (baseline 47):\\n  {}",
+            total <= 31,
+            "legacy dark surfaces grew to {total} (baseline 31):\\n  {}",
             per_file.join("\\n  ")
         );
     }

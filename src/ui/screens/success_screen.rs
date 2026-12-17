@@ -395,8 +395,8 @@ pub fn SuccessScreen(id: String) -> Element {
     rsx! {
         div { style: "
             min-height: 100vh;
-            background: #0f0f1a;
-            color: #e8e8e8;
+            background: var(--bg-primary);
+            color: var(--text);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -424,20 +424,20 @@ pub fn SuccessScreen(id: String) -> Element {
             // Order ID
             p { style: "
                 font-size: 15px;
-                color: #8b8b9e;
+                color: var(--text2);
                 margin-bottom: 6px;
             ", "{received}" }
 
             p { style: "
                 font-size: 13px;
-                color: #8b8b9e;
+                color: var(--text2);
                 margin-bottom: 32px;
             ", "{contact}" }
 
             // Delivery estimate card
             div { style: "
-                background: #16213e;
-                border: 4px solid #2a2a4a;
+                background: var(--card);
+                border: 4px solid var(--border);
                 border-radius: 0;
                 padding: 16px;
                 width: 100%;
@@ -445,32 +445,32 @@ pub fn SuccessScreen(id: String) -> Element {
                 margin-bottom: 24px;
                 box-shadow: 4px 4px 0 #000;
             ",
-                div { style: "font-size: 13px; font-weight: 700; color: #00e5ff; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin-bottom: 4px;", "{delivery_estimate}" }
+                div { style: "font-size: 13px; font-weight: 700; color: var(--green-text); text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin-bottom: 4px;", "{delivery_estimate}" }
                 if status_loading {
-                    div { style: "font-size: 12px; color: #8b8b9e; margin-bottom: 8px;", "{t(lang, T_SUCCESS_STATUS_LOADING)}" }
+                    div { style: "font-size: 12px; color: var(--text2); margin-bottom: 8px;", "{t(lang, T_SUCCESS_STATUS_LOADING)}" }
                 } else if let Some(ref _err) = status_error {
                     div { style: "font-size: 12px; color: #ff4757; margin-bottom: 6px;",
                         "{t(lang, T_SUCCESS_STATUS_ERROR)}"
                     }
                     button {
-                        style: "font-size: 12px; font-weight: 700; padding: 4px 10px; background: #16213e; color: #00e5ff; border: 3px solid #2a2a4a; cursor: pointer;",
+                        style: "font-size: 12px; font-weight: 700; padding: 4px 10px; background: var(--card); color: var(--green-text); border: 3px solid var(--border); cursor: pointer;",
                         onclick: move |_| { status_retry.set(status_retry() + 1); },
                         "{t(lang, T_SUCCESS_RETRY)}"
                     }
                 }
                 if let Some(name) = zone_display.as_deref() {
-                    div { style: "font-size: 12px; color: #8b8b9e; margin-bottom: 8px;", "{name}" }
+                    div { style: "font-size: 12px; color: var(--text2); margin-bottom: 8px;", "{name}" }
                 }
                 div { style: "display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px;",
-                    span { style: "color: #8b8b9e;", "{status_label}" }
+                    span { style: "color: var(--text2);", "{status_label}" }
                     span { style: "color: var(--green-text);", "{status_text}" }
                 }
                 div { style: "display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px;",
-                    span { style: "color: #8b8b9e;", "{eta_label}" }
+                    span { style: "color: var(--text2);", "{eta_label}" }
                     span { "{tf(lang, T_SUCCESS_ETA_VALUE, &[eta_range.clone()])}" }
                 }
                 div { style: "display: flex; justify-content: space-between; font-size: 13px;",
-                    span { style: "color: #8b8b9e;", "{payment_label}" }
+                    span { style: "color: var(--text2);", "{payment_label}" }
                     span { "{cash_on_delivery}" }
                 }
             }
@@ -481,7 +481,7 @@ pub fn SuccessScreen(id: String) -> Element {
                 style: "
                     font-size: 14px; font-weight: 700; width: 100%; max-width: 320px;
                     padding: 12px 20px; margin-bottom: 12px;
-                    background: #00e5ff; color: #000;
+                    background: var(--green-text); color: #000;
                     border: 4px solid #008db1; border-radius: 0;
                     cursor: pointer; box-shadow: 3px 3px 0 #000;
                     transition: transform 0.1s, box-shadow 0.1s;
@@ -493,7 +493,7 @@ pub fn SuccessScreen(id: String) -> Element {
             // Push reassurance: remind the customer that tracking the order
             // in Telegram turns on a push for every status milestone.
             div { style: "
-                font-size: 12px; color: #8b8b9e;
+                font-size: 12px; color: var(--text2);
                 width: 100%; max-width: 320px;
                 margin-bottom: 16px; text-align: center;
             ", "{push_reassurance}" }
@@ -512,8 +512,8 @@ pub fn SuccessScreen(id: String) -> Element {
                 Link { to: Route::Orders {},
                     button { style: "
                         font-size: 14px; font-weight: 700; flex: 1; padding: 12px 20px;
-                        background: transparent; color: #e8e8e8;
-                        border: 4px solid #2a2a4a; border-radius: 0;
+                        background: transparent; color: var(--text);
+                        border: 4px solid var(--border); border-radius: 0;
                         cursor: pointer; box-shadow: 3px 3px 0 #000;
                         transition: transform 0.1s, box-shadow 0.1s;
                     ", "{my_orders}" }
@@ -523,8 +523,8 @@ pub fn SuccessScreen(id: String) -> Element {
             // Rewards card: surface garden seed progress and current bonus
             // balance right after checkout to reinforce retention value.
             div { style: "
-                background: #16213e;
-                border: 4px solid #2a2a4a;
+                background: var(--card);
+                border: 4px solid var(--border);
                 border-radius: 0;
                 padding: 14px 16px;
                 width: 100%;
@@ -534,15 +534,15 @@ pub fn SuccessScreen(id: String) -> Element {
                 text-align: left;
             ",
                 div { style: "font-size: 13px; font-weight: 700; color: var(--green-text); text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin-bottom: 8px;", "{rewards_title}" }
-                div { style: "font-size: 13px; color: #e8e8e8; margin-bottom: 6px;", "{rewards_garden}" }
-                div { style: "font-size: 13px; color: #e8e8e8; margin-bottom: 6px;", "{bonus_text}" }
+                div { style: "font-size: 13px; color: var(--text); margin-bottom: 6px;", "{rewards_garden}" }
+                div { style: "font-size: 13px; color: var(--text); margin-bottom: 6px;", "{bonus_text}" }
                 if details_loading {
-                    div { style: "font-size: 12px; color: #8b8b9e;", "{t(lang, T_SUCCESS_STATUS_LOADING)}" }
+                    div { style: "font-size: 12px; color: var(--text2);", "{t(lang, T_SUCCESS_STATUS_LOADING)}" }
                 } else if let Some(ref _err) = details_error {
                     div { style: "display:flex; gap:8px; align-items:center;",
                         span { style: "font-size: 12px; color: #ff4757;", "{t(lang, T_SUCCESS_CASHBACK_ERROR)}" }
                         button {
-                            style: "font-size: 12px; font-weight: 700; padding: 4px 10px; background: #16213e; color: #00e5ff; border: 3px solid #2a2a4a; cursor: pointer;",
+                            style: "font-size: 12px; font-weight: 700; padding: 4px 10px; background: var(--card); color: var(--green-text); border: 3px solid var(--border); cursor: pointer;",
                             onclick: move |_| { details_retry.set(details_retry() + 1); },
                             "{t(lang, T_SUCCESS_RETRY)}"
                         }
@@ -557,8 +557,8 @@ pub fn SuccessScreen(id: String) -> Element {
                 style: "
                     font-size: 13px; font-weight: 700; width: 100%; max-width: 320px;
                     padding: 10px 16px;
-                    background: transparent; color: #00e5ff;
-                    border: 3px solid #2a2a4a; border-radius: 0;
+                    background: transparent; color: var(--green-text);
+                    border: 3px solid var(--border); border-radius: 0;
                     cursor: pointer; box-shadow: 3px 3px 0 #000;
                     transition: transform 0.1s, box-shadow 0.1s;
                 ",

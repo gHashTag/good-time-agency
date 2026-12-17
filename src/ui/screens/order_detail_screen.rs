@@ -137,13 +137,13 @@ fn is_terminal_status(status: &str) -> bool {
 fn status_color(status: &str) -> &'static str {
     match status.to_lowercase().as_str() {
         "pending" => "#ffe600",
-        "confirmed" => "#00e5ff",
+        "confirmed" => "var(--green-text)",
         "preparing" => "#ff9d00",
         "ready" => "#39ff14",
-        "out_for_delivery" => "#00e5ff",
+        "out_for_delivery" => "var(--green-text)",
         "completed" | "delivered" => "#39ff14",
         "cancelled" | "rejected" => "#ff4757",
-        _ => "#8b8b9e",
+        _ => "var(--text2)",
     }
 }
 
@@ -214,12 +214,12 @@ fn OrderDetailCard(
 
     rsx! {
         div { style: "
-            background: #16213e; border: 4px solid {status_color};
+            background: var(--card); border: 4px solid {status_color};
             border-radius: 0; padding: 16px;
             box-shadow: 4px 4px 0 #000;
         ",
             div { style: "display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;",
-                span { style: "font-size: 16px; color: #e8e8e8; font-weight: 700;",
+                span { style: "font-size: 16px; color: var(--text); font-weight: 700;",
                     "{tf(lang, T_ORDERS_ORDER, &[short_id.clone()])}"
                 }
                 span { style: "
@@ -238,47 +238,47 @@ fn OrderDetailCard(
             }
 
             div { style: "margin-bottom: 12px;",
-                div { style: "font-size: 12px; color: #8b8b9e; margin-bottom: 6px;",
+                div { style: "font-size: 12px; color: var(--text2); margin-bottom: 6px;",
                     "{tf(lang, crate::trios::i18n::T_CART_ITEMS, &[order.items.len().to_string()])}"
                 }
                 for item in order.items.iter() {
                     div { style: "display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px;",
-                        span { style: "color: #e8e8e8;", "{item_name(item)} x{item.quantity as i32}" }
-                        span { style: "color: #8b8b9e;",
+                        span { style: "color: var(--text);", "{item_name(item)} x{item.quantity as i32}" }
+                        span { style: "color: var(--text2);",
                             "{item.unit_price.map(|p| crate::trios::pricing::format_baht(p * item.quantity.max(0.0))).unwrap_or_default()}"
                         }
                     }
                 }
             }
 
-            div { style: "border-top: 1px dashed #2a2a4a; padding-top: 12px; margin-bottom: 12px;",
+            div { style: "border-top: 1px dashed var(--border); padding-top: 12px; margin-bottom: 12px;",
                 div { style: "display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px;",
-                    span { style: "color: #8b8b9e;", "{t(lang, T_CART_SUBTOTAL)}" }
-                    span { style: "color: #e8e8e8;", "{subtotal_str}" }
+                    span { style: "color: var(--text2);", "{t(lang, T_CART_SUBTOTAL)}" }
+                    span { style: "color: var(--text);", "{subtotal_str}" }
                 }
                 if order.bonus_used > 0.0 {
                     div { style: "display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px;",
-                        span { style: "color: #8b8b9e;", "{t(lang, T_ORDER_DETAIL_BONUS)}" }
+                        span { style: "color: var(--text2);", "{t(lang, T_ORDER_DETAIL_BONUS)}" }
                         span { style: "color: #ff4757;", "-{bonus_str}" }
                     }
                 }
                 if order.stars_used > 0 {
                     div { style: "display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px;",
-                        span { style: "color: #8b8b9e;", "{t(lang, T_ORDER_DETAIL_STARS)}" }
+                        span { style: "color: var(--text2);", "{t(lang, T_ORDER_DETAIL_STARS)}" }
                         span { style: "color: #ff4757;", "-{order.stars_used} ⭐" }
                     }
                 }
                 div { style: "display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px;",
-                    span { style: "color: #8b8b9e;", "{t(lang, T_CART_DELIVERY)}" }
-                    span { style: "color: #e8e8e8;", "{shop}" }
+                    span { style: "color: var(--text2);", "{t(lang, T_CART_DELIVERY)}" }
+                    span { style: "color: var(--text);", "{shop}" }
                 }
-                div { style: "display: flex; justify-content: space-between; font-size: 18px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #2a2a4a;",
-                    span { style: "font-weight: 800; color: #e8e8e8;", "{t(lang, T_ORDER_DETAIL_TOTAL)}" }
+                div { style: "display: flex; justify-content: space-between; font-size: 18px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);",
+                    span { style: "font-weight: 800; color: var(--text);", "{t(lang, T_ORDER_DETAIL_TOTAL)}" }
                     span { style: "font-weight: 800; color: #ffe600; text-shadow: 2px 2px 0 #000;", "{total_str}" }
                 }
             }
 
-            div { style: "border-top: 1px dashed #2a2a4a; padding-top: 12px; margin-bottom: 12px; font-size: 13px; color: #8b8b9e;",
+            div { style: "border-top: 1px dashed var(--border); padding-top: 12px; margin-bottom: 12px; font-size: 13px; color: var(--text2);",
                 if let Some(addr) = &order.delivery_address {
                     div { style: "margin-bottom: 4px;", "📍 {addr.clone()}" }
                 }
@@ -294,7 +294,7 @@ fn OrderDetailCard(
             if is_pending {
                 if show_cancel_confirm() {
                     div { style: "border: 3px solid #ff4757; background: #2a0a0a; padding: 12px; margin-bottom: 12px; box-shadow: 2px 2px 0 #000;",
-                        div { style: "font-size: 13px; color: #e8e8e8; margin-bottom: 10px;", "{t(lang, T_ORDER_DETAIL_CANCEL_CONFIRM)}" }
+                        div { style: "font-size: 13px; color: var(--text); margin-bottom: 10px;", "{t(lang, T_ORDER_DETAIL_CANCEL_CONFIRM)}" }
                         div { style: "display: flex; gap: 8px;",
                             button {
                                 style: "flex: 1; font-size: 13px; font-weight: 700; padding: 10px; background: #ff4757; color: #fff; border: 3px solid #b92b3a; cursor: pointer;",
@@ -321,7 +321,7 @@ fn OrderDetailCard(
                                 "{t(lang, T_MODAL_CONFIRM)}"
                             }
                             button {
-                                style: "flex: 1; font-size: 13px; font-weight: 700; padding: 10px; background: #2a2a4a; color: #e8e8e8; border: 3px solid #1a1a2e; cursor: pointer;",
+                                style: "flex: 1; font-size: 13px; font-weight: 700; padding: 10px; background: var(--border); color: var(--text); border: 3px solid var(--border); cursor: pointer;",
                                 onclick: move |_| { show_cancel_confirm.set(false); },
                                 "{t(lang, T_MODAL_CANCEL)}"
                             }
@@ -464,13 +464,13 @@ pub fn OrderDetailScreen(id: String) -> Element {
     rsx! {
         div { style: "
             min-height: 100vh;
-            background: #0f0f1a;
-            color: #e8e8e8;
+            background: var(--bg-primary);
+            color: var(--text);
             padding-bottom: calc(96px + env(safe-area-inset-bottom));
         ",
             div { style: "padding: 16px; display: flex; align-items: center; gap: 12px;",
                 button {
-                    style: "font-size: 13px; padding: 8px 12px; background: #2a2a4a; color: #e8e8e8; border: 3px solid #1a1a2e; box-shadow: 2px 2px 0 #000; cursor: pointer;",
+                    style: "font-size: 13px; padding: 8px 12px; background: var(--border); color: var(--text); border: 3px solid var(--border); box-shadow: 2px 2px 0 #000; cursor: pointer;",
                     onclick: move |_| { nav.push(Route::Orders {}); },
                     "{back_label}"
                 }
@@ -495,7 +495,7 @@ pub fn OrderDetailScreen(id: String) -> Element {
                             div { style: "text-align: center; padding: 40px 16px;",
                                 div { style: "font-size: 70px; margin-bottom: 12px;", "⚠️" }
                                 p { style: "font-size: 13px; color: #ff4757;", "{t(lang, T_ORDER_DETAIL_NOT_FOUND)}" }
-                                p { style: "font-size: 12px; color: #8b8b9e; margin-top: 8px;", "{e}" }
+                                p { style: "font-size: 12px; color: var(--text2); margin-top: 8px;", "{e}" }
                             }
                         },
                         None => rsx! {
