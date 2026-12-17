@@ -1,24 +1,112 @@
-name: Deploy to Railway
+# Deploy to VPS over SSH on every push to main.
+#
+# Replaces the dead Railway workflow (Railway was removed from this project's
+# infra — see AGENTS.md). The live target is the Fornex box behind Caddy:
+#   root@130.17.9.230:/opt/good-time-agency/dist  (+ assets/ never changes here;
+#   media files are huge and are synced out-of-band, not from CI).
+#
+# Required repo secrets (Settings → Secrets and variables → Actions):
+#   VPS_HOST       — e.g. 130.17.9.230
+#   VPS_SSH_KEY    — the PRIVATE key allowed to log in as root on that box
+#   (optional) VPS_SSH_PORT — defaults to 22
+#
+# The build mirrors what trunk produces locally: `trunk build --release`
+# with the default Trunk.toml (matches ops/deploy-dist.sh expectations).
+name: Deploy
 
 on:
   push:
     branches: [main]
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Railway CLI
-        run: npm install -g @railway/cli
+      - name: Install Rust + wasm target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
 
-      - name: Deploy to Railway
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-trunk-${{ hashFiles('Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-trunk-
+
+      - name: Install trunk + brotli
         run: |
-          # Trunk mirrors root assets into dist/assets/, and the backend already
-          # serves /assets from the root assets/ directory. Removing the duplicate
-          # cuts the Railway upload by ~130 MB and avoids the recent 502/413 errors.
-          rm -rf dist/assets
-          railway up --service woody-weed-bot
+          cargo install trunk --locked || trunk --version
+          sudo apt-get update -y && sudo apt-get install -y brotli
+
+      - name: Build frontend (dist/)
+        run: trunk build --release
+
+      - name: Prepare SSH key
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p "${VPS_SSH_PORT:-22}" "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Backup live index.html (rollback reference)
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          ssh -p "${VPS_SSH_PORT:-22}" root@"$VPS_HOST" \
+            "cp /opt/good-time-agency/dist/index.html /opt/good-time-agency/.prev-index.html"
+
+      - name: Rsync dist/ (NO --delete)
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          rsync -av --exclude 'assets/' -e "ssh -p ${VPS_SSH_PORT:-22}" \
+            dist/ root@"$VPS_HOST":/opt/good-time-agency/dist/
+
+      - name: Compress shell + hashed assets, tag SW cache, verify
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          build_tag=$(grep -oE 'good-time-agency-[a-f0-9]+(_bg)?\.wasm' dist/index.html | head -1 | grep -oE '[a-f0-9]{16}')
+          [ -n "$build_tag" ] || { echo "no wasm hash in dist/index.html" >&2; exit 1; }
+          ssh -p "${VPS_SSH_PORT:-22}" root@"$VPS_HOST" "set -e
+            cd /opt/good-time-agency/dist
+            # hashed assets of THIS build
+            for a in \$(grep -oE '[A-Za-z0-9._/-]+-[a-f0-9]{8,}(_bg)?\.(js|wasm|css)' index.html | sed 's|.*/||' | sort -u); do
+              [ -f \"\$a\" ] || continue
+              [ -f \"\$a.br\" ] || brotli -q 11 -kf \"\$a\"
+              [ -f \"\$a.gz\" ] || gzip -kf \"\$a\"
+            done
+            # SW cache tag must move with the build BEFORE compressing the shell
+            sed -i \"s|const CACHE = 'woody-pwa-v3[^']*'|const CACHE = 'woody-pwa-v3-${build_tag}'|\" sw.js
+            # shell siblings LAST so the tagged sw.js is what gets compressed
+            for f in index.html sw.js; do brotli -q 11 -kf \"\$f\"; gzip -kf \"\$f\"; done
+            echo 'compressed + tagged'"
+
+      - name: Verify live build matches local
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          sleep 3
+          live_js=$(curl -sk -m 15 https://good-time-agency-130-17-9-230.sslip.io/ \
+            | grep -oE 'good-time-agency-[a-f0-9]+\.js' | head -1)
+          local_js=$(grep -oE 'good-time-agency-[a-f0-9]+\.js' dist/index.html | head -1)
+          echo "live js=$live_js local js=$local_js"
+          if [ "$live_js" != "$local_js" ] || [ -z "$live_js" ]; then
+            echo "MISMATCH: live index does not reference the local build" >&2
+            exit 1
+          fi
+          echo "deploy: OK ($local_js)"
