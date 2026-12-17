@@ -201,7 +201,7 @@ pub fn QuestsScreen() -> Element {
                             class: "uikit-card",
                             style: "display: flex; flex-direction: column; gap: 10px;",
                             if let Some(url) = image_url {
-                                img { src: "{url}", alt: "{title}", style: "width: 100%; height: 170px; object-fit: cover; border-radius: 12px; display: block; background: var(--bg);" }
+                                img { src: "{url}", alt: "{title}", style: "width: 100%; height: 300px; object-fit: contain; border-radius: 12px; display: block; background: var(--card);" }
                             } else {
                                 div { style: "width: 100%; height: 110px; border-radius: 8px; margin-bottom: 8px; background: linear-gradient(135deg, var(--bg2), var(--card)); display: flex; align-items: center; justify-content: center; font-size: 28px;", "🧭" }
                             }
