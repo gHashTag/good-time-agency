@@ -130,47 +130,47 @@ pub fn Referrals() -> Element {
         div {
             style: "
                 min-height: 100vh;
-                background: #0f0f1a;
-                color: #e8e8e8;
+                background: var(--bg-primary);
+                color: var(--text);
                 padding-bottom: 80px;
             ",
 
             div {
                 style: "padding: 20px 16px 12px; text-align: center;",
                 h1 {
-                    style: "font-size: 24px; font-weight: 800; color: #39ff14; text-shadow: 2px 2px 0 #000;",
+                    style: "font-size: 24px; font-weight: 800; color: var(--green-text); text-shadow: 2px 2px 0 #000;",
                     "{t(lang, T_REFERRAL_TITLE)}"
                 }
                 p {
-                    style: "font-size: 15px; color: #888; margin-top: 6px;",
+                    style: "font-size: 15px; color: var(--text2); margin-top: 6px;",
                     "{t(lang, T_REFERRAL_SUBTITLE)}"
                 }
             }
 
             if *loading.read() {
                 div { style: "text-align: center; padding: 30px;",
-                    span { style: "font-size: 15px; color: #39ff14;", "{t(lang, T_LOADING)}" }
+                    span { style: "font-size: 15px; color: var(--green-text);", "{t(lang, T_LOADING)}" }
                 }
             } else {
                 div {
                     style: "
                         max-width: 380px; margin: 0 auto 16px; padding: 20px 16px;
-                        background: #16213e;
-                        border: 4px solid #2a2a4a;
+                        background: var(--card);
+                        border: 4px solid var(--border);
                         box-shadow: 4px 4px 0 #000;
                     ",
                     p {
-                        style: "font-size: 13px; font-weight: 700; color: #888; margin-bottom: 8px;",
+                        style: "font-size: 13px; font-weight: 700; color: var(--text2); margin-bottom: 8px;",
                         "{t(lang, T_REFERRAL_LINK_LABEL)}"
                     }
                     div {
                         style: "
                             background: rgba(0,0,0,0.4);
-                            border: 4px solid #2a2a4a;
+                            border: 4px solid var(--border);
                             box-shadow: 3px 3px 0 #000;
                             padding: 10px 12px;
                             font-size: 15px;
-                            color: #39ff14;
+                            color: var(--green-text);
                             word-break: break-all;
                             margin-bottom: 12px;
                         ",
@@ -183,9 +183,9 @@ pub fn Referrals() -> Element {
                             style: "
                                 flex: 1;
                                 background: rgba(57,255,20,0.15);
-                                border: 4px solid #2d9e0f;
+                                border: 4px solid var(--green-text);
                                 box-shadow: 3px 3px 0 #000;
-                                color: #39ff14;
+                                color: var(--green-text);
                                 font-family: inherit;
                                 font-size: 14px;
                                 font-weight: 700;
@@ -211,9 +211,9 @@ pub fn Referrals() -> Element {
                             style: "
                                 flex: 1;
                                 background: rgba(57,255,20,0.15);
-                                border: 4px solid #2d9e0f;
+                                border: 4px solid var(--green-text);
                                 box-shadow: 3px 3px 0 #000;
-                                color: #39ff14;
+                                color: var(--green-text);
                                 font-family: inherit;
                                 font-size: 14px;
                                 font-weight: 700;
@@ -247,13 +247,13 @@ pub fn Referrals() -> Element {
                     style: "max-width: 380px; margin: 0 auto; padding: 0 16px;",
 
                     h2 {
-                        style: "font-size: 13px; font-weight: 700; color: #ffd700; margin-bottom: 12px; text-align: center;",
+                        style: "font-size: 13px; font-weight: 700; color: var(--green-text); margin-bottom: 12px; text-align: center;",
                         "{t(lang, T_REFERRAL_TOP)}"
                     }
 
                     if board.is_empty() {
                         div {
-                            style: "text-align: center; color: #555; font-size: 15px; padding: 20px;",
+                            style: "text-align: center; color: var(--text2); font-size: 15px; padding: 20px;",
                             "{t(lang, T_REFERRAL_EMPTY_LEADERBOARD)}"
                         }
                     } else {
@@ -278,15 +278,15 @@ fn stat_card(icon: &str, label: &str, value: &str) -> Element {
     rsx! {
         div {
             style: "
-                background: #16213e;
-                border: 4px solid #2a2a4a;
+                background: var(--card);
+                border: 4px solid var(--border);
                 box-shadow: 4px 4px 0 #000;
                 padding: 14px 12px;
                 text-align: center;
             ",
             div { style: "font-size: 14px; margin-bottom: 6px;", "{icon}" }
-            div { style: "font-size: 20px; font-weight: 800; color: #ffe600; margin-bottom: 4px;", "{value}" }
-            div { style: "font-size: 15px; color: #666;", "{label}" }
+            div { style: "font-size: 20px; font-weight: 800; color: var(--green-text); margin-bottom: 4px;", "{value}" }
+            div { style: "font-size: 15px; color: var(--text2);", "{label}" }
         }
     }
 }
@@ -304,11 +304,13 @@ fn leaderboard_row(
         3 => "\u{1F949}",
         _ => "  ",
     };
+    // Medal colours for the podium (gold/silver/bronze) — deliberate, they
+    // name a rank, not a theme. Everything else on this screen is on tokens.
     let rank_color = match rank {
         1 => "#ffd700",
         2 => "#c0c0c0",
         3 => "#cd7f32",
-        _ => "#555",
+        _ => "var(--text2)",
     };
     let medal = medal.to_string();
     let safe_bonus = if bonus.is_finite() {
@@ -330,16 +332,16 @@ fn leaderboard_row(
         div {
             style: "
                 display: flex; align-items: center; gap: 10px;
-                background: #16213e;
-                border: 4px solid #2a2a4a;
+                background: var(--card);
+                border: 4px solid var(--border);
                 box-shadow: 4px 4px 0 #000;
                 padding: 10px 12px;
             ",
             span { style: "font-size: 14px; width: 20px; flex-shrink: 0;", "{medal}" }
-            span { style: "font-size: 15px; font-weight: 700; color: {rank_color};", "#{rank}" }
+            span { style: "font-size: 15px; font-weight: 700; color: var(--green-text);", "#{rank}" }
             div { style: "flex: 1;",
-                div { style: "font-size: 15px; color: #e8e8e8;", "{id_text}" }
-                div { style: "font-size: 15px; color: #555; margin-top: 2px;", "{meta_text}" }
+                div { style: "font-size: 15px; color: var(--text);", "{id_text}" }
+                div { style: "font-size: 15px; color: var(--text2); margin-top: 2px;", "{meta_text}" }
             }
         }
     }
