@@ -177,3 +177,175 @@ mod no_foreign_bot_links {
         );
     }
 }
+
+#[cfg(test)]
+mod theme_coverage_tests {
+    use std::path::{Path, PathBuf};
+
+    /// Screens whose routes alias to the agency home (see routes.rs): their
+    /// palette is dead code nobody sees, so the theme guards skip them.
+    /// `alias_list_matches_routes` keeps this list honest.
+    const ALIASED_TO_HOME: &[&str] = &[
+        "src/ui/screens/catalog_screen.rs",
+        "src/ui/screens/transport_screen.rs",
+        "src/ui/screens/application_screen.rs",
+        "src/ui/screens/menu_screen.rs",
+        "src/ui/screens/sets_screen.rs",
+        "src/ui/screens/sommelier_screen.rs",
+        "src/ui/screens/accessories_screen.rs",
+        "src/ui/screens/tea_screen.rs",
+        "src/ui/screens/cart_screen.rs",
+        "src/ui/screens/checkout_screen.rs",
+        // The legacy shop home itself: Route::Home mounts AgencyHomeScreen.
+        "src/ui/screens/home_screen.rs",
+    ];
+
+    fn walk_rs(root: &Path, out: &mut Vec<PathBuf>) {
+        let Ok(entries) = std::fs::read_dir(root) else {
+            return;
+        };
+        for e in entries.flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                walk_rs(&p, out);
+            } else if p.extension().and_then(|x| x.to_str()) == Some("rs") {
+                out.push(p);
+            }
+        }
+    }
+
+    /// Discover every UI source file EXCEPT the aliased-away ones. Walking
+    /// the tree instead of listing screens by hand: the hand list is what
+    /// let /referrals live two ticks on a foreign palette — the file existed,
+    /// the guard's list didn't.
+    fn reachable_ui_files() -> Vec<PathBuf> {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/ui");
+        let mut files = Vec::new();
+        walk_rs(&root, &mut files);
+        files.retain(|p| {
+            let rel = p.strip_prefix(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap_or(p);
+            let rel = rel.to_string_lossy().replace('\\', "/");
+            !ALIASED_TO_HOME.contains(&rel.as_str())
+        });
+        files.sort();
+        files
+    }
+
+    /// The alias list must mirror routes.rs: every mount function that renders
+    /// AgencyHomeScreen must be on it, and every entry must be a real file.
+    /// Otherwise the guard's notion of "reachable" silently drifts.
+    #[test]
+    fn alias_list_matches_routes() {
+        let routes = std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("src/ui/routes.rs"),
+        )
+        .expect("read routes.rs");
+        let mut aliased_mounts = Vec::new();
+        let chunks: Vec<&str> = routes.split("#[component]").collect();
+        for c in &chunks {
+            if c.contains("AgencyHomeScreen {}") {
+                if let Some(name) = c.split("fn ").nth(1) {
+                    let mount = name.split('(').next().unwrap_or("").trim();
+                    if !mount.is_empty() {
+                        aliased_mounts.push(mount.to_string());
+                    }
+                }
+            }
+        }
+        assert!(
+            aliased_mounts.len() >= 8,
+            "expected the legacy shop aliases (found {aliased_mounts:?})"
+        );
+        for mount in &aliased_mounts {
+            // The screen file behind an aliased route must be on the skip list.
+            let mut matched = false;
+            for rel in ALIASED_TO_HOME {
+                let screen = rel.trim_end_matches(".rs").rsplit('/').next().unwrap_or("");
+                let snake = screen.replace("_screen", "");
+                if mount.to_lowercase().starts_with(&snake.to_lowercase()[..snake.len().min(4)]) {
+                    matched = true;
+                }
+            }
+            assert!(
+                matched || mount == "Home",
+                "route {mount} aliases to home but is not on the skip list"
+            );
+        }
+        for rel in ALIASED_TO_HOME {
+            assert!(
+                Path::new(env!("CARGO_MANIFEST_DIR")).join(rel).exists(),
+                "skip list references a missing file: {rel}"
+            );
+        }
+    }
+
+    /// Text in raw neon `#39ff14` is unreadable on the light theme. Any
+    /// reachable screen must use the `--green-text` token (issue #14/#13).
+    #[test]
+    fn no_hardcoded_neon_text_in_reachable_screens() {
+        let mut offenders = Vec::new();
+        for path in reachable_ui_files() {
+            let rel = path
+                .strip_prefix(Path::new(env!("CARGO_MANIFEST_DIR")))
+                .unwrap_or(&path)
+                .to_string_lossy()
+                .replace('\\', "/");
+            let Ok(src) = std::fs::read_to_string(&path) else {
+                continue;
+            };
+            let prod = src.split("#[cfg(test)]").next().unwrap_or(&src);
+            for (i, line) in prod.lines().enumerate() {
+                let trimmed = line.trim_start();
+                if trimmed.starts_with("//") || trimmed.starts_with("///") || trimmed.starts_with("//!") {
+                    continue;
+                }
+                if (line.contains("color: #39ff14") || line.contains("color:#39ff14"))
+                    && !line.contains("--green-text")
+                {
+                    offenders.push(format!("{}:{}", rel, i + 1));
+                }
+            }
+        }
+        assert!(
+            offenders.is_empty(),
+            "hardcoded neon TEXT in reachable screens:\\n  {}",
+            offenders.join("\\n  ")
+        );
+    }
+
+    /// The legacy dark-blue surfaces (#16213e / #0f0f1a / #2a2a4a) render as
+    /// dark cards in the light theme — the "по цвету не подходит" class.
+    /// A full repaint is its own piece of work (the admin panel alone has
+    /// 34), so this is a RATCHET: the count in reachable screens may fall,
+    /// never rise. Baseline 96, measured 2026-12-17 (tick 81) with the alias
+    /// list corrected — the first manual count (73) excluded home_screen,
+    /// tech_tree, success and order_detail by mistake, and two of those are
+    /// reachable. Measure with the guard itself, not by hand.
+    #[test]
+    fn legacy_surface_count_never_rises() {
+        let bad = ["#16213e", "#0f0f1a", "#2a2a4a"];
+        let mut per_file = Vec::new();
+        let mut total = 0usize;
+        for path in reachable_ui_files() {
+            let rel = path
+                .strip_prefix(Path::new(env!("CARGO_MANIFEST_DIR")))
+                .unwrap_or(&path)
+                .to_string_lossy()
+                .replace('\\', "/");
+            let Ok(src) = std::fs::read_to_string(&path) else {
+                continue;
+            };
+            let prod = src.split("#[cfg(test)]").next().unwrap_or(&src);
+            let n = prod.lines().filter(|l| bad.iter().any(|b| l.contains(b))).count();
+            if n > 0 {
+                per_file.push(format!("{}: {}", rel, n));
+                total += n;
+            }
+        }
+        assert!(
+            total <= 96,
+            "legacy dark surfaces grew to {total} (baseline 96):\\n  {}",
+            per_file.join("\\n  ")
+        );
+    }
+}

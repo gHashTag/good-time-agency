@@ -415,7 +415,7 @@ pub fn SuccessScreen(id: String) -> Element {
             h1 { style: "
                 font-size: 24px;
                 font-weight: 800;
-                color: #39ff14;
+                color: var(--green-text);
                 text-shadow: 3px 3px 0 #000, 0 0 10px rgba(57,255,20,0.5);
                 letter-spacing: 2px;
                 margin-bottom: 12px;
@@ -463,7 +463,7 @@ pub fn SuccessScreen(id: String) -> Element {
                 }
                 div { style: "display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px;",
                     span { style: "color: #8b8b9e;", "{status_label}" }
-                    span { style: "color: #39ff14;", "{status_text}" }
+                    span { style: "color: var(--green-text);", "{status_text}" }
                 }
                 div { style: "display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px;",
                     span { style: "color: #8b8b9e;", "{eta_label}" }
@@ -533,7 +533,7 @@ pub fn SuccessScreen(id: String) -> Element {
                 box-shadow: 4px 4px 0 #000;
                 text-align: left;
             ",
-                div { style: "font-size: 13px; font-weight: 700; color: #39ff14; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin-bottom: 8px;", "{rewards_title}" }
+                div { style: "font-size: 13px; font-weight: 700; color: var(--green-text); text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; margin-bottom: 8px;", "{rewards_title}" }
                 div { style: "font-size: 13px; color: #e8e8e8; margin-bottom: 6px;", "{rewards_garden}" }
                 div { style: "font-size: 13px; color: #e8e8e8; margin-bottom: 6px;", "{bonus_text}" }
                 if details_loading {
@@ -548,7 +548,7 @@ pub fn SuccessScreen(id: String) -> Element {
                         }
                     }
                 } else if let Some(ref text) = cashback_text {
-                    div { style: "font-size: 14px; font-weight: 800; color: #39ff14;", "{text}" }
+                    div { style: "font-size: 14px; font-weight: 800; color: var(--green-text);", "{text}" }
                 }
             }
 

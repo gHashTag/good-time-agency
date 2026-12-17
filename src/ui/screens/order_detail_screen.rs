@@ -231,7 +231,7 @@ fn OrderDetailCard(
             StatusStepper { status: display_status.to_string(), margin_bottom: 16 }
 
             if live_status.is_some() {
-                div { style: "display: flex; align-items: center; gap: 6px; font-size: 11px; color: #39ff14; margin-bottom: 10px;",
+                div { style: "display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--green-text); margin-bottom: 10px;",
                     span { style: "width: 6px; height: 6px; border-radius: 50%; background: #39ff14; display: inline-block;" }
                     "{t(lang, T_ORDER_DETAIL_LIVE)}"
                 }
@@ -474,7 +474,7 @@ pub fn OrderDetailScreen(id: String) -> Element {
                     onclick: move |_| { nav.push(Route::Orders {}); },
                     "{back_label}"
                 }
-                h1 { style: "font-size: 18px; font-weight: 800; color: #39ff14; text-shadow: 2px 2px 0 #000;", "{title}" }
+                h1 { style: "font-size: 18px; font-weight: 800; color: var(--green-text); text-shadow: 2px 2px 0 #000;", "{title}" }
             }
 
             div { style: "padding: 0 16px;",
