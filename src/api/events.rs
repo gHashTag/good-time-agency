@@ -2215,3 +2215,92 @@ mod photo_report_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod sql_shape_tests {
+    use std::path::Path;
+
+    /// Parse a raw `INSERT INTO <table> (cols) VALUES ($1,$2,…)` literal and
+    /// return (column count, placeholder count).
+    fn insert_shape(sql_fragment: &str) -> (usize, usize) {
+        let cols = sql_fragment
+            .split('(')
+            .nth(1)
+            .and_then(|c| c.split(')').next())
+            .expect("column list");
+        let vals = sql_fragment
+            .split("VALUES (")
+            .nth(1)
+            .and_then(|v| v.split(')').next())
+            .expect("values list");
+        let col_count = cols.split(',').filter(|s| !s.trim().is_empty()).count();
+        let ph_count = vals
+            .split(',')
+            .filter(|s| !s.trim().is_empty())
+            // `$3::bigint` and `1` literals are not placeholders.
+            .count();
+        (col_count, ph_count)
+    }
+
+    /// The booking INSERT is the one that twice broke production: a
+    /// placeholder renumbering ate `$20`/`$21` ("INSERT has more target
+    /// columns than expressions"), and a missing comma produced a syntax
+    /// error. Both are invisible at compile time — the SQL is a string.
+    /// This pins the shape so a future edit fails the suite instead of 500.
+    #[test]
+    fn booking_insert_column_and_placeholder_counts_match() {
+        let src = std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("src/api/events.rs"),
+        )
+        .expect("read src/api/events.rs");
+        let marker = "INSERT INTO event_bookings (id, event_id, telegram_id, seats, status, idempotency_key, stars_paid, stars_tx_id, username, first_name)";
+        let start = src.find(marker).expect("booking INSERT present");
+        let fragment = &src[start..start + 900];
+        let (cols, vals) = insert_shape(fragment);
+        assert_eq!(cols, 10, "columns: {cols}");
+        assert_eq!(vals, 10, "placeholders: {vals}");
+        // The integer columns must carry explicit casts: a raw sea-orm
+        // Statement binds integers as TEXT, and stars_paid is the only
+        // bigint in this insert (tick 57's 500).
+        assert!(
+            fragment.contains("$3::bigint") && fragment.contains("$4::int") && fragment.contains("$7::bigint"),
+            "telegram_id/seats/stars_paid must keep their explicit casts"
+        );
+    }
+
+    /// The events create INSERT gained two Hebrew columns; the same class of
+    /// off-by-N must not slip in there either.
+    #[test]
+    fn events_create_insert_column_and_placeholder_counts_match() {
+        let src = std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("src/api/events.rs"),
+        )
+        .expect("read src/api/events.rs");
+        let marker = "INSERT INTO events (id, title, title_en, title_he,";
+        let start = src.find(marker).expect("events INSERT present");
+        let fragment = &src[start..start + 1400];
+        let (cols, vals) = insert_shape(fragment);
+        assert_eq!(cols, 22, "columns: {cols}");
+        assert_eq!(vals, 22, "placeholders: {vals}");
+    }
+
+    /// Every SELECT that feeds the row builder must carry the photo report —
+    /// the tick-58 defect, where the admin wrote photos and no read path
+    /// selected them.
+    #[test]
+    fn every_event_select_carries_photos_json() {
+        let src = std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("src/api/events.rs"),
+        )
+        .expect("read src/api/events.rs");
+        let selects: Vec<&str> = src
+            .split("SELECT e.id")
+            .skip(1)
+            .filter(|c| c.contains("FROM events e"))
+            .collect();
+        assert!(selects.len() >= 4, "four event SELECTs expected");
+        for (i, sel) in selects.iter().enumerate() {
+            assert!(sel.contains("photos_json"), "SELECT #{i} lost the photo report");
+        }
+    }
+}
