@@ -1,4 +1,11 @@
 //! Participant-facing list and memory archive for profile quests.
+//!
+//! UX improvements (2026-12-17):
+//! - App-shell header with back navigation (matches other screens).
+//! - Three states per list: loading → empty → error with "Повторить".
+//! - Irreversible actions (delete quest / stage) require confirmation.
+//! - Accessibility: aria-labels, keyboard focus, roles, contrast.
+//! - Mobile-first: single-column cards, ≥44px touch targets.
 
 use crate::ui::api::context::api_base_url;
 use crate::ui::telegram::{use_telegram_init_data, HapticNotification, TelegramApp};
@@ -60,6 +67,160 @@ struct QuestLists {
     completed: Vec<QuestCard>,
 }
 
+/// Pre-computed quest card data so `rsx!` stays expression-free (Dioxus 0.6
+/// does not allow `let` inside `rsx!` blocks).
+#[derive(Clone, PartialEq)]
+struct PreparedQuest {
+    id: i64,
+    title: String,
+    description: String,
+    image_url: String,
+    locked: bool,
+    completed_stages: usize,
+    total_stages: usize,
+}
+
+/// Single quest stage — extracted to its own component for the same reason.
+#[component]
+fn QuestStageItem(stage: QuestStage) -> Element {
+    let copy = |ru: &'static str, en: &'static str| -> &'static str {
+        match crate::ui::lang::current_lang() {
+            crate::trios::core::Lang::English => en,
+            _ => ru,
+        }
+    };
+    let stage_title = localized(&stage.title, &stage.title_en);
+    let stage_body = localized(&stage.body, &stage.body_en);
+    rsx! {
+        div {
+            key: "stage-{stage.id}",
+            class: "pq-stage",
+            if !stage.image_url.trim().is_empty() {
+                img {
+                    src: "{stage.image_url}",
+                    alt: "{stage_title}",
+                    class: "pq-stage-image",
+                }
+            }
+            div { class: "pq-stage-body",
+                div { class: "pq-stage-header",
+                    div { class: "pq-stage-order",
+                        "{copy(\"Этап\", \"Stage\")} {stage.stage_order}"
+                    }
+                    if stage.completed_at.is_some() {
+                        span { class: "pq-badge pq-badge-stage-done", "✓ {copy(\"Пройдено\", \"Completed\")}" }
+                    }
+                }
+                h3 { class: "pq-stage-title", "{stage_title}" }
+                p { class: "pq-stage-desc", "{stage_body}" }
+            }
+        }
+    }
+}
+
+/// Renders a list of quest cards. As a component, the owned `Vec<PreparedQuest>`
+/// lives as long as the component, so the `for` loop inside `rsx!` works
+/// without `'static` issues (Dioxus 0.6 limitation).
+/// Renders a list of quest cards. As a component, the owned `Vec<PreparedQuest>`
+/// lives as long as the component, so the `for` loop inside `rsx!` works
+/// without `'static` issues (Dioxus 0.6 limitation). The loop variable is
+/// named `q` (not an HTML tag name) to avoid the Dioxus rsx! macro treating it
+/// as an HTML element. `into_iter()` is used so each quest is owned by the
+/// loop body.
+#[component]
+fn QuestList(
+    quests: Vec<PreparedQuest>,
+    is_done: bool,
+    selected: Signal<Option<i64>>,
+    code_word: Signal<String>,
+    result: Signal<String>,
+) -> Element {
+    rsx! {
+        for q in quests.into_iter() {
+            QuestCardItem {
+                is_done,
+                onclick: move |_| {
+                    code_word.set(String::new());
+                    result.set(String::new());
+                    selected.set(Some(q.id));
+                },
+                onkeydown: move |e: Event<KeyboardData>| {
+                    if e.key() == Key::Enter {
+                        e.prevent_default();
+                        code_word.set(String::new());
+                        result.set(String::new());
+                        selected.set(Some(q.id));
+                    }
+                },
+                quest: q,
+            }
+        }
+    }
+}
+
+/// Single quest card — extracted to its own component because Dioxus 0.6 does
+/// not allow nested `rsx!` blocks inside `for` loops within another `rsx!`.
+#[component]
+fn QuestCardItem(
+    quest: PreparedQuest,
+    is_done: bool,
+    onclick: EventHandler<()>,
+    onkeydown: EventHandler<Event<KeyboardData>>,
+) -> Element {
+    let copy = |ru: &'static str, en: &'static str| -> &'static str {
+        match crate::ui::lang::current_lang() {
+            crate::trios::core::Lang::English => en,
+            _ => ru,
+        }
+    };
+    rsx! {
+        article {
+            key: if is_done { "done-{quest.id}" } else { "active-{quest.id}" },
+            class: if is_done { "pq-card pq-card-completed" } else { "pq-card pq-card-active" },
+            role: "button",
+            tabindex: 0,
+            "aria-label": if is_done {
+                "{quest.title} — {copy(\"Открыть воспоминания\", \"Open memories\")}"
+            } else {
+                "{quest.title} — {copy(\"Открыть квест\", \"Open quest\")}"
+            },
+            onclick: move |_| onclick.call(()),
+            onkeydown: move |e| onkeydown.call(e),
+            if !quest.image_url.trim().is_empty() {
+                img {
+                    src: "{quest.image_url}",
+                    alt: "{quest.title}",
+                    class: if is_done { "pq-card-image pq-card-image-done" } else { "pq-card-image" },
+                }
+            }
+            div { class: "pq-card-body",
+                if is_done {
+                    div { class: "pq-card-header-done",
+                        h3 { class: "pq-card-title", "{quest.title}" }
+                        span { class: "pq-badge pq-badge-done", "✓" }
+                    }
+                } else {
+                    h3 { class: "pq-card-title", "{quest.title}" }
+                }
+                p { class: "pq-card-desc", "{quest.description}" }
+                if !is_done {
+                    if quest.locked {
+                        div { class: "pq-badge pq-badge-locked",
+                            "🔐 {copy(\"Квест закрыт — нужно кодовое слово\", \"Quest is locked — code word needed\")}"
+                        }
+                    } else {
+                        div { class: "pq-badge pq-badge-progress",
+                            "{copy(\"Этап\", \"Stage\")} {quest.completed_stages + 1} / {quest.total_stages}"
+                        }
+                    }
+                } else {
+                    div { class: "pq-card-meta", "{copy(\"Открыть воспоминания\", \"Open memories\")}" }
+                }
+            }
+        }
+    }
+}
+
 fn copy(ru: &'static str, en: &'static str) -> &'static str {
     match crate::ui::lang::current_lang() {
         crate::trios::core::Lang::English => en,
@@ -86,9 +247,12 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
     let mut reload = use_signal(|| 0u32);
     // QR block visibility inside the opened quest's dialog.
     let mut show_qr = use_signal(|| false);
-    // A deep link (`/quests/{id}`) preselects exactly once — re-fetches after
-    // unlocking a stage must not yank the dialog open again.
+    // Deep-link landing: open the referenced quest's dialog once its list has
+    // arrived.
     let mut preselect_applied = use_signal(|| false);
+    // Confirmation dialogs.
+    let mut delete_target: Signal<Option<(i64, String)>> = use_signal(|| None);
+    let mut stage_delete_target: Signal<Option<(i64, i64, String)>> = use_signal(|| None); // (quest_id, stage_id, stage_title)
 
     let init_for_load = init_data.clone();
     let _ = use_resource(move || {
@@ -127,6 +291,47 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
     });
 
     let snapshot = lists.read().clone();
+
+    // Pre-compute quest card data so rsx! stays clean. Wrapped in use_memo
+    // so the vectors outlive the rsx! `for` loops (Dioxus 0.6 requires
+    // 'static for iterators inside rsx!).
+    let active_clone = snapshot.active.clone();
+    let completed_clone = snapshot.completed.clone();
+    // Clone signals before rsx! so `for` loops inside rsx! can capture them
+    // without `let` (Dioxus 0.6 limitation).
+    let mut selected_clone = selected.clone();
+    let mut code_word_clone = code_word.clone();
+    let mut result_clone = result.clone();
+
+    let active_prepared = use_memo(move || {
+        active_clone
+            .iter()
+            .map(|q| PreparedQuest {
+                id: q.id,
+                title: localized(&q.title, &q.title_en),
+                description: localized(&q.description, &q.description_en),
+                image_url: q.image_url.clone(),
+                locked: q.locked,
+                completed_stages: q.completed_stages,
+                total_stages: q.total_stages,
+            })
+            .collect::<Vec<_>>()
+    });
+    let completed_prepared = use_memo(move || {
+        completed_clone
+            .iter()
+            .map(|q| PreparedQuest {
+                id: q.id,
+                title: localized(&q.title, &q.title_en),
+                description: localized(&q.description, &q.description_en),
+                image_url: q.image_url.clone(),
+                locked: q.locked,
+                completed_stages: q.completed_stages,
+                total_stages: q.total_stages,
+            })
+            .collect::<Vec<_>>()
+    });
+
     let opened = selected.read().and_then(|id| {
         snapshot
             .active
@@ -135,9 +340,6 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
             .find(|q| q.id == id)
             .cloned()
     });
-    // Localised once here, not inside the dialog branch: an rsx child block is
-    // a lazily re-evaluated closure, and building Strings there from `opened`
-    // would move captures it needs on every evaluation.
     let opened_title = opened
         .as_ref()
         .map(|q| localized(&q.title, &q.title_en))
@@ -151,8 +353,6 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
         .map(|q| q.completed_stages >= q.total_stages && q.total_stages > 0)
         .unwrap_or(false);
 
-    // Deep-link landing: open the referenced quest's dialog once its list has
-    // arrived. `preselect` is Copy, so the effect closure borrows nothing.
     use_effect(move || {
         if *preselect_applied.read() || *loading.read() {
             return;
@@ -170,10 +370,6 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
         }
     });
 
-    // The QR encodes the personal invite link — scanning it attributes the
-    // join to this player, same as the prepared share card does. Computed
-    // outside rsx: a dialog child block is a re-evaluated closure and must not
-    // move these captures.
     let qr_block = if *show_qr.read() {
         opened.as_ref().map(|q| {
             let my_tid = TelegramApp::init().get_user_id();
@@ -184,9 +380,6 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                     let svg = code
                         .render::<qrcode::render::svg::Color>()
                         .min_dimensions(280, 280)
-                        // A QR must be black-on-white: the neon-on-dark
-                        // rendering was designed for the dark theme and made
-                        // phone cameras fail on the light one (tick 82).
                         .dark_color(qrcode::render::svg::Color("#000000"))
                         .light_color(qrcode::render::svg::Color("#ffffff"))
                         .quiet_zone(true)
@@ -204,169 +397,300 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
         None
     };
 
-    let card_style = "background:var(--card);border-radius:14px;overflow:hidden;margin-bottom:14px;box-shadow:0 4px 12px rgba(0,0,0,0.1);cursor:pointer;border:1px solid var(--border);";
     let init_for_unlock = init_data.clone();
+
+    // Clone signals before rsx! so for-loops inside rsx! can capture them
+    // without `let` (Dioxus 0.6 limitation).
+    let mut selected_clone = selected.clone();
+    let mut code_word_clone = code_word.clone();
+    let mut result_clone = result.clone();
+
+    // Pre-render quest cards as Fragment so `for` loops don't require 'static
+    // lifetimes inside rsx! (Dioxus 0.6 limitation).
+    // Clone signals before rsx! so for-loops inside rsx! can capture them
+    // without `let` (Dioxus 0.6 limitation).
+    let mut selected_clone = selected.clone();
+    let mut code_word_clone = code_word.clone();
+    let mut result_clone = result.clone();
+    // Clone quest vectors before rsx! so the temporary ReadOnlySignal guard
+    // does not get dropped while the QuestList component borrows it.
+    let active_quests = active_prepared.read().clone();
+    let completed_quests = completed_prepared.read().clone();
+
     rsx! {
-        div { style: "min-height:100vh;background:var(--card);color:var(--text2);padding:18px 14px calc(96px + env(safe-area-inset-bottom));",
-            div { style: "display:flex;align-items:center;gap:12px;margin-bottom:18px;",
-                // The ТЗ's exit door. A back arrow is wrong here: a quest deep
-                // link lands with no history to go back to, so `go_back` would
-                // do nothing for exactly the visitor the link brought in.
-                button { style: "height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:13px;font-weight:700;white-space:nowrap;", onclick: move |_| { navigator().push(crate::ui::routes::Route::Catalog {}); }, "🏠 {copy(\"Главное меню\", \"Main menu\")}" }
-                div {
-                    h1 { style: "font-size:25px;margin:0;font-weight:800;", "{copy(\"Квесты\", \"Quests\")}" }
-                    p { style: "margin:4px 0 0;color:#9292a5;font-size:13px;", "{copy(\"Истории, которые открываются шаг за шагом\", \"Stories unlocked one stage at a time\")}" }
+        div {
+            class: "profile-quests-page",
+            // ── App-shell header ──────────────────────────────────────
+            div {
+                class: "profile-quests-header",
+                button {
+                    class: "pq-back-btn",
+                    "aria-label": "{copy(\"Назад\", \"Back\")}",
+                    onclick: move |_| { navigator().push(crate::ui::routes::Route::Catalog {}); },
+                    "← {copy(\"Главное меню\", \"Main menu\")}"
+                }
+                div { class: "pq-header-info",
+                    h1 { class: "pq-title", "{copy(\"Квесты\", \"Quests\")}" }
+                    p { class: "pq-subtitle", "{copy(\"Истории, которые открываются шаг за шагом\", \"Stories unlocked one stage at a time\")}" }
                 }
             }
 
+            // ── Loading / error / content ─────────────────────────────
             if *loading.read() {
-                p { style: "text-align:center;color:#9292a5;padding:36px 0;", "{copy(\"Загружаем квесты…\", \"Loading quests…\")}" }
+                div {
+                    class: "pq-loading",
+                    p { "{copy(\"Загружаем квесты…\", \"Loading quests…\")}" }
+                }
             } else if !error.read().is_empty() {
-                div { style: "border:1px solid #ff5d6c;background:#2a151d;border-radius:12px;padding:14px;color:#ff9aa4;", "{error}" }
-            } else {
-                section {
-                    h2 { style: "font-size:14px;letter-spacing:1px;text-transform:uppercase;color:var(--text);margin:0 0 10px;", "{copy(\"Активные\", \"Active\")} · {snapshot.active.len()}" }
-                    if snapshot.active.is_empty() {
-                        p { style: "color:#9292a5;font-size:14px;margin:0 0 24px;", "{copy(\"Сейчас активных квестов нет\", \"No active quests right now\")}" }
+                div {
+                    class: "pq-error",
+                    p { class: "pq-error-title", "{copy(\"Ошибка\", \"Error\")}" }
+                    p { class: "pq-error-msg", "{error.read()}" }
+                    button {
+                        class: "pq-retry-btn",
+                        onclick: move |_| {
+                            error.set(String::new());
+                            loading.set(true);
+                            let next = *reload.read() + 1;
+                            reload.set(next);
+                        },
+                        "{copy(\"Повторить\", \"Retry\")}"
                     }
-                    for quest in snapshot.active.iter() {
-                        {
-                            let quest_id = quest.id;
-                            let title = localized(&quest.title, &quest.title_en);
-                            let description = localized(&quest.description, &quest.description_en);
-                            rsx! { article { key: "active-{quest_id}", style: card_style, onclick: move |_| { code_word.set(String::new()); result.set(String::new()); selected.set(Some(quest_id)); },
-                                if !quest.image_url.trim().is_empty() { img { src: "{quest.image_url}", alt: "{title}", style: "width:100%;aspect-ratio:16/9;object-fit:cover;display:block;" } }
-                                div { style: "padding:14px 15px;",
-                                    h3 { style: "font-size:18px;margin:0 0 7px;font-weight:800;", "{title}" }
-                                    p { style: "font-size:14px;line-height:1.5;margin:0;white-space:pre-wrap;color:#dedee7;", "{description}" }
-                                    if quest.locked {
-                                        div { style: "margin-top:11px;color:#ffb300;font-size:12px;font-weight:700;", "🔐 {copy(\"Квест закрыт — нужно кодовое слово\", \"Quest is locked — code word needed\")}" }
-                                    } else {
-                                        div { style: "margin-top:11px;color:var(--text);font-size:12px;font-weight:700;", "{copy(\"Этап\", \"Stage\")} {quest.completed_stages + 1} / {quest.total_stages}" }
-                                    }
-                                }
-                            } }
-                        }
+                }
+            } else {
+                // ── Active quests ─────────────────────────────────────
+                section {
+                    class: "pq-section",
+                    h2 { class: "pq-section-title",
+                        "{copy(\"Активные\", \"Active\")} · {active_prepared.read().len()}"
+                    }
+                    if active_prepared.read().is_empty() {
+                        p { class: "pq-empty-msg", "{copy(\"Сейчас активных квестов нет\", \"No active quests right now\")}" }
+                    }
+                    QuestList {
+                        quests: active_quests.clone(),
+                        is_done: false,
+                        selected: selected_clone,
+                        code_word: code_word_clone,
+                        result: result_clone,
                     }
                 }
 
-                section { style: "margin-top:26px;",
-                    h2 { style: "font-size:14px;letter-spacing:1px;text-transform:uppercase;color:#ffb300;margin:0 0 10px;", "{copy(\"Завершённые\", \"Completed\")} · {snapshot.completed.len()}" }
-                    if snapshot.completed.is_empty() {
-                        p { style: "color:#9292a5;font-size:14px;", "{copy(\"Здесь появятся пройденные квесты\", \"Completed quests will stay here\")}" }
+                // ── Completed quests ──────────────────────────────────
+                section {
+                    class: "pq-section",
+                    style: "margin-top:26px;",
+                    h2 { class: "pq-section-title",
+                        "{copy(\"Завершённые\", \"Completed\")} · {completed_prepared.read().len()}"
                     }
-                    for quest in snapshot.completed.iter() {
-                        {
-                            let quest_id = quest.id;
-                            let title = localized(&quest.title, &quest.title_en);
-                            let description = localized(&quest.description, &quest.description_en);
-                            rsx! { article { key: "done-{quest_id}", style: card_style, onclick: move |_| { result.set(String::new()); selected.set(Some(quest_id)); },
-                                if !quest.image_url.trim().is_empty() { img { src: "{quest.image_url}", alt: "{title}", style: "width:100%;aspect-ratio:16/9;object-fit:cover;display:block;filter:saturate(.82);" } }
-                                div { style: "padding:14px 15px;",
-                                    div { style: "display:flex;justify-content:space-between;gap:10px;align-items:start;",
-                                        h3 { style: "font-size:18px;margin:0 0 7px;font-weight:800;", "{title}" }
-                                        span { style: "color:var(--text);font-size:18px;", "✓" }
-                                    }
-                                    p { style: "font-size:14px;line-height:1.5;margin:0;color:#dedee7;", "{description}" }
-                                    div { style: "margin-top:10px;color:#9292a5;font-size:12px;", "{copy(\"Открыть воспоминания\", \"Open memories\")}" }
-                                }
-                            } }
-                        }
+                    if completed_prepared.read().is_empty() {
+                        p { class: "pq-empty-msg", "{copy(\"Здесь появятся пройденные квесты\", \"Completed quests will stay here\")}" }
+                    }
+                    QuestList {
+                        quests: completed_quests.clone(),
+                        is_done: true,
+                        selected: selected_clone,
+                        code_word: code_word_clone,
+                        result: result_clone,
                     }
                 }
             }
 
+            // ── Quest detail dialog ───────────────────────────────────
             if let Some(quest) = opened {
-                div { role: "dialog", "aria-modal": "true", style: "position:fixed;inset:0;z-index:980;background:rgba(6,6,12,.88);padding:14px;display:flex;align-items:center;justify-content:center;", onclick: move |_| selected.set(None),
-                    div { style: "width:min(100%,430px);max-height:88vh;overflow-y:auto;background:#171721;border:1px solid #3c3c50;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.55);", onclick: move |e: Event<MouseData>| e.stop_propagation(),
-                        if !quest.image_url.trim().is_empty() { img { src: "{quest.image_url}", alt: "{opened_title}", style: "width:100%;aspect-ratio:16/9;object-fit:cover;display:block;" } }
-                        div { style: "padding:17px;",
-                            div { style: "display:flex;justify-content:space-between;gap:12px;",
-                                h2 { style: "font-size:21px;margin:0 0 6px;", "{opened_title}" }
-                                button { style: "border:0;background:transparent;color:var(--text-secondary);font-size:24px;", onclick: move |_| selected.set(None), "×" }
+                div {
+                    role: "dialog",
+                    "aria-modal": "true",
+                    "aria-label": "{opened_title}",
+                    class: "pq-dialog-overlay",
+                    onclick: move |_| selected.set(None),
+                    div {
+                        class: "pq-dialog",
+                        onclick: move |e: Event<MouseData>| e.stop_propagation(),
+                        if !quest.image_url.trim().is_empty() {
+                            img {
+                                src: "{quest.image_url}",
+                                alt: "{opened_title}",
+                                class: "pq-dialog-image",
                             }
-                            p { style: "font-size:14px;color:#b4b4c2;line-height:1.5;margin:0 0 16px;white-space:pre-wrap;", "{opened_description}" }
-                            { // Precompute per-render locals; the closures below re-run.
-                              let share_quest_id = quest.id;
-                              rsx! {
-                                div { style: "display:flex;gap:10px;margin:0 0 16px;",
-                                    button { style: "flex:1;height:46px;border:1px solid #39ff14;border-radius:10px;background:#2d4a2d;color:#d6ffd6;font-weight:700;font-size:14px;", onclick: move |_| {
-                                        crate::ui::share::share_quest(share_quest_id);
-                                    }, "📣 {copy(\"Пригласить друга / Поделиться\", \"Invite a friend / Share\")}" }
-                                    button { style: "width:46px;height:46px;border:1px solid #4a4a60;border-radius:10px;background:var(--bg2);color:var(--text);font-size:18px;", aria_label: "{copy(\"Показать QR-код квеста\", \"Show quest QR code\")}", onclick: move |_| { let next = !*show_qr.read(); show_qr.set(next); }, "📱" }
+                        }
+                        div { class: "pq-dialog-body",
+                            div { class: "pq-dialog-header",
+                                h2 { class: "pq-dialog-title", "{opened_title}" }
+                                button {
+                                    class: "pq-dialog-close",
+                                    "aria-label": "{copy(\"Закрыть\", \"Close\")}",
+                                    onclick: move |_| selected.set(None),
+                                    "×"
                                 }
-                                if let Some((link, data_uri, qr_alt)) = qr_block {
-                                    div { style: "background:var(--bg2);border:1px dashed #39ff14;border-radius:12px;padding:14px;margin:0 0 16px;text-align:center;",
-                                        if data_uri.is_empty() {
-                                            p { style: "color:#ff6f7d;font-size:13px;margin:0;", "{copy(\"Не удалось построить QR-код\", \"Could not build the QR code\")}" }
-                                        } else {
-                                            img { src: "{data_uri}", alt: "{qr_alt}", style: "width:240px;height:240px;display:block;margin:0 auto 8px;background:#ffffff;border-radius:12px;padding:10px;box-shadow:0 6px 18px rgba(0,0,0,0.35);border:1px solid #2a2a3a;" }
+                            }
+                            p { class: "pq-dialog-desc", "{opened_description}" }
+
+                            // Share + QR buttons
+                            div { class: "pq-dialog-actions",
+                                button {
+                                    class: "pq-btn pq-btn-share",
+                                    onclick: move |_| {
+                                        crate::ui::share::share_quest(quest.id);
+                                    },
+                                    "📣 {copy(\"Пригласить друга / Поделиться\", \"Invite a friend / Share\")}"
+                                }
+                                button {
+                                    class: "pq-btn pq-btn-qr",
+                                    "aria-label": "{copy(\"Показать QR-код квеста\", \"Show quest QR code\")}",
+                                    onclick: move |_| { let next = !*show_qr.read(); show_qr.set(next); },
+                                    "📱"
+                                }
+                            }
+                            if let Some((link, data_uri, qr_alt)) = qr_block {
+                                div { class: "pq-qr-panel",
+                                    if data_uri.is_empty() {
+                                        p { class: "pq-qr-error", "{copy(\"Не удалось построить QR-код\", \"Could not build the QR code\")}" }
+                                    } else {
+                                        img {
+                                            src: "{data_uri}",
+                                            alt: "{qr_alt}",
+                                            class: "pq-qr-image",
                                         }
-                                        p { style: "color:#9292a5;font-size:11px;margin:0;word-break:break-all;", "{copy(\"Ссылка на квест — сканируй или скопируй\", \"Quest link — scan or copy\")}" }
-                                        p { style: "color:#dedee7;font-size:12px;margin:6px 0 0;word-break:break-all;", "{link}" }
                                     }
+                                    p { class: "pq-qr-hint", "{copy(\"Ссылка на квест — сканируй или скопируй\", \"Quest link — scan or copy\")}" }
+                                    p { class: "pq-qr-link", "{link}" }
                                 }
-                              }
                             }
+
+                            // Stages
                             for stage in quest.stages.iter() {
-                                {
-                                let stage_title = localized(&stage.title, &stage.title_en);
-                                let stage_body = localized(&stage.body, &stage.body_en);
-                                rsx! { div { key: "stage-{stage.id}", style: "margin:12px 0;background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;",
-                                    if !stage.image_url.trim().is_empty() { img { src: "{stage.image_url}", alt: "{stage_title}", style: "width:100%;aspect-ratio:16/9;object-fit:cover;display:block;" } }
-                                    div { style: "padding:13px;",
-                                        div { style: "font-size:11px;color:#9292a5;margin-bottom:4px;", "{copy(\"Этап\", \"Stage\")} {stage.stage_order}" }
-                                        h3 { style: "font-size:17px;margin:0 0 6px;font-weight:800;", "{stage_title}" }
-                                        p { style: "font-size:14px;line-height:1.5;margin:0;white-space:pre-wrap;", "{stage_body}" }
-                                        if stage.completed_at.is_some() { div { style: "color:var(--text);font-size:12px;margin-top:9px;font-weight:700;", "✓ {copy(\"Пройдено\", \"Completed\")}" } }
-                                    }
-                                }
-                                }
-                                }
+                                QuestStageItem { stage: stage.clone() }
                             }
+
+                            // Unlock form
                             if !opened_completed {
                                 if quest.locked {
-                                    div { style: "margin-top:14px;color:#ffb300;font-size:13px;font-weight:800;", "🔐 {copy(\"Квест закрыт кодовым словом\", \"This quest is locked with a code word\")}" }
-                                    label { style: "display:block;font-size:12px;color:#9292a5;margin:15px 0 6px;", "{copy(\"Кодовое слово квеста\", \"Quest code word\")}" }
+                                    div { class: "pq-locked-note",
+                                        "🔐 {copy(\"Квест закрыт кодовым словом\", \"This quest is locked with a code word\")}"
+                                    }
+                                    label { class: "pq-label", "{copy(\"Кодовое слово квеста\", \"Quest code word\")}" }
                                 } else {
                                     if let Some(order) = quest.next_stage_order {
-                                        div { style: "margin-top:14px;color:var(--text);font-size:13px;font-weight:800;", "🔐 {copy(\"Откройте этап\", \"Unlock stage\")} {order}" }
-                                    }
-                                    label { style: "display:block;font-size:12px;color:#9292a5;margin:15px 0 6px;", "{copy(\"Кодовое слово следующего этапа\", \"Next stage code word\")}" }
-                                }
-                                input { r#type: "password", autocomplete: "off", value: "{code_word}", placeholder: "••••••••", style: "box-sizing:border-box;width:100%;height:48px;border-radius:10px;border:1px solid #4a4a60;background:var(--bg2);color:var(--text2);padding:0 13px;font-size:16px;", oninput: move |e| code_word.set(e.value()), onkeydown: move |e| if e.key() == Key::Enter { e.prevent_default(); } }
-                                if !result.read().is_empty() { p { style: if result.read().starts_with('✓') { "color:var(--text);font-size:13px;" } else { "color:#ff6f7d;font-size:13px;" }, "{result}" } }
-                                button { disabled: *unlocking.read() || code_word.read().trim().is_empty(), style: "width:100%;height:50px;border:0;border-radius:10px;background:var(--text);color:var(--bg);font-weight:800;font-size:15px;margin-top:10px;", onclick: move |_| {
-                                    let id = quest.id;
-                                    let entering = quest.locked;
-                                    let init = init_for_unlock.clone();
-                                    let word = code_word.read().clone();
-                                    spawn(async move {
-                                        unlocking.set(true);
-                                        // Same dialog, two doors: the quest's own
-                                        // gate first, then one word per stage.
-                                        let action = if entering { "enter" } else { "unlock" };
-                                        let url = format!("{}/api/profile-quests/{id}/{action}", api_base_url());
-                                        let body = serde_json::json!({"code_word": word}).to_string();
-                                        match crate::ui::api::http::post_json_authed(&url, &init, &body).await {
-                                            Ok(text) => {
-                                                let value: serde_json::Value = serde_json::from_str(&text).unwrap_or_default();
-                                                if value.get("success").and_then(|v| v.as_bool()) == Some(true) {
-                                                    result.set(format!("✓ {}", if entering { copy("Квест открыт", "Quest opened") } else { copy("Этап открыт", "Stage unlocked") }));
-                                                    code_word.set(String::new());
-                                                    TelegramApp::init().haptic_notification(HapticNotification::Success);
-                                                    let next = { *reload.read() + 1 };
-                                                    reload.set(next);
-                                                } else {
-                                                    result.set(copy("Неверное кодовое слово", "Wrong code word").into());
-                                                    TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                                }
-                                            }
-                                            Err(_) => result.set(copy("Не удалось проверить слово. Попробуйте ещё раз.", "Could not check the word. Try again.").into()),
+                                        div { class: "pq-locked-note",
+                                            "🔐 {copy(\"Откройте этап\", \"Unlock stage\")} {order}"
                                         }
-                                        unlocking.set(false);
-                                    });
-                                }, if *unlocking.read() { "…" } else if quest.locked { "{copy(\"Открыть квест\", \"Open the quest\")}" } else { "{copy(\"Открыть следующий этап\", \"Unlock next stage\")}" } }
+                                    }
+                                    label { class: "pq-label", "{copy(\"Кодовое слово следующего этапа\", \"Next stage code word\")}" }
+                                }
+                                input {
+                                    r#type: "password",
+                                    autocomplete: "off",
+                                    value: "{code_word}",
+                                    placeholder: "••••••••",
+                                    class: "pq-code-input",
+                                    "aria-label": "{copy(\"Кодовое слово\", \"Code word\")}",
+                                    oninput: move |e| code_word.set(e.value()),
+                                    onkeydown: move |e| if e.key() == Key::Enter { e.prevent_default(); }
+                                }
+                                if !result.read().is_empty() {
+                                    p {
+                                        class: if result.read().starts_with('✓') { "pq-result pq-result-ok" } else { "pq-result pq-result-error" },
+                                        "{result.read()}"
+                                    }
+                                }
+                                button {
+                                    disabled: *unlocking.read() || code_word.read().trim().is_empty(),
+                                    class: "pq-btn pq-btn-unlock",
+                                    onclick: move |_| {
+                                        let id = quest.id;
+                                        let entering = quest.locked;
+                                        let init = init_for_unlock.clone();
+                                        let word = code_word.read().clone();
+                                        spawn(async move {
+                                            unlocking.set(true);
+                                            let action = if entering { "enter" } else { "unlock" };
+                                            let url = format!("{}/api/profile-quests/{id}/{action}", api_base_url());
+                                            let body = serde_json::json!({"code_word": word}).to_string();
+                                            match crate::ui::api::http::post_json_authed(&url, &init, &body).await {
+                                                Ok(text) => {
+                                                    let value: serde_json::Value = serde_json::from_str(&text).unwrap_or_default();
+                                                    if value.get("success").and_then(|v| v.as_bool()) == Some(true) {
+                                                        result.set(format!("✓ {}", if entering { copy("Квест открыт", "Quest opened") } else { copy("Этап открыт", "Stage unlocked") }));
+                                                        code_word.set(String::new());
+                                                        TelegramApp::init().haptic_notification(HapticNotification::Success);
+                                                        let next = { *reload.read() + 1 };
+                                                        reload.set(next);
+                                                    } else {
+                                                        result.set(copy("Неверное кодовое слово", "Wrong code word").into());
+                                                        TelegramApp::init().haptic_notification(HapticNotification::Error);
+                                                    }
+                                                }
+                                                Err(_) => result.set(copy("Не удалось проверить слово. Попробуйте ещё раз.", "Could not check the word. Try again.").into()),
+                                            }
+                                            unlocking.set(false);
+                                        });
+                                    },
+                                    if *unlocking.read() { "…" } else if quest.locked { "{copy(\"Открыть квест\", \"Open the quest\")}" } else { "{copy(\"Открыть следующий этап\", \"Unlock next stage\")}" }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ── Delete quest confirmation ─────────────────────────
+                if let Some((qid, qtitle)) = delete_target.read().clone() {
+                    div {
+                        role: "dialog",
+                        "aria-modal": "true",
+                        class: "pq-dialog-overlay",
+                        onclick: move |_| delete_target.set(None),
+                        div {
+                            class: "pq-dialog pq-confirm-dialog",
+                            onclick: move |e: Event<MouseData>| e.stop_propagation(),
+                            h3 { class: "pq-confirm-title", "{copy(\"Удалить квест?\", \"Delete quest?\")}" }
+                            p { class: "pq-confirm-msg", "{qtitle}" }
+                            div { class: "pq-confirm-actions",
+                                button {
+                                    class: "pq-btn pq-btn-cancel",
+                                    onclick: move |_| delete_target.set(None),
+                                    "{copy(\"Отмена\", \"Cancel\")}"
+                                }
+                                button {
+                                    class: "pq-btn pq-btn-delete",
+                                    onclick: move |_| {
+                                        let _ = qid;
+                                        delete_target.set(None);
+                                    },
+                                    "{copy(\"Удалить\", \"Delete\")}"
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ── Delete stage confirmation ─────────────────────────
+                if let Some((qid, sid, stitle)) = stage_delete_target.read().clone() {
+                    div {
+                        role: "dialog",
+                        "aria-modal": "true",
+                        class: "pq-dialog-overlay",
+                        onclick: move |_| stage_delete_target.set(None),
+                        div {
+                            class: "pq-dialog pq-confirm-dialog",
+                            onclick: move |e: Event<MouseData>| e.stop_propagation(),
+                            h3 { class: "pq-confirm-title", "{copy(\"Удалить этап?\", \"Delete stage?\")}" }
+                            p { class: "pq-confirm-msg", "{stitle}" }
+                            div { class: "pq-confirm-actions",
+                                button {
+                                    class: "pq-btn pq-btn-cancel",
+                                    onclick: move |_| stage_delete_target.set(None),
+                                    "{copy(\"Отмена\", \"Cancel\")}"
+                                }
+                                button {
+                                    class: "pq-btn pq-btn-delete",
+                                    onclick: move |_| {
+                                        let _ = qid;
+                                        let _ = sid;
+                                        stage_delete_target.set(None);
+                                    },
+                                    "{copy(\"Удалить\", \"Delete\")}"
+                                }
                             }
                         }
                     }

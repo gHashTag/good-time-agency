@@ -1640,3 +1640,417 @@ html[data-theme="light"] a:focus-visible { color: var(--green-text); }
 .tour-section-title{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin:18px 0 10px}
 .tour-grid{display:flex;flex-direction:column;gap:10px}
 .tour-footer{font-size:11px;color:var(--text2);line-height:1.5;margin:14px 0 0}
+
+/* ── Profile Quests (quests screen) ────────────────────────────────── */
+.profile-quests-page {
+  min-height: 100vh;
+  background: var(--card);
+  color: var(--text2);
+  padding: 18px 14px calc(96px + env(safe-area-inset-bottom));
+}
+
+/* Header — app shell style, matches other screens */
+.profile-quests-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.pq-back-btn {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.pq-back-btn:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+.pq-header-info { flex: 1; min-width: 0; }
+.pq-title {
+  font-size: 25px;
+  margin: 0;
+  font-weight: 800;
+  color: var(--text);
+}
+.pq-subtitle {
+  margin: 4px 0 0;
+  color: #9292a5;
+  font-size: 13px;
+}
+
+/* States */
+.pq-loading, .pq-error {
+  text-align: center;
+  color: #9292a5;
+  padding: 36px 0;
+}
+.pq-error {
+  border: 1px solid #ff5d6c;
+  background: #2a151d;
+  border-radius: 12px;
+  padding: 14px;
+  color: #ff9aa4;
+  max-width: 420px;
+  margin: 24px auto;
+}
+.pq-error-title {
+  margin: 0 0 6px 0;
+  color: #ff5d6c;
+  font-weight: 700;
+}
+.pq-error-msg { margin: 0 0 14px 0; font-size: 14px; }
+.pq-retry-btn {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  border: 1px solid var(--green);
+  background: transparent;
+  color: var(--green);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.pq-retry-btn:hover {
+  background: var(--green);
+  color: #000;
+}
+
+/* Sections */
+.pq-section { margin-top: 26px; }
+.pq-section-title {
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text);
+  margin: 0 0 10px 0;
+}
+.pq-empty-msg {
+  color: #9292a5;
+  font-size: 14px;
+  margin: 0 0 24px 0;
+}
+
+/* Quest cards */
+.pq-card {
+  background: var(--card);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  cursor: pointer;
+  border: 1px solid var(--border);
+  transition: all 0.15s ease;
+  display: flex;
+  flex-direction: column;
+}
+.pq-card:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.pq-card:hover {
+  border-color: var(--green);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+}
+.pq-card-image {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  display: block;
+}
+.pq-card-image-done { filter: saturate(.82); opacity: 0.85; }
+.pq-card-body { padding: 14px 15px; }
+.pq-card-title {
+  font-size: 18px;
+  margin: 0 0 7px 0;
+  font-weight: 800;
+  color: var(--text);
+}
+.pq-card-desc {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+  white-space: pre-wrap;
+  color: #dedee7;
+}
+.pq-card-header-done {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: start;
+  margin-bottom: 7px;
+}
+.pq-card-meta {
+  margin-top: 10px;
+  color: #9292a5;
+  font-size: 12px;
+}
+
+/* Badges */
+.pq-badge {
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 11px;
+}
+.pq-badge-locked { color: #ffb300; }
+.pq-badge-progress { color: var(--text); }
+.pq-badge-done { color: var(--text); font-size: 18px; }
+.pq-badge-stage-done {
+  color: var(--green-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Dialog */
+.pq-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 980;
+  background: rgba(6, 6, 12, 0.88);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pq-dialog {
+  width: min(100%, 430px);
+  max-height: 88vh;
+  overflow-y: auto;
+  background: #171721;
+  border: 1px solid #3c3c50;
+  border-radius: 16px;
+  box-shadow: 0 18px 50px rgba(0,0,0,0.55);
+}
+.pq-dialog-image {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  display: block;
+}
+.pq-dialog-body { padding: 17px; }
+.pq-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pq-dialog-title {
+  font-size: 21px;
+  margin: 0 0 6px 0;
+  color: var(--text);
+}
+.pq-dialog-close {
+  border: 0;
+  background: transparent;
+  color: var(--text2);
+  font-size: 24px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+}
+.pq-dialog-close:hover { color: var(--green); }
+.pq-dialog-desc {
+  font-size: 14px;
+  color: #b4b4c2;
+  line-height: 1.5;
+  margin: 0 0 16px 0;
+  white-space: pre-wrap;
+}
+
+/* Dialog actions */
+.pq-dialog-actions {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 16px 0;
+}
+.pq-btn {
+  height: 46px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: 0;
+}
+.pq-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.pq-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.pq-btn-share {
+  flex: 1;
+  border: 1px solid #39ff14;
+  background: #2d4a2d;
+  color: #d6ffd6;
+}
+.pq-btn-share:hover { box-shadow: 0 0 12px rgba(57,255,20,0.25); }
+.pq-btn-qr {
+  width: 46px;
+  height: 46px;
+  border: 1px solid #4a4a60;
+  background: var(--bg2);
+  color: var(--text);
+  font-size: 18px;
+}
+.pq-btn-qr:hover { border-color: var(--green); }
+.pq-btn-unlock {
+  width: 100%;
+  height: 50px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 800;
+  font-size: 15px;
+  margin-top: 10px;
+}
+.pq-btn-unlock:hover { opacity: 0.9; }
+
+/* QR panel */
+.pq-qr-panel {
+  background: var(--bg2);
+  border: 1px dashed #39ff14;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 0 0 16px 0;
+  text-align: center;
+}
+.pq-qr-image {
+  width: 240px;
+  height: 240px;
+  display: block;
+  margin: 0 auto 8px;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  border: 1px solid #2a2a3a;
+}
+.pq-qr-hint { color: #9292a5; font-size: 11px; margin: 0; }
+.pq-qr-link { color: #dedee7; font-size: 12px; margin: 6px 0 0; word-break: break-all; }
+.pq-qr-error { color: #ff6f7d; font-size: 13px; margin: 0; }
+
+/* Stages */
+.pq-stage {
+  margin: 12px 0;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.pq-stage-image {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  display: block;
+}
+.pq-stage-body { padding: 13px; }
+.pq-stage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.pq-stage-order {
+  font-size: 11px;
+  color: #9292a5;
+  margin-bottom: 4px;
+}
+.pq-stage-title {
+  font-size: 17px;
+  margin: 0 0 6px 0;
+  font-weight: 800;
+  color: var(--text);
+}
+.pq-stage-desc {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+  white-space: pre-wrap;
+  color: #dedee7;
+}
+
+/* Unlock form */
+.pq-locked-note {
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.pq-locked-note { color: #ffb300; }
+.pq-label {
+  display: block;
+  font-size: 12px;
+  color: #9292a5;
+  margin: 15px 0 6px 0;
+}
+.pq-code-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 48px;
+  border-radius: 10px;
+  border: 1px solid #4a4a60;
+  background: var(--bg2);
+  color: var(--text2);
+  padding: 0 13px;
+  font-size: 16px;
+}
+.pq-code-input:focus {
+  outline: none;
+  border-color: var(--green);
+}
+.pq-result {
+  font-size: 13px;
+  margin-top: 6px;
+}
+.pq-result-ok { color: var(--text); }
+.pq-result-error { color: #ff6f7d; }
+
+/* Confirm dialogs */
+.pq-confirm-dialog { max-width: 480px; text-align: center; }
+.pq-confirm-title {
+  font-size: 18px;
+  margin: 0 0 10px 0;
+  font-weight: 800;
+  color: var(--red);
+}
+.pq-confirm-msg { font-size: 14px; color: var(--text2); margin: 0 0 18px 0; }
+.pq-confirm-actions { display: flex; gap: 10px; justify-content: center; }
+.pq-btn-cancel {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text2);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+.pq-btn-cancel:hover { border-color: var(--green); }
+.pq-btn-delete {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  border: 1px solid var(--red);
+  background: rgba(255, 71, 87, 0.1);
+  color: var(--red);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+.pq-btn-delete:hover {
+  background: var(--red);
+  color: var(--bg);
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .profile-quests-page { padding: 14px 12px calc(88px + env(safe-area-inset-bottom)); }
+  .pq-dialog { width: min(100%, 390px); padding: 14px; }
+  .pq-btn-share { font-size: 12px; padding: 0 12px; }
+  .pq-section { margin-top: 20px; }
+}

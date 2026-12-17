@@ -756,20 +756,22 @@ fn TabMount(tab: Tab, expected: Tab, children: Element) -> Element {
 fn AdminPanel(active_tab: Signal<Tab>, mut password_token: Signal<String>) -> Element {
     let tab_btn = |t: Tab, label: &str| -> Element {
         let is_active = *active_tab.read() == t;
-        let style = if is_active {
-            "flex:1;padding:10px;background:var(--text);color:var(--bg);border:none;font-weight:700;font-size:13px;cursor:pointer;"
-        } else {
-            "flex:1;padding:10px;background:var(--bg2);color:#64748b;border:none;font-size:13px;cursor:pointer;"
-        };
         let label = label.to_string();
-        rsx! { button { style: "{style}", onclick: move |_| active_tab.set(t), "{label}" } }
+        rsx! {
+            button {
+                class: if is_active { "admin-tab active" } else { "admin-tab" },
+                onclick: move |_| active_tab.set(t),
+                "{label}"
+            }
+        }
     };
     let current = *active_tab.read();
     rsx! {
-        div {
-            div { style: "display:flex;justify-content:flex-end;margin-bottom:8px;",
+        div { class: "admin-page",
+            // Top bar: logout on right
+            div { class: "admin-toolbar",
                 button {
-                    style: "padding:6px 12px;background:var(--bg2);color:#64748b;border:none;border-radius:4px;font-size:12px;cursor:pointer;",
+                    class: "admin-btn secondary admin-btn-sm",
                     onclick: move |_| {
                         #[cfg(target_arch = "wasm32")]
                         clear_admin_token();
@@ -783,7 +785,7 @@ fn AdminPanel(active_tab: Signal<Tab>, mut password_token: Signal<String>) -> El
             // Sets / Acc.Sets / Tea Sets and the garden were the old bot's
             // catalogue. Data and API stay untouched (old orders reference
             // those products), only the navigation is gone.
-            div { class: "admin-tabs",
+            div { class: "admin-tab-bar",
                 {tab_btn(Tab::Dashboard, "📊 Дашборд")}
                 {tab_btn(Tab::Events, "📅 События")}
                 {tab_btn(Tab::AgencyQuests, "🧭 Квесты")}
@@ -4628,44 +4630,68 @@ fn DashboardTab() -> Element {
     };
 
     rsx! {
-        div {
-            h3 { class: "admin-card-title", "📊 Статистика" }
+        div { class: "admin-page",
+            div { class: "admin-section",
+                div {
+                    h2 { class: "admin-section-title", "📊 Дашборд" }
+                    p { class: "admin-card-meta", "Общая статистика за сегодня" }
+                }
+            }
             if *loading.read() {
                 div { class: "admin-stats-grid",
-                    for _ in 0..3 {
-                        div { class: "skeleton-stat-card",
-                            div { class: "skeleton-loader skeleton-label" }
-                            div { class: "skeleton-loader skeleton-value" }
+                    for _ in 0..4 {
+                        div { class: "admin-skeleton",
+                            div { class: "admin-skeleton-avatar" }
+                            div { class: "admin-skeleton-title" }
+                            div { class: "admin-skeleton-text" }
                         }
                     }
                 }
             } else if !error.read().is_empty() {
-                div { class: "admin-badge danger", "Ошибка: {error}" }
+                div { class: "admin-card",
+                    div { class: "admin-badge danger", "Ошибка загрузки: {error}" }
+                    button { class: "admin-btn primary admin-btn-sm", onclick: move |_| { error.set(String::new()); }, "Повторить" }
+                }
             } else if let Some(s) = stats.read().clone() {
                 div { class: "admin-stats-grid",
                     {stat_card("Всего заказов", s.total_orders.to_string(), "cyan")}
-                    {stat_card("Выручка (Бат)", s.total_revenue.map(|v| format!("{:.0}", v)).unwrap_or_else(|| "—".to_string()), "")}
-                    {stat_card("Активных страйнов", s.active_strains.unwrap_or(0).to_string(), "yellow")}
+                    {stat_card("Выручка (Бат)", s.total_revenue.map(|v| format!("{:.0}", v)).unwrap_or_else(|| "—".to_string()), "yellow")}
+                    {stat_card("Активных страйнов", s.active_strains.unwrap_or(0).to_string(), "green")}
+                    {stat_card("Клиентов", s.total_orders.to_string(), "purple")}
                 }
                 if let Some(top) = s.top_strains.clone() {
                     if !top.is_empty() {
                         div { class: "admin-card",
-                            h4 { class: "admin-card-meta", "🌿 Топ страйны" }
+                            div { class: "admin-section",
+                                h3 { class: "admin-card-title", "🌿 Топ страйнов" }
+                            }
                             for item in top {
-                                div { class: "admin-row",
-                                    div { class: "admin-row-main",
-                                        "{item[\"name\"].as_str().unwrap_or(\"-\")}"
+                                div { class: "admin-list-item",
+                                    div { class: "admin-list-item-main",
+                                        div { class: "admin-list-item-title", "{item[\"name\"].as_str().unwrap_or(\"-\")}" }
+                                        div { class: "admin-list-item-sub", "Популярный товар" }
                                     }
-                                    div { class: "admin-badge success",
-                                        "{item[\"count\"].as_i64().unwrap_or(0)}"
+                                    div { class: "admin-list-item-actions",
+                                        div { class: "admin-badge success", "{item[\"count\"].as_i64().unwrap_or(0)}" }
                                     }
                                 }
                             }
                         }
                     }
                 }
+                if stats.read().clone().is_none() && !*loading.read() {
+                    div { class: "admin-empty-enhanced",
+                        div { class: "icon", "📭" }
+                        h3 { "Нет данных" }
+                        p { "Статистика пока недоступна. Начните с заказов или событий." }
+                    }
+                }
             } else {
-                div { class: "admin-empty", "Данных нет" }
+                div { class: "admin-empty-enhanced",
+                    div { class: "icon", "📭" }
+                    h3 { "Нет данных" }
+                    p { "Статистика пока недоступна. Начните с заказов или событий." }
+                }
             }
         }
     }
@@ -6577,10 +6603,16 @@ fn EventsTab() -> Element {
     let booking_rows = {
         let list = bookings.read().clone();
         if list.is_empty() {
-            rsx! { p { style: "color:#64748b;font-size:13px;", "Бронирований пока нет" } }
+            rsx! {
+                div { class: "admin-empty-enhanced",
+                    div { class: "icon", "🎫" }
+                    h3 { "Бронирований нет" }
+                    p { "Участники появятся здесь после первой брони" }
+                }
+            }
         } else {
             rsx! {
-                div { style: "display:flex;flex-direction:column;gap:8px;",
+                div { class: "admin-list",
                     {
                         list.into_iter().map(move |b| {
                             let cancel_id = b.id.clone();
@@ -6596,94 +6628,102 @@ fn EventsTab() -> Element {
                                 b.first_name.as_deref(),
                                 b.telegram_id,
                             );
-                            let who_color = if who.reachable_by_handle { "#39ff14" } else { "#8b8b9e" };
+                            let who_color = if who.reachable_by_handle { "var(--green)" } else { "var(--text2)" };
+                            let status_cls = match b.status.as_str() {
+                                "confirmed" => "admin-badge success",
+                                "pending_confirmation" => "admin-badge warn",
+                                "cancelled" => "admin-badge danger",
+                                _ => "admin-badge muted",
+                            };
                             rsx! {
-                                div { key: "{b.id}", style: "display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg2);padding:8px;border: 1px solid var(--border);",
-                                    div { style: "font-size:13px;min-width:0;",
-                                        // Only a real @handle gets a link. `tg://user?id=…` renders
-                                        // as an "Open link?" prompt in the Telegram webview and then
-                                        // does nothing, so a link there would be a lie — use the
-                                        // "send to Telegram" button below, where the same id becomes
-                                        // a working inline mention.
-                                        if who.reachable_by_handle {
-                                            a {
-                                                href: "{who.url}",
-                                                target: "_blank",
-                                                style: "color:{who_color};font-weight:700;text-decoration:underline;word-break:break-all;",
-                                                "{who.label}"
+                                div { key: "{b.id}", class: "admin-list-item",
+                                    div { class: "admin-list-item-main",
+                                        div { class: "admin-list-item-title",
+                                            if who.reachable_by_handle {
+                                                a {
+                                                    href: "{who.url}",
+                                                    target: "_blank",
+                                                    style: "color:{who_color};font-weight:700;text-decoration:underline;word-break:break-all;",
+                                                    "{who.label}"
+                                                }
+                                            } else {
+                                                span { style: "color:{who_color};font-weight:700;word-break:break-all;", "{who.label}" }
                                             }
-                                        } else {
-                                            span { style: "color:{who_color};font-weight:700;word-break:break-all;", "{who.label}" }
                                         }
-                                        span { style: "color:#64748b;margin-left:8px;", "{b.status}" }
-                                        span { style: "color:var(--text);margin-left:8px;", "+{b.seats}" }
-                                    }
-                                    if b.status == "confirmed" {
-                                        button {
-                                            style: "padding:6px 10px;background:#ff4757;color:#fff;border:none;border-radius:4px;font-size:12px;cursor:pointer;",
-                                            onclick: move |_| {
-                                                let init = init_data.read().clone();
-                                                let cid = cancel_id.clone();
-                                                let eid = event_id.clone();
-                                                spawn(async move {
-                                                    let url = format!("{}/api/admin/events/{}/bookings/{}/cancel", api_base_url(), urlencoding::encode(&eid), urlencoding::encode(&cid));
-                                                    match HTTP_CLIENT.clone().put(&url).headers(admin_event_headers(init, telegram_id)).send().await {
-                                                        Ok(r) if r.status().is_success() => {
-                                                            load_bookings.call(eid.clone());
-                                                            push_toast(toasts, "Бронь отменена".into(), ToastKind::Success);
-                                                        }
-                                                        _ => {
-                                                            push_toast(toasts, "Ошибка отмены".into(), ToastKind::Error);
-                                                        }
-                                                    }
-                                                });
-                                            },
-                                            "Отменить"
+                                        div { class: "admin-list-item-sub",
+                                            span { style: "margin-right:8px;", "{b.status}" }
+                                            span { style: "color:var(--text);", "+{b.seats} мест" }
                                         }
                                     }
-                                    if b.status == "pending_confirmation" {
-                                        div { style: "display:flex;gap:6px;flex-shrink:0;",
+                                    div { class: "admin-list-item-actions",
+                                        div { class: status_cls, "{b.status}" }
+                                        if b.status == "confirmed" {
                                             button {
-                                                style: "padding:6px 10px;background:var(--text);color:var(--bg);border:none;border-radius:4px;font-size:12px;cursor:pointer;font-weight:700;",
+                                                class: "admin-btn danger admin-btn-sm",
                                                 onclick: move |_| {
                                                     let init = init_data.read().clone();
-                                                    let cid = approve_cid.clone();
-                                                    let eid = approve_eid.clone();
+                                                    let cid = cancel_id.clone();
+                                                    let eid = event_id.clone();
                                                     spawn(async move {
-                                                        let url = format!("{}/api/admin/events/{}/bookings/{}/approve", api_base_url(), urlencoding::encode(&eid), urlencoding::encode(&cid));
+                                                        let url = format!("{}/api/admin/events/{}/bookings/{}/cancel", api_base_url(), urlencoding::encode(&eid), urlencoding::encode(&cid));
                                                         match HTTP_CLIENT.clone().put(&url).headers(admin_event_headers(init, telegram_id)).send().await {
                                                             Ok(r) if r.status().is_success() => {
                                                                 load_bookings.call(eid.clone());
-                                                                push_toast(toasts, "Заявка подтверждена — локация открыта участнику".into(), ToastKind::Success);
+                                                                push_toast(toasts, "Бронь отменена".into(), ToastKind::Success);
                                                             }
                                                             _ => {
-                                                                push_toast(toasts, "Ошибка подтверждения заявки".into(), ToastKind::Error);
+                                                                push_toast(toasts, "Ошибка отмены".into(), ToastKind::Error);
                                                             }
                                                         }
                                                     });
                                                 },
-                                                "✓ Подтвердить"
+                                                "Отменить"
                                             }
-                                            button {
-                                                style: "padding:6px 10px;background:#ff4757;color:#fff;border:none;border-radius:4px;font-size:12px;cursor:pointer;",
-                                                onclick: move |_| {
-                                                    let init = init_data.read().clone();
-                                                    let cid = reject_cid.clone();
-                                                    let eid = reject_eid.clone();
-                                                    spawn(async move {
-                                                        let url = format!("{}/api/admin/events/{}/bookings/{}/reject", api_base_url(), urlencoding::encode(&eid), urlencoding::encode(&cid));
-                                                        match HTTP_CLIENT.clone().put(&url).headers(admin_event_headers(init, telegram_id)).send().await {
-                                                            Ok(r) if r.status().is_success() => {
-                                                                load_bookings.call(eid.clone());
-                                                                push_toast(toasts, "Заявка отклонена".into(), ToastKind::Success);
+                                        }
+                                        if b.status == "pending_confirmation" {
+                                            div { style: "display:flex;gap:6px;flex-shrink:0;",
+                                                button {
+                                                    class: "admin-btn primary admin-btn-sm",
+                                                    onclick: move |_| {
+                                                        let init = init_data.read().clone();
+                                                        let cid = approve_cid.clone();
+                                                        let eid = approve_eid.clone();
+                                                        spawn(async move {
+                                                            let url = format!("{}/api/admin/events/{}/bookings/{}/approve", api_base_url(), urlencoding::encode(&eid), urlencoding::encode(&cid));
+                                                            match HTTP_CLIENT.clone().put(&url).headers(admin_event_headers(init, telegram_id)).send().await {
+                                                                Ok(r) if r.status().is_success() => {
+                                                                    load_bookings.call(eid.clone());
+                                                                    push_toast(toasts, "Заявка подтверждена — локация открыта участнику".into(), ToastKind::Success);
+                                                                }
+                                                                _ => {
+                                                                    push_toast(toasts, "Ошибка подтверждения заявки".into(), ToastKind::Error);
+                                                                }
                                                             }
-                                                            _ => {
-                                                                push_toast(toasts, "Ошибка отклонения заявки".into(), ToastKind::Error);
+                                                        });
+                                                    },
+                                                    "✓ Подтвердить"
+                                                }
+                                                button {
+                                                    class: "admin-btn danger admin-btn-sm",
+                                                    onclick: move |_| {
+                                                        let init = init_data.read().clone();
+                                                        let cid = reject_cid.clone();
+                                                        let eid = reject_eid.clone();
+                                                        spawn(async move {
+                                                            let url = format!("{}/api/admin/events/{}/bookings/{}/reject", api_base_url(), urlencoding::encode(&eid), urlencoding::encode(&cid));
+                                                            match HTTP_CLIENT.clone().put(&url).headers(admin_event_headers(init, telegram_id)).send().await {
+                                                                Ok(r) if r.status().is_success() => {
+                                                                    load_bookings.call(eid.clone());
+                                                                    push_toast(toasts, "Заявка отклонена".into(), ToastKind::Success);
+                                                                }
+                                                                _ => {
+                                                                    push_toast(toasts, "Ошибка отклонения заявки".into(), ToastKind::Error);
+                                                                }
                                                             }
-                                                        }
-                                                    });
-                                                },
-                                                "✕ Отклонить"
+                                                        });
+                                                    },
+                                                    "✕ Отклонить"
+                                                }
                                             }
                                         }
                                     }
@@ -6699,14 +6739,19 @@ fn EventsTab() -> Element {
     let event_rows = {
         let list = filtered.clone();
         if list.is_empty() {
-            rsx! { p { style: "color:#64748b;font-size:13px;", "Нет событий" } }
+            rsx! {
+                div { class: "admin-empty-enhanced",
+                    div { class: "icon", "📅" }
+                    h3 { "Нет событий" }
+                    p { "Создайте первое событие — нажмите «➕ Событие»" }
+                }
+            }
         } else {
             rsx! {
-                div { style: "display:flex;flex-direction:column;gap:8px;",
+                div { class: "admin-list",
                     {
                         list.into_iter().map(move |ev| {
                             let ev_id = ev.id.clone();
-                            let ev_id_for_key = ev_id.clone();
                             let ev_clone = ev.clone();
                             let ev_clone2 = ev.clone();
                             let date_label = parse_event_start(&ev.starts_at).map(|s| s.format("%d %b %Y %H:%M").to_string()).unwrap_or_else(|| ev.starts_at.clone());
@@ -6719,29 +6764,34 @@ fn EventsTab() -> Element {
                                 "бесплатно".to_string()
                             };
                             let public_label = if ev.is_public { "публично" } else { "скрыто" };
+                            let secret_cls = if ev.is_secret { "admin-badge warn" } else { "admin-badge muted" };
+                            let ev_id_key = ev_id.clone();
                             rsx! {
-                                div { key: "{ev_id_for_key}", style: "background:var(--bg2);border: 1px solid var(--border);border-radius:6px;padding:10px;display:flex;justify-content:space-between;align-items:center;",
-                                    div { style: "display:flex;flex-direction:column;gap:2px;",
-                                        span { style: "color:var(--text2);font-weight:700;font-size:14px;", "{ev.title}" }
-                                        span { style: "color:#64748b;font-size:12px;", "{date_label} • {cap_label} • {price_label} • {public_label}" }
-                                        if let Some(ref loc) = ev.location_text {
-                                            span { style: "color:#6699ff;font-size:12px;", "📍 {loc}" }
+                                div { key: "{ev_id_key}", class: "admin-list-item",
+                                    div { class: "admin-list-item-main",
+                                        div { class: "admin-list-item-title", "{ev.title}" }
+                                        div { class: "admin-list-item-sub",
+                                            "{date_label} • {cap_label} • {price_label} • {public_label}"
+                                            if let Some(ref loc) = ev.location_text {
+                                                span { style: "margin-left:8px;color:#6699ff;font-size:12px;", "📍 {loc}" }
+                                            }
                                         }
                                     }
-                                    div { style: "display:flex;gap:6px;",
+                                    div { class: "admin-list-item-actions",
+                                        div { class: secret_cls, if ev.is_secret { "секрет" } else { "публично" } }
                                         button {
-                                            style: "padding:6px 10px;background:var(--bg2);color:var(--text2);border:none;border-radius:4px;font-size:12px;cursor:pointer;",
+                                            class: "admin-btn secondary admin-btn-sm",
                                             onclick: move |_| open_bookings(ev_clone.clone()),
                                             "Брони"
                                         }
                                         button {
-                                            style: "padding:6px 10px;background:var(--bg2);color:var(--text);border:none;border-radius:4px;font-size:12px;cursor:pointer;",
+                                            class: "admin-btn secondary admin-btn-sm",
                                             "aria-label": "Редактировать",
                                             onclick: move |_| start_edit(ev_clone2.clone()),
                                             "✎"
                                         }
                                         button {
-                                            style: "padding:6px 10px;background:var(--bg2);color:#ff4757;border:none;border-radius:4px;font-size:12px;cursor:pointer;",
+                                            class: "admin-btn danger admin-btn-sm",
                                             "aria-label": "Удалить",
                                             onclick: move |_| delete_target_id.set(Some(ev_id.clone())),
                                             "🗑"
@@ -6763,18 +6813,25 @@ fn EventsTab() -> Element {
     }
 
     rsx! {
-        div { style: "padding:12px;display:flex;flex-direction:column;gap:12px;",
-            { render_toasts(toasts) }
-            div { style: "display:flex;gap:8px;",
-                input {
-                    style: input_style(),
-                    r#type: "text",
-                    placeholder: "Поиск событий...",
-                    value: "{search_query}",
-                    oninput: move |evt| search_query.set(evt.value()),
+        div { class: "admin-page",
+            div { class: "admin-section",
+                div {
+                    h2 { class: "admin-section-title", "📅 События" }
+                    p { class: "admin-card-meta", "Управление расписанием и бронированиями" }
+                }
+            }
+            div { class: "admin-toolbar",
+                div { class: "admin-filter-bar",
+                    input {
+                        class: "admin-input",
+                        r#type: "text",
+                        placeholder: "Поиск событий…",
+                        value: "{search_query}",
+                        oninput: move |evt| search_query.set(evt.value()),
+                    }
                 }
                 button {
-                    style: "padding:8px 16px;background:var(--text);color:var(--bg);border:none;border-radius:4px;font-weight:700;font-size:13px;cursor:pointer;",
+                    class: "admin-btn primary admin-btn-sm",
                     onclick: move |_| {
                         clear_form.call(());
                         editing_id.set(Some(String::new()));
@@ -6782,10 +6839,19 @@ fn EventsTab() -> Element {
                     "➕ Событие"
                 }
             }
+            { render_toasts(toasts) }
             if *loading.read() {
-                div { style: "display:flex;flex-direction:column;gap:8px;",
+                div { class: "admin-list",
                     for _ in 0..3 {
-                        div { style: "background:var(--bg2);padding:10px;border-radius:6px;", Skeleton { shape: SkeletonShape::Text, width: Some("80%".into()) } }
+                        div { class: "admin-list-item",
+                            div { class: "admin-list-item-main",
+                                div { class: "admin-skeleton-title" }
+                                div { class: "admin-skeleton-text" }
+                            }
+                            div { class: "admin-list-item-actions",
+                                div { class: "admin-skeleton", style: "width:60px;height:24px;" }
+                            }
+                        }
                     }
                 }
             } else {
@@ -6801,116 +6867,175 @@ fn EventsTab() -> Element {
                 clear_form.call(());
                 editing_id.set(None);
             },
-            div { style: "display:flex;flex-direction:column;gap:10px;",
-                input { style: input_style(), r#type: "text", placeholder: "Название", value: "{title}", oninput: move |evt| title.set(evt.value()) }
-                input { style: input_style(), r#type: "text", placeholder: "Название (EN)", value: "{title_en}", oninput: move |evt| title_en.set(evt.value()) }
-                input { style: input_style(), r#type: "text", placeholder: "Название (HE) — иврит", value: "{title_he}", oninput: move |evt| title_he.set(evt.value()) }
-                textarea { style: textarea_style(), placeholder: "Описание", value: "{description}", oninput: move |evt| description.set(evt.value()) }
-                textarea { style: textarea_style(), placeholder: "Описание (EN)", value: "{description_en}", oninput: move |evt| description_en.set(evt.value()) }
-                textarea { style: textarea_style(), placeholder: "Описание (HE) — иврит", value: "{description_he}", oninput: move |evt| description_he.set(evt.value()) }
-                label { style: "font-size:12px;color:#64748b;", "Начало (дата и время)" }
-                input { style: input_style(), r#type: "datetime-local", value: "{starts_at}", oninput: move |evt| starts_at.set(evt.value()) }
-                label { style: "font-size:12px;color:#64748b;", "Окончание (необязательно)" }
-                input { style: input_style(), r#type: "datetime-local", value: "{ends_at}", oninput: move |evt| ends_at.set(evt.value()) }
-                input { style: input_style(), r#type: "text", placeholder: "Место", value: "{location_text}", oninput: move |evt| location_text.set(evt.value()) }
-                div { style: "margin-bottom:4px;",
-                    div { style: "font-size:12px;color:#64748b;margin-bottom:4px;", "Изображение (обложка)" }
+            div { class: "admin-page",
+                div { class: "admin-section",
+                    h3 { class: "admin-card-title", "Форма события" }
+                }
+                div { class: "admin-form-group",
+                    label { class: "admin-label", "Название" }
+                    input { class: "admin-input", r#type: "text", placeholder: "Название события", value: "{title}", oninput: move |evt| title.set(evt.value()) }
+                }
+                div { class: "admin-form-row-2col",
+                    div { class: "admin-form-group",
+                        label { class: "admin-label", "Название (EN)" }
+                        input { class: "admin-input", r#type: "text", placeholder: "Title (EN)", value: "{title_en}", oninput: move |evt| title_en.set(evt.value()) }
+                    }
+                    div { class: "admin-form-group",
+                        label { class: "admin-label", "Название (HE)" }
+                        input { class: "admin-input", r#type: "text", placeholder: "כותרת (HE)", value: "{title_he}", oninput: move |evt| title_he.set(evt.value()) }
+                    }
+                }
+                div { class: "admin-form-group",
+                    label { class: "admin-label", "Описание" }
+                    textarea { class: "admin-textarea", placeholder: "Описание события", value: "{description}", oninput: move |evt| description.set(evt.value()) }
+                }
+                div { class: "admin-form-row-2col",
+                    div { class: "admin-form-group",
+                        label { class: "admin-label", "Описание (EN)" }
+                        textarea { class: "admin-textarea", placeholder: "Description (EN)", value: "{description_en}", oninput: move |evt| description_en.set(evt.value()) }
+                    }
+                    div { class: "admin-form-group",
+                        label { class: "admin-label", "Описание (HE)" }
+                        textarea { class: "admin-textarea", placeholder: "תיאור (HE)", value: "{description_he}", oninput: move |evt| description_he.set(evt.value()) }
+                    }
+                }
+                div { class: "admin-form-row-2col",
+                    div { class: "admin-form-group",
+                        label { class: "admin-label", "Начало (дата и время)" }
+                        input { class: "admin-input", r#type: "datetime-local", value: "{starts_at}", oninput: move |evt| starts_at.set(evt.value()) }
+                    }
+                    div { class: "admin-form-group",
+                        label { class: "admin-label", "Окончание (необязательно)" }
+                        input { class: "admin-input", r#type: "datetime-local", value: "{ends_at}", oninput: move |evt| ends_at.set(evt.value()) }
+                    }
+                }
+                div { class: "admin-form-group",
+                    label { class: "admin-label", "Место" }
+                    input { class: "admin-input", r#type: "text", placeholder: "Название места", value: "{location_text}", oninput: move |evt| location_text.set(evt.value()) }
+                }
+                div { class: "admin-form-group",
+                    div { class: "admin-label", "Изображение (обложка)" }
                     ImageUpload { image_url: image_url.read().clone(), on_change: move |url: String| image_url.set(url) }
                 }
-                div { style: "margin-bottom:4px;",
-                    div { style: "font-size:12px;color:#64748b;margin-bottom:4px;", "Видео" }
+                div { class: "admin-form-group",
+                    div { class: "admin-label", "Видео" }
                     VideoUpload { video_url: video_url.read().clone(), on_change: move |url: String| video_url.set(url) }
                 }
-                div { style: "margin-bottom:4px;",
-                    div { style: "font-size:12px;color:#64748b;margin-bottom:4px;", "Галерея фото" }
+                div { class: "admin-form-group",
+                    div { class: "admin-label", "Галерея фото" }
                     PhotoGalleryEditor { photos: photos, on_change: move |next: Vec<String>| photos.set(next) }
                 }
-                div { style: "display:flex;gap:10px;",
-                    input { style: input_style(), r#type: "number", placeholder: "Мест", value: "{max_seats}", oninput: move |evt| max_seats.set(evt.value()) }
-                    input { style: input_style(), r#type: "number", placeholder: "Цена (бат)", value: "{price_baht}", oninput: move |evt| price_baht.set(evt.value()) }
-                    input { style: input_style(), r#type: "number", placeholder: "Цена (Stars)", value: "{price_stars}", oninput: move |evt| price_stars.set(evt.value()) }
+                div { class: "admin-form-row-2col",
+                    div { class: "admin-form-group",
+                        label { class: "admin-label", "Мест" }
+                        input { class: "admin-input", r#type: "number", placeholder: "Мест", value: "{max_seats}", oninput: move |evt| max_seats.set(evt.value()) }
+                    }
+                    div { class: "admin-form-row-2col",
+                        div { class: "admin-form-group",
+                            label { class: "admin-label", "Цена (бат)" }
+                            input { class: "admin-input", r#type: "number", placeholder: "฿", value: "{price_baht}", oninput: move |evt| price_baht.set(evt.value()) }
+                        }
+                        div { class: "admin-form-group",
+                            label { class: "admin-label", "Цена (Stars)" }
+                            input { class: "admin-input", r#type: "number", placeholder: "⭐", value: "{price_stars}", oninput: move |evt| price_stars.set(evt.value()) }
+                        }
+                    }
                 }
-                label { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);",
-                    input { r#type: "checkbox", checked: *is_public.read(), onchange: move |evt| is_public.set(evt.checked()) }
-                    "Публичное событие"
+                div { class: "admin-form-group",
+                    div { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);",
+                        input { r#type: "checkbox", checked: *is_public.read(), onchange: move |evt| is_public.set(evt.checked()) }
+                        "Публичное событие"
+                    }
                 }
-                label { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);",
-                    input { r#type: "checkbox", checked: *is_secret.read(), onchange: move |evt| is_secret.set(evt.checked()) }
-                    "🔒 Секретное мероприятие"
+                div { class: "admin-form-group",
+                    div { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);",
+                        input { r#type: "checkbox", checked: *is_secret.read(), onchange: move |evt| is_secret.set(evt.checked()) }
+                        "🔒 Секретное мероприятие"
+                    }
                 }
-                label { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);",
-                    input { r#type: "checkbox", checked: *confirmation_required.read(), onchange: move |evt| confirmation_required.set(evt.checked()) }
-                    "✍️ Заявки требует подтверждения организатора"
+                div { class: "admin-form-group",
+                    div { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);",
+                        input { r#type: "checkbox", checked: *confirmation_required.read(), onchange: move |evt| confirmation_required.set(evt.checked()) }
+                        "✍️ Заявки требует подтверждения организатора"
+                    }
                 }
-                label { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);",
-                    input { r#type: "checkbox", checked: *hidden_location.read(), onchange: move |evt| hidden_location.set(evt.checked()) }
-                    "📍 Скрывать точную локацию до подтверждения"
+                div { class: "admin-form-group",
+                    div { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);",
+                        input { r#type: "checkbox", checked: *hidden_location.read(), onchange: move |evt| hidden_location.set(evt.checked()) }
+                        "📍 Скрывать точную локацию до подтверждения"
+                    }
                 }
-                div { style: "display:flex;gap:10px;",
-                    input { style: input_style(), r#type: "text", placeholder: "Широта (lat)", value: "{location_lat}", oninput: move |evt| location_lat.set(evt.value()) }
-                    input { style: input_style(), r#type: "text", placeholder: "Долгота (lon)", value: "{location_lon}", oninput: move |evt| location_lon.set(evt.value()) }
+                div { class: "admin-form-row-2col",
+                    div { class: "admin-form-group",
+                        label { class: "admin-label", "Широта (lat)" }
+                        input { class: "admin-input", r#type: "text", placeholder: "Широта", value: "{location_lat}", oninput: move |evt| location_lat.set(evt.value()) }
+                    }
+                    div { class: "admin-form-group",
+                        label { class: "admin-label", "Долгота (lon)" }
+                        input { class: "admin-input", r#type: "text", placeholder: "Долгота", value: "{location_lon}", oninput: move |evt| location_lon.set(evt.value()) }
+                    }
                 }
-                input { style: input_style(), r#type: "text", placeholder: "Место (id площадки)", value: "{place_id}", oninput: move |evt| place_id.set(evt.value()) }
-                div { style: "display:flex;gap:8px;justify-content:flex-end;",
-                    button { style: cancel_btn_style(), onclick: move |_| { clear_form.call(()); editing_id.set(None); }, "Отмена" }
+                div { class: "admin-form-group",
+                    label { class: "admin-label", "Место (id площадки)" }
+                    input { class: "admin-input", r#type: "text", placeholder: "ID площадки", value: "{place_id}", oninput: move |evt| place_id.set(evt.value()) }
+                }
+                div { style: "display:flex;gap:8px;justify-content:flex-end;margin-top:var(--space-lg);",
+                    button { class: "admin-btn secondary admin-btn-sm", onclick: move |_| { clear_form.call(()); editing_id.set(None); }, "Отмена" }
                     button {
-                        style: submit_btn_style(),
+                        class: "admin-btn primary admin-btn-sm",
                         disabled: *submitting.read(),
                         onclick: create_or_update,
-                        if *submitting.read() { "⏳" } else { "Сохранить" }
+                        if *submitting.read() { "⏳ Сохранение…" } else { "💾 Сохранить" }
                     }
                 }
             }
         }
 
-        if let Some(ref ev) = booking_target.read().clone() {
+        if let Some(ev) = booking_target.read().clone() {
             Modal {
                 open: true,
                 title: Some(format!("Брони: {}", ev.title)),
                 show_close: true,
                 on_close: move |_| booking_target.set(None),
-                div { style: "display:flex;flex-direction:column;gap:10px;",
+                div { class: "admin-page",
+                    div { class: "admin-section",
+                        h3 { class: "admin-card-title", "Брони: {ev.title}" }
+                        p { class: "admin-card-meta", "Управление участниками события" }
+                    }
                     if *bookings_loading.read() {
-                        Skeleton { shape: SkeletonShape::Text, width: Some("60%".into()) }
+                        div { class: "admin-skeleton", style: "width:100%;height:48px;" }
                     } else {
                         { booking_rows }
-                        // The only way to reach a guest who has no @username:
-                        // in a bot message `tg://user?id=…` is a real inline
-                        // mention and opens the profile, whereas in this
-                        // webview it does nothing.
-                        {
-                            let send_event_id = ev.id.clone();
-                            rsx! {
-                                button {
-                                    style: "width:100%;padding:10px;background:var(--text);color:var(--bg);border:3px solid #2d9e0f;font-size:13px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;",
-                                    onclick: move |_| {
-                                        let init = init_data.read().clone();
-                                        let eid = send_event_id.clone();
-                                        let mut status = send_list_status;
-                                        spawn(async move {
-                                            status.set("Отправляю…".to_string());
-                                            let url = format!(
-                                                "{}/api/admin/events/{}/bookings/send",
-                                                api_base_url(), eid
-                                            );
-                                            let res = HTTP_CLIENT.clone().post(&url)
-                                                .headers(admin_event_headers(init, telegram_id))
-                                                .send().await;
-                                            match res {
-                                                Ok(r) if r.status().is_success() =>
-                                                    status.set("✅ Список отправлен вам в Telegram".to_string()),
-                                                Ok(r) =>
-                                                    status.set(format!("Не отправилось ({})", r.status().as_u16())),
-                                                Err(_) => status.set("Не отправилось (нет связи)".to_string()),
-                                            }
-                                        });
-                                    },
-                                    "📨 Прислать список в Telegram"
-                                }
+                        div { class: "admin-toolbar",
+                            button {
+                                class: "admin-btn primary",
+                                onclick: move |_| {
+                                    let init = init_data.read().clone();
+                                    let eid = ev.id.clone();
+                                    let mut status = send_list_status;
+                                    spawn(async move {
+                                        status.set("Отправляю…".to_string());
+                                        let url = format!(
+                                            "{}/api/admin/events/{}/bookings/send",
+                                            api_base_url(), eid
+                                        );
+                                        let res = HTTP_CLIENT.clone().post(&url)
+                                            .headers(admin_event_headers(init, telegram_id))
+                                            .send().await;
+                                        match res {
+                                            Ok(r) if r.status().is_success() =>
+                                                status.set("✅ Список отправлен вам в Telegram".to_string()),
+                                            Ok(r) =>
+                                                status.set(format!("Не отправилось ({})", r.status().as_u16())),
+                                            Err(_) => status.set("Не отправилось (нет связи)".to_string()),
+                                        }
+                                    });
+                                },
+                                "📨 Прислать список в Telegram"
                             }
                         }
                         if !send_list_status.read().is_empty() {
-                            p { style: "font-size:12px;color:#8b8b9e;margin:0;", "{send_list_status}" }
+                            div { class: "admin-badge info", "{send_list_status}" }
                         }
                     }
                 }
