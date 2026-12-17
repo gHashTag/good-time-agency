@@ -321,10 +321,16 @@ mod theme_coverage_tests {
     /// list corrected — the first manual count (73) excluded home_screen,
     /// tech_tree, success and order_detail by mistake, and two of those are
     /// reachable. Measure with the guard itself, not by hand.
-    /// Baseline since tick 82 is 93: status_stepper + set_card moved to tokens
-    /// and the quest QR became black-on-white (also a bug fix — neon-on-dark
-    /// QR made phone cameras fail). Lower it when you clean up; a ratchet
-    /// that can only fall is a debt meter, not a cage.
+    /// Baselines, each lowered by a measured cleanup: 96 (t81 discovery) → 93
+    /// (t82 status_stepper/set_card + quest QR, the last also a bug fix —
+    /// neon-on-dark QR made phone cameras fail) → 88 (t83 ops panel) → 81
+    /// (t84 events screen). Lower it when you clean up; a ratchet that can
+    /// only fall is a debt meter, not a cage.
+    ///
+    /// Deliberate exceptions, NOT debt: the hidden #error-box diagnostic in
+    /// index.html stays a dark alert by design (invisible unless the app is
+    /// already failing), and the ok/warn/bad status chips keep their semantic
+    /// colours — both excluded on purpose, or the port would lie.
     #[test]
     fn legacy_surface_count_never_rises() {
         let bad = ["#16213e", "#0f0f1a", "#2a2a4a"];
@@ -347,8 +353,8 @@ mod theme_coverage_tests {
             }
         }
         assert!(
-            total <= 88,
-            "legacy dark surfaces grew to {total} (baseline 88):\\n  {}",
+            total <= 81,
+            "legacy dark surfaces grew to {total} (baseline 81):\\n  {}",
             per_file.join("\\n  ")
         );
     }

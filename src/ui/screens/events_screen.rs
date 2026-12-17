@@ -134,7 +134,7 @@ fn WeekSelector(props: WeekSelectorProps) -> Element {
     rsx! {
         div { style: "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 8px;",
             button {
-                style: "min-width:44px;min-height:44px;background:var(--bg2);color:var(--text);border:2px solid #2a2a4a;border-radius:10px;cursor:pointer;font-size:16px;",
+                style: "min-width:44px;min-height:44px;background:var(--bg2);color:var(--text);border:2px solid var(--border);border-radius:10px;cursor:pointer;font-size:16px;",
                 aria_label: "previous month",
                 onclick: move |_| {
                     let prev = crate::trios::calendar::shift_month(*selected.read(), -1);
@@ -146,7 +146,7 @@ fn WeekSelector(props: WeekSelectorProps) -> Element {
                 "{month_title}"
             }
             button {
-                style: "min-width:44px;min-height:44px;background:var(--bg2);color:var(--text);border:2px solid #2a2a4a;border-radius:10px;cursor:pointer;font-size:16px;",
+                style: "min-width:44px;min-height:44px;background:var(--bg2);color:var(--text);border:2px solid var(--border);border-radius:10px;cursor:pointer;font-size:16px;",
                 aria_label: "next month",
                 onclick: move |_| {
                     let next = crate::trios::calendar::shift_month(*selected.read(), 1);
@@ -170,7 +170,7 @@ fn WeekSelector(props: WeekSelectorProps) -> Element {
                         } else if is_today {
                             ("rgba(57,255,20,0.15)", "#39ff14", "#39ff14", "#39ff14")
                         } else {
-                            ("#1a1a2e", "#2a2a4a", "#e8e8e8", "#39ff14")
+                            ("var(--card)", "var(--border)", "var(--text)", "var(--green-text)")
                         };
                         let label = weekday_label(day.weekday(), lang);
                         // Day number only: the month name now lives in the
@@ -294,7 +294,7 @@ fn EventCard(props: EventCardProps) -> Element {
         div {
             role: "button",
             "aria-label": t(lang, T_EVENTS_OPEN_DETAILS),
-            style: "width:100%;min-height:300px;text-align:left;background:var(--bg2);border:3px solid #2a2a4a;border-radius:12px;overflow:hidden;cursor:pointer;box-shadow:3px 3px 0 #000;position:relative;display:flex;flex-direction:column;",
+            style: "width:100%;min-height:300px;text-align:left;background:var(--bg2);border:3px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;box-shadow:3px 3px 0 #000;position:relative;display:flex;flex-direction:column;",
             onclick: move |_| props.on_select.call(ev.clone()),
             // Preview band: a FIXED-height strip of the poster, not the whole
             // card (owner 2026-12-16: "картинки большие в карточке максимально
@@ -713,7 +713,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                                 // is `contain`, so a portrait shot letterboxes
                                 // against the dark background instead of
                                 // losing its edges.
-                                div { style: "position:relative;width:100%;height:260px;background:var(--bg2);border-radius:8px;overflow:hidden;border:1px solid #2a2a4a;",
+                                div { style: "position:relative;width:100%;height:260px;background:var(--bg2);border-radius:8px;overflow:hidden;border:1px solid var(--border);",
                                     {
                                         let idx = *selected_photo.read();
                                         if let Some(url) = photos.get(idx) {
@@ -1370,7 +1370,7 @@ pub fn MyBookingsScreen() -> Element {
                                 "#ff4757"
                             };
                             rsx! {
-                                div { key: "{bid2}", style: "background:var(--bg2);border:2px solid #2a2a4a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;",
+                                div { key: "{bid2}", style: "background:var(--bg2);border:2px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;",
                                     div { style: "font-size:14px;font-weight:700;color:var(--text2);", "{show_title}" }
                                     div { style: "font-size:11px;color:#64748b;", "{start}" }
                                     if let Some(loc) = b.event_location_text {
@@ -1411,7 +1411,7 @@ pub fn MyBookingsScreen() -> Element {
                                 "#64748b"
                             };
                             rsx! {
-                                div { key: "{qid2}", style: "background:var(--bg2);border:2px solid #2a2a4a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;",
+                                div { key: "{qid2}", style: "background:var(--bg2);border:2px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;",
                                     div { style: "font-size:14px;font-weight:700;color:var(--text2);", "🧭 {qb.title}" }
                                     div { style: "font-size:11px;color:#64748b;", "⏱ {qb.duration_minutes} мин · 👥 {qb.seats}" }
                                     if let Some(mp) = qb.meeting_point {
