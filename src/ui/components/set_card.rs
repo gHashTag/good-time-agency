@@ -210,7 +210,7 @@ pub fn render_uniform_set_card(
                         button { style: "
                             font-size:13px;font-weight:600;width:100%;padding:10px 16px;
                             background:transparent;color:var(--text-secondary);
-                            border:3px solid #2a2a4a;
+                            border:3px solid var(--border);
                             box-shadow:2px 2px 0 #000;
                             cursor:not-allowed;
                         ", "{sold_out_label}" }

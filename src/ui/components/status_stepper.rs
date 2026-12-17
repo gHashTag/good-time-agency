@@ -71,7 +71,10 @@ fn step_label(status: &str, lang: crate::trios::core::Lang) -> (String, &'static
 #[component]
 fn PipelineSegment(i: usize, current: usize, last: bool) -> Element {
     let active = i <= current;
-    let bg = if active { "#39ff14" } else { "#2a2a4a" };
+    // The pipeline bar is a progress fill: the active segment keeps the
+    // brand green (a fill, not text), the inactive one moves to the themed
+    // surface so the bar doesn't read as a dark stripe in the light theme.
+    let bg = if active { "var(--green)" } else { "var(--border)" };
     let flex = if last { "0 0 8px" } else { "1" };
     let shape = if last {
         "border-radius: 50%;"

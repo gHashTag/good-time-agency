@@ -184,8 +184,11 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                     let svg = code
                         .render::<qrcode::render::svg::Color>()
                         .min_dimensions(280, 280)
-                        .dark_color(qrcode::render::svg::Color("#39ff14"))
-                        .light_color(qrcode::render::svg::Color("#0f0f1a"))
+                        // A QR must be black-on-white: the neon-on-dark
+                        // rendering was designed for the dark theme and made
+                        // phone cameras fail on the light one (tick 82).
+                        .dark_color(qrcode::render::svg::Color("#000000"))
+                        .light_color(qrcode::render::svg::Color("#ffffff"))
                         .quiet_zone(true)
                         .build();
                     format!(
@@ -297,7 +300,7 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
                                         if data_uri.is_empty() {
                                             p { style: "color:#ff6f7d;font-size:13px;margin:0;", "{copy(\"Не удалось построить QR-код\", \"Could not build the QR code\")}" }
                                         } else {
-                                            img { src: "{data_uri}", alt: "{qr_alt}", style: "width:240px;height:240px;display:block;margin:0 auto 8px;background:#0f0f1a;border-radius:12px;padding:10px;box-shadow:0 6px 18px rgba(0,0,0,0.35);border:1px solid #2a2a3a;" }
+                                            img { src: "{data_uri}", alt: "{qr_alt}", style: "width:240px;height:240px;display:block;margin:0 auto 8px;background:#ffffff;border-radius:12px;padding:10px;box-shadow:0 6px 18px rgba(0,0,0,0.35);border:1px solid #2a2a3a;" }
                                         }
                                         p { style: "color:#9292a5;font-size:11px;margin:0;word-break:break-all;", "{copy(\"Ссылка на квест — сканируй или скопируй\", \"Quest link — scan or copy\")}" }
                                         p { style: "color:#dedee7;font-size:12px;margin:6px 0 0;word-break:break-all;", "{link}" }
