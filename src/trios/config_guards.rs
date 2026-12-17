@@ -347,8 +347,8 @@ mod theme_coverage_tests {
             }
         }
         assert!(
-            total <= 93,
-            "legacy dark surfaces grew to {total} (baseline 93):\\n  {}",
+            total <= 88,
+            "legacy dark surfaces grew to {total} (baseline 88):\\n  {}",
             per_file.join("\\n  ")
         );
     }

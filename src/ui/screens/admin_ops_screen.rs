@@ -705,7 +705,7 @@ pub fn OpsTab() -> Element {
             // ── Telegram checklist modal ──
             if *show_tg_checklist.read() {
                 div { style: "position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;",
-                    div { style: "background:var(--card);border:1px solid #2a2a4a;border-radius:8px;padding:16px;max-width:420px;width:100%;",
+                    div { style: "background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px;max-width:420px;width:100%;",
                         h3 { style: "margin:0 0 8px;font-size:15px;color:var(--text);", "In-Telegram theme check" }
                         ol { style: "margin:0 0 12px;padding-left:20px;font-size:12px;line-height:1.8;color:#cbd5e1;",
                             li { "Откройте Mini App в Telegram." }
@@ -748,7 +748,7 @@ fn StatusChip(
         "ok" => ("#1a3a1a", "#9efb9e"),
         "warn" => ("#3a341a", "#ffe066"),
         "bad" => ("#3a1a1a", "#ffb3b3"),
-        _ => ("#2a2a4a", "#94a3b8"),
+        _ => ("var(--bg2)", "var(--text2)"),
     };
     rsx! {
         button {
@@ -774,7 +774,7 @@ fn OpsButton(label: String, onclick: EventHandler<MouseEvent>) -> Element {
 #[component]
 fn Card(title: String, anchor: String, children: Element) -> Element {
     rsx! {
-        div { id: anchor.as_str(), style: "background:var(--card);border:1px solid #2a2a4a;border-radius:8px;padding:12px;",
+        div { id: anchor.as_str(), style: "background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;",
             h3 { style: "margin:0 0 8px;font-size:13px;color:var(--text);", "{title}" }
             {children}
         }
@@ -782,7 +782,7 @@ fn Card(title: String, anchor: String, children: Element) -> Element {
 }
 
 fn th_style() -> &'static str {
-    "text-align:left;padding:4px 8px;border-bottom:1px solid #2a2a4a;color:#64748b;font-weight:600;"
+    "text-align:left;padding:4px 8px;border-bottom:1px solid var(--border);color:var(--text2);font-weight:600;"
 }
 
 fn td_style() -> &'static str {
