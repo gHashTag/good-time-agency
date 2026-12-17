@@ -31,6 +31,7 @@ pub fn SiteHeaderLayout() -> Element {
             | Route::AboutAgency {}
             | Route::Services {}
             | Route::Tours {}
+            | Route::Referrals {}
     );
     rsx! {
         if public {

@@ -732,7 +732,7 @@ fn TabMount(tab: Tab, expected: Tab, children: Element) -> Element {
             ",
                 div { style: "
                     width: 32px; height: 32px;
-                    border: 3px solid #2a2a4a;
+                    border: 3px solid var(--border);
                     border-top-color: var(--green-text);
                     border-radius: 50%;
                     animation: tab-spin 0.8s linear infinite;
@@ -1110,7 +1110,7 @@ fn StrainsTab() -> Element {
 
                div { style: "display:flex;align-items:center;gap:6px;margin-bottom:6px;",
                    input {
-                       style: "flex:1;padding:6px 10px;background:var(--bg2);color:var(--text2);border:1px solid #2a2a4a;border-radius:4px;font-size:13px;",
+                       style: "flex:1;padding:6px 10px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:13px;",
                        placeholder: "🔍 Поиск...",
                        value: "{search_query}",
                        oninput: move |e: Event<FormData>| search_query.set(e.value())
@@ -1121,8 +1121,8 @@ fn StrainsTab() -> Element {
                    {
                        let current = *badges_hidden.read();
                        let (icon, bg, color, border, label, is_disabled) = match current {
-                           None => ("⏳", "#2a2a4a", "#888", "#444", "Загрузка состояния меток…", true),
-                           Some(true) => ("🚫", "#2a2a4a", "#bbb", "#444", "Показать промо-метки", false),
+                           None => ("⏳", "var(--bg2)", "var(--text2)", "var(--border)", "Загрузка состояния меток…", true),
+                           Some(true) => ("🚫", "var(--bg2)", "var(--text2)", "var(--border)", "Показать промо-метки", false),
                            Some(false) => ("👁", "#1a3a1a", "#9efb9e", "#2a5a2a", "Скрыть промо-метки", false),
                        };
                        let init_for_toggle = init_data.read().clone();
@@ -1246,7 +1246,7 @@ fn StrainsTab() -> Element {
                                        }
                                    })}
                                    button {
-                                       style: "padding:6px 12px;background:transparent;color:#64748b;border:1px solid #2a2a4a;border-radius:4px;font-size:13px;cursor:pointer;",
+                                       style: "padding:6px 12px;background:transparent;color:#64748b;border: 1px solid var(--border);border-radius:4px;font-size:13px;cursor:pointer;",
                                        onclick: move |_| {
                                            selected_ids.set(std::collections::HashSet::new());
                                        },
@@ -3615,7 +3615,7 @@ pub(crate) fn ImageUpload(image_url: String, on_change: EventHandler<String>) ->
             input { style: "flex:1;{input_style()}", placeholder: "URL картинки", value: "{image_url}",
                 oninput: move |e| on_change.call(e.value()) }
             if *uploading.read() {
-                div { style: "padding:10px 12px;background:var(--bg2);color:#6699ff;border:1px dashed #2a2a4a;border-radius:4px;font-size:13px;white-space:nowrap;", "⏳ Загрузка..." }
+                div { style: "padding:10px 12px;background:var(--bg2);color:#6699ff;border:1px dashed var(--border);border-radius:4px;font-size:13px;white-space:nowrap;", "⏳ Загрузка..." }
             } else {
                 button { style: upload_btn_style(),
                     onclick: move |_| {
@@ -3648,7 +3648,7 @@ pub(crate) fn ImageUpload(image_url: String, on_change: EventHandler<String>) ->
         }
         if !image_url.is_empty() && (image_url.starts_with("http://") || image_url.starts_with("https://") || (image_url.starts_with("/") && !image_url.starts_with("//"))) {
             div { style: "margin-top:4px;",
-                img { src: "{image_url}", alt: "Превью", style: "width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid #2a2a4a;cursor:pointer;", onclick: move |_| {
+                img { src: "{image_url}", alt: "Превью", style: "width:64px;height:64px;object-fit:cover;border-radius:6px;border: 1px solid var(--border);cursor:pointer;", onclick: move |_| {
                     if img_url.starts_with("http://") || img_url.starts_with("https://") || (img_url.starts_with("/") && !img_url.starts_with("//")) {
                         let _ = web_sys::window().and_then(|w| w.open_with_url_and_target(&img_url, "_blank").ok());
                     }
@@ -3667,7 +3667,7 @@ fn VideoUpload(video_url: String, on_change: EventHandler<String>) -> Element {
             input { style: "flex:1;{input_style()}", placeholder: "URL видео", value: "{video_url}",
                 oninput: move |e| on_change.call(e.value()) }
             if *uploading.read() {
-                div { style: "padding:10px 12px;background:var(--bg2);color:#6699ff;border:1px dashed #2a2a4a;border-radius:4px;font-size:13px;white-space:nowrap;", "⏳ Загрузка..." }
+                div { style: "padding:10px 12px;background:var(--bg2);color:#6699ff;border:1px dashed var(--border);border-radius:4px;font-size:13px;white-space:nowrap;", "⏳ Загрузка..." }
             } else {
                 button { style: upload_btn_style(),
                     onclick: move |_| {
@@ -3700,7 +3700,7 @@ fn VideoUpload(video_url: String, on_change: EventHandler<String>) -> Element {
         }
         if !video_url.is_empty() {
             div { style: "margin-top:4px;",
-                video { src: "{video_url}", controls: true, style: "width:120px;height:80px;object-fit:cover;border-radius:6px;border:1px solid #2a2a4a;" }
+                video { src: "{video_url}", controls: true, style: "width:120px;height:80px;object-fit:cover;border-radius:6px;border: 1px solid var(--border);" }
             }
         }
     }
@@ -3709,7 +3709,7 @@ fn VideoUpload(video_url: String, on_change: EventHandler<String>) -> Element {
 fn render_search(mut search_query: Signal<String>) -> Element {
     rsx! {
         input {
-            style: "width:100%;padding:8px 12px;background:var(--bg2);color:var(--text2);border:1px solid #2a2a4a;border-radius:4px;font-size:13px;margin-bottom:8px;",
+            style: "width:100%;padding:8px 12px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:13px;margin-bottom:8px;",
             placeholder: "🔍 Поиск...",
             value: "{search_query}",
             oninput: move |e: Event<FormData>| search_query.set(e.value())
@@ -3777,7 +3777,7 @@ fn DeleteConfirmModal(
 #[component]
 fn FormCard(title: String, children: Element) -> Element {
     rsx! {
-        div { style: "background:var(--bg2);padding:16px;border-radius:8px;margin-bottom:20px;border:1px solid #2a2a4a;",
+        div { style: "background:var(--bg2);padding:16px;border-radius:8px;margin-bottom:20px;border: 1px solid var(--border);",
             h3 { style: "color:var(--text);font-size:15px;margin-bottom:12px;", "{title}" }
             div { style: "display:flex;flex-direction:column;gap:8px;", {children} }
         }
@@ -3816,7 +3816,7 @@ fn ItemRow(
                     || url.starts_with("https://")
                     || (url.starts_with("/") && !url.starts_with("//"))) =>
         {
-            rsx! { img { src: "{url}", alt: "{name}", style: "width:28px;height:28px;object-fit:cover;border-radius:4px;border:1px solid #2a2a4a;flex-shrink:0;" } }
+            rsx! { img { src: "{url}", alt: "{name}", style: "width:28px;height:28px;object-fit:cover;border-radius:4px;border: 1px solid var(--border);flex-shrink:0;" } }
         }
         _ => {
             rsx! { div { style: "width:28px;height:28px;background:var(--bg2);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;", "📦" } }
@@ -3989,7 +3989,7 @@ fn EditStrainCard(
                            if *is_sotd.read() { "⭐ STRAIN OF DAY ON" } else { "⭐ STRAIN OF DAY off" }
                        }
                        input {
-                           style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border:1px solid #2a2a4a;border-radius:4px;font-size:13px;width:90px;",
+                           style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:13px;width:90px;",
                            placeholder: "SOTD %",
                            r#type: "number",
                            value: "{sotd_discount}",
@@ -4009,14 +4009,14 @@ fn EditStrainCard(
                            if *sale_active.read() { "🔥 SALE ON" } else { "🔥 SALE off" }
                        }
                        input {
-                           style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border:1px solid #2a2a4a;border-radius:4px;font-size:13px;width:90px;",
+                           style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:13px;width:90px;",
                            placeholder: "Скидка %",
                            r#type: "number",
                            value: "{discount_percent}",
                            oninput: move |e| discount_percent.set(e.value()),
                        }
                        input {
-                           style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border:1px solid #2a2a4a;border-radius:4px;font-size:13px;width:110px;",
+                           style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:13px;width:110px;",
                            placeholder: "Цена ฿",
                            r#type: "number",
                            value: "{sale_price}",
@@ -4026,7 +4026,7 @@ fn EditStrainCard(
                    div { style: "display:flex;gap:8px;align-items:center;",
                        span { style: "font-size:12px;color:#64748b;min-width:90px;", "Sale до:" }
                        input {
-                           style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border:1px solid #2a2a4a;border-radius:4px;font-size:13px;flex:1;",
+                           style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:13px;flex:1;",
                            r#type: "datetime-local",
                            value: "{sale_until}",
                            oninput: move |e| sale_until.set(e.value()),
@@ -4057,7 +4057,7 @@ fn EditStrainCard(
                    div { style: "display:flex;gap:8px;align-items:center;",
                        span { style: "font-size:12px;color:#64748b;min-width:90px;", "Новинка до:" }
                        input {
-                           style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border:1px solid #2a2a4a;border-radius:4px;font-size:13px;flex:1;",
+                           style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:13px;flex:1;",
                            r#type: "datetime-local",
                            value: "{new_until}",
                            oninput: move |e| new_until.set(e.value()),
@@ -4067,7 +4067,7 @@ fn EditStrainCard(
                    div { style: "display:flex;gap:8px;align-items:center;",
                        span { style: "font-size:12px;color:#64748b;min-width:90px;", "Порядок:" }
                        input {
-                           style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border:1px solid #2a2a4a;border-radius:4px;font-size:13px;width:90px;",
+                           style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:13px;width:90px;",
                            r#type: "number",
                            value: "{display_order}",
                            oninput: move |e| display_order.set(e.value()),
@@ -4798,7 +4798,7 @@ fn OrderDetailModal(order: AdminOrder, on_close: EventHandler<()>) -> Element {
     rsx! {
         div { style: "position:fixed;inset:0;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;z-index:2000;padding:16px;",
             onclick: move |_| on_close.call(()),
-            div { style: "background:var(--bg2);border:2px solid #2a2a4a;border-radius:8px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;",
+            div { style: "background:var(--bg2);border: 2px solid var(--border);border-radius:8px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;",
                 onclick: move |e: Event<MouseData>| e.stop_propagation(),
                 div { style: "display:flex;justify-content:space-between;align-items:center;",
                     h3 { style: "margin:0;color:var(--text);font-size:17px;", "{order_title}" }
@@ -4821,7 +4821,7 @@ fn OrderDetailModal(order: AdminOrder, on_close: EventHandler<()>) -> Element {
                         }
                     }
                 }
-                div { style: "border-top:1px solid #2a2a4a;padding-top:12px;display:flex;flex-direction:column;gap:8px;",
+                div { style: "border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;",
                     h4 { style: "margin:0;color:#00e5ff;font-size:14px;", "📋 Товары" }
                     for item in order.items.clone() {
                         div { style: "display:flex;justify-content:space-between;align-items:center;background:var(--bg2);padding:8px 10px;border-radius:6px;",
@@ -4843,7 +4843,7 @@ fn OrderDetailModal(order: AdminOrder, on_close: EventHandler<()>) -> Element {
                         }
                     }
                 }
-                div { style: "border-top:1px solid #2a2a4a;padding-top:12px;display:flex;flex-direction:column;gap:4px;",
+                div { style: "border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:4px;",
                     div { style: "display:flex;justify-content:space-between;font-size:13px;color:#64748b;",
                         span { "Подытог" }
                         span { "{order.subtotal:.0} Бат" }
@@ -5253,7 +5253,7 @@ fn OrdersTab() -> Element {
                             }
                             span { style: "font-size:13px;color:#64748b;", "Страница {page} (по {lim})" }
                             select {
-                                style: "padding:6px 10px;background:var(--bg2);color:var(--text2);border:1px solid #2a2a4a;border-radius:4px;font-size:13px;",
+                                style: "padding:6px 10px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:13px;",
                                 value: "{lim}",
                                 onchange: move |e| {
                                     if let Ok(v) = e.value().parse::<i64>() {
@@ -6100,7 +6100,7 @@ fn ManagerDetailModal(props: ManagerDetailModalProps) -> Element {
 // ── Styles ────────────────────────────────────────────────────
 
 fn input_style() -> &'static str {
-    "padding:10px 12px;background:var(--bg2);color:var(--text2);border:1px solid #2a2a4a;border-radius:4px;font-size:14px;"
+    "padding:10px 12px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:14px;"
 }
 fn submit_btn_style() -> &'static str {
     "padding:12px;background:var(--text);color:var(--bg);border:none;border-radius:4px;font-weight:700;font-size:14px;cursor:pointer;margin-top:4px;"
@@ -6115,13 +6115,13 @@ fn list_title_style() -> &'static str {
     "color:#64748b;font-size:13px;margin:16px 0 8px;text-transform:uppercase;letter-spacing:1px;"
 }
 fn en_section_style() -> &'static str {
-    "padding:6px 0 2px;color:#6699ff;font-size:12px;font-weight:600;border-top:1px solid #2a2a4a;margin-top:4px;"
+    "padding:6px 0 2px;color:#6699ff;font-size:12px;font-weight:600;border-top:1px solid var(--border);margin-top:4px;"
 }
 fn cancel_btn_style() -> &'static str {
     "padding:10px;background:var(--bg2);color:var(--text2);border:none;border-radius:4px;font-weight:600;font-size:13px;cursor:pointer;margin-top:4px;"
 }
 fn secondary_btn_style() -> &'static str {
-    "padding:10px;background:var(--bg2);color:#64748b;border:1px solid #2a2a4a;border-radius:4px;font-weight:600;font-size:13px;cursor:pointer;margin-top:8px;"
+    "padding:10px;background:var(--bg2);color:#64748b;border: 1px solid var(--border);border-radius:4px;font-weight:600;font-size:13px;cursor:pointer;margin-top:8px;"
 }
 fn danger_btn_style() -> &'static str {
     "padding:10px;background:#ff4757;color:#fff;border:none;border-radius:4px;font-weight:600;font-size:13px;cursor:pointer;margin-top:4px;"
@@ -6133,7 +6133,7 @@ fn edit_header_style() -> &'static str {
     "color:#6699ff;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;"
 }
 fn textarea_style() -> &'static str {
-    "padding:10px 12px;background:var(--bg2);color:var(--text2);border:1px solid #2a2a4a;border-radius:4px;font-size:14px;min-height:80px;resize:vertical;font-family:inherit;"
+    "padding:10px 12px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:14px;min-height:80px;resize:vertical;font-family:inherit;"
 }
 
 // ── Events admin tab ─────────────────────────────────────────────
@@ -6598,7 +6598,7 @@ fn EventsTab() -> Element {
                             );
                             let who_color = if who.reachable_by_handle { "#39ff14" } else { "#8b8b9e" };
                             rsx! {
-                                div { key: "{b.id}", style: "display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg2);padding:8px;border:1px solid #2a2a4a;",
+                                div { key: "{b.id}", style: "display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg2);padding:8px;border: 1px solid var(--border);",
                                     div { style: "font-size:13px;min-width:0;",
                                         // Only a real @handle gets a link. `tg://user?id=…` renders
                                         // as an "Open link?" prompt in the Telegram webview and then
@@ -6720,7 +6720,7 @@ fn EventsTab() -> Element {
                             };
                             let public_label = if ev.is_public { "публично" } else { "скрыто" };
                             rsx! {
-                                div { key: "{ev_id_for_key}", style: "background:var(--bg2);border:1px solid #2a2a4a;border-radius:6px;padding:10px;display:flex;justify-content:space-between;align-items:center;",
+                                div { key: "{ev_id_for_key}", style: "background:var(--bg2);border: 1px solid var(--border);border-radius:6px;padding:10px;display:flex;justify-content:space-between;align-items:center;",
                                     div { style: "display:flex;flex-direction:column;gap:2px;",
                                         span { style: "color:var(--text2);font-weight:700;font-size:14px;", "{ev.title}" }
                                         span { style: "color:#64748b;font-size:12px;", "{date_label} • {cap_label} • {price_label} • {public_label}" }
@@ -6987,14 +6987,14 @@ fn PhotoGalleryEditor(
                             rsx! {
                                 div { key: "{i}_{url_for_img}", style: "position:relative;width:64px;height:64px;",
                                     if url_for_img.starts_with("http://") || url_for_img.starts_with("https://") || (url_for_img.starts_with("/") && !url_for_img.starts_with("//")) {
-                                        img { src: "{url_for_img}", alt: "", style: "width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid #2a2a4a;cursor:pointer;",
+                                        img { src: "{url_for_img}", alt: "", style: "width:64px;height:64px;object-fit:cover;border-radius:6px;border: 1px solid var(--border);cursor:pointer;",
                                             onclick: move |_| {
                                                 let u = url_for_open.clone();
                                                 let _ = web_sys::window().and_then(|w| w.open_with_url_and_target(&u, "_blank").ok());
                                             }
                                         }
                                     } else {
-                                        div { style: "width:64px;height:64px;background:var(--bg2);border-radius:6px;border:1px solid #2a2a4a;display:flex;align-items:center;justify-content:center;font-size:11px;color:#64748b;", "📷" }
+                                        div { style: "width:64px;height:64px;background:var(--bg2);border-radius:6px;border: 1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;color:#64748b;", "📷" }
                                     }
                                     div { style: "position:absolute;top:-4px;right:-4px;display:flex;gap:2px;",
                                         button { style: "min-width:44px;min-height:44px;background:transparent;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;",
@@ -7229,7 +7229,7 @@ fn BroadcastTab() -> Element {
         }
     });
 
-    let select_style = "width:100%;padding:10px 12px;background:var(--bg2);color:var(--text2);border:1px solid #2a2a4a;border-radius:4px;font-size:14px;cursor:pointer;";
+    let select_style = "width:100%;padding:10px 12px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:14px;cursor:pointer;";
 
     rsx! {
         div { style: "padding: 16px;",
@@ -7244,7 +7244,7 @@ fn BroadcastTab() -> Element {
             div { style: "margin-bottom: 12px;",
                 div { style: "font-size: 13px; color: #e8e8e8; margin-bottom: 6px;", {t(lang, T_BROADCAST_TEXT)} }
                 textarea {
-                    style: "width: 100%; min-height: 100px; background: #1a1a2e; border: 2px solid #2a2a4a; color: #e8e8e8; padding: 10px; font-size: 14px; resize: vertical;",
+                    style: "width: 100%; min-height: 100px; background: #1a1a2e; border: 2px solid var(--border); color: #e8e8e8; padding: 10px; font-size: 14px; resize: vertical;",
                     value: "{text()}",
                     oninput: move |e: Event<FormData>| {
                         text.set(e.value().clone());
@@ -7285,7 +7285,7 @@ fn BroadcastTab() -> Element {
                     match &*products.read() {
                         Some(Ok(opts)) => rsx! {
                             if opts.is_empty() {
-                                div { style: "margin-top:8px;padding:8px;background:var(--bg2);border:1px solid #2a2a4a;border-radius:4px;color:#8b8b9e;font-size:13px;", { "Каталог пуст" } }
+                                div { style: "margin-top:8px;padding:8px;background:var(--bg2);border: 1px solid var(--border);border-radius:4px;color:#8b8b9e;font-size:13px;", { "Каталог пуст" } }
                             } else {
                                 select {
                                     style: "{select_style} margin-top:8px;",
@@ -7334,7 +7334,7 @@ fn BroadcastTab() -> Element {
             // Preview
             div { style: "margin-bottom: 12px;",
                 div { style: "font-size: 13px; color: #e8e8e8; margin-bottom: 6px;", {t(lang, T_BROADCAST_PREVIEW)} }
-                div { style: "background:var(--bg2);border:2px solid #2a2a4a;border-radius:8px;padding:12px;",
+                div { style: "background:var(--bg2);border: 2px solid var(--border);border-radius:8px;padding:12px;",
                     if !photo_url().is_empty() {
                         img { src: "{photo_url()}", alt: "Preview", style: "width:100%;max-height:240px;object-fit:cover;border-radius:6px;margin-bottom:8px;" }
                     }
