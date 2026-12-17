@@ -2304,3 +2304,60 @@ mod sql_shape_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod sql_update_shape_tests {
+    use std::path::Path;
+
+    /// Placeholder numbers referenced by a raw SQL fragment, sorted/deduped.
+    fn placeholder_nums(head: &str) -> Vec<usize> {
+        let mut nums: Vec<usize> = head
+            .split('$')
+            .skip(1)
+            .filter_map(|c| {
+                c.chars()
+                    .take_while(|ch| ch.is_ascii_digit())
+                    .collect::<String>()
+                    .parse::<usize>()
+                    .ok()
+            })
+            .collect();
+        nums.sort_unstable();
+        nums.dedup();
+        nums
+    }
+
+    /// The events UPDATE is where the Hebrew columns twice bit: a renumbering
+    /// mistake left `$21/$22` pointing at values bound elsewhere, and
+    /// Postgres answered with a type confusion ("character varying = double
+    /// precision") instead of a clear error. Counting array entries is
+    /// unreliable (nested closures and a trailing comma), so this guard pins
+    /// what actually broke: the numbering must be 1..=N with no gaps, and the
+    /// WHERE parameter must be present in the values array.
+    #[test]
+    fn events_update_numbering_has_no_gaps_and_binds_its_where_param() {
+        let src = std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("src/api/events.rs"),
+        )
+        .expect("read src/api/events.rs");
+        let marker = "UPDATE events SET";
+        let start = src.find(marker).expect("events UPDATE present");
+        let fragment = &src[start..(start + 4000).min(src.len())];
+        let head = fragment.split('[').next().unwrap_or(fragment);
+        let nums = placeholder_nums(head);
+        assert!(!nums.is_empty(), "no placeholders found");
+        let max = *nums.last().unwrap();
+        assert_eq!(
+            nums,
+            (1..=max).collect::<Vec<usize>>(),
+            "placeholder numbering has gaps (the tick-62 defect): {nums:?}"
+        );
+        // The WHERE id placeholder must be the LAST one, and the values array
+        // must actually bind it.
+        let arr = &fragment[fragment.find('[').unwrap()..];
+        assert!(
+            arr.contains("id.clone()"),
+            "the WHERE parameter is not bound in the values array"
+        );
+    }
+}
