@@ -69,11 +69,40 @@ def check(name, ok, detail=""):
         FAILURES.append(name)
 
 
+def sweep_probe_events() -> int:
+    """Delete probe events left by a PREVIOUS crashed run (the owner saw an
+    "E2E RU base" on the live calendar on 2026-12-17 — the cleanup step never
+    ran because an assertion had failed first)."""
+    code, data = req("GET", "/api/admin/events")
+    events = data.get("events") or data.get("items") or []
+    n = 0
+    for e in events:
+        if isinstance(e, dict) and ("E2E" in (e.get("title") or "") or "PHI" in (e.get("title") or "")):
+            req("DELETE", "/api/admin/events/%s" % e["id"])
+            n += 1
+    return n
+
+
+_PROBE_IDS = []
+
+
+def _cleanup_probe():
+    for pid in _PROBE_IDS:
+        req("DELETE", "/api/admin/events/%s" % pid)
+
+
+import atexit
+atexit.register(_cleanup_probe)
+
+
 minted = subprocess.run(
     ["python3", "/tmp/mint-test-initdata.py", ADMIN_ID, "E2E"],
     capture_output=True, text=True, timeout=60,
 ).stdout.strip()
 check("initData minted for the test user", bool(minted))
+
+swept = sweep_probe_events()
+print("leftover probes swept before the run:", swept)
 
 starts = time.strftime("%Y-%m-%dT%H:%M:%S+07:00", time.gmtime(time.time() + 3 * 86400))
 event = {
@@ -96,6 +125,7 @@ eid = created.get("id")
 if not eid:
     print("RESULT: FAIL (no event id)")
     sys.exit(1)
+_PROBE_IDS.append(eid)
 
 # ── read path: three languages travel to the Mini App ──────────────────
 c, listing = req("GET", "/api/events?limit=100")
