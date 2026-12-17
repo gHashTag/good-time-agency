@@ -107,7 +107,7 @@ struct OrdersResponse {
 
 fn status_color(status: &str) -> &'static str {
     match status.to_lowercase().as_str() {
-        "pending" => "#ffe600",
+        "pending" => "var(--yellow)",
         "confirmed" => "#00e5ff",
         "preparing" => "#ff9d00",
         "ready" => "#39ff14",
@@ -186,7 +186,7 @@ fn ReviewForm(props: ReviewFormProps) -> Element {
             style: "position:fixed;inset:0;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;z-index:1100;padding:16px;",
             onclick: move |_| props.on_close.call(()),
             div {
-                style: "background:var(--card);border:4px solid #2a2a4a;box-shadow:0 4px 12px rgba(0,0,0,0.1);max-width:420px;width:100%;padding:16px;",
+                style: "background:var(--card);border:4px solid var(--border);box-shadow:0 4px 12px rgba(0,0,0,0.1);max-width:420px;width:100%;padding:16px;",
                 onclick: move |e: Event<MouseData>| e.stop_propagation(),
                 div { style: "font-size:18px;font-weight:800;color:var(--text);margin-bottom:4px;text-shadow:1px 1px 0 #000;",
                     {t(lang, T_REVIEW_LEAVE)}
@@ -205,7 +205,7 @@ fn ReviewForm(props: ReviewFormProps) -> Element {
                             for star in 1..=5 {
                                 {
                                     let selected = rating() >= star;
-                                    let color = if selected { "#ffe600" } else { "#2a2a4a" };
+                                    let color = if selected { "var(--yellow)" } else { "var(--border)" };
                                     rsx! {
                                         button {
                                             style: "width:44px;height:44px;font-size:24px;background:{color};border:4px solid #1a1a2e;box-shadow:2px 2px 0 #000;cursor:pointer;",
@@ -328,7 +328,7 @@ pub fn OrdersScreen() -> Element {
                         let is_active = active_filter() == filter;
                         let bg = if is_active { "#39ff14" } else { "transparent" };
                         let color = if is_active { "#000" } else { "#8b8b9e" };
-                        let border = if is_active { "#39ff14" } else { "#2a2a4a" };
+                        let border = if is_active { "#39ff14" } else { "var(--border)" };
                         let label = filter.label(lang);
                         rsx! {
                             button {
@@ -376,7 +376,7 @@ pub fn OrdersScreen() -> Element {
                                         let total_str = crate::trios::pricing::format_baht(o.total);
                                         let is_cancelled = o.status == "cancelled" || o.status == "rejected";
                                         let opacity = if is_cancelled { "0.7" } else { "1" };
-                                        let border_color = if is_cancelled { "#2a2a4a" } else { status_color };
+                                        let border_color = if is_cancelled { "var(--border)" } else { status_color };
                                         let is_active = !is_terminal_status(&o.status);
                                         let shadow = if is_active { "4px 4px 0 #000, 0 0 12px rgba(0,229,255,0.1)" } else { "4px 4px 0 #000" };
                                         let order_nav = nav;
@@ -384,7 +384,7 @@ pub fn OrdersScreen() -> Element {
 
                                         rsx! {
                                             div { style: "
-                                                background: #16213e; border: 4px solid {border_color};
+                                                background: var(--card); border: 4px solid {border_color};
                                                 border-radius: 0; padding: 14px;
                                                 box-shadow: {shadow};
                                                 opacity: {opacity};
@@ -415,7 +415,7 @@ pub fn OrdersScreen() -> Element {
                                                     let lang = crate::ui::lang::current_lang();
                                                     let order_for_review = o.clone();
                                                     rsx! {
-                                                        div { style: "margin-bottom: 8px; padding-top: 8px; border-top: 1px dashed #2a2a4a;",
+                                                        div { style: "margin-bottom: 8px; padding-top: 8px; border-top: 1px dashed var(--border);",
                                                             div { style: "font-size: 12px; color: #8b8b9e; margin-bottom: 6px;", {t(lang, T_REVIEW_LEAVE)} }
                                                             div { style: "display: flex; flex-wrap: wrap; gap: 6px;",
                                                                 for item in reviewables {{
@@ -424,7 +424,7 @@ pub fn OrdersScreen() -> Element {
                                                                     let name = item_name(&item_clone);
                                                                     rsx! {
                                                                         button {
-                                                                            style: "font-size: 12px; padding: 6px 10px; background: #ffe600; color: #000; border: 3px solid #bfa600; box-shadow: 2px 2px 0 #000; cursor: pointer;",
+                                                                            style: "font-size: 12px; padding: 6px 10px; background: var(--yellow); color: #000; border: 3px solid #bfa600; box-shadow: 2px 2px 0 #000; cursor: pointer;",
                                                                             onclick: move |e: Event<MouseData>| { e.stop_propagation(); review_target.set(Some((order_clone.clone(), item_clone.clone()))); },
                                                                             "★ {name}"
                                                                         }
@@ -434,9 +434,9 @@ pub fn OrdersScreen() -> Element {
                                                         }
                                                     }
                                                 })}
-                                                div { style: "display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid #2a2a4a; font-size: 13px;",
+                                                div { style: "display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--border); font-size: 13px;",
                                                     span { style: "color: #8b8b9e;", "📍 {shop} · {date_str}" }
-                                                    span { style: "font-size: 20px; font-weight: 800; color: #ffe600; text-shadow: 2px 2px 0 #000;", "{total_str}" }
+                                                    span { style: "font-size: 20px; font-weight: 800; color: var(--yellow); text-shadow: 2px 2px 0 #000;", "{total_str}" }
                                                 }
                                                 if is_terminal_status(&o.status) {
                                                     {

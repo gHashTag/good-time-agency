@@ -107,7 +107,7 @@ pub fn TechTreeScreen() -> Element {
     rsx! {
         div { style: "
             min-height: 100vh;
-            background: #0f0f1a;
+            background: var(--bg-primary);
             color: #e8e8e8;
             padding: 20px 16px;
             padding-bottom: calc(96px + env(safe-area-inset-bottom));
@@ -122,11 +122,11 @@ pub fn TechTreeScreen() -> Element {
             }
 
             div { style: "
-                background: #16213e; border: 4px solid #ffe600; border-radius: 0;
+                background: var(--card); border: 4px solid var(--yellow); border-radius: 0;
                 padding: 12px; margin-bottom: 16px; text-align: center;
                 box-shadow: 4px 4px 0 #000;
             ",
-                span { style: "font-size: 13px; color: #ffe600;",
+                span { style: "font-size: 13px; color: var(--yellow);",
                     "\u{2B50} {completed}/{total} Completed \u{2022} {available} Available"
                 }
             }
@@ -134,10 +134,10 @@ pub fn TechTreeScreen() -> Element {
             ErrorBanner { message: err_msg.read().clone(), margin: "0 0 12px".to_string() }
 
             div { style: "
-                background: #16213e; border: 4px solid #2a2a4a; border-radius: 0;
+                background: var(--card); border: 4px solid var(--border); border-radius: 0;
                 padding: 12px; margin-bottom: 16px; box-shadow: 4px 4px 0 #000;
             ",
-                div { style: "background: #0f0f1a; border-radius: 0; height: 8px; overflow: hidden;",
+                div { style: "background: var(--bg-primary); border-radius: 0; height: 8px; overflow: hidden;",
                     div { style: "background: linear-gradient(90deg, #00e5ff, #39ff14); height: 100%; width: {progress_pct}%; border-radius: 0;" }
                 }
             }
@@ -146,7 +146,7 @@ pub fn TechTreeScreen() -> Element {
                 div { style: "display: flex; flex-direction: column; gap: 10px;",
                     for _ in 0..5 {
                         div { style: "
-                            background: #16213e; border: 4px solid #2a2a4a;
+                            background: var(--card); border: 4px solid var(--border);
                             box-shadow: 4px 4px 0 #000; padding: 12px;
                             display: flex; align-items: center; gap: 12px;
                         ",
@@ -164,8 +164,8 @@ pub fn TechTreeScreen() -> Element {
                         let is_completed = n.status == "completed";
                         let is_available = n.status == "available";
                         let accent = category_color(&n.category);
-                        let border = if is_completed { "#39ff14" } else if is_available { accent } else { "#2a2a4a" };
-                        let bg = if is_completed { "rgba(57,255,20,0.05)" } else if is_available { "rgba(0,229,255,0.03)" } else { "#16213e" };
+                        let border = if is_completed { "#39ff14" } else if is_available { accent } else { "var(--border)" };
+                        let bg = if is_completed { "rgba(57,255,20,0.05)" } else if is_available { "rgba(0,229,255,0.03)" } else { "var(--card)" };
                         let status_text = if is_completed { "\u{2705} Done" } else if is_available { "\u{1F7E2} Available" } else { "\u{1F512} Locked" };
                         let status_color = if is_completed { "#39ff14" } else if is_available { accent } else { "#8b8b9e" };
                         let features_str = n.features.join(", ");
@@ -195,7 +195,7 @@ pub fn TechTreeScreen() -> Element {
                                         }
                                     }
                                     div { style: "display: flex; gap: 8px; align-items: center; flex-wrap: wrap;",
-                                        span { style: "font-size: 13px; color: #ffe600;",
+                                        span { style: "font-size: 13px; color: var(--yellow);",
                                             "\u{2B50} {n.xp_required}xp"
                                         }
                                         span { style: "font-size: 13px; color: {status_color};",
