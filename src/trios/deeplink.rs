@@ -840,3 +840,34 @@ mod event_share_payload_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod tour_covers_tests {
+    use std::path::Path;
+
+    /// Every package must carry a cover image URL: a missing image renders a
+    /// broken img, and the owner asked for covers on every card. Also the
+    /// URLs must be https (mixed content is blocked in the Telegram webview).
+    #[test]
+    fn every_tour_package_has_an_https_cover() {
+        let src = std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("src/ui/screens/tours_screen.rs"),
+        )
+        .expect("read tours_screen.rs");
+        let block = src
+            .split("const PACKAGES:")
+            .nth(1)
+            .and_then(|b| b.split("const TOUR1_DAYS:").next())
+            .expect("PACKAGES block");
+        let mut count = 0usize;
+        for chunk in block.split("image: \"").skip(1) {
+            let url = chunk.split('"').next().unwrap();
+            assert!(
+                url.starts_with("https://"),
+                "tour cover must be https, got {url}"
+            );
+            count += 1;
+        }
+        assert_eq!(count, 10, "ten covers, found {count}");
+    }
+}
