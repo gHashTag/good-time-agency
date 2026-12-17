@@ -114,7 +114,7 @@ pub fn GardenScreen() -> Element {
         if selected {
             "padding: 9px 9px; background: #39ff14; color: #000; border: 3px solid #2d9e0f; font-size: 12px; font-weight: 700; cursor: pointer; border-radius: 18px; white-space: nowrap;"
         } else {
-            "padding: 9px 9px; background: rgba(22,33,62,0.15); color: #8b8b9e; border: 3px solid #2a2a4a; font-size: 12px; font-weight: 700; cursor: pointer; border-radius: 18px; white-space: nowrap;"
+            "padding: 9px 9px; background: transparent; color: var(--text2); border: 3px solid var(--border); font-size: 12px; font-weight: 700; cursor: pointer; border-radius: 18px; white-space: nowrap;"
         }
     };
     let garden_style = tab_style(current == TAB_GARDEN);
@@ -155,7 +155,7 @@ pub fn GardenScreen() -> Element {
                         p { style: "font-size:13px;color:var(--text2);line-height:1.5;margin:6px 0;", {t(lang, T_GARDEN_INVITE_BODY)} }
                         div { style: "display:flex;gap:10px;justify-content:center;margin-top:16px;",
                             button {
-                                style: "padding:10px 16px;background:transparent;color:#8b8b9e;border:2px solid #2a2a4a;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;",
+                                style: "padding:10px 16px;background:transparent;color:var(--text2);border:2px solid var(--border);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;",
                                 onclick: move |_| {
                                     modal.set(false);
                                     pending.set(None);

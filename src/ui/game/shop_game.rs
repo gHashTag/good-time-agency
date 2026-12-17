@@ -691,13 +691,13 @@ pub fn WoodyShop() -> Element {
             div {
                 style: "
                     display: flex; justify-content: space-between; align-items: center;
-                    background: rgba(0,0,0,0.35); border: 2px solid #2a2a4a;
+                    background: rgba(0,0,0,0.35); border: 2px solid var(--border);
                     border-radius: 12px; padding: 10px 14px; margin-bottom: 12px;
                 ",
                 div {
                     style: "display: flex; align-items: center; gap: 6px;",
                     span { style: "font-size: 22px;", "🪙" }
-                    span { style: "font-size: 20px; font-weight: 800; color: #ffe600;", "{coins}" }
+                    span { style: "font-size: 20px; font-weight: 800; color: var(--yellow);", "{coins}" }
                 }
                 div {
                     style: "font-size: 12px; color: #888; text-align: right;",
@@ -718,8 +718,8 @@ pub fn WoodyShop() -> Element {
                 div {
                     style: "
                         margin-bottom: 10px; padding: 10px 14px; border-radius: 10px;
-                        background: rgba(255,230,0,0.15); border: 2px solid #ffe600;
-                        color: #ffe600; font-size: 13px; font-weight: 700; text-align: center;
+                        background: rgba(255,230,0,0.15); border: 2px solid var(--yellow);
+                        color: var(--yellow); font-size: 13px; font-weight: 700; text-align: center;
                         animation: game-pulse 1s infinite;
                     ",
                     "{text}"
@@ -729,7 +729,7 @@ pub fn WoodyShop() -> Element {
             // Main zone content
             div {
                 style: "
-                    flex: 1; background: #1a1a2e; border: 3px solid #2a2a4a;
+                    flex: 1; background: var(--card); border: 3px solid var(--border);
                     border-radius: 16px; overflow: hidden; padding: 14px;
                     box-shadow: inset 0 0 40px rgba(0,0,0,0.5);
                     display: flex; flex-direction: column;
@@ -777,7 +777,7 @@ pub fn WoodyShop() -> Element {
             div {
                 style: "
                     margin-top: 10px; background: rgba(0,0,0,0.35);
-                    border: 2px solid #2a2a4a; border-radius: 12px; padding: 10px;
+                    border: 2px solid var(--border); border-radius: 12px; padding: 10px;
                 ",
                 div { style: "font-size: 13px; font-weight: 700; color: #888; margin-bottom: 8px;", "{t(lang, T_GAME_UPGRADES)}" }
                 if coins < 30 && upgrades.spawn_level == 1 && upgrades.speed_level == 1 {
@@ -880,7 +880,7 @@ pub fn WoodyShop() -> Element {
                     style: "
                         position: fixed; left: 50%; top: {floater.1}px;
                         transform: translateX(-50%);
-                        color: #ffe600; font-size: 20px; font-weight: 800;
+                        color: var(--yellow); font-size: 20px; font-weight: 800;
                         pointer-events: none; z-index: 9999;
                         animation: floater-rise 0.8s ease-out forwards;
                         text-shadow: 0 2px 4px rgba(0,0,0,0.6);
@@ -902,7 +902,7 @@ fn ZoneTabs(
 ) -> Element {
     let make_tab = |zone: ActiveZone, label: &str| {
         let is_active = active_zone == zone;
-        let bg = if is_active { "#39ff14" } else { "#2a2a4a" };
+        let bg = if is_active { "#39ff14" } else { "var(--border)" };
         let fg = if is_active { "#000" } else { "#888" };
         let shadow = if is_active {
             "0 0 12px rgba(57,255,20,0.4)"
@@ -1190,7 +1190,7 @@ fn TableRow(
                 div {
                     style: "
                         width: 44px; height: 44px; border-radius: 50%;
-                        background: #2a2a4a; border: 2px solid #ffe600;
+                        background: var(--border); border: 2px solid var(--yellow);
                         display: flex; align-items: center; justify-content: center;
                         font-size: 22px; animation: game-pulse 1.2s infinite;
                     ",
@@ -1230,7 +1230,7 @@ fn table_color(table: TableState) -> &'static str {
         TableState::Seated { .. } => "#39ff14",
         TableState::Preparing { .. } => "#ff9d00",
         TableState::Ready { .. } => "#00e5ff",
-        TableState::Eating { .. } => "#ffe600",
+        TableState::Eating { .. } => "var(--yellow)",
         TableState::Dirty => "#ff4757",
     }
 }
@@ -1239,7 +1239,7 @@ fn border_color(woody_here: bool) -> &'static str {
     if woody_here {
         "#39ff14"
     } else {
-        "#2a2a4a"
+        "var(--border)"
     }
 }
 
@@ -1306,7 +1306,7 @@ fn FarmPlot(
             true,
             false,
             false,
-            "#2a2a4a",
+            "var(--border)",
         ),
         FarmStage::Planted => (
             "🌱",
@@ -1330,7 +1330,7 @@ fn FarmPlot(
             false,
             false,
             true,
-            "#ffe600",
+            "var(--yellow)",
         ),
     };
 
@@ -1408,7 +1408,7 @@ fn FarmPlot(
                 ActionButton {
                     label: t(lang, T_GARDEN_HARVEST).to_string(),
                     active: can_harvest,
-                    color: "#ffe600",
+                    color: "var(--yellow)",
                     on_click: {
                         let mut state = state;
                         let mut logs = logs;
@@ -1626,7 +1626,7 @@ fn UpgradeButton(
     } else if coins >= cost {
         "#39ff14"
     } else {
-        "#2a2a4a"
+        "var(--border)"
     };
     let fg = if maxed || coins >= cost {
         "#000"
@@ -1692,7 +1692,7 @@ fn ProgressBar(total_ms: u32, remaining_ms: u32, color: &'static str) -> Element
     rsx! {
         div {
             style: "
-                width: 100%; height: 8px; background: #2a2a4a;
+                width: 100%; height: 8px; background: var(--border);
                 border-radius: 4px; overflow: hidden;
             ",
             div {
@@ -1717,7 +1717,7 @@ fn bg_style(active: bool, color: &'static str) -> &'static str {
     if active {
         color
     } else {
-        "#2a2a4a"
+        "var(--border)"
     }
 }
 fn text_style(active: bool) -> &'static str {
