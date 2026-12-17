@@ -152,8 +152,12 @@ check("/tours serves over HTTPS", _tours_code == 200, _tours_code)
 # A broken route is invisible to the API tests above (they hit /api/*), yet
 # it is the first thing a guest sees. One raw fetch per public route: any
 # non-200 is a regression that belongs to this tick, not to a guest.
+# The bottom nav's seven, the events list, and the two referral destinations
+# (a broken /profile or /referrals silently kills the referral flow the owner
+# runs on — those two were missing from the sweep until tick 78).
 for route in ["/", "/quests", "/tours", "/calendar", "/secret-events",
-              "/services", "/my-bookings", "/about-agency", "/events"]:
+              "/services", "/my-bookings", "/about-agency", "/events",
+              "/profile", "/referrals"]:
     rr = urllib.request.Request(BASE + route, headers={"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(rr, timeout=30) as resp:
