@@ -902,8 +902,13 @@ fn ZoneTabs(
 ) -> Element {
     let make_tab = |zone: ActiveZone, label: &str| {
         let is_active = active_zone == zone;
-        let bg = if is_active { "#39ff14" } else { "var(--border)" };
-        let fg = if is_active { "#000" } else { "#888" };
+        // Active zone stays neon (it MEANS active); the inactive ones become
+        // real WHITE buttons: the old var(--border)/#888 pair read as grey
+        // boxes in the dark theme and grey boxes in the light one, and the
+        // owner asked why they were not white (2026-12-17). White + dark ink
+        // + themed border works on both themes.
+        let bg = if is_active { "#39ff14" } else { "#ffffff" };
+        let fg = if is_active { "#000" } else { "#0f172a" };
         let shadow = if is_active {
             "0 0 12px rgba(57,255,20,0.4)"
         } else {
@@ -914,7 +919,7 @@ fn ZoneTabs(
         rsx! {
             button {
                 style: "
-                    flex: 1; min-height: 48px; padding: 12px 4px; border-radius: 12px; border: none;
+                    flex: 1; min-height: 48px; padding: 12px 4px; border-radius: 12px; border: 1px solid var(--border);
                     font-size: 12px; font-weight: 700; cursor: pointer;
                     background: {bg}; color: {fg}; box-shadow: {shadow};
                     transition: all 0.15s; active: transform: scale(0.96);
@@ -1190,7 +1195,7 @@ fn TableRow(
                 div {
                     style: "
                         width: 44px; height: 44px; border-radius: 50%;
-                        background: var(--border); border: 2px solid var(--yellow);
+                        background: #ffffff; border: 2px solid var(--yellow);
                         display: flex; align-items: center; justify-content: center;
                         font-size: 22px; animation: game-pulse 1.2s infinite;
                     ",

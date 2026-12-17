@@ -321,7 +321,7 @@ fn OrderDetailCard(
                                 "{t(lang, T_MODAL_CONFIRM)}"
                             }
                             button {
-                                style: "flex: 1; font-size: 13px; font-weight: 700; padding: 10px; background: var(--border); color: var(--text); border: 3px solid var(--border); cursor: pointer;",
+                                style: "flex: 1; font-size: 13px; font-weight: 700; padding: 10px; background: #ffffff; color: #0f172a; border: 3px solid var(--border); cursor: pointer;",
                                 onclick: move |_| { show_cancel_confirm.set(false); },
                                 "{t(lang, T_MODAL_CANCEL)}"
                             }
@@ -470,7 +470,7 @@ pub fn OrderDetailScreen(id: String) -> Element {
         ",
             div { style: "padding: 16px; display: flex; align-items: center; gap: 12px;",
                 button {
-                    style: "font-size: 13px; padding: 8px 12px; background: var(--border); color: var(--text); border: 3px solid var(--border); box-shadow: 2px 2px 0 #000; cursor: pointer;",
+                    style: "font-size: 13px; padding: 8px 12px; background: #ffffff; color: #0f172a; border: 3px solid var(--border); box-shadow: 2px 2px 0 #000; cursor: pointer;",
                     onclick: move |_| { nav.push(Route::Orders {}); },
                     "{back_label}"
                 }

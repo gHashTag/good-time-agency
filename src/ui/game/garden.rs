@@ -762,18 +762,18 @@ pub fn Garden() -> Element {
                 // Loop #18: social actions.
                 div { style: "display:flex; gap:8px; justify-content:center; margin-top: 12px; flex-wrap: wrap;",
                     button {
-                        style: "padding:8px 12px;background:var(--bg-tertiary);color:var(--text-primary);border:2px solid var(--green);border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:4px;",
+                        style: "padding:8px 12px;background:#ffffff;color:#0f172a;border:2px solid var(--green);border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:4px;",
                         onclick: share_click,
                         "{share_cta}"
                     }
                     button {
-                        style: "width:44px;height:44px;background:var(--bg-tertiary);color:var(--yellow);border:2px solid var(--yellow);border-radius:50%;font-size:18px;cursor:pointer;",
+                        style: "width:44px;height:44px;background:#ffffff;color:#0f172a;border:2px solid var(--yellow);border-radius:50%;font-size:18px;cursor:pointer;",
                         "aria-label": "{achievements_title}",
                         onclick: move |_| show_achievements.set(true),
                         "🏅"
                     }
                     button {
-                        style: "width:44px;height:44px;background:var(--bg-tertiary);color:var(--cyan);border:2px solid var(--cyan);border-radius:50%;font-size:18px;cursor:pointer;",
+                        style: "width:44px;height:44px;background:#ffffff;color:#0f172a;border:2px solid var(--cyan);border-radius:50%;font-size:18px;cursor:pointer;",
                         "aria-label": "{leaderboard_title}",
                         onclick: move |_| show_leaderboard.set(true),
                         "🏆"
@@ -1272,7 +1272,7 @@ pub fn Garden() -> Element {
                         }
                         div { style: "display:flex;gap:10px;justify-content:center;",
                             button {
-                                style: "padding:10px 16px;background:transparent;color:var(--text-secondary);border:2px solid var(--border);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;",
+                                style: "padding:10px 16px;background:#ffffff;color:#0f172a;border:2px solid var(--border);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;",
                                 onclick: move |_| show_reset_warning.set(false),
                                 "{cancel_text}"
                             }
@@ -1455,7 +1455,7 @@ fn AchievementsModal(telegram_id: i64, init_data: String, open: Signal<bool>) ->
                             let border = if a.unlocked_at.is_some() {
                                 "#ffd700"
                             } else {
-                                "#2a2a4a"
+                                "var(--border)"
                             };
                             let opacity = if a.unlocked_at.is_some() { "1" } else { "0.45" };
                             let style = format!(
@@ -1554,8 +1554,10 @@ fn LeaderboardModal(
                 div { style: "display:flex;flex-direction:column;gap:8px;",
                     {
                         resp.entries.iter().map(|e| {
-                            let bg = if e.is_you { "#16213e" } else { "#1a1a2e" };
-                            let border = if e.is_you { "#00e5ff" } else { "#2a2a4a" };
+                            let bg = if e.is_you { "var(--card)" } else { "var(--bg2)" };
+                            // "you" keeps the cyan accent (it marks your own row), the neighbour
+                            // rows move to the themed border.
+                            let border = if e.is_you { "var(--cyan)" } else { "var(--border)" };
                             let style = format!(
                                 "display:flex;align-items:center;gap:10px;background:{bg};border:2px solid {border};border-radius:10px;padding:10px 12px;"
                             );
@@ -1612,7 +1614,7 @@ fn LeaderboardModal(
                         style: if kind.read().as_str() == "streak" {
                             "flex:1;padding:10px;background:#00e5ff;color:#000;border:2px solid #00e5ff;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;"
                         } else {
-                            "flex:1;padding:10px;background:transparent;color:#8b8b9e;border:2px solid #2a2a4a;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;"
+                            "flex:1;padding:10px;background:transparent;color:var(--text2);border:2px solid var(--border);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;"
                         },
                         onclick: move |_| kind.set("streak".to_string()),
                         "{t(lang, T_GARDEN_LEADERBOARD_TAB_STREAK)}"
@@ -1621,7 +1623,7 @@ fn LeaderboardModal(
                         style: if kind.read().as_str() == "harvest" {
                             "flex:1;padding:10px;background:#39ff14;color:#000;border:2px solid #39ff14;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;"
                         } else {
-                            "flex:1;padding:10px;background:transparent;color:#8b8b9e;border:2px solid #2a2a4a;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;"
+                            "flex:1;padding:10px;background:transparent;color:var(--text2);border:2px solid var(--border);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;"
                         },
                         onclick: move |_| kind.set("harvest".to_string()),
                         "{t(lang, T_GARDEN_LEADERBOARD_TAB_HARVEST)}"
