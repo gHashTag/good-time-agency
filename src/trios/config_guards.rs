@@ -107,9 +107,6 @@ mod no_hardcoded_neon_text {
                 continue;
             };
             for (i, line) in src.lines().enumerate() {
-                // Only TEXT colour counts: `color:` — not `background:`,
-                // `border:` or box-shadow, which are fills and stay neon on
-                // purpose (the token is deliberately light-theme-only).
                 let trimmed = line.trim_start();
                 if trimmed.starts_with("//") || trimmed.starts_with("///") {
                     continue;
@@ -124,6 +121,58 @@ mod no_hardcoded_neon_text {
         assert!(
             offenders.is_empty(),
             "hardcoded neon TEXT in reachable screens (use var(--green-text)):\n  {}",
+            offenders.join("\n  ")
+        );
+    }
+}
+
+#[cfg(test)]
+mod no_foreign_bot_links {
+    use std::path::Path;
+
+    /// Every user-facing deep link must point at THIS agency's bot. Two
+    /// screens already shipped a foreign bot: /profile built its referral QR
+    /// on `givel_phuket_bot` (tick 66), and /referrals showed a
+    /// `Woody_WeedPecker_bot` fallback outside Telegram (tick 79). The second
+    /// one slipped through because the guard only looked at lines carrying a
+    /// link marker — and the fallback's bot name sat on its own line.
+    ///
+    /// Rule: scan only the PRODUCTION part of each file (before its
+    /// `#[cfg(test)]`), and flag any non-comment line naming a foreign bot.
+    /// Test expectations legitimately mention those names.
+    #[test]
+    fn no_user_facing_link_points_at_a_foreign_bot() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let files = [
+            "src/ui/screens/profile_screen.rs",
+            "src/ui/screens/services_screen.rs",
+            "src/ui/screens/home_agency_screen.rs",
+            "src/ui/screens/events_screen.rs",
+            "src/ui/screens/tours_screen.rs",
+            "src/ui/pages/referrals.rs",
+            "config/partners.json",
+        ];
+        let mut offenders = Vec::new();
+        for rel in files {
+            let Ok(src) = std::fs::read_to_string(root.join(rel)) else {
+                continue;
+            };
+            let prod = src.split("#[cfg(test)]").next().unwrap_or(&src);
+            for (i, line) in prod.lines().enumerate() {
+                let trimmed = line.trim_start();
+                if trimmed.starts_with("//") || trimmed.starts_with("///") || trimmed.starts_with("//!") {
+                    continue;
+                }
+                for bad in ["givel_phuket_bot", "givelphuket.com", "Woody_WeedPecker_bot"] {
+                    if line.contains(bad) {
+                        offenders.push(format!("{}:{}: {}", rel, i + 1, trimmed));
+                    }
+                }
+            }
+        }
+        assert!(
+            offenders.is_empty(),
+            "a foreign bot appears in production UI code:\n  {}",
             offenders.join("\n  ")
         );
     }

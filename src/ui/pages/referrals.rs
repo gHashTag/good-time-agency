@@ -5,6 +5,7 @@ use crate::trios::i18n::{
     T_REFERRAL_STAT_PENDING, T_REFERRAL_SUBTITLE, T_REFERRAL_TITLE, T_REFERRAL_TOP,
 };
 use crate::ui::api::context::api_base_url;
+use crate::ui::components::bottom_nav::BottomNav;
 use crate::ui::telegram::{use_telegram_id, use_telegram_init_data};
 use dioxus::prelude::*;
 use serde::Deserialize;
@@ -65,7 +66,14 @@ pub fn Referrals() -> Element {
             if tid == 0 {
                 me_c.set(ReferralMe {
                     code: "N/A".into(),
-                    invite_link: crate::trios::referrals::invite_link("Woody_WeedPecker_bot", "NA"),
+                    invite_link: crate::trios::referrals::invite_link(
+                        // Outside Telegram there is no code to show, but the
+                        // fallback must still name the agency's bot — the
+                        // placeholder used to point at the old project's bot
+                        // (found in tick 79 on the live screen).
+                        "GoodTimeAgency_bot",
+                        "NA",
+                    ),
                     stats: ReferralStats::default(),
                 });
                 loading_c.set(false);
@@ -259,6 +267,7 @@ pub fn Referrals() -> Element {
                 }
             }
         }
+        BottomNav {}
     }
 }
 
