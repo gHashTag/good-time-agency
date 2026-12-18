@@ -400,6 +400,120 @@ fn EventCard(props: EventCardProps) -> Element {
 }
 
 #[derive(Props, PartialEq, Clone)]
+struct EventCarouselProps {
+    /// Featured events that carry a poster; pre-sorted, pre-truncated by the
+    /// caller so this component stays a pure view.
+    events: Vec<CalendarEvent>,
+    on_select: EventHandler<CalendarEvent>,
+}
+
+/// Horizontal poster carousel above the day list.
+///
+/// Large edge-to-edge posters (86% of the viewport, 300px tall) with the
+/// title/date/place overprinted on a bottom fade, CSS scroll-snap for the
+/// swipe, and dots that track the scroll position. Tapping a poster opens the
+/// same booking modal the list card opens — one interaction model, two sizes.
+#[component]
+fn EventCarousel(props: EventCarouselProps) -> Element {
+    let lang = crate::ui::lang::current_lang();
+    let mut active = use_signal(|| 0usize);
+    let total = props.events.len();
+    let open_details = t(lang, T_EVENTS_OPEN_DETAILS).to_string();
+
+    rsx! {
+        div { class: "ev-carousel-wrap",
+            div {
+                class: "ev-carousel",
+                "aria-label": t(lang, T_EVENTS_TITLE),
+                onscroll: move |_: Event<ScrollData>| {
+                    // Which card is centered? Scroll position vs slide width,
+                    // computed in the page so no dioxus event-shape guessing.
+                    let js = format!(
+                        "(function(){{var c=document.querySelector('.ev-carousel');if(!c)return -1;var w=c.clientWidth||1;return Math.min({total}-1,Math.max(0,Math.round(c.scrollLeft/w)));}})()"
+                    );
+                    if let Some(idx) = js_sys::eval(&js).ok().and_then(|v| v.as_f64()) {
+                        let idx = (idx.max(0.0) as usize).min(total.saturating_sub(1));
+                        if *active.read() != idx {
+                            active.set(idx);
+                        }
+                    }
+                },
+                {
+                    props.events.iter().cloned().map(|ev| {
+                        let ev_tap = ev.clone();
+                        let ev_key = ev.clone();
+                        let title = ev.display_title();
+                        let date_line = parse_event_start(&ev.starts_at)
+                            .map(|dt| dt.format("%d %b · %H:%M").to_string())
+                            .unwrap_or_default();
+                        let loc = ev.location_text.clone().unwrap_or_default();
+                        let price = if ev.price_stars.unwrap_or(0) > 0 {
+                            format!("{} ⭐", ev.price_stars.unwrap_or(0))
+                        } else if ev.price_baht.unwrap_or(0.0) > 0.0 {
+                            format!("{:.0} ฿", ev.price_baht.unwrap_or(0.0))
+                        } else {
+                            String::new()
+                        };
+                        let url = ev.image_url.clone().unwrap_or_default();
+                        rsx! {
+                            div {
+                                class: "ev-carousel-card",
+                                role: "button",
+                                tabindex: 0,
+                                "aria-label": "{title} — {open_details}",
+                                onclick: move |_| props.on_select.call(ev_tap.clone()),
+                                onkeydown: move |e: KeyboardEvent| {
+                                    if e.key() == Key::Enter {
+                                        props.on_select.call(ev_key.clone());
+                                    }
+                                },
+                                img { src: "{url}", alt: "{title}", class: "ev-carousel-img" }
+                                div { class: "ev-carousel-fade" }
+                                div { class: "ev-carousel-caption",
+                                    div { class: "ev-carousel-title", "{title}" }
+                                    div { class: "ev-carousel-meta",
+                                        "{date_line}"
+                                        if !loc.is_empty() {
+                                            span { style: "margin-left:10px;", "📍 {loc}" }
+                                        }
+                                        if !price.is_empty() {
+                                            span { style: "margin-left:10px;color:#ffe600;", "{price}" }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    })
+                }
+            }
+            if total > 1 {
+                div { class: "ev-carousel-dots",
+                    {
+                        (0..total).map(move |i| {
+                            let is_active = *active.read() == i;
+                            rsx! {
+                                button {
+                                    key: "{i}",
+                                    class: if is_active { "ev-dot active" } else { "ev-dot" },
+                                    "aria-label": "slide",
+                                    onclick: move |_| {
+                                        // Scroll the track so slide `i` is centered.
+                                        let js = format!(
+                                            "(function(){{var c=document.querySelector('.ev-carousel');if(!c)return;c.scrollTo({{left:c.clientWidth*{i},behavior:'smooth'}});}})()"
+                                        );
+                                        let _ = js_sys::eval(&js);
+                                    },
+                                }
+                            }
+                        })
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[derive(Props, PartialEq, Clone)]
 struct EventBookingModalProps {
     ev: CalendarEvent,
     telegram_id: Option<i64>,
@@ -1007,7 +1121,7 @@ pub fn EventsScreen() -> Element {
 
     let event_nodes = if has_events {
         rsx! {
-            div { style: "display:flex;flex-direction:column;gap:12px;",
+            div { style: "display:flex;flex-direction:column;gap:16px;",
                 {
                     list.into_iter()
                         .map(move |ev| {
@@ -1027,6 +1141,39 @@ pub fn EventsScreen() -> Element {
         rsx! { div { style: "text-align:center;padding:40px 0;color:#64748b;font-size:12px;", "{no_events}" } }
     };
 
+    // Featured posters for the carousel: every event of the visible month
+    // that carries a valid image, soonest first, capped so the strip stays
+    // swipeable. The day list below keeps its own (selected-day) set.
+    fn is_valid_media_url(s: &str) -> bool {
+        s.starts_with("http://") || s.starts_with("https://") || (s.starts_with("/") && !s.starts_with("//"))
+    }
+    let mut carousel_events: Vec<CalendarEvent> = match &*month_resource.read() {
+        Some(Ok(all)) => all
+            .iter()
+            .filter(|e| e.image_url.as_deref().is_some_and(is_valid_media_url))
+            .cloned()
+            .collect(),
+        _ => Vec::new(),
+    };
+    carousel_events.sort_by_key(|e| {
+        parse_event_start(&e.starts_at)
+            .map(|dt| dt.timestamp())
+            .unwrap_or(i64::MAX)
+    });
+    carousel_events.truncate(10);
+    let carousel_node: Option<Element> = if carousel_events.is_empty() {
+        None
+    } else {
+        Some(rsx! {
+            EventCarousel {
+                events: carousel_events,
+                on_select: EventHandler::new(move |e: CalendarEvent| {
+                    selected_event.set(Some(e));
+                }),
+            }
+        })
+    };
+
     let modal = selected_event.read().clone().map(|ev| {
         rsx! {
             EventBookingModal {
@@ -1044,12 +1191,13 @@ pub fn EventsScreen() -> Element {
 
     rsx! {
         div { style: "min-height:100vh;background:var(--card);color:var(--text2);padding-bottom:calc(96px + env(safe-area-inset-bottom));",
-            div { style: "padding:20px 16px 8px;text-align:center;",
-                h1 { style: "font-size:24px;font-weight:800;color:var(--text);text-shadow:4px 4px 0 #000;letter-spacing:1px;text-align:center;", "{title}" }
-                p { style: "font-size:12px;color:#64748b;margin-top:4px;", "{subtitle}" }
+            div { style: "padding:24px 16px 12px;text-align:center;",
+                h1 { style: "font-size:24px;font-weight:800;color:var(--text);text-shadow:4px 4px 0 #000;letter-spacing:1px;text-align:center;margin:0;", "{title}" }
+                p { style: "font-size:12px;color:#64748b;margin:6px 0 0;", "{subtitle}" }
             }
             WeekSelector { selected, today, counts: day_counts.clone() }
-            div { style: "padding:0 16px;",
+            { carousel_node }
+            div { style: "padding:0 16px 20px;",
                 match &*events_resource.read() {
                     None => {
                         rsx! {
