@@ -40,6 +40,9 @@ docs/screenshots/
 
 # Secrets stay out of git: real values live in the environment or in local files.
 *.env
+.env.*
+!.env.example
+!.env.template
 turbobot_config.local.json
 turbobot_config_en.local.json
 
