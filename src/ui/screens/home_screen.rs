@@ -931,9 +931,7 @@ pub fn HomeScreen() -> Element {
                                     }
                                 }
                                 button {
-                                    // `flex:0 0 auto` so the button keeps its own width instead of
-                                    // being squeezed — or overlapped — by the text beside it.
-                                    style: "flex:0 0 auto;background:var(--text);color:#000;padding:8px 12px;border:3px solid #2d9e0f;font-size:12px;font-weight:700;box-shadow:2px 2px 0 #000;white-space:nowrap;cursor:pointer;",
+                                    class: "btn-metal-neon btn-metal-neon-green",
                                     onclick: move |e: Event<MouseData>| {
                                         e.stop_propagation();
                                         let oid = order_id_for_reorder.clone();
@@ -1265,14 +1263,7 @@ fn render_sotd_card(s: SotdStrain, mut cart: Signal<Cart>, add_to_cart_label: St
                         }
                     }
                     button {
-                        style: "
-                            font-size:14px;font-weight:700;
-                            background:var(--text);color:#000;
-                            border:4px solid #2d9e0f;
-                            padding:12px 20px;
-                            box-shadow:3px 3px 0 #000;
-                            cursor:pointer;
-                        ",
+                        class: "btn-metal-neon btn-metal-neon-green",
                         onclick: move |_| {
                             let mut c = cart.write();
                             c.add_item(CartItem {

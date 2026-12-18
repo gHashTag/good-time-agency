@@ -7,6 +7,7 @@ use crate::ui::api::context::ApiClientProvider;
 use crate::ui::api::http::fetch_text_authed;
 use crate::ui::api::types::ServerCart;
 use crate::ui::components::{install_error_handlers, ErrorOverlay, JsErrorItem};
+use crate::ui::components::{Toast, ToastContainer, ToastKind};
 use crate::ui::routes::Routes;
 use crate::ui::share::{
     parse_cart_start_param, parse_garden_start_param, parse_order_start_param,
@@ -16,10 +17,47 @@ use crate::ui::share::{
 use crate::ui::state::{Cart, CartItem, ThemeStateProvider};
 use crate::ui::telegram::TelegramProvider;
 use dioxus::prelude::*;
+use std::sync::atomic::Ordering;
 use web_sys;
 
 const CART_STORAGE_KEY: &str = "wwb_cart";
 const CART_CLOUD_KEY: &str = "wwb_cart_cloud";
+
+/// Toast state entry for the global toast system
+#[derive(Clone, Debug)]
+pub struct ToastState {
+    pub id: usize,
+    pub kind: crate::ui::components::ToastKind,
+    pub title: Option<String>,
+    pub message: String,
+}
+
+static TOAST_ID: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+fn next_toast_id() -> usize {
+    TOAST_ID.fetch_add(1, Ordering::Relaxed)
+}
+
+/// Push a toast to the global toast state
+fn push_toast(mut toasts: Signal<Vec<ToastState>>, kind: ToastKind, title: Option<String>, message: String) {
+    let id = next_toast_id();
+    toasts.write().push(ToastState { id, kind, title, message });
+}
+
+/// Auto-remove a toast after a delay
+fn dismiss_after(mut toasts: Signal<Vec<ToastState>>, id: usize, ms: u32) {
+    spawn(async move {
+        #[cfg(target_arch = "wasm32")]
+        {
+            gloo_timers::future::TimeoutFuture::new(ms).await;
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            tokio::time::sleep(std::time::Duration::from_millis(ms as u64)).await;
+        }
+        toasts.write().retain(|x| x.id != id);
+    });
+}
 
 #[component]
 pub fn App() -> Element {
@@ -121,6 +159,10 @@ pub fn App() -> Element {
     // Global error overlay state
     use_context_provider(|| Signal::new(Vec::<JsErrorItem>::new()));
     let errors = use_context::<Signal<Vec<JsErrorItem>>>();
+
+    // Global toast state
+    use_context_provider(|| Signal::new(Vec::<ToastState>::new()));
+    let toasts = use_context::<Signal<Vec<ToastState>>>();
 
     // Product deep-link target parsed from Telegram.WebApp.initDataUnsafe.start_param.
     // Catalog screens read this signal to navigate/open the shared product modal.
@@ -339,6 +381,7 @@ pub fn App() -> Element {
             ThemeStateProvider {
                 ApiClientProvider {
                     ErrorOverlay {}
+                    ToastContainer {}
                     Routes {}
                 }
             }

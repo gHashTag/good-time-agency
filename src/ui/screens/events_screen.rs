@@ -437,10 +437,10 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
         book_label
     };
 
-    let btn_style = if can_book {
-        "margin-top:20px;width:100%;padding:14px;background:var(--text);color:#000;border:none;font-size:14px;font-weight:800;box-shadow:3px 3px 0 #000;cursor:pointer;"
+    let btn_class = if can_book {
+        "btn-metal-neon btn-metal-neon-green"
     } else {
-        "margin-top:20px;width:100%;padding:14px;background:var(--bg2);color:#64748b;border:none;font-size:14px;font-weight:800;cursor:not-allowed;"
+        "btn-metal-disabled"
     };
 
     let max_available = ev.seats_available.map(|a| a.max(1) as u32).unwrap_or(10);
@@ -481,7 +481,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
     let booking_area = match state.read().clone() {
         BookingState::Idle | BookingState::Loading => rsx! {
             button {
-                style: btn_style,
+                class: btn_class,
                 disabled: !can_book || matches!(&*state.read(), BookingState::Loading),
                 onclick: move |_: Event<MouseData>| {
                     if let Some(tid) = props.telegram_id {

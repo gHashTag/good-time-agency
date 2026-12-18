@@ -723,7 +723,7 @@ pub fn OpsTab() -> Element {
                                 "Закрыть"
                             }
                             button {
-                                style: "padding:8px 14px;background:var(--text);color:#000;border:none;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;",
+                                class: "btn-metal-neon btn-metal-neon-purple",
                                 onclick: move |_| { send_tg_report(); },
                                 "Отправить отчёт"
                             }

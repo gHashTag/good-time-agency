@@ -215,7 +215,7 @@ pub fn SecretEventsScreen() -> Element {
                                         },
                                         None => rsx! {
                                             button {
-                                                style: "width:100%; padding:10px 14px; background:var(--text); color:#000; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;",
+                                                class: "btn-metal-neon btn-metal-neon-purple",
                                                 disabled: tid.is_none(),
                                                 onclick: move |_| {
                                                     if let Some(tg) = tid {

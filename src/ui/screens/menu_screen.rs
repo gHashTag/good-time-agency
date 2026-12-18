@@ -222,12 +222,8 @@ pub fn MenuScreen() -> Element {
                 p { style: "font-size:13px;color:#64748b;margin-top:4px;", "{menu_desc}" }
                 if cart_count > 0 {
                     Link { to: Route::Cart {},
-                        div { style: "
-                            position:absolute;top:20px;right:16px;
-                            background:var(--text);color:#000;
-                            font-size:13px;font-weight:700;padding:4px 8px;
-                            box-shadow:2px 2px 0 #000;cursor:pointer;
-                        ",
+                        div { class: "btn-metal-neon btn-metal-neon-gold",
+                            style: "position:absolute;top:20px;right:16px;",
                             "🛒 {cart_count}"
                         }
                     }
@@ -735,14 +731,7 @@ where
                     let s_name = name_disp.clone();
                     rsx! {
                         button {
-                            style: "
-                                font-size:14px;font-weight:700;
-                                width:100%;padding:12px 20px;
-                                background:var(--text);color:#000;
-                                border:4px solid #2d9e0f;
-                                box-shadow:3px 3px 0 #000;
-                                cursor:pointer;
-                            ",
+                            class: "btn-metal-neon btn-metal-neon-green",
                             onclick: move |e: Event<MouseData>| {
                                 e.stop_propagation();
                                 cart.write().add_item(CartItem {

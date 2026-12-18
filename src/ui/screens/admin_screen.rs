@@ -156,13 +156,13 @@ fn render_toasts(mut toasts: Signal<Vec<ToastItem>>) -> Element {
         return rsx! {};
     }
     rsx! {
-        ToastContainer {
+        Fragment {
             for toast in items {
                 Toast {
                     key: "{toast.id}",
                     kind: toast.kind,
                     message: toast.message.clone(),
-                    on_close: move |_| { toasts.write().retain(|t| t.id != toast.id); }
+                    on_close: move |_| { toasts.write().retain(|t| t.id != toast.id); },
                 }
             }
         }
@@ -756,20 +756,20 @@ fn TabMount(tab: Tab, expected: Tab, children: Element) -> Element {
 fn AdminPanel(active_tab: Signal<Tab>, mut password_token: Signal<String>) -> Element {
     let tab_btn = |t: Tab, label: &str| -> Element {
         let is_active = *active_tab.read() == t;
-        let style = if is_active {
-            "flex:1;padding:10px;background:var(--text);color:#000;border:none;font-weight:700;font-size:13px;cursor:pointer;"
+        let class = if is_active {
+            "btn-metal-neon btn-metal-neon-green"
         } else {
-            "flex:1;padding:10px;background:var(--bg2);color:#64748b;border:none;font-size:13px;cursor:pointer;"
+            "btn-metal-neon btn-metal-neon-purple"
         };
         let label = label.to_string();
-        rsx! { button { style: "{style}", onclick: move |_| active_tab.set(t), "{label}" } }
+        rsx! { button { class: "{class}", onclick: move |_| active_tab.set(t), "{label}" } }
     };
     let current = *active_tab.read();
     rsx! {
         div {
             div { style: "display:flex;justify-content:flex-end;margin-bottom:8px;",
                 button {
-                    style: "padding:6px 12px;background:var(--bg2);color:#64748b;border:none;border-radius:4px;font-size:12px;cursor:pointer;",
+                    class: "btn-metal-neon btn-metal-neon-red",
                     onclick: move |_| {
                         #[cfg(target_arch = "wasm32")]
                         clear_admin_token();

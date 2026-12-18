@@ -228,7 +228,7 @@ fn ReviewForm(props: ReviewFormProps) -> Element {
                     }
 
                     button {
-                        style: "font-size:14px;font-weight:700;width:100%;padding:12px 20px;margin-bottom:8px;background:var(--text);color:#000;border:4px solid #2d9e0f;box-shadow:3px 3px 0 #000;cursor:pointer;",
+                        class: "btn-metal-neon btn-metal-neon-green",
                         disabled: submitting(),
                         onclick: move |e: Event<MouseData>| {
                             e.stop_propagation();
@@ -450,9 +450,9 @@ pub fn OrdersScreen() -> Element {
                                                         rsx! {
                                                             div { style: "padding-top: 8px;",
                                                                 button {
-                                                                    style: "font-size:13px;font-weight:700;width:100%;padding:10px;background:var(--text);color:#000;border:3px solid #2d9e0f;box-shadow:2px 2px 0 #000;cursor:pointer;",
-                                                                    disabled: loading(),
-                                                                    onclick: move |e: Event<MouseData>| {
+                                                                class: "btn-metal-neon btn-metal-neon-green",
+                                                                disabled: loading(),
+                                                                onclick: move |e: Event<MouseData>| {
                                                                         e.stop_propagation();
                                                                         let order_items = order_for_reorder.items.clone();
                                                                         let mut cart_sig = reorder_cart.clone();

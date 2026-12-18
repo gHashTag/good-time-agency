@@ -338,7 +338,7 @@ fn OrderDetailCard(
 
             if is_terminal {
                 button {
-                    style: "font-size:14px;font-weight:700;width:100%;padding:12px;background:var(--text);color:#000;border:3px solid #2d9e0f;box-shadow:2px 2px 0 #000;cursor:pointer;",
+                    class: "btn-metal-neon btn-metal-neon-green",
                     disabled: reorder_loading(),
                     onclick: move |_| {
                         let order_items = order_for_reorder.items.clone();

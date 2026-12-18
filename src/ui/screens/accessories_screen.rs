@@ -370,14 +370,7 @@ where
                 {if !show_out_of_stock {
                     rsx! {
                         button {
-                            style: "
-                                font-size:14px;font-weight:700;
-                                width:100%;padding:12px 20px;
-                                background:var(--text);color:#000;
-                                border:4px solid #2d9e0f;
-                                box-shadow:3px 3px 0 #000;
-                                cursor:pointer;
-                            ",
+                            class: "btn-metal-neon btn-metal-neon-green",
                             onclick: move |e: Event<MouseData>| {
                                 e.stop_propagation();
                                 cart.write().add_item(CartItem {

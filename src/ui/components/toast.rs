@@ -2,7 +2,7 @@
 use dioxus::prelude::*;
 
 /// Toast kind / severity
-#[derive(PartialEq, Clone, Copy, Default)]
+#[derive(PartialEq, Clone, Copy, Default, Debug)]
 pub enum ToastKind {
     #[default]
     Info,
@@ -88,18 +88,30 @@ pub fn Toast(props: ToastProps) -> Element {
     }
 }
 
-/// Container that holds multiple toasts in the top-right corner
-#[derive(Props, PartialEq, Clone)]
-pub struct ToastContainerProps {
-    children: Element,
-}
-
+/// Container that holds multiple toasts in the top-right corner.
+/// Reads toast state from the global context and renders each as a Toast.
 #[component]
-pub fn ToastContainer(props: ToastContainerProps) -> Element {
+pub fn ToastContainer() -> Element {
+    let mut toasts = use_context::<Signal<Vec<crate::ui::app::ToastState>>>();
+    let items = toasts.read().clone();
+
     rsx! {
         div {
             class: "toast-container",
-            { props.children }
+            Fragment {
+                for toast in items {
+                    Toast {
+                        key: "{toast.id}",
+                        kind: toast.kind,
+                        title: toast.title.clone(),
+                        message: toast.message.clone(),
+                        on_close: move |_| {
+                            let mut t = toasts.write();
+                            t.retain(|x| x.id != toast.id);
+                        },
+                    }
+                }
+            }
         }
     }
 }

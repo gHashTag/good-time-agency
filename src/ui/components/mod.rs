@@ -71,7 +71,7 @@ pub use progress_bar::{ProgressBar, ProgressBarProps, ProgressColor, ProgressSiz
 pub use rarity_glow::{Rarity, RarityGlow, RarityGlowProps};
 pub use skeleton::{Skeleton, SkeletonProps, SkeletonRow, SkeletonRowProps, SkeletonShape};
 pub use status_stepper::StatusStepper;
-pub use toast::{Toast, ToastContainer, ToastContainerProps, ToastKind, ToastProps};
+pub use toast::{Toast, ToastContainer, ToastKind, ToastProps};
 
 // Re-export types from state for convenience
 pub use crate::ui::state::CartItem as CartItemType;
