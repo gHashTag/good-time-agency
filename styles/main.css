@@ -1637,6 +1637,7 @@ html[data-theme="light"] a:focus-visible { color: var(--green-text); }
 .tour-day h4{margin:0 0 6px;font-size:12.5px;font-weight:700;color:var(--green-text);letter-spacing:.5px}
 .tour-day ul{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:3px}
 .tour-day li{font-size:12px;color:var(--text2);line-height:1.45}
+.tour-note{font-size:11.5px;color:var(--text2);line-height:1.5;margin:2px 0 0;padding:8px 10px;background:var(--bg2);border-left:3px solid var(--green-text);border-radius:2px}
 .tour-section-title{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin:18px 0 10px}
 .tour-grid{display:flex;flex-direction:column;gap:10px}
 .tour-footer{font-size:11px;color:var(--text2);line-height:1.5;margin:14px 0 0}

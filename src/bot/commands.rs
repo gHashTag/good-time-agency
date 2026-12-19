@@ -997,6 +997,8 @@ fn tour_package_title(slug: &str, lang: &str) -> Option<&'static str> {
         ("unknown-phangan-7", "Неизведанный Панган 7 дней"),
         ("moto-7", "Мото тур 7 дней"),
         ("secret", "Секретный тур"),
+        ("tour-1", "Тур 1 · 8 дней"),
+        ("tour-3days", "Тур на 3 дня"),
     ];
     let found = ru.iter().find(|(s, _)| *s == slug).map(|(_, t)| *t);
     match (found, lang) {
@@ -1403,25 +1405,31 @@ mod tour_payload_tests {
             Path::new(env!("CARGO_MANIFEST_DIR")).join("src/ui/screens/tours_screen.rs"),
         )
         .expect("read tours_screen.rs");
-        let block = src
-            .split("const PACKAGES:")
-            .nth(1)
-            .and_then(|b| b.split("const TOUR1_DAYS:").next())
-            .expect("PACKAGES block");
-        let mut app_slugs: Vec<&str> = block
+        // Every card on the screen — a grid package (`PACKAGES`) or a hero card
+        // (`HERO_TOURS`) — declares its slug as `slug: "..."`, so one scrape
+        // collects all of them. The shape filter rejects the file's own doc
+        // comment, which mentions `web_tours_<slug>` and used to be scraped as
+        // a slug.
+        let mut app_slugs: Vec<&str> = src
             .split("slug: \"")
             .skip(1)
-            .map(|c| c.split('"').next().unwrap())
+            .map(|c| c.split('"').next().unwrap_or(""))
+            .filter(|s| {
+                !s.is_empty()
+                    && s.chars()
+                        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+            })
             .collect();
         let mut bot_known: Vec<&str> = [
             "base-5", "base-7", "base-10", "yoga-5", "yoga-7", "party-5", "party-7",
-            "unknown-phangan-7", "moto-7", "secret",
+            "unknown-phangan-7", "moto-7", "secret", "tour-1", "tour-3days",
         ]
         .iter()
         .filter(|s| tour_package_title(s, "ru").is_some())
         .copied()
         .collect();
         app_slugs.sort();
+        app_slugs.dedup();
         bot_known.sort();
         assert_eq!(app_slugs, bot_known, "bot and Mini App slug lists drifted");
 
