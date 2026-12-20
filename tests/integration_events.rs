@@ -642,6 +642,67 @@ async fn paid_event_booking_deducts_stars() {
     );
 }
 
+/// Регрессионный тест для фикса типа привязки параметров в book_event INSERT.
+///
+/// До фикса `stars_paid` (BIGINT), `telegram_id` (BIGINT) и `seats` (INT)
+/// передавались как текст, что вызывало ошибку Postgres:
+/// `column "stars_paid" is of type bigint but expression is of type text`
+/// и HTTP 500 для пользователя. Тест проверяет, что после бронирования платного
+/// события значение `stars_paid` в таблице `event_bookings` читается как i64.
+#[tokio::test]
+#[ignore = "needs DATABASE_URL env var; run with --ignored"]
+async fn book_event_insert_types_correct() {
+    let Some((app, db)) = common::make_app_with_db().await else {
+        eprintln!("DATABASE_URL not set — skipping integration events test");
+        return;
+    };
+    db.orm
+        .execute_unprepared("TRUNCATE events, event_bookings, user_stars, stars_transactions, stars_idempotency_keys, loyalty_idempotency_keys, loyalty_profiles CASCADE")
+        .await
+        .expect("truncate test tables");
+
+    let user_id: i64 = 4001;
+    let idem_key = "insert_types_test_001";
+    let (app, event_id) =
+        create_public_event_with_stars(app, "Type Test Event", "2030-08-01T12:00:00Z", 10, Some(25))
+            .await;
+
+    let app = add_stars(app, user_id, 25, "credit_insert_types_001").await;
+    let (app, status, book_body) =
+        book_event_with_idempotency(app, &event_id, user_id, Some(idem_key)).await;
+    assert_eq!(status, StatusCode::OK, "paid booking should succeed");
+    let booking_id = book_body["booking_id"]
+        .as_str()
+        .expect("booking id")
+        .to_string();
+
+    // Прямая проверка типа в БД: stars_paid должен читаться как i64 (BIGINT),
+    // а не как текст. Если привязка параметров сломана, запрос упадёт или
+    // вернёт неверный тип.
+    let rows = db
+        .orm
+        .query_all(sea_orm::Statement::from_sql_and_values(
+            sea_orm::DbBackend::Postgres,
+            "SELECT stars_paid, seats, telegram_id FROM event_bookings WHERE id = $1",
+            [booking_id.clone().into()],
+        ))
+        .await
+        .expect("booking row select");
+    assert_eq!(rows.len(), 1, "booking row should exist");
+    let stars_paid: i64 = rows[0]
+        .try_get::<i64>("", "stars_paid")
+        .expect("stars_paid must be readable as i64 (BIGINT)");
+    assert_eq!(stars_paid, 25, "stars_paid should equal the event price");
+    let seats: i32 = rows[0]
+        .try_get::<i32>("", "seats")
+        .expect("seats must be readable as i32 (INT)");
+    assert_eq!(seats, 1, "seats should equal 1");
+    let telegram_id: i64 = rows[0]
+        .try_get::<i64>("", "telegram_id")
+        .expect("telegram_id must be readable as i64 (BIGINT)");
+    assert_eq!(telegram_id, user_id, "telegram_id should match the user");
+}
+
 #[tokio::test]
 #[ignore = "needs DATABASE_URL env var; run with --ignored"]
 async fn paid_event_booking_fails_without_stars() {
