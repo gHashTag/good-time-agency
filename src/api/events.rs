@@ -1318,7 +1318,7 @@ async fn cancel_booking_and_promote(
                     tx.execute(Statement::from_sql_and_values(
                         DbBackend::Postgres,
                         "UPDATE event_bookings SET status = 'confirmed', updated_at = NOW(), stars_paid = $1, stars_tx_id = $2 WHERE id = $3",
-                        [promo_price.into(), promo_stars_tx_id.into(), wait_id.clone().into()],
+                        [Value::BigInt(Some(promo_price)), promo_stars_tx_id.into(), wait_id.clone().into()],
                     ))
                     .await
                     .map_err(|e| {
@@ -1558,9 +1558,9 @@ async fn create_event(
             req.location_text.filter(|s| !s.is_empty()).into(),
             req.image_url.filter(|s| !s.is_empty()).into(),
             req.video_url.filter(|s| !s.is_empty()).into(),
-            req.max_seats.into(),
-            req.price_baht.into(),
-            req.price_stars.into(),
+            Value::Int(req.max_seats),
+            Value::Double(req.price_baht),
+            Value::BigInt(req.price_stars),
             is_public.into(),
             is_secret.into(),
             confirmation_required.into(),
@@ -1718,9 +1718,9 @@ async fn update_event(
             req.location_text.filter(|s| !s.is_empty()).into(),
             req.image_url.filter(|s| !s.is_empty()).into(),
             req.video_url.filter(|s| !s.is_empty()).into(),
-            req.max_seats.into(),
-            req.price_baht.into(),
-            req.price_stars.into(),
+            Value::Int(req.max_seats),
+            Value::Double(req.price_baht),
+            Value::BigInt(req.price_stars),
             is_public
                 .map(|v| v.into())
                 .unwrap_or(sea_orm::Value::Bool(None)),
