@@ -877,19 +877,19 @@ async fn book_event(
     tx.execute(Statement::from_sql_and_values(
         DbBackend::Postgres,
         // Explicit casts: a raw sea-orm `Statement` binds integer params as text, and
-        // `stars_paid` is the only BIGINT column in this insert — Postgres answers
-        // `column "stars_paid" is of type bigint but expression is of type text`
-        // and the user sees a bare HTTP 500 (issue #45, owner screenshot
-        // 2026-12-16). `::bigint`/`::int` coerce either binding style.
+        // `telegram_id` and `stars_paid` are BIGINT columns; `seats` is INT.
+        // `sea_orm::Statement` binds integer params as text, so `::bigint`/`::int`
+        // casts coerce the binding style — without them Postgres rejects the
+        // parameter type mismatch as a bare 500.
         "INSERT INTO event_bookings (id, event_id, telegram_id, seats, status, idempotency_key, stars_paid, stars_tx_id, username, first_name) VALUES ($1,$2,$3::bigint,$4::int,$5,$6,$7::bigint,$8,$9,$10)",
         [
             booking_id.clone().into(),
             id.clone().into(),
-            req.telegram_id.into(),
-            seats.into(),
+            sea_orm::Value::BigInt(Some(req.telegram_id)),
+            sea_orm::Value::Int(Some(seats)),
             initial_status.into(),
             idem_key.into(),
-            stars_cost.into(),
+            sea_orm::Value::BigInt(Some(stars_cost)),
             stars_tx_id.into(),
             booker_username.clone().into(),
             booker_first_name.clone().into(),
@@ -1318,7 +1318,7 @@ async fn cancel_booking_and_promote(
                     tx.execute(Statement::from_sql_and_values(
                         DbBackend::Postgres,
                         "UPDATE event_bookings SET status = 'confirmed', updated_at = NOW(), stars_paid = $1, stars_tx_id = $2 WHERE id = $3",
-                        [Value::BigInt(Some(promo_price)), promo_stars_tx_id.into(), wait_id.clone().into()],
+                        [sea_orm::Value::BigInt(Some(promo_price)), promo_stars_tx_id.into(), wait_id.clone().into()],
                     ))
                     .await
                     .map_err(|e| {
@@ -1558,9 +1558,9 @@ async fn create_event(
             req.location_text.filter(|s| !s.is_empty()).into(),
             req.image_url.filter(|s| !s.is_empty()).into(),
             req.video_url.filter(|s| !s.is_empty()).into(),
-            Value::Int(req.max_seats),
-            Value::Double(req.price_baht),
-            Value::BigInt(req.price_stars),
+            sea_orm::Value::Int(req.max_seats),
+            sea_orm::Value::Double(req.price_baht),
+            sea_orm::Value::BigInt(req.price_stars),
             is_public.into(),
             is_secret.into(),
             confirmation_required.into(),
@@ -1718,9 +1718,9 @@ async fn update_event(
             req.location_text.filter(|s| !s.is_empty()).into(),
             req.image_url.filter(|s| !s.is_empty()).into(),
             req.video_url.filter(|s| !s.is_empty()).into(),
-            Value::Int(req.max_seats),
-            Value::Double(req.price_baht),
-            Value::BigInt(req.price_stars),
+            sea_orm::Value::Int(req.max_seats),
+            sea_orm::Value::Double(req.price_baht),
+            sea_orm::Value::BigInt(req.price_stars),
             is_public
                 .map(|v| v.into())
                 .unwrap_or(sea_orm::Value::Bool(None)),
