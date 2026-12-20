@@ -573,6 +573,12 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
     let has_started = starts.is_some_and(|dt| Utc::now() >= dt.with_timezone(&Utc));
     let has_stars_price = ev.price_stars.is_some_and(|s| s > 0);
     let can_book = props.telegram_id.is_some() && !ev.is_sold_out() && !has_started;
+    if !can_book {
+        web_sys::console::log_1(
+            &format!("EventBookingModal: can_book=false telegram_id={:?} sold_out={} started={} event_id={}",
+                props.telegram_id, ev.is_sold_out(), has_started, ev.id).into()
+        );
+    }
 
     let date_label = starts.map(|s| s.format("%d %b %Y • %H:%M").to_string());
 
@@ -686,6 +692,10 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                 disabled: !can_book || matches!(&*state.read(), BookingState::Loading),
                 onclick: move |_: Event<MouseData>| {
                     if let Some(tid) = props.telegram_id {
+                        web_sys::console::log_1(
+                            &format!("EventBookingModal: booking attempt event_id={} telegram_id={} seats={} init_data_len={}",
+                                ev_for_book.id, tid, seats_to_book(), props.init_data.len()).into()
+                        );
                         let ev_clone = ev_for_book.clone();
                         let init = props.init_data.clone();
                         state.set(BookingState::Loading);
@@ -705,6 +715,9 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                                     state.set(BookingState::Done { seats });
                                 }
                                 Ok((status, body)) => {
+                                    web_sys::console::log_1(
+                                        &format!("EventBookingModal: book response status={} body_len={}", status, body.len()).into()
+                                    );
                                     if status == 402 {
                                         track_event("booking_failed", "insufficient_stars");
                                         let msg = t(lang, T_EVENTS_INSUFFICIENT_STARS).to_string();
@@ -720,6 +733,9 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                                     }
                                 }
                                 Err(e) => {
+                                    web_sys::console::log_1(
+                                        &format!("EventBookingModal: book network error: {}", e).into()
+                                    );
                                     track_event("booking_failed", "network");
                                     state.set(BookingState::Error(e.to_string()));
                                 }

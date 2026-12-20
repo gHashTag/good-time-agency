@@ -558,6 +558,13 @@ async fn list_events(
         .iter()
         .map(|r| event_row_with_disclosure(r, false))
         .collect();
+    tracing::debug!(
+        "list_events: returned {} events (from={:?} to={:?} limit={})",
+        events.len(),
+        q.get("from").map(String::clone),
+        q.get("to").map(String::clone),
+        limit
+    );
     Ok(Json(json!({ "events": events })))
 }
 
@@ -629,6 +636,11 @@ async fn book_event(
     Path(id): Path<String>,
     Json(req): Json<BookEventRequest>,
 ) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    tracing::debug!(
+        "book_event: event_id={} telegram_id={} seats={:?} idempotency={:?}",
+        id, req.telegram_id, req.seats,
+        headers.get("x-idempotency-key").and_then(|v| v.to_str().ok())
+    );
     event_id_ok(&id).map_err(|c| booking_err(c, "invalid_event_id"))?;
     validate_telegram_id_param(req.telegram_id)
         .map_err(|c| booking_err(c, "invalid_telegram_id"))?;
@@ -638,8 +650,21 @@ async fn book_event(
     // still fails for some Telegram clients (same root cause as garden-401).
     // Booking as another user remains impossible: the initData user.id must match
     // the requested telegram_id.
-    let _owner_id = check_owner_lenient(&headers, &state, req.telegram_id, "event_book")
-        .map_err(|c| booking_err(c, "unauthorized"))?;
+    match check_owner_lenient(&headers, &state, req.telegram_id, "event_book") {
+        Ok(owner_id) => {
+            tracing::debug!(
+                "book_event: owner_check ok telegram_id={} initData_user={}",
+                req.telegram_id, owner_id
+            );
+        }
+        Err(c) => {
+            tracing::warn!(
+                "book_event: owner_check failed telegram_id={} status={:?}",
+                req.telegram_id, c
+            );
+            return Err(booking_err(c, "unauthorized"));
+        }
+    }
     let (booker_username, booker_first_name) = booker_identity(&headers, &state);
     check_not_blocked(&state, req.telegram_id)
         .await
