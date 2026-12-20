@@ -3,7 +3,7 @@
 //! This is separate from the physical pirate QR hunt. A profile quest is one
 //! of any number of stories whose stages are unlocked, in order, by code word.
 
-use crate::api::auth::{check_admin, check_not_blocked, validate_init_data};
+use crate::api::auth::{check_admin, check_not_blocked};
 use crate::api::validate_url;
 use crate::trios::profile_quests::{classify_quest, normalize_code_word, QuestLifecycle};
 use crate::AppState;
@@ -54,7 +54,13 @@ fn player(headers: &HeaderMap, state: &AppState) -> Result<i64, StatusCode> {
         .get("X-Telegram-Init-Data")
         .and_then(|value| value.to_str().ok())
         .unwrap_or_default();
-    validate_init_data(init, &state.config.bot_token)
+    let keys: Vec<&[u8]> = state
+        .config
+        .allowed_initdata_keys
+        .iter()
+        .map(|k| k as &[u8])
+        .collect();
+    crate::api::auth::validate_init_data_any_key(init, &keys)
         .map(|user| user.id)
         .ok_or(StatusCode::UNAUTHORIZED)
 }

@@ -37,8 +37,19 @@ pub(crate) struct TelegramUser {
 /// 5. secret_key = HMAC_SHA256(key="WebAppData", msg=BOT_TOKEN)
 /// 6. expected_hash = HMAC_SHA256(key=secret_key, msg=data_check_string) in hex
 /// 7. Compare expected_hash with received `hash` (constant-time)
+/// Выводит секретный ключ проверки подписи из bot-токена:
+/// secret_key = HMAC_SHA256(key="WebAppData", msg=bot_token).
+/// Сервер может хранить только этот ключ, а не сам токен.
+fn derive_initdata_secret_key(bot_token: &str) -> [u8; 32] {
+    let mut mac = HmacSha256::new_from_slice(b"WebAppData").unwrap();
+    mac.update(bot_token.as_bytes());
+    mac.finalize().into_bytes().into()
+}
+
+/// Validate Telegram WebApp initData HMAC signature using BOT_TOKEN.
 pub(crate) fn validate_init_data(init_data: &str, bot_token: &str) -> Option<TelegramUser> {
-    let info = validate_init_data_debug(init_data, bot_token);
+    let secret_key = derive_initdata_secret_key(bot_token);
+    let info = validate_init_data_debug_with_key(init_data, &secret_key);
     if info.ok {
         info.user
     } else {
@@ -46,7 +57,35 @@ pub(crate) fn validate_init_data(init_data: &str, bot_token: &str) -> Option<Tel
     }
 }
 
-/// Detailed diagnostics returned by `validate_init_data_debug`.
+/// Валидирует initData, используя готовый секретный ключ проверки подписи
+/// (derived key), а не сам bot-токен. Это позволяет серверу принимать
+/// initData, подписанные любым из разрешённых ботов, не храня их токены.
+pub(crate) fn validate_init_data_with_secret_key(
+    init_data: &str,
+    secret_key: &[u8],
+) -> Option<TelegramUser> {
+    let info = validate_init_data_debug_with_key(init_data, secret_key);
+    if info.ok {
+        info.user
+    } else {
+        None
+    }
+}
+
+/// Проверяет initData против списка секретных ключей. Возвращает пользователя
+/// от первого ключа, чья подпись совпала.
+pub(crate) fn validate_init_data_any_key(
+    init_data: &str,
+    secret_keys: &[&[u8]],
+) -> Option<TelegramUser> {
+    for key in secret_keys {
+        if let Some(user) = validate_init_data_with_secret_key(init_data, key) {
+            return Some(user);
+        }
+    }
+    None
+}
+
 #[derive(Debug)]
 pub(crate) struct InitDataDebugInfo {
     pub ok: bool,
@@ -61,7 +100,10 @@ pub(crate) struct InitDataDebugInfo {
 }
 
 /// Debug version that returns detailed validation info instead of just Option.
-pub(crate) fn validate_init_data_debug(init_data: &str, bot_token: &str) -> InitDataDebugInfo {
+pub(crate) fn validate_init_data_debug_with_key(
+    init_data: &str,
+    secret_key: &[u8],
+) -> InitDataDebugInfo {
     if init_data.len() > 4096 {
         return InitDataDebugInfo {
             ok: false,
@@ -162,24 +204,10 @@ pub(crate) fn validate_init_data_debug(init_data: &str, bot_token: &str) -> Init
         .collect::<Vec<_>>()
         .join("\n");
 
-    let mut secret_mac = match HmacSha256::new_from_slice(b"WebAppData") {
-        Ok(m) => m,
-        Err(_) => {
-            return InitDataDebugInfo {
-                ok: false,
-                data_check_string_decoded,
-                hash,
-                expected_hash_decoded: String::new(),
-                expected_hash_raw: String::new(),
-                expected_hash_with_signature: String::new(),
-                keys,
-                user: None,
-                error: Some("HMAC init failed".to_string()),
-            }
-        }
-    };
-    secret_mac.update(bot_token.as_bytes());
-    let secret_key = secret_mac.finalize().into_bytes();
+    // secret_key передан вызвавшей стороной (derived key из BOT_TOKEN или
+    // ключ из ALLOWED_INITDATA_KEYS). HMAC уже инициализирован вызывающим кодом
+    // при вычислении derived key, здесь ключ используется напрямую.
+    let secret_key = secret_key;
 
     let mut mac = match HmacSha256::new_from_slice(&secret_key) {
         Ok(m) => m,
@@ -326,6 +354,14 @@ pub(crate) fn validate_init_data_debug(init_data: &str, bot_token: &str) -> Init
         user,
         error,
     }
+}
+
+/// Обратная совместимость: вычисляет derived key из BOT_TOKEN и делегирует
+/// проверку в `validate_init_data_debug_with_key`. Используется из
+/// `check_admin` и отладочного эндпоинта, где нужен только один токен.
+pub(crate) fn validate_init_data_debug(init_data: &str, bot_token: &str) -> InitDataDebugInfo {
+    let secret_key = derive_initdata_secret_key(bot_token);
+    validate_init_data_debug_with_key(init_data, &secret_key)
 }
 
 #[allow(unreachable_pub)] // Used by tests/integration_*.rs to mint admin tokens.
@@ -481,7 +517,13 @@ pub(crate) fn check_owner(
         return Err(StatusCode::UNAUTHORIZED);
     };
 
-    if let Some(user) = validate_init_data(init_data, &state.config.bot_token) {
+    let keys: Vec<&[u8]> = state
+        .config
+        .allowed_initdata_keys
+        .iter()
+        .map(|k| k as &[u8])
+        .collect();
+    if let Some(user) = validate_init_data_any_key(init_data, &keys) {
         if user.id == expected_telegram_id {
             return Ok(user.id);
         } else {
@@ -798,7 +840,7 @@ mod tests {
         let token = "test_bot_token_12345";
         let init_data =
             generate_init_data_with_signature(token, 8420420131, "ShopOwner", "sig_xyz");
-        let info = validate_init_data_debug(&init_data, token);
+        let info = validate_init_data_debug_with_key(&init_data, &derive_initdata_secret_key(token));
         assert!(
             info.ok,
             "debug validator must accept signature-bearing initData; err={:?}",
@@ -879,6 +921,42 @@ mod tests {
         let token = "test_bot_token_12345";
         let init_data = generate_init_data(token, 8420420131, "ShopOwner");
         assert!(validate_init_data(&init_data, "wrong_token").is_none());
+    }
+
+    #[test]
+    fn test_validate_init_data_any_accepts_first_matching_token() {
+        let token_a = "bot_token_a";
+        let token_b = "bot_token_b";
+        let init_data_a = generate_init_data(token_a, 8420420131, "ShopOwner");
+        let init_data_b = generate_init_data(token_b, 8420420131, "ShopOwner");
+        let key_a = derive_initdata_secret_key(token_a);
+        let key_b = derive_initdata_secret_key(token_b);
+
+        // initData signed with token_a validates against [key_a, key_b]
+        assert!(
+            validate_init_data_any_key(&init_data_a, &[&key_a, &key_b]).is_some(),
+            "initData from token_a must validate when key_a is in the list"
+        );
+        // initData signed with token_b validates against [key_a, key_b]
+        assert!(
+            validate_init_data_any_key(&init_data_b, &[&key_a, &key_b]).is_some(),
+            "initData from token_b must validate when key_b is in the list"
+        );
+        // initData signed with token_a rejects against [key_b] only
+        assert!(
+            validate_init_data_any_key(&init_data_a, &[&key_b]).is_none(),
+            "initData from token_a must not validate against key_b only"
+        );
+    }
+
+    #[test]
+    fn test_validate_init_data_any_key_empty_list_rejects_all() {
+        let token = "test_bot_token_12345";
+        let init_data = generate_init_data(token, 8420420131, "ShopOwner");
+        assert!(
+            validate_init_data_any_key(&init_data, &[]).is_none(),
+            "empty key list must reject everything"
+        );
     }
 
     /// The bypass that `check_owner`'s strict gate exists to close.

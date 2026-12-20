@@ -464,10 +464,16 @@ fn event_row(r: &sea_orm::QueryResult) -> Value {
 /// wrong person. `validate_init_data` has already checked the HMAC, so
 /// whatever it reports is what Telegram signed.
 fn booker_identity(headers: &HeaderMap, state: &AppState) -> (Option<String>, Option<String>) {
+    let keys: Vec<&[u8]> = state
+        .config
+        .allowed_initdata_keys
+        .iter()
+        .map(|k| k as &[u8])
+        .collect();
     headers
         .get("X-Telegram-Init-Data")
         .and_then(|v| v.to_str().ok())
-        .and_then(|d| crate::api::auth::validate_init_data(d, &state.config.bot_token))
+        .and_then(|d| crate::api::auth::validate_init_data_any_key(d, &keys))
         .map(|u| (u.username, u.first_name))
         .unwrap_or((None, None))
 }

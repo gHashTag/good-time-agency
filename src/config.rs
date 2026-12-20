@@ -3,6 +3,12 @@ use anyhow::{anyhow, Result};
 #[derive(Debug, Clone)]
 pub struct Config {
     pub bot_token: String,
+    /// Производные ключи проверки подписи initData.
+    /// Первым всегда идёт ключ, выведенный из `BOT_TOKEN`; остальные берутся
+    /// из `ALLOWED_INITDATA_KEYS` (hex, запятыми). Сервер хранит только ключ
+    /// проверки подписи (HMAC от токена с ключом `WebAppData`), а не сам
+    /// токен, которым можно управлять ботом.
+    pub allowed_initdata_keys: Vec<[u8; 32]>,
     pub web_app_url: String,
     pub port: u16,
     pub webhook_path: String,
@@ -94,6 +100,33 @@ impl Config {
         let bot_token = required[0].clone();
         let database_url = required[1].clone();
 
+        // Производный ключ проверки подписи: HMAC_SHA256(key="WebAppData", msg=BOT_TOKEN).
+        // Сервер хранит только этот ключ, а не сам токен.
+        let derive_key = |token: &str| -> [u8; 32] {
+            use hmac::{Hmac, Mac};
+            use sha2::Sha256;
+            type HmacSha256 = Hmac<Sha256>;
+            let mut mac = HmacSha256::new_from_slice(b"WebAppData").unwrap();
+            mac.update(token.as_bytes());
+            mac.finalize().into_bytes().into()
+        };
+
+        // Список разрешённых ключей проверки initData: основной ключ из BOT_TOKEN +
+        // любые дополнительные из ALLOWED_INITDATA_KEYS (hex, запятыми).
+        let mut allowed_initdata_keys: Vec<[u8; 32]> = Vec::new();
+        allowed_initdata_keys.push(derive_key(&bot_token));
+        for raw in std::env::var("ALLOWED_INITDATA_KEYS")
+            .unwrap_or_default()
+            .split(',')
+            .filter(|s| !s.trim().is_empty())
+        {
+            if let Ok(bytes) = hex::decode(raw.trim()) {
+                if let Ok(arr) = <[u8; 32]>::try_from(bytes) {
+                    allowed_initdata_keys.push(arr);
+                }
+            }
+        }
+
         // Admin IDs from env; if ADMIN_IDS is set it is the only source of truth.
         // Production refuses to start without ADMIN_IDS to avoid default-admin backdoors.
         let is_production = std::env::var("NODE_ENV").unwrap_or_default() == "production"
@@ -131,6 +164,7 @@ impl Config {
 
         Ok(Self {
             bot_token,
+            allowed_initdata_keys,
             web_app_url,
             port: parse_port_env(std::env::var("PORT").ok())?,
             webhook_path: std::env::var("WEBHOOK_PATH").unwrap_or("/webhook".into()),
@@ -464,6 +498,7 @@ mod tests {
     fn test_s3_enabled_both_set() {
         let cfg = Config {
             bot_token: String::new(),
+            allowed_initdata_keys: vec![[0u8; 32]],
             web_app_url: String::new(),
             port: 3000,
             webhook_path: String::new(),
@@ -527,6 +562,7 @@ mod tests {
     fn test_config() -> Config {
         Config {
             bot_token: String::new(),
+            allowed_initdata_keys: vec![[0u8; 32]],
             web_app_url: String::new(),
             port: 3000,
             webhook_path: String::new(),
