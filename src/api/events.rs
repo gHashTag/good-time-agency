@@ -705,7 +705,7 @@ async fn book_event(
         }
     }
 
-    use sea_orm::{ConnectionTrait, DbBackend, Statement, TransactionTrait};
+    use sea_orm::{ConnectionTrait, DbBackend, Statement, TransactionTrait, Value};
 
     // Idempotency replay: if a booking already exists for this key/event/user, return it.
     if let Some(ref k) = idem_key {
@@ -905,22 +905,22 @@ async fn book_event(
     // 5th column but `initial_status` was bound 8th, so `status` silently
     // received the idempotency key — a CHECK/enum violation in Postgres,
     // which surfaced to the user as a bare 500. A unit test pins the pairing.
+    //
+    // `telegram_id` and `stars_paid` are BIGINT columns; `seats` is INT.
+    // `sea_orm::Statement` binds integer params as text, so `::bigint`/`::int`
+    // casts coerce the binding style — without them Postgres rejects the
+    // parameter type mismatch as a bare 500.
     tx.execute(Statement::from_sql_and_values(
         DbBackend::Postgres,
-        // Explicit casts: a raw sea-orm `Statement` binds integer params as text, and
-        // `stars_paid` is the only BIGINT column in this insert — Postgres answers
-        // `column "stars_paid" is of type bigint but expression is of type text`
-        // and the user sees a bare HTTP 500 (issue #45, owner screenshot
-        // 2026-12-16). `::bigint`/`::int` coerce either binding style.
         "INSERT INTO event_bookings (id, event_id, telegram_id, seats, status, idempotency_key, stars_paid, stars_tx_id, username, first_name) VALUES ($1,$2,$3::bigint,$4::int,$5,$6,$7::bigint,$8,$9,$10)",
         [
             booking_id.clone().into(),
             id.clone().into(),
-            req.telegram_id.into(),
-            seats.into(),
+            Value::BigInt(Some(req.telegram_id)),
+            Value::Int(Some(seats)),
             initial_status.into(),
             idem_key.into(),
-            stars_cost.into(),
+            Value::BigInt(Some(stars_cost)),
             stars_tx_id.into(),
             booker_username.clone().into(),
             booker_first_name.clone().into(),
@@ -1059,7 +1059,7 @@ async fn cancel_booking_and_promote(
     event_id: &str,
     booking_id: &str,
 ) -> Result<Option<String>, StatusCode> {
-    use sea_orm::{ConnectionTrait, DbBackend, Statement, TransactionTrait};
+    use sea_orm::{ConnectionTrait, DbBackend, Statement, TransactionTrait, Value};
 
     let tx = db.begin().await.map_err(|e| {
         tracing::error!("cancel_booking tx.begin: {e}");
@@ -1567,7 +1567,7 @@ async fn create_event(
     let (is_public, is_secret, confirmation_required, hidden_location, starts_at, ends_at) =
         validate_event_request(&req)?;
     let id = uuid::Uuid::new_v4().to_string();
-    use sea_orm::{ConnectionTrait, DbBackend, Statement, TransactionTrait};
+    use sea_orm::{ConnectionTrait, DbBackend, Statement, TransactionTrait, Value};
     let tx = state.db.orm.begin().await.map_err(|e| {
         tracing::error!("create_event tx.begin: {e}");
         (StatusCode::INTERNAL_SERVER_ERROR, String::new())
@@ -1696,7 +1696,7 @@ async fn update_event(
     check_admin(&headers, &state).map_err(|s| (s, String::new()))?;
     let (is_public, is_secret, confirmation_required, hidden_location, starts_at, ends_at) =
         validate_update_request(&req)?;
-    use sea_orm::{ConnectionTrait, DbBackend, Statement, TransactionTrait};
+    use sea_orm::{ConnectionTrait, DbBackend, Statement, TransactionTrait, Value};
     let tx = state.db.orm.begin().await.map_err(|e| {
         tracing::error!("update_event tx.begin: {e}");
         (StatusCode::INTERNAL_SERVER_ERROR, String::new())
