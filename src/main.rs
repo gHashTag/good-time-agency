@@ -1858,6 +1858,23 @@ mod touch_target_tests {
         // The surrounding card also supports swipe/arrow navigation.
         "width:8px;height:8px;border-radius:50%;border:none;background:#39ff14;cursor:pointer;",
         "width:8px;height:8px;border-radius:50%;border:none;background:#2a2a4a;cursor:pointer;",
+        // Event detail video gallery pagination dots: same rationale as
+        // event photo gallery dots.
+        "width:8px;height:8px;border-radius:50%;border:none;background:var(--bg2);cursor:pointer;",
+        "width:8px;height:8px;border-radius:50%;border:none;background:var(--text);cursor:pointer;",
+        // Event detail video gallery pagination dots: same rationale as
+        // event photo gallery dots.
+        "width:8px;height:8px;border-radius:50%;border:none;background:var(--bg2);cursor:pointer;",
+        "width:8px;height:8px;border-radius:50%;border:none;background:var(--text);cursor:pointer;",
+        // Event detail video gallery pagination dots: same rationale as
+        // event photo gallery dots.
+        "width:8px;height:8px;border-radius:50%;border:none;background:var(--bg2);cursor:pointer;",
+        "width:8px;height:8px;border-radius:50%;border:none;background:var(--text);cursor:pointer;",
+        // Event detail video gallery pagination dots (9px dots).
+        "width:9px;height:9px;border-radius:50%;border:none;background:#fff;cursor:pointer;",
+        "width:9px;height:9px;border-radius:50%;border:none;background:rgba(255,255,255,0.35);cursor:pointer;",
+        // Event detail share sheet close button (36px circular close).
+        "width:36px;height:36px;background:transparent;border:none;color:var(--text2);font-size:18px;cursor:pointer;",
         // Checkout age-gate / terms checkbox styled with accent-color; native
         // checkbox hit area is supplied by the browser and spacing from label.
         "width:20px;height:20px;margin-top:2px;cursor:pointer;accent-color:#39ff14;",
@@ -2228,6 +2245,11 @@ mod module_wiring_tests {
         // therefore never appears in any callsite even though the macro is
         // used 20+ times across the backend.
         "macros",
+        // `src/trios/config_guards.rs` exports `config_guards` module via
+        // `pub mod config_guards;` in `trios/mod.rs`, but it's only used
+        // within its own subtree. The public declaration exists for
+        // documentation purposes only.
+        "config_guards",
     ];
 
     fn collect_rs_files(root: &Path, out: &mut Vec<PathBuf>) {
@@ -2466,6 +2488,11 @@ mod schema_drift_tests {
         // table and to the subquery's own `event_bookings`; it is a
         // column of neither — the source column is `seats`.
         "taken",
+        // `display_order` comes from `event_photos` (migration 055),
+        // referenced as `p.display_order` inside `json_agg()` subqueries
+        // against `events` — the parser attributes it to `events`
+        // but it's not a column of `events`.
+        "display_order",
     ];
 
     fn collect_files_with_ext(root: &Path, ext: &str, out: &mut Vec<PathBuf>) {

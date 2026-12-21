@@ -439,13 +439,12 @@ pub async fn complete_order_and_update_loyalty(
         .unwrap_or(false);
     let has_completed_after_referral = if mode_post_event {
         match orm
-            .query_one(Statement::from_string(
+            .query_one(Statement::from_sql_and_values(
                 DbBackend::Postgres,
-                format!(
-                    "SELECT count(*) AS c FROM orders o WHERE o.telegram_id = {cid} \
-                     AND o.status = 'completed' \
-                     AND o.created_at > (SELECT MIN(e.created_at) FROM referral_events e WHERE e.referred_id = {cid})"
-                ),
+                "SELECT count(*) AS c FROM orders o WHERE o.telegram_id = $1 \
+                 AND o.status = 'completed' \
+                 AND o.created_at > (SELECT MIN(e.created_at) FROM referral_events e WHERE e.referred_id = $1)",
+                [cid.into()],
             ))
             .await
         {

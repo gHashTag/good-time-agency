@@ -351,6 +351,8 @@ pub struct Event {
     #[serde(default)]
     pub photos: Vec<String>,
     #[serde(default)]
+    pub videos: Vec<String>,
+    #[serde(default)]
     pub max_seats: Option<i32>,
     #[serde(default)]
     pub price_baht: Option<f64>,

@@ -423,6 +423,7 @@ fn event_row_with_disclosure(r: &sea_orm::QueryResult, disclose_location: bool) 
         // filled in never reached the Mini App (owner report 2026-12-16:
         // "в админке можно добавить фотоотчёт, в боте его не видно").
         "photos": parse_photos_json(r),
+        "videos": parse_video_urls(r),
     })
 }
 
@@ -447,6 +448,26 @@ fn parse_photos_json(r: &sea_orm::QueryResult) -> Vec<String> {
         }
     }
     r.try_get::<Vec<String>>("", "photos_json").unwrap_or_default()
+}
+
+/// Read the `videos_json` aggregate produced by the event SELECTs into a
+/// string array. Same parsing as photos_json but reads from the `videos_json`
+/// column which contains video URLs from event_photos where video_url IS NOT NULL.
+fn parse_video_urls(r: &sea_orm::QueryResult) -> Vec<String> {
+    if let Ok(s) = r.try_get::<String>("", "videos_json") {
+        if let Ok(v) = serde_json::from_str::<Vec<String>>(&s) {
+            return v;
+        }
+    }
+    if let Ok(v) = r.try_get::<serde_json::Value>("", "videos_json") {
+        if let Some(arr) = v.as_array() {
+            return arr
+                .iter()
+                .filter_map(|x| x.as_str().map(String::from))
+                .collect();
+        }
+    }
+    r.try_get::<Vec<String>>("", "videos_json").unwrap_or_default()
 }
 
 /// Public wrapper: always hides exact location for secret events in list views.
@@ -526,7 +547,8 @@ async fn list_events(
         "SELECT e.id, e.title, e.title_en, e.title_he, e.description, e.description_en, e.description_he, e.starts_at, e.ends_at, \
          e.location_text, e.image_url, e.video_url, e.max_seats, e.price_baht::float8 AS price_baht, e.price_stars, e.is_public, e.is_secret, e.confirmation_required, e.hidden_location, e.location_lat, e.location_lon, e.place_id, e.created_at, \
          COALESCE((SELECT SUM(b.seats) FROM event_bookings b WHERE b.event_id = e.id AND b.status = 'confirmed'), 0)::bigint AS seats_taken , \
-         COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id), '[]'::json) AS photos_json \
+         COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id AND p.video_url IS NULL), '[]'::json) AS photos_json ,
+         COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id AND p.video_url IS NOT NULL), '[]'::json) AS videos_json \
          FROM events e \
          WHERE {where_sql} \
          ORDER BY e.starts_at ASC \
@@ -566,7 +588,8 @@ async fn get_event(
         "SELECT e.id, e.title, e.title_en, e.title_he, e.description, e.description_en, e.description_he, e.starts_at, e.ends_at, \
          e.location_text, e.image_url, e.video_url, e.max_seats, e.price_baht::float8 AS price_baht, e.price_stars, e.is_public, e.created_at, \
          COALESCE((SELECT SUM(b.seats) FROM event_bookings b WHERE b.event_id = e.id AND b.status = 'confirmed'), 0)::bigint AS seats_taken , \
-         COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id), '[]'::json) AS photos_json \
+         COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id AND p.video_url IS NULL), '[]'::json) AS photos_json ,
+         COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id AND p.video_url IS NOT NULL), '[]'::json) AS videos_json \
          FROM events e \
          WHERE e.id = $1 AND e.is_public = TRUE",
         [id.clone().into()],
@@ -1506,7 +1529,8 @@ async fn list_admin_events(
          e.is_secret, e.confirmation_required, e.hidden_location, e.location_lat, e.location_lon, e.place_id, \
          COALESCE((SELECT SUM(b.seats) FROM event_bookings b WHERE b.event_id = e.id AND b.status = 'confirmed'), 0)::bigint AS seats_taken, \
          (SELECT COUNT(*)::bigint FROM event_bookings b WHERE b.event_id = e.id) AS bookings_count , \
-         COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id), '[]'::json) AS photos_json \
+         COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id AND p.video_url IS NULL), '[]'::json) AS photos_json ,
+         COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id AND p.video_url IS NOT NULL), '[]'::json) AS videos_json \
          FROM events e \
          ORDER BY e.starts_at DESC \
          LIMIT 500".to_string(),
@@ -1637,7 +1661,8 @@ async fn get_admin_event(
         "SELECT e.id, e.title, e.title_en, e.title_he, e.description, e.description_en, e.description_he, e.starts_at, e.ends_at, \
          e.location_text, e.image_url, e.video_url, e.max_seats, e.price_baht::float8 AS price_baht, e.price_stars, e.is_public, e.created_at, \
          COALESCE((SELECT SUM(b.seats) FROM event_bookings b WHERE b.event_id = e.id AND b.status = 'confirmed'), 0)::bigint AS seats_taken , \
-         COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id), '[]'::json) AS photos_json \
+         COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id AND p.video_url IS NULL), '[]'::json) AS photos_json ,
+         COALESCE((SELECT json_agg(p.url ORDER BY p.display_order, p.created_at) FROM event_photos p WHERE p.event_id = e.id AND p.video_url IS NOT NULL), '[]'::json) AS videos_json \
          FROM events e \
          WHERE e.id = $1",
         [id.clone().into()],

@@ -11,6 +11,7 @@ pub struct Model {
     pub id: String,
     pub event_id: String,
     pub url: String,
+    pub video_url: Option<String>,
     pub display_order: i32,
     pub created_at: Option<DateTimeWithTimeZone>,
 }
