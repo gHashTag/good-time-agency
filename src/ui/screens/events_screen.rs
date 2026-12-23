@@ -806,7 +806,6 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                             src: "{ev.video_url.as_deref().unwrap_or(\"\")}",
                             controls: true,
                             preload: "lazy",
-                            loading: "lazy",
                             style: "width:100%;max-height:220px;border-radius:8px;background:#000;",
                         }
                     }
@@ -921,7 +920,6 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                                                 src: "{u}",
                                                 controls: true,
                                                 preload: "lazy",
-                                                loading: "lazy",
                                                 style: "width:100%;height:100%;object-fit:cover;cursor:zoom-in;",
                                                 onclick: open_viewer,
                                             } }
@@ -969,6 +967,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                                     }
                                 }
                             }
+                    }
                         }
                 }
                 if let Some(ref label) = date_label {
