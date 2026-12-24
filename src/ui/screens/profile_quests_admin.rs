@@ -1,6 +1,6 @@
 //! Admin editor for Profile → Quests.
 
-use super::admin_screen::{admin_token, ImageUpload};
+use super::admin_screen::{admin_token, ImageUpload, VideoUpload};
 use crate::ui::api::context::api_base_url;
 use crate::ui::api::local_client::LocalClient;
 use crate::ui::telegram::{use_telegram_id, use_telegram_init_data};
@@ -41,6 +41,8 @@ struct AdminQuest {
     #[serde(default)]
     image_url: String,
     #[serde(default)]
+    video_url: String,
+    #[serde(default)]
     is_published: bool,
     #[serde(default)]
     sort_order: i32,
@@ -64,6 +66,7 @@ struct QuestDraft {
     description: String,
     description_en: String,
     image_url: String,
+    video_url: String,
     is_published: bool,
     sort_order: i32,
     /// The word that opens the quest itself. Typed fresh → set; left empty on
@@ -214,7 +217,7 @@ pub(crate) fn ProfileQuestsAdmin() -> Element {
                                 }
                                 if !quest.description.is_empty() { p { style: "white-space:pre-wrap;font-size:13px;line-height:1.45;", "{quest.description}" } }
                                 div { style: "display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;",
-                                    button { class: "admin-btn secondary admin-btn-sm", onclick: move |_| quest_draft.set(Some(QuestDraft { id: Some(edit.id), title: edit.title.clone(), title_en: edit.title_en.clone(), description: edit.description.clone(), description_en: edit.description_en.clone(), image_url: edit.image_url.clone(), is_published: edit.is_published, sort_order: edit.sort_order, unlock_code_configured: edit.unlock_code_configured, ..Default::default() })), "✏️ Квест" }
+                                    button { class: "admin-btn secondary admin-btn-sm", onclick: move |_| quest_draft.set(Some(QuestDraft { id: Some(edit.id), title: edit.title.clone(), title_en: edit.title_en.clone(), description: edit.description.clone(), description_en: edit.description_en.clone(), image_url: edit.image_url.clone(), video_url: edit.video_url.clone(), is_published: edit.is_published, sort_order: edit.sort_order, unlock_code_configured: edit.unlock_code_configured, ..Default::default() })), "✏️ Квест" }
                                     button { class: "admin-btn primary admin-btn-sm", onclick: move |_| stage_draft.set(Some(StageDraft { quest_id: new_stage_qid, is_active: true, ..Default::default() })), "+ Этап" }
                                     button { class: "admin-btn danger admin-btn-sm", onclick: move |_| {
                                         let init = init_delete_quest.clone();
@@ -278,6 +281,8 @@ pub(crate) fn ProfileQuestsAdmin() -> Element {
                         }
                         label { style: LABEL, "Фото / афиша" }
                         ImageUpload { image_url: draft.image_url.clone(), on_change: move |url| if let Some(value) = quest_draft.write().as_mut() { value.image_url = url; } }
+                        label { style: LABEL, "Видео (URL)" }
+                        VideoUpload { video_url: draft.video_url.clone(), on_change: move |url| if let Some(value) = quest_draft.write().as_mut() { value.video_url = url; } }
                         label { style: "{LABEL}display:flex;gap:8px;align-items:center;", input { r#type: "checkbox", checked: draft.is_published, onchange: move |e| if let Some(value) = quest_draft.write().as_mut() { value.is_published = e.checked(); } } "Опубликован и доступен участникам" }
                         label { style: LABEL, "Порядок в списке" }
                         input { r#type: "number", style: INPUT, value: "{draft.sort_order}", oninput: move |e| if let Ok(order) = e.value().parse() { if let Some(value) = quest_draft.write().as_mut() { value.sort_order = order; } } }
@@ -288,7 +293,7 @@ pub(crate) fn ProfileQuestsAdmin() -> Element {
                                 if value.clear_unlock_code && !value.unlock_code_word.trim().is_empty() { error.set("Либо новое слово, либо «снять» — выберите одно".into()); return; }
                                 let init = init_for_quest_save.clone();
                                 spawn(async move {
-                                    let body = serde_json::json!({"title":value.title,"title_en":value.title_en,"description":value.description,"description_en":value.description_en,"image_url":value.image_url,"is_published":value.is_published,"sort_order":value.sort_order,"unlock_code_word":value.unlock_code_word,"clear_unlock_code":value.clear_unlock_code});
+                                    let body = serde_json::json!({"title":value.title,"title_en":value.title_en,"description":value.description,"description_en":value.description_en,"image_url":value.image_url,"video_url":value.video_url,"is_published":value.is_published,"sort_order":value.sort_order,"unlock_code_word":value.unlock_code_word,"clear_unlock_code":value.clear_unlock_code});
                                     let (method,path) = value.id.map(|id| ("PUT",format!("/admin/{id}"))).unwrap_or_else(|| ("POST","/admin".into()));
                                     match call_admin(method,&path,Some(body),init,telegram_id).await {
                                         Ok(_) => { quest_draft.set(None); notice.set("Квест сохранён".into()); let next = { *reload.read() + 1 }; reload.set(next); }

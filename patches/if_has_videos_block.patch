@@ -1,0 +1,69 @@
+if has_videos {
+                    div { style: "margin-top:12px;",
+                        div { style: "font-size:12px;color:#64748b;margin-bottom:6px;", "🎥 {gallery_label}" }
+                        {
+                            let videos = valid_videos.clone();
+                            let video_count = videos.len();
+                            rsx! {
+                                div { style: "position:relative;width:100%;height:260px;background:var(--bg2);border-radius:8px;overflow:hidden;border:1px solid var(--border);",
+                                    {
+                                        let idx = *selected_photo.read();
+                                        if let Some(url) = videos.get(idx) {
+                                            let u = url.clone();
+                                            let alt = title.clone();
+                                            let open_viewer = move |_| viewer_open.set(true);
+                                            rsx! { video {
+                                                poster: "{ev.image_url.as_deref().unwrap_or(\"\")}",
+                                                src: "{u}",
+                                                controls: true,
+                                                preload: "lazy",
+                                                style: "width:100%;height:100%;object-fit:cover;cursor:zoom-in;",
+                                                onclick: open_viewer,
+                                            } }
+                                        } else {
+                                            rsx! {}
+                                        }
+                                    }
+                                    if video_count > 1 {
+                                        button {
+                                            style: "position:absolute;left:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;background:rgba(0,0,0,0.6);color:var(--text2);border:none;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;",
+                                            "aria-label": t(lang, T_EVENTS_PREV_PHOTO),
+                                            onclick: move |_| {
+                                                let next = selected_photo.read().saturating_sub(1);
+                                                selected_photo.set(next);
+                                            },
+                                            "‹"
+                                        }
+                                        button {
+                                            style: "position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;background:rgba(0,0,0,0.6);color:var(--text2);border:none;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;",
+                                            "aria-label": t(lang, T_EVENTS_NEXT_PHOTO),
+                                            onclick: move |_| {
+                                                let next = (*selected_photo.read() + 1).min(video_count - 1);
+                                                selected_photo.set(next);
+                                            },
+                                            "›"
+                                        }
+                                    }
+                                }
+                                if video_count > 1 {
+                                    { let total = video_count; let current = *selected_photo.read(); rsx! {
+                                        div { style: "display:flex;justify-content:center;gap:4px;margin-top:6px;",
+                                            {
+                                                (0..total).map(move |i| {
+                                                    let active = i == current;
+                                                    rsx! {
+                                                        button {
+                                                            key: "{i}",
+                                                            style: if active { "width:8px;height:8px;border-radius:50%;border:none;background:var(--text);cursor:pointer;" } else { "width:8px;height:8px;border-radius:50%;border:none;background:var(--bg2);cursor:pointer;" },
+                                                            "aria-label": tf(lang, T_EVENTS_PHOTO_N, &[(i + 1).to_string()]),
+                                                            onclick: move |_| selected_photo.set(i),
+                                                        }
+                                                    }
+                                                })
+                                            }
+                                    }
+                                }
+                            }
+                        }
+                }
+                

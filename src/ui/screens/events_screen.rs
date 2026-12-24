@@ -5,22 +5,21 @@
 // handling is wired.
 
 use crate::trios::i18n::{
-    t, tf, T_BACK, T_EVENTS_ALREADY_BOOKED, T_EVENTS_BOOK, T_EVENTS_BOOK_CONTACT_LABEL,
-    T_EVENTS_BOOK_CONTACT_PLACEHOLDER, T_EVENTS_BOOK_MANAGER_NOTE, T_EVENTS_BOOKED,
-    T_EVENTS_BOOK_FREE,
-    T_EVENTS_CANCEL, T_EVENTS_CAPACITY, T_EVENTS_DATE, T_EVENTS_ERROR, T_EVENTS_EVENT_NOT_FOUND,
-    T_EVENTS_FREE_BADGE, T_EVENTS_GALLERY, T_EVENTS_INSUFFICIENT_STARS, T_EVENTS_MONTH_APR,
-    T_EVENTS_MONTH_AUG, T_EVENTS_MONTH_DEC, T_EVENTS_MONTH_FEB, T_EVENTS_MONTH_JAN,
-    T_EVENTS_MONTH_JUL, T_EVENTS_MONTH_JUN, T_EVENTS_MONTH_MAR, T_EVENTS_MONTH_MAY,
-    T_EVENTS_MONTH_NOV, T_EVENTS_MONTH_OCT, T_EVENTS_MONTH_SEP, T_EVENTS_MY_BOOKINGS,
-    T_EVENTS_NEXT_PHOTO, T_EVENTS_NO_BOOKINGS, T_EVENTS_NO_EVENTS, T_EVENTS_OK,
-    T_EVENTS_OPEN_DETAILS, T_EVENTS_PHOTO_N, T_EVENTS_PREV_PHOTO, T_EVENTS_PRICE,
+    t, tf, T_BACK, T_EVENTS_ALREADY_BOOKED, T_EVENTS_BOOK, T_EVENTS_BOOKED,
+    T_EVENTS_BOOK_CONTACT_LABEL, T_EVENTS_BOOK_CONTACT_PLACEHOLDER, T_EVENTS_BOOK_FREE,
+    T_EVENTS_BOOK_MANAGER_NOTE, T_EVENTS_CANCEL, T_EVENTS_CAPACITY, T_EVENTS_DATE, T_EVENTS_ERROR,
+    T_EVENTS_EVENT_NOT_FOUND, T_EVENTS_FREE_BADGE, T_EVENTS_GALLERY, T_EVENTS_INSUFFICIENT_STARS,
+    T_EVENTS_MONTH_APR, T_EVENTS_MONTH_AUG, T_EVENTS_MONTH_DEC, T_EVENTS_MONTH_FEB,
+    T_EVENTS_MONTH_JAN, T_EVENTS_MONTH_JUL, T_EVENTS_MONTH_JUN, T_EVENTS_MONTH_MAR,
+    T_EVENTS_MONTH_MAY, T_EVENTS_MONTH_NOV, T_EVENTS_MONTH_OCT, T_EVENTS_MONTH_SEP,
+    T_EVENTS_MY_BOOKINGS, T_EVENTS_NEXT_PHOTO, T_EVENTS_NO_BOOKINGS, T_EVENTS_NO_EVENTS,
+    T_EVENTS_OK, T_EVENTS_OPEN_DETAILS, T_EVENTS_PHOTO_N, T_EVENTS_PREV_PHOTO, T_EVENTS_PRICE,
     T_EVENTS_PRICE_STARS, T_EVENTS_RETRY, T_EVENTS_SEAT, T_EVENTS_SEATS, T_EVENTS_SELECT_SEATS,
     T_EVENTS_SHARE_COPY, T_EVENTS_SHARE_EVENT, T_EVENTS_SHARE_TG, T_EVENTS_SHARE_WA,
-    T_EVENTS_SOLD_OUT, T_EVENTS_SOLD_OUT_BADGE, T_EVENTS_SUBTITLE,
-    T_EVENTS_TELEGRAM_REQUIRED, T_EVENTS_TIME, T_EVENTS_TITLE, T_EVENTS_VIDEO,
-    T_EVENTS_WEEKDAY_FRI, T_EVENTS_WEEKDAY_MON, T_EVENTS_WEEKDAY_SAT, T_EVENTS_WEEKDAY_SUN,
-    T_EVENTS_WEEKDAY_THU, T_EVENTS_WEEKDAY_TUE, T_EVENTS_WEEKDAY_WED,
+    T_EVENTS_SOLD_OUT, T_EVENTS_SOLD_OUT_BADGE, T_EVENTS_SUBTITLE, T_EVENTS_TELEGRAM_REQUIRED,
+    T_EVENTS_TIME, T_EVENTS_TITLE, T_EVENTS_VIDEO, T_EVENTS_WEEKDAY_FRI, T_EVENTS_WEEKDAY_MON,
+    T_EVENTS_WEEKDAY_SAT, T_EVENTS_WEEKDAY_SUN, T_EVENTS_WEEKDAY_THU, T_EVENTS_WEEKDAY_TUE,
+    T_EVENTS_WEEKDAY_WED,
 };
 use crate::ui::api::context::api_base_url;
 use crate::ui::api::http::{
@@ -901,75 +900,6 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                         }
                     }
                 }
-                if has_videos {
-                    div { style: "margin-top:12px;",
-                        div { style: "font-size:12px;color:#64748b;margin-bottom:6px;", "🎥 {gallery_label}" }
-                        {
-                            let videos = valid_videos.clone();
-                            let video_count = videos.len();
-                            rsx! {
-                                div { style: "position:relative;width:100%;height:260px;background:var(--bg2);border-radius:8px;overflow:hidden;border:1px solid var(--border);",
-                                    {
-                                        let idx = *selected_photo.read();
-                                        if let Some(url) = videos.get(idx) {
-                                            let u = url.clone();
-                                            let alt = title.clone();
-                                            let open_viewer = move |_| viewer_open.set(true);
-                                            rsx! { video {
-                                                poster: "{ev.image_url.as_deref().unwrap_or(\"\")}",
-                                                src: "{u}",
-                                                controls: true,
-                                                preload: "lazy",
-                                                style: "width:100%;height:100%;object-fit:cover;cursor:zoom-in;",
-                                                onclick: open_viewer,
-                                            } }
-                                        } else {
-                                            rsx! {}
-                                        }
-                                    }
-                                    if video_count > 1 {
-                                        button {
-                                            style: "position:absolute;left:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;background:rgba(0,0,0,0.6);color:var(--text2);border:none;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;",
-                                            "aria-label": t(lang, T_EVENTS_PREV_PHOTO),
-                                            onclick: move |_| {
-                                                let next = selected_photo.read().saturating_sub(1);
-                                                selected_photo.set(next);
-                                            },
-                                            "‹"
-                                        }
-                                        button {
-                                            style: "position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;background:rgba(0,0,0,0.6);color:var(--text2);border:none;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;",
-                                            "aria-label": t(lang, T_EVENTS_NEXT_PHOTO),
-                                            onclick: move |_| {
-                                                let next = (*selected_photo.read() + 1).min(video_count - 1);
-                                                selected_photo.set(next);
-                                            },
-                                            "›"
-                                        }
-                                    }
-                                }
-                                if video_count > 1 {
-                                    { let total = video_count; let current = *selected_photo.read(); rsx! {
-                                        div { style: "display:flex;justify-content:center;gap:4px;margin-top:6px;",
-                                            {
-                                                (0..total).map(move |i| {
-                                                    let active = i == current;
-                                                    rsx! {
-                                                        button {
-                                                            key: "{i}",
-                                                            style: if active { "width:8px;height:8px;border-radius:50%;border:none;background:var(--text);cursor:pointer;" } else { "width:8px;height:8px;border-radius:50%;border:none;background:var(--bg2);cursor:pointer;" },
-                                                            "aria-label": tf(lang, T_EVENTS_PHOTO_N, &[(i + 1).to_string()]),
-                                                            onclick: move |_| selected_photo.set(i),
-                                                        }
-                                                    }
-                                                })
-                                            }
-                                    }
-                                }
-                            }
-                    }
-                        }
-                }
                 if let Some(ref label) = date_label {
                     div { style: "font-size:12px;color:#64748b;margin-top:8px;", "🗓️ {label}" }
                 }
@@ -1227,7 +1157,9 @@ pub fn EventsScreen() -> Element {
     // that carries a valid image, soonest first, capped so the strip stays
     // swipeable. The day list below keeps its own (selected-day) set.
     fn is_valid_media_url(s: &str) -> bool {
-        s.starts_with("http://") || s.starts_with("https://") || (s.starts_with("/") && !s.starts_with("//"))
+        s.starts_with("http://")
+            || s.starts_with("https://")
+            || (s.starts_with("/") && !s.starts_with("//"))
     }
     let mut carousel_events: Vec<CalendarEvent> = match &*month_resource.read() {
         Some(Ok(all)) => all

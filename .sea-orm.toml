@@ -1,0 +1,10 @@
+[database]
+url = "postgres://playom@localhost/sea_gen"
+schema = "public"
+
+[entity]
+dir = "src/db/entities"
+mod_file = "mod.rs"
+
+[cli]
+output = "src/db/entities"
