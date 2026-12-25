@@ -363,12 +363,24 @@ const MIGRATIONS: &[(&str, &str)] = &[
         include_str!("../../migrations/084_event_photos_video_url.sql"),
     ),
     (
+        "085_tours.sql",
+        include_str!("../../migrations/085_tours.sql"),
+    ),
+    (
         "086_hebrew_fields.sql",
         include_str!("../../migrations/086_hebrew_fields.sql"),
     ),
     (
         "087_profile_quests_hebrew.sql",
         include_str!("../../migrations/087_profile_quests_hebrew.sql"),
+    ),
+    (
+        "088_event_bookings_contact.sql",
+        include_str!("../../migrations/088_event_bookings_contact.sql"),
+    ),
+    (
+        "089_add_video_url_to_quests.sql",
+        include_str!("../../migrations/089_add_video_url_to_quests.sql"),
     ),
 ];
 
