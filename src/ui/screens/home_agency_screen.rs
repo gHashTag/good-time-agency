@@ -24,7 +24,7 @@ fn l3(
 }
 use crate::ui::components::bottom_nav::BottomNav;
 use crate::ui::components::skeleton::{Skeleton, SkeletonShape};
-use crate::ui::lang::localized;
+use crate::ui::lang::{lang_class, localized};
 use crate::ui::routes::Route;
 use crate::ui::telegram::use_telegram_init_data;
 use chrono::{DateTime, FixedOffset, Utc};
@@ -223,7 +223,7 @@ pub fn AgencyHomeScreen() -> Element {
     let has_events = !event_list.is_empty();
 
     rsx! {
-        div { class: "home-agency-scope", style: "padding:16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
+        div { class: format!("home-agency-scope {}", lang_class()), style: "padding:16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
             img {
                 src: "{logo::MAIN}",
                 alt: "Good Time Agency",

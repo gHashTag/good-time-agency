@@ -5,7 +5,7 @@ use dioxus::prelude::*;
 #[component]
 pub fn GameScreen() -> Element {
     rsx! {
-        div { style: "
+        div { class: crate::ui::lang::lang_class(), style: "
             min-height: 100vh;
             background: var(--card);
             display: flex; flex-direction: column;

@@ -185,7 +185,7 @@ pub(crate) fn QuestsAdmin() -> Element {
 
     let init_for_save = init_data.clone();
     rsx! {
-        div {
+        div { class: crate::ui::lang::lang_class(),
             div { class: "admin-card-meta", "Островные квесты Good Time Agency: квадроциклы, секретные пляжи, поиски сокровищ. Здесь задаются описание, длительность, сложность, цена, место сбора и лимит мест; записи участников видны по кнопке «Записи»." }
             if !notice.read().is_empty() { div { class: "admin-badge success", style: "margin:10px 0;", "{notice}" } }
             if !error.read().is_empty() { div { class: "admin-badge danger", style: "margin:10px 0;", "{error}" } }

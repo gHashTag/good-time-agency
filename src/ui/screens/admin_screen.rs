@@ -417,7 +417,7 @@ pub fn AdminScreen() -> Element {
     });
 
     rsx! {
-        div { style: "min-height:100vh;background:var(--card);color:var(--text2);padding:16px;padding-bottom:calc(96px + env(safe-area-inset-bottom));",
+        div { class: crate::ui::lang::lang_class(), style: "min-height:100vh;background:var(--card);color:var(--text2);padding:16px;padding-bottom:calc(96px + env(safe-area-inset-bottom));",
             h1 { style: "font-size:22px;color:#ff4757;margin-bottom:4px;", "🔧 Admin" }
             div { style: "font-size:10px;color:#64748b;margin-bottom:16px;font-family:monospace;", "v{build_version}" }
             match &*access.read() {

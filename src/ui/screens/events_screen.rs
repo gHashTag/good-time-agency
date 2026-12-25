@@ -557,6 +557,20 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
         .cloned()
         .collect();
     let has_gallery = !valid_photos.is_empty();
+<<<<<<< src/ui/screens/events_screen.rs
+=======
+    let valid_videos: Vec<String> = ev
+        .video_url
+        .as_deref()
+        .filter(|s| {
+            s.starts_with("http://")
+                || s.starts_with("https://")
+                || (s.starts_with("/") && !s.starts_with("//"))
+        })
+        .map(|s| s.to_string())
+        .into_iter()
+        .collect();
+>>>>>>> /tmp/theirs.rs
     let has_videos = !valid_videos.is_empty();
     let has_video = ev
         .video_url
@@ -936,6 +950,77 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                         }
                     }
                 }
+                if has_videos {
+                    div { style: "margin-top:12px;",
+                        div { style: "font-size:12px;color:#64748b;margin-bottom:6px;", "🎥 {video_label}" }
+                        {
+                            let videos = valid_videos.clone();
+                            let video_count = videos.len();
+                            let has_many = video_count > 1;
+                            rsx! {
+                                div { style: "position:relative;width:100%;height:260px;background:var(--bg2);border-radius:8px;overflow:hidden;border:1px solid var(--border);",
+                                    {
+                                        let idx = *selected_photo.read();
+                                        if let Some(url) = videos.get(idx) {
+                                            let u = url.clone();
+                                            let alt = title.clone();
+                                            let open_viewer = move |_| viewer_open.set(true);
+                                            rsx! { video {
+                                                poster: "{ev.image_url.as_deref().unwrap_or(\"\")}",
+                                                src: "{u}",
+                                                controls: true,
+                                                preload: "lazy",
+                                                style: "width:100%;height:100%;object-fit:cover;cursor:zoom-in;",
+                                                onclick: open_viewer,
+                                            } }
+                                        } else {
+                                            rsx! {}
+                                        }
+                                    }
+                                    if has_many {
+                                        button {
+                                            style: "position:absolute;left:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;background:rgba(0,0,0,0.6);color:var(--text2);border:none;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;",
+                                            "aria-label": t(lang, T_EVENTS_PREV_PHOTO),
+                                            onclick: move |_| {
+                                                let next = selected_photo.read().saturating_sub(1);
+                                                selected_photo.set(next);
+                                            },
+                                            "‹"
+                                        }
+                                        button {
+                                            style: "position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;background:rgba(0,0,0,0.6);color:var(--text2);border:none;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;",
+                                            "aria-label": t(lang, T_EVENTS_NEXT_PHOTO),
+                                            onclick: move |_| {
+                                                let next = (*selected_photo.read() + 1).min(video_count - 1);
+                                                selected_photo.set(next);
+                                            },
+                                            "›"
+                                        }
+                                    }
+                                }
+                                if has_many {
+                                    { let total = video_count; let current = *selected_photo.read(); rsx! {
+                                        div { style: "display:flex;justify-content:center;gap:4px;margin-top:6px;",
+                                            {
+                                                (0..total).map(move |i| {
+                                                    let active = i == current;
+                                                    rsx! {
+                                                        button {
+                                                            key: "{i}",
+                                                            style: if active { "width:8px;height:8px;border-radius:50%;border:none;background:var(--text);cursor:pointer;" } else { "width:8px;height:8px;border-radius:50%;border:none;background:var(--bg2);cursor:pointer;" },
+                                                            "aria-label": tf(lang, T_EVENTS_PHOTO_N, &[(i + 1).to_string()]),
+                                                            onclick: move |_| selected_photo.set(i),
+                                                        }
+                                                    }
+                                                })
+                                            }
+                                        }
+                                    }}
+                                }
+                            }
+                        }
+                    }
+                }
                 if let Some(ref label) = date_label {
                     div { style: "font-size:12px;color:#64748b;margin-top:8px;", "🗓️ {label}" }
                 }
@@ -1030,6 +1115,7 @@ pub fn EventsScreen() -> Element {
     let telegram_id = use_telegram_id();
     let init_data = use_telegram_init_data();
     let lang = crate::ui::lang::current_lang();
+    let lang_cls = crate::ui::lang::lang_class();
 
     // Deep-link events: if the app opened with a shared event, jump to the
     // event detail route instead of the calendar list.
@@ -1241,7 +1327,7 @@ pub fn EventsScreen() -> Element {
     });
 
     rsx! {
-        div { style: "min-height:100vh;background:var(--card);color:var(--text2);padding-bottom:calc(96px + env(safe-area-inset-bottom));",
+        div { class: lang_cls, style: "min-height:100vh;background:var(--card);color:var(--text2);padding-bottom:calc(96px + env(safe-area-inset-bottom));",
             div { style: "padding:24px 16px 12px;text-align:center;",
                 h1 { style: "font-size:24px;font-weight:800;color:var(--text);text-shadow:4px 4px 0 #000;letter-spacing:1px;text-align:center;margin:0;", "{title}" }
                 p { style: "font-size:12px;color:#64748b;margin:6px 0 0;", "{subtitle}" }

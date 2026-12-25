@@ -462,7 +462,7 @@ pub fn OrderDetailScreen(id: String) -> Element {
     let back_label = t(lang, T_ORDER_DETAIL_BACK);
 
     rsx! {
-        div { style: "
+        div { class: crate::ui::lang::lang_class(), style: "
             min-height: 100vh;
             background: var(--bg-primary);
             color: var(--text);

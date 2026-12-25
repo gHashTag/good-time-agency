@@ -11,7 +11,7 @@
 // `src/bot/commands.rs`).
 
 use crate::ui::components::bottom_nav::BottomNav;
-use crate::ui::lang::current_lang;
+use crate::ui::lang::{current_lang, lang_class};
 use crate::ui::routes::Route;
 use crate::trios::core::Lang;
 use dioxus::prelude::*;
@@ -316,7 +316,7 @@ pub fn ToursScreen() -> Element {
     );
 
     rsx! {
-        div { class: "home-agency-scope", style: "padding:16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
+        div { class: format!("home-agency-scope {}", lang_class()), style: "padding:16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
             h1 { style: "font-size:24px;font-weight:800;color:#16a34a;text-align:center;letter-spacing:2px;margin:0 0 8px 0;",
                 "{title}"
             }

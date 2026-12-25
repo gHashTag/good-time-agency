@@ -105,7 +105,7 @@ pub fn TechTreeScreen() -> Element {
     let progress_pct = (completed * 100).checked_div(total).unwrap_or(0);
 
     rsx! {
-        div { style: "
+        div { class: crate::ui::lang::lang_class(), style: "
             min-height: 100vh;
             background: var(--bg-primary);
             color: #e8e8e8;

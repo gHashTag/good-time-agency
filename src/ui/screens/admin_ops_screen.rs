@@ -583,7 +583,7 @@ pub fn OpsTab() -> Element {
     };
 
     rsx! {
-        div { style: "display:flex;flex-direction:column;gap:12px;padding-bottom:24px;",
+        div { class: crate::ui::lang::lang_class(), style: "display:flex;flex-direction:column;gap:12px;padding-bottom:24px;",
             // ── Command Center header ──
             div { style: "display:grid;grid-template-columns:repeat(4,1fr);gap:6px;",
                 StatusChip { label: "APP".to_string(), value: app_chip.to_string(), tone: if h.is_some() {"ok".to_string()} else {"warn".to_string()}, onclick: move |_| { run_health(); } }

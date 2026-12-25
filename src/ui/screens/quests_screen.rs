@@ -172,7 +172,7 @@ pub fn QuestsScreen() -> Element {
     let is_loading = *loading.read();
 
     rsx! {
-        div { class: "screen quests-screen",
+        div { class: format!("screen quests-screen {}", crate::ui::lang::lang_class()),
             style: "padding: 16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
             div { class: "page-head",
                 h1 { style: "font-size: 24px; font-weight: 800; color: var(--green-text); text-shadow: var(--pixel-shadow); margin: 0 0 8px 0;",

@@ -505,7 +505,7 @@ pub fn HomeScreen() -> Element {
     });
 
     rsx! {
-        div { style: "min-height:100vh;background:var(--card);color:var(--text2);padding-bottom:calc(96px + env(safe-area-inset-bottom));",
+        div { class: crate::ui::lang::lang_class(), style: "min-height:100vh;background:var(--card);color:var(--text2);padding-bottom:calc(96px + env(safe-area-inset-bottom));",
 
             div { style: "text-align:center;padding:20px 16px 16px;position:relative;z-index:1;",
                 img {

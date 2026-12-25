@@ -419,7 +419,7 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
 
     rsx! {
         div {
-            class: "profile-quests-page",
+            class: format!("profile-quests-page {}", crate::ui::lang::lang_class()),
             // ── App-shell header ──────────────────────────────────────
             div {
                 class: "profile-quests-header",

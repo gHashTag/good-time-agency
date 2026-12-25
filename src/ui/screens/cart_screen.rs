@@ -142,7 +142,7 @@ pub fn CartScreen() -> Element {
     // MainButton acts as a native primary action and back navigation affordance.
 
     rsx! {
-        div { style: "
+        div { class: crate::ui::lang::lang_class(), style: "
             min-height: 100vh;
             background: var(--card);
             color: var(--text);

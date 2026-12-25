@@ -6,7 +6,7 @@ use crate::ui::concierge_state::{
     generate_request_id_ctx, get_session_seq, next_step, pricing_multiplier, step_valid,
     ConciergeState, ConciergeStep, RequestContext, RequestSurface,
 };
-use crate::ui::lang::current_lang;
+use crate::ui::lang::{current_lang, lang_class};
 use crate::ui::routes::Route;
 use crate::ui::theme::BrandBar;
 use crate::ui::turbobot_catalog::{
@@ -173,7 +173,7 @@ pub fn ApplicationScreen() -> Element {
         );
         let request_id = generate_request_id_ctx(&ctx);
         rsx! {
-            div { class: "app-container",
+            div { class: format!("app-container {}", lang_class()),
                 BrandBar { title: if lang == Lang::Russian { "Заявка отправлена" } else { "Request submitted" } }
                 div { class: "plain-card",
                     style: "text-align:center;padding:24px;",
@@ -196,7 +196,7 @@ pub fn ApplicationScreen() -> Element {
         }
     } else {
         rsx! {
-            div { class: "app-container",
+            div { class: format!("app-container {}", lang_class()),
                 BrandBar { title: if lang == Lang::Russian { "Консьерж-заявка" } else { "Concierge request" } }
                 div { class: "form-card",
                     div { class: "form-body",

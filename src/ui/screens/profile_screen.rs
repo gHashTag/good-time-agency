@@ -5,7 +5,7 @@ use crate::trios::i18n::t;
 use crate::ui::api::context::api_base_url;
 use crate::ui::api::http::fetch_text_authed_full;
 use crate::ui::components::bottom_nav::BottomNav;
-use crate::ui::lang::current_lang;
+use crate::ui::lang::{current_lang, lang_class};
 use crate::ui::routes::Route;
 use crate::ui::telegram::{use_telegram_id, use_telegram_init_data};
 use crate::ui::theme::BrandBar;
@@ -383,7 +383,7 @@ pub fn ProfileScreen() -> Element {
 
     rsx! {
         div {
-            class: "app-container givel-page",
+            class: format!("app-container givel-page {}", lang_class()),
 
             BrandBar { title: ui_title, subtitle: ui_subtitle }
 

@@ -6,7 +6,7 @@ use dioxus::prelude::*;
 #[component]
 pub fn AboutAgencyScreen() -> Element {
     rsx! {
-        div { style: "padding:16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
+        div { class: crate::ui::lang::lang_class(), style: "padding:16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
             img {
                 src: "{crate::ui::assets::logo::MAIN}",
                 alt: "Good Time Agency",

@@ -183,7 +183,7 @@ pub(crate) fn ProfileQuestsAdmin() -> Element {
     let init_for_quest_save = init_data.clone();
     let init_for_stage_save = init_data.clone();
     rsx! {
-        div {
+        div { class: crate::ui::lang::lang_class(),
             div { class: "admin-card-meta", "Квесты из раздела «Профиль». У каждого квеста может быть сколько угодно этапов; следующий этап открывается только своим кодовым словом. Пройденные квесты остаются у участника в архиве." }
             if !notice.read().is_empty() { div { class: "admin-badge success", style: "margin:10px 0;", "{notice}" } }
             if !error.read().is_empty() { div { class: "admin-badge danger", style: "margin:10px 0;", "{error}" } }

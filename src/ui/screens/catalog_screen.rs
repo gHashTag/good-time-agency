@@ -4,7 +4,7 @@
 use crate::trios::core::Lang;
 use crate::trios::i18n::{t, T_CATALOG, T_TURBOTBOT_CATALOG_SUBTITLE, T_TURBOTBOT_REQUEST_SERVICE};
 use crate::ui::components::bottom_nav::BottomNav;
-use crate::ui::lang::current_lang;
+use crate::ui::lang::{current_lang, lang_class};
 use crate::ui::routes::Route;
 use crate::ui::theme::BrandBar;
 use crate::ui::turbobot_catalog::{
@@ -69,7 +69,7 @@ pub fn CatalogScreen() -> Element {
 
     rsx! {
         div {
-            class: "app-container",
+            class: format!("app-container {}", lang_class()),
             style: "min-height:100vh;background:var(--bg);color:var(--text);padding-bottom:calc(70px + env(safe-area-inset-bottom));",
             BrandBar {}
             div {

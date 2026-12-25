@@ -393,7 +393,7 @@ pub fn SuccessScreen(id: String) -> Element {
     tg.hide_back_button();
 
     rsx! {
-        div { style: "
+        div { class: crate::ui::lang::lang_class(), style: "
             min-height: 100vh;
             background: var(--bg-primary);
             color: var(--text);

@@ -331,7 +331,7 @@ pub fn SommelierScreen() -> Element {
     });
 
     rsx! {
-        div { style: "
+        div { class: crate::ui::lang::lang_class(), style: "
             min-height: 100vh;
             background: var(--card);
             color: #0f172a;

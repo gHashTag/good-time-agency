@@ -1211,7 +1211,7 @@ pub fn CheckoutScreen() -> Element {
     });
 
     rsx! {
-            div { style: "
+            div { class: crate::ui::lang::lang_class(), style: "
             min-height: 100vh;
             background: var(--card);
             color: var(--text);

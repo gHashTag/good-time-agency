@@ -8,7 +8,7 @@
 
 use crate::trios::core::Lang;
 use crate::ui::components::bottom_nav::BottomNav;
-use crate::ui::lang::current_lang;
+use crate::ui::lang::{current_lang, lang_class};
 use crate::ui::routes::Route;
 use dioxus::prelude::*;
 use serde::Deserialize;
@@ -108,7 +108,7 @@ pub fn ServicesScreen() -> Element {
     );
 
     rsx! {
-        div { class: "screen services-screen",
+        div { class: format!("screen services-screen {}", lang_class()),
             style: "padding: 20px 16px 96px 16px; max-width: 720px; margin: 0 auto;",
 
             div { class: "sec-head",

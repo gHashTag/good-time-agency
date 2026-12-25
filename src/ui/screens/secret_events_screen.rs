@@ -139,7 +139,7 @@ pub fn SecretEventsScreen() -> Element {
     });
 
     rsx! {
-        div { style: "padding:16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
+        div { class: crate::ui::lang::lang_class(), style: "padding:16px 16px 96px 16px; max-width: 640px; margin: 0 auto;",
             h1 { style: "font-size:22px; font-weight:700; color:var(--text); margin:0 0 6px 0;",
                 "🔒 Секретные мероприятия"
             }

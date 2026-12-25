@@ -328,7 +328,7 @@ pub fn SkateScreen() -> Element {
     tg.show_back_button();
 
     rsx! {
-        div { style: "min-height:100vh;background:var(--card);padding-bottom:calc(96px + env(safe-area-inset-bottom));",
+        div { class: crate::ui::lang::lang_class(), style: "min-height:100vh;background:var(--card);padding-bottom:calc(96px + env(safe-area-inset-bottom));",
             SkateGame {}
             BottomNav { cart_count: 0 }
         }
