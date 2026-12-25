@@ -999,6 +999,9 @@ fn tour_package_title(slug: &str, lang: &str) -> Option<&'static str> {
         ("secret", "Секретный тур"),
         ("tour-1", "Тур 1 · 8 дней"),
         ("tour-3days", "Тур на 3 дня"),
+        // Алиас для ссылки из деплой-уведомления: admins got `web_tours_three-day`;
+        // бот должен узнать её как тот же тур, а не отвечать «пакет в проработке».
+        ("three-day", "Тур на 3 дня"),
     ];
     let found = ru.iter().find(|(s, _)| *s == slug).map(|(_, t)| *t);
     match (found, lang) {
@@ -1432,6 +1435,25 @@ mod tour_payload_tests {
         // A package that exists must name itself, not apologise.
         assert!(tour_package_title("base-7", "ru").is_some());
         // An unknown slug must be honest about it (None → fallback text).
+        assert!(tour_package_title("nope", "ru").is_none());
+    }
+
+    /// Алиас `three-day` (из деплой-уведомления) должен раскрываться в тот же
+    /// тур, что и `tour-3days` — иначе админ, нажавший на ссылку из уведомления,
+    /// увидит «пакет в проработке» вместо «Тур на 3 дня».
+    #[test]
+    fn tour_alias_three_day_works() {
+        assert_eq!(
+            tour_package_title("three-day", "ru"),
+            Some("Тур на 3 дня")
+        );
+        assert_eq!(
+            tour_package_title("tour-3days", "ru"),
+            Some("Тур на 3 дня")
+        );
+        // en-ветка тоже должна узнать алиас (вернёт общий заголовок пакета).
+        assert!(tour_package_title("three-day", "en").is_some());
+        // Неизвестный слаг остаётся неизвестным.
         assert!(tour_package_title("nope", "ru").is_none());
     }
 }

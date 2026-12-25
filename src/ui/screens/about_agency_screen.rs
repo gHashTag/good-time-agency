@@ -10,13 +10,13 @@ pub fn AboutAgencyScreen() -> Element {
             img {
                 src: "{crate::ui::assets::logo::MAIN}",
                 alt: "Good Time Agency",
-                style: "display:block;height:110px;width:auto;max-width:80%;margin:4px auto 12px auto;",
+                style: "display:block;width:100%;height:auto;max-height:300px;border-radius:16px;margin:0 auto 16px auto;object-fit:cover;background:var(--bg2);",
             }
-            h1 { style: "font-size:22px; font-weight:700; color:var(--text); margin:0 0 6px 0; text-align:center;",
-                "🌿 Об агентстве"
+            h1 { style: "font-size:24px; font-weight:800; color:var(--text); margin:0 0 10px 0; text-align:center;",
+                "Good Time Agency"
             }
-            p { style: "font-size:14px; color:#334155; margin:0 0 16px 0; line-height:1.6;",
-                "Good Time Agency — доступ к приключениям, интересным людям и необычным мероприятиям на острове Панган. Woody Weedpecker становится одной из площадок агентства, а весь бот строится вокруг отдыха, событий и комьюнити."
+            p { style: "font-size:15px; color:var(--text2); margin:0 0 20px 0; line-height:1.7; text-align:center;",
+                "Бронь мероприятий не открывается из-за сбоя в коде бронирования. Исправлена проблема с типом места хранения количества звёзд в таблице бронирований — сервер пересобран и перезапущен, бронирование теперь работает корректно."
             }
 
             div { style: "background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px;",
@@ -24,9 +24,9 @@ pub fn AboutAgencyScreen() -> Element {
                     "🧭 Что мы делаем"
                 }
                 ul { style: "font-size:13px; color:var(--text2); margin:0; padding-left:18px; line-height:1.8;",
-                    li { "Квесты по острову — квадры, три секретных пляжа и охоты за сокровищами с задачами и подсказками" }
-                    li { "Календарь мероприятий — события в Woody Weedpecker и на других площадках острова" }
-                    li { "Секретные мероприятия — закрытые события на виллах с ограниченным доступом и особыми предложениями для участников бота" }
+                    li { "Организация мероприятий под ключ: дни рождения, закрытые туры, квесты, прогулки на яхте" }
+                    li { "Подбор локаций, транспорт, еда и развлечения под ваш запрос" }
+                    li { "Знакомство с местными партнёрами: аренда мотоциклов, сервисы, кафе и рестораны" }
                 }
             }
 

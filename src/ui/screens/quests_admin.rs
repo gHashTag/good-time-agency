@@ -1,7 +1,7 @@
 //! Admin tab for Good Time Agency island quests («Квесты по острову»):
 //! full CRUD, seat capacity and per-quest booking management.
 
-use super::admin_screen::{admin_token, ImageUpload};
+use super::admin_screen::{admin_token, ImageUpload, VideoUpload};
 use crate::ui::api::context::api_base_url;
 use crate::ui::api::local_client::LocalClient;
 use crate::ui::telegram::{use_telegram_id, use_telegram_init_data};
@@ -28,6 +28,8 @@ struct AdminAgencyQuest {
     price_baht: Option<f64>,
     #[serde(default)]
     image_url: Option<String>,
+    #[serde(default)]
+    video_url: Option<String>,
     #[serde(default)]
     conditions: Option<String>,
     #[serde(default)]
@@ -73,6 +75,7 @@ struct QuestDraft {
     difficulty: String,
     price_baht: String,
     image_url: String,
+    video_url: String,
     conditions: String,
     conditions_en: String,
     meeting_point: String,
@@ -233,6 +236,7 @@ pub(crate) fn QuestsAdmin() -> Element {
                                         difficulty: edit.difficulty.clone(),
                                         price_baht: edit.price_baht.map(|p| format!("{p:.2}")).unwrap_or_default(),
                                         image_url: edit.image_url.clone().unwrap_or_default(),
+                                        video_url: edit.video_url.clone().unwrap_or_default(),
                                         conditions: edit.conditions.clone().unwrap_or_default(),
                                         conditions_en: edit.conditions_en.clone().unwrap_or_default(),
                                         meeting_point: edit.meeting_point.clone().unwrap_or_default(),
@@ -362,6 +366,8 @@ pub(crate) fn QuestsAdmin() -> Element {
                         textarea { style: "{INPUT}min-height:60px;resize:vertical;", value: "{draft.conditions_en}", oninput: move |e| if let Some(value) = quest_draft.write().as_mut() { value.conditions_en = e.value(); } }
                         label { style: LABEL, "Фото / афиша" }
                         ImageUpload { image_url: draft.image_url.clone(), on_change: move |url| if let Some(value) = quest_draft.write().as_mut() { value.image_url = url; } }
+                        label { style: LABEL, "Видео (URL)" }
+                        VideoUpload { video_url: draft.video_url.clone(), on_change: move |url| if let Some(value) = quest_draft.write().as_mut() { value.video_url = url; } }
                         label { style: "{LABEL}display:flex;gap:8px;align-items:center;", input { r#type: "checkbox", checked: draft.is_active, onchange: move |e| if let Some(value) = quest_draft.write().as_mut() { value.is_active = e.checked(); } } "Активен и виден участникам" }
                         div { style: "display:flex;gap:8px;margin-top:15px;",
                             button { style: "{BUTTON}background:var(--text);color:var(--bg);flex:1;", onclick: move |_| {
@@ -376,6 +382,7 @@ pub(crate) fn QuestsAdmin() -> Element {
                                 let conditions_en = if value.conditions_en.trim().is_empty() { None } else { Some(value.conditions_en.trim().to_string()) };
                                 let meeting_point = if value.meeting_point.trim().is_empty() { None } else { Some(value.meeting_point.trim().to_string()) };
                                 let image_url = if value.image_url.trim().is_empty() { None } else { Some(value.image_url.trim().to_string()) };
+                                let video_url = if value.video_url.trim().is_empty() { None } else { Some(value.video_url.trim().to_string()) };
                                 let difficulty = if value.difficulty.trim().is_empty() { "easy".to_string() } else { value.difficulty.trim().to_string() };
                                 let init = init_for_save.clone();
                                 spawn(async move {
@@ -384,6 +391,7 @@ pub(crate) fn QuestsAdmin() -> Element {
                                         "description": value.description, "description_en": description_en,
                                         "duration_minutes": duration, "difficulty": difficulty,
                                         "price_baht": price, "image_url": image_url,
+                                        "video_url": video_url,
                                         "conditions": conditions, "conditions_en": conditions_en,
                                         "meeting_point": meeting_point, "max_seats": max_seats,
                                         "is_active": value.is_active,

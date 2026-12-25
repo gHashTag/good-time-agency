@@ -21,6 +21,7 @@ pub mod strain_card;
 pub mod strain_grid;
 pub mod video_modal;
 pub mod video_mute;
+pub mod media_card;
 
 // ---------------------------------------------------------------------------
 // New design-system components (feat/design-system)
@@ -54,6 +55,7 @@ pub use product_detail_modal::{ProductDetailModal, ProductDetailModalProps};
 pub use strain_card::{StrainCard, StrainCardProps};
 pub use strain_grid::{StrainGrid, StrainGridProps};
 pub use video_modal::{VideoModal, VideoModalProps};
+pub use media_card::{MediaCard, MediaCardProps, MediaType};
 
 // ---------------------------------------------------------------------------
 // Re-exports — new design-system components

@@ -5,22 +5,21 @@
 // handling is wired.
 
 use crate::trios::i18n::{
-    t, tf, T_BACK, T_EVENTS_ALREADY_BOOKED, T_EVENTS_BOOK, T_EVENTS_BOOK_CONTACT_LABEL,
-    T_EVENTS_BOOK_CONTACT_PLACEHOLDER, T_EVENTS_BOOK_MANAGER_NOTE, T_EVENTS_BOOKED,
-    T_EVENTS_BOOK_FREE,
-    T_EVENTS_CANCEL, T_EVENTS_CAPACITY, T_EVENTS_DATE, T_EVENTS_ERROR, T_EVENTS_EVENT_NOT_FOUND,
-    T_EVENTS_FREE_BADGE, T_EVENTS_GALLERY, T_EVENTS_INSUFFICIENT_STARS, T_EVENTS_MONTH_APR,
-    T_EVENTS_MONTH_AUG, T_EVENTS_MONTH_DEC, T_EVENTS_MONTH_FEB, T_EVENTS_MONTH_JAN,
-    T_EVENTS_MONTH_JUL, T_EVENTS_MONTH_JUN, T_EVENTS_MONTH_MAR, T_EVENTS_MONTH_MAY,
-    T_EVENTS_MONTH_NOV, T_EVENTS_MONTH_OCT, T_EVENTS_MONTH_SEP, T_EVENTS_MY_BOOKINGS,
-    T_EVENTS_NEXT_PHOTO, T_EVENTS_NO_BOOKINGS, T_EVENTS_NO_EVENTS, T_EVENTS_OK,
-    T_EVENTS_OPEN_DETAILS, T_EVENTS_PHOTO_N, T_EVENTS_PREV_PHOTO, T_EVENTS_PRICE,
+    t, tf, T_BACK, T_EVENTS_ALREADY_BOOKED, T_EVENTS_BOOK, T_EVENTS_BOOKED,
+    T_EVENTS_BOOK_CONTACT_LABEL, T_EVENTS_BOOK_CONTACT_PLACEHOLDER, T_EVENTS_BOOK_FREE,
+    T_EVENTS_BOOK_MANAGER_NOTE, T_EVENTS_CANCEL, T_EVENTS_CAPACITY, T_EVENTS_DATE, T_EVENTS_ERROR,
+    T_EVENTS_EVENT_NOT_FOUND, T_EVENTS_FREE_BADGE, T_EVENTS_GALLERY, T_EVENTS_INSUFFICIENT_STARS,
+    T_EVENTS_MONTH_APR, T_EVENTS_MONTH_AUG, T_EVENTS_MONTH_DEC, T_EVENTS_MONTH_FEB,
+    T_EVENTS_MONTH_JAN, T_EVENTS_MONTH_JUL, T_EVENTS_MONTH_JUN, T_EVENTS_MONTH_MAR,
+    T_EVENTS_MONTH_MAY, T_EVENTS_MONTH_NOV, T_EVENTS_MONTH_OCT, T_EVENTS_MONTH_SEP,
+    T_EVENTS_MY_BOOKINGS, T_EVENTS_NEXT_PHOTO, T_EVENTS_NO_BOOKINGS, T_EVENTS_NO_EVENTS,
+    T_EVENTS_OK, T_EVENTS_OPEN_DETAILS, T_EVENTS_PHOTO_N, T_EVENTS_PREV_PHOTO, T_EVENTS_PRICE,
     T_EVENTS_PRICE_STARS, T_EVENTS_RETRY, T_EVENTS_SEAT, T_EVENTS_SEATS, T_EVENTS_SELECT_SEATS,
     T_EVENTS_SHARE_COPY, T_EVENTS_SHARE_EVENT, T_EVENTS_SHARE_TG, T_EVENTS_SHARE_WA,
-    T_EVENTS_SOLD_OUT, T_EVENTS_SOLD_OUT_BADGE, T_EVENTS_SUBTITLE,
-    T_EVENTS_TELEGRAM_REQUIRED, T_EVENTS_TIME, T_EVENTS_TITLE, T_EVENTS_VIDEO,
-    T_EVENTS_WEEKDAY_FRI, T_EVENTS_WEEKDAY_MON, T_EVENTS_WEEKDAY_SAT, T_EVENTS_WEEKDAY_SUN,
-    T_EVENTS_WEEKDAY_THU, T_EVENTS_WEEKDAY_TUE, T_EVENTS_WEEKDAY_WED,
+    T_EVENTS_SOLD_OUT, T_EVENTS_SOLD_OUT_BADGE, T_EVENTS_SUBTITLE, T_EVENTS_TELEGRAM_REQUIRED,
+    T_EVENTS_TIME, T_EVENTS_TITLE, T_EVENTS_VIDEO, T_EVENTS_WEEKDAY_FRI, T_EVENTS_WEEKDAY_MON,
+    T_EVENTS_WEEKDAY_SAT, T_EVENTS_WEEKDAY_SUN, T_EVENTS_WEEKDAY_THU, T_EVENTS_WEEKDAY_TUE,
+    T_EVENTS_WEEKDAY_WED,
 };
 use crate::ui::api::context::api_base_url;
 use crate::ui::api::http::{
@@ -547,7 +546,18 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
         })
         .cloned()
         .collect();
+    let valid_videos: Vec<String> = ev
+        .videos
+        .iter()
+        .filter(|s| {
+            s.starts_with("http://")
+                || s.starts_with("https://")
+                || (s.starts_with("/") && !s.starts_with("//"))
+        })
+        .cloned()
+        .collect();
     let has_gallery = !valid_photos.is_empty();
+    let has_videos = !valid_videos.is_empty();
     let has_video = ev
         .video_url
         .as_deref()
@@ -827,8 +837,10 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                     div { style: "margin-top:12px;",
                         div { style: "font-size:12px;color:#64748b;margin-bottom:4px;", "🎥 {video_label}" }
                         video {
+                            poster: "{ev.image_url.as_deref().unwrap_or(\"\")}",
                             src: "{ev.video_url.as_deref().unwrap_or(\"\")}",
                             controls: true,
+                            preload: "lazy",
                             style: "width:100%;max-height:220px;border-radius:8px;background:#000;",
                         }
                     }
@@ -1182,7 +1194,9 @@ pub fn EventsScreen() -> Element {
     // that carries a valid image, soonest first, capped so the strip stays
     // swipeable. The day list below keeps its own (selected-day) set.
     fn is_valid_media_url(s: &str) -> bool {
-        s.starts_with("http://") || s.starts_with("https://") || (s.starts_with("/") && !s.starts_with("//"))
+        s.starts_with("http://")
+            || s.starts_with("https://")
+            || (s.starts_with("/") && !s.starts_with("//"))
     }
     let mut carousel_events: Vec<CalendarEvent> = match &*month_resource.read() {
         Some(Ok(all)) => all

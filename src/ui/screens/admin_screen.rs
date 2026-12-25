@@ -683,7 +683,7 @@ pub(crate) fn ImageUpload(image_url: String, on_change: EventHandler<String>) ->
 }
 
 #[component]
-fn VideoUpload(video_url: String, on_change: EventHandler<String>) -> Element {
+pub(crate) fn VideoUpload(video_url: String, on_change: EventHandler<String>) -> Element {
     let mut uploading = use_signal(|| false);
     let mut error_msg = use_signal(String::new);
     rsx! {
@@ -2506,6 +2506,11 @@ fn EventsTab() -> Element {
                             image_url: empty_or_none(&image_url_clone),
                             video_url: empty_or_none(&video_url_clone),
                             photos: photos_clone.clone(),
+                            videos: if video_url_clone.trim().is_empty() {
+                                vec![]
+                            } else {
+                                vec![video_url_clone.clone()]
+                            },
                             max_seats: max_seats_clone.parse::<i32>().ok(),
                             price_baht: price_baht_clone.parse::<f64>().ok(),
                             price_stars: price_stars_clone.parse::<i64>().ok(),

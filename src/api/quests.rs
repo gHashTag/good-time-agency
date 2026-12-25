@@ -75,6 +75,7 @@ fn row_to_json(row: &sea_orm::QueryResult) -> Value {
         "conditions_en": row.try_get::<Option<String>>("", "conditions_en").ok().flatten(),
         "meeting_point": row.try_get::<Option<String>>("", "meeting_point").ok().flatten(),
         "max_seats": row.try_get::<Option<i32>>("", "max_seats").ok().flatten(),
+        "video_url": row.try_get::<Option<String>>("", "video_url").ok().flatten(),
         "is_active": row.try_get::<bool>("", "is_active").unwrap_or(true),
     })
 }
@@ -82,7 +83,7 @@ fn row_to_json(row: &sea_orm::QueryResult) -> Value {
 const QUEST_COLUMNS: &str =
     "q.id, q.title, q.title_en, q.description, q.description_en, q.duration_minutes, \
      q.difficulty, q.price_baht::float8 AS price_baht, q.image_url, q.photos, q.conditions, \
-     q.conditions_en, q.meeting_point, q.max_seats, q.is_active";
+     q.conditions_en, q.meeting_point, q.max_seats, q.video_url, q.is_active";
 
 async fn list_quests(
     State(state): State<AppState>,
@@ -410,6 +411,7 @@ struct QuestRequest {
     meeting_point: Option<String>,
     max_seats: Option<i32>,
     is_active: Option<bool>,
+    video_url: Option<String>,
 }
 
 fn photos_json(photos: &Option<Vec<String>>) -> Value {
@@ -461,8 +463,8 @@ async fn create_quest(
         .execute(Statement::from_sql_and_values(
             DbBackend::Postgres,
             "INSERT INTO quests (id, title, title_en, description, description_en, duration_minutes, \
-             difficulty, price_baht, image_url, photos, conditions, conditions_en, meeting_point, max_seats, is_active) \
-             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)",
+             difficulty, price_baht, image_url, photos, conditions, conditions_en, meeting_point, max_seats, video_url, is_active) \
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)",
             [
                 id.clone().into(),
                 req.title.trim().into(),
@@ -478,6 +480,7 @@ async fn create_quest(
                 req.conditions_en.clone().filter(|s| !s.trim().is_empty()).into(),
                 req.meeting_point.clone().filter(|s| !s.trim().is_empty()).into(),
                 req.max_seats.filter(|n| *n > 0).into(),
+                req.video_url.clone().filter(|s| !s.trim().is_empty()).into(),
                 req.is_active.unwrap_or(true).into(),
             ],
         ))
@@ -506,7 +509,7 @@ async fn update_quest(
             "UPDATE quests SET title = $2, title_en = $3, description = $4, description_en = $5, \
              duration_minutes = $6, difficulty = $7, price_baht = $8, image_url = $9, photos = $10, \
              conditions = $11, conditions_en = $12, meeting_point = $13, max_seats = $14, \
-             is_active = $15, updated_at = NOW() WHERE id = $1",
+             video_url = $15, is_active = $16, updated_at = NOW() WHERE id = $1",
             [
                 id.clone().into(),
                 req.title.trim().into(),
@@ -522,6 +525,7 @@ async fn update_quest(
                 req.conditions_en.clone().filter(|s| !s.trim().is_empty()).into(),
                 req.meeting_point.clone().filter(|s| !s.trim().is_empty()).into(),
                 req.max_seats.filter(|n| *n > 0).into(),
+                req.video_url.clone().filter(|s| !s.trim().is_empty()).into(),
                 req.is_active.unwrap_or(true).into(),
             ],
         ))
