@@ -353,7 +353,7 @@ pub fn OrdersScreen() -> Element {
                             div { style: "text-align: center; padding: 40px 16px;",
                                 div { style: "font-size: 70px; margin-bottom: 12px;", "📦" }
                                 p { style: "font-size: 13px; color: #8b8b9e; margin-bottom: 16px;", "{t(lang, T_ORDERS_NO_ORDERS)}" }
-                                Link { to: Route::Sets {},
+                                Link { to: Route::Events {},
                                     button { style: "
                                         font-size: 14px; font-weight: 700; padding: 12px 20px;
                                         background: #39ff14; color: #000;

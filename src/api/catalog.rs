@@ -75,6 +75,10 @@ pub(crate) struct AccessoryRequest {
     pub name_en: Option<String>,
     pub description_en: Option<String>,
     pub category_en: Option<String>,
+    // Bilingual HE fields (migration 086, all optional)
+    pub name_he: Option<String>,
+    pub description_he: Option<String>,
+    pub category_he: Option<String>,
 }
 
 fn accessory_row(r: &sea_orm::QueryResult) -> Value {
@@ -99,6 +103,9 @@ fn accessory_row(r: &sea_orm::QueryResult) -> Value {
         "name_en": r.try_get::<Option<String>>("", "name_en").ok().flatten(),
         "description_en": r.try_get::<Option<String>>("", "description_en").ok().flatten(),
         "category_en": r.try_get::<Option<String>>("", "category_en").ok().flatten(),
+        "name_he": r.try_get::<Option<String>>("", "name_he").ok().flatten(),
+        "description_he": r.try_get::<Option<String>>("", "description_he").ok().flatten(),
+        "category_he": r.try_get::<Option<String>>("", "category_he").ok().flatten(),
     })
 }
 
@@ -122,6 +129,12 @@ async fn get_accessories(
     } else {
         "SELECT id, name, category, description, price::float8 AS price, stock, image_url, video_url, is_available, name_en, description_en, category_en FROM accessories WHERE is_available = TRUE ORDER BY name LIMIT 2000"
     };
+    // Add Hebrew columns to both queries
+    let sql = sql.replace(
+        "category_en",
+        "category_en, name_he, description_he, category_he",
+    );
+
     let rows = state
         .db
         .orm
@@ -232,6 +245,27 @@ fn validate_accessory_request(req: &AccessoryRequest) -> Result<(), (StatusCode,
             )));
         }
     }
+    if let Some(ref n) = req.name_he {
+        if n.len() > 200 {
+            return Err(bad(format!("name_he слишком длинное ({}>200)", n.len())));
+        }
+    }
+    if let Some(ref d) = req.description_he {
+        if d.len() > 1000 {
+            return Err(bad(format!(
+                "description_he слишком длинное ({}>1000)",
+                d.len()
+            )));
+        }
+    }
+    if let Some(ref c) = req.category_he {
+        if c.len() > 200 {
+            return Err(bad(format!(
+                "category_he слишком длинная ({}>200)",
+                c.len()
+            )));
+        }
+    }
     if !req.price.is_finite() || req.price < 0.0 || req.price > 1_000_000.0 {
         return Err(bad(format!("price вне диапазона 0..1e6 ({})", req.price)));
     }
@@ -272,6 +306,9 @@ async fn create_accessory(
             req.name_en.into(),
             req.description_en.into(),
             req.category_en.into(),
+            req.name_he.into(),
+            req.description_he.into(),
+            req.category_he.into(),
         ],
     )).await.map_err(|e| { tracing::error!("create_accessory: {e}"); (StatusCode::INTERNAL_SERVER_ERROR, String::new()) })?;
     Ok(Json(json!({ "success": true, "id": id })))
@@ -303,6 +340,9 @@ async fn update_accessory(
             req.name_en.into(),
             req.description_en.into(),
             req.category_en.into(),
+            req.name_he.into(),
+            req.description_he.into(),
+            req.category_he.into(),
             req.is_available.unwrap_or(true).into(),
             id.into(),
         ],
@@ -354,6 +394,9 @@ pub(crate) struct AccessorySetRequest {
     // Bilingual EN fields (migration 016, all optional)
     pub name_en: Option<String>,
     pub description_en: Option<String>,
+    // Bilingual HE fields (migration 086, all optional)
+    pub name_he: Option<String>,
+    pub description_he: Option<String>,
 }
 
 fn accessory_set_row(r: &sea_orm::QueryResult) -> Value {
@@ -388,6 +431,8 @@ fn accessory_set_row(r: &sea_orm::QueryResult) -> Value {
         "is_deal_of_day": r.try_get::<bool>("", "is_deal_of_day").unwrap_or(false),
         "name_en": r.try_get::<Option<String>>("", "name_en").ok().flatten(),
         "description_en": r.try_get::<Option<String>>("", "description_en").ok().flatten(),
+        "name_he": r.try_get::<Option<String>>("", "name_he").ok().flatten(),
+        "description_he": r.try_get::<Option<String>>("", "description_he").ok().flatten(),
         "image_url": r.try_get::<Option<String>>("", "image_url").ok().flatten(),
         "video_url": r.try_get::<Option<String>>("", "video_url").ok().flatten(),
     })
@@ -411,6 +456,12 @@ async fn get_accessory_sets(
     } else {
         "SELECT id, name, description, icon, accessories, total_price::float8 AS total_price, discount_percent::float8 AS discount_percent, is_available, is_deal_of_day, name_en, description_en, image_url, video_url FROM accessory_sets WHERE is_available = TRUE ORDER BY name LIMIT 2000"
     };
+    // Add Hebrew columns to both queries
+    let sql = sql.replace(
+        "description_en",
+        "description_en, name_he, description_he",
+    );
+
     let rows = state
         .db
         .orm
@@ -444,6 +495,16 @@ fn validate_accessory_set_request(req: &AccessorySetRequest) -> Result<(), Statu
         }
     }
     if let Some(ref d) = req.description_en {
+        if d.len() > 1000 {
+            return Err(StatusCode::BAD_REQUEST);
+        }
+    }
+    if let Some(ref n) = req.name_he {
+        if n.len() > 200 {
+            return Err(StatusCode::BAD_REQUEST);
+        }
+    }
+    if let Some(ref d) = req.description_he {
         if d.len() > 1000 {
             return Err(StatusCode::BAD_REQUEST);
         }
@@ -501,6 +562,8 @@ async fn create_accessory_set(
             req.is_deal_of_day.unwrap_or(false).into(),
             req.name_en.into(),
             req.description_en.into(),
+            req.name_he.into(),
+            req.description_he.into(),
             req.image_url.into(),
             req.video_url.into(),
         ],
@@ -537,6 +600,8 @@ async fn update_accessory_set(
             req.is_deal_of_day.unwrap_or(false).into(),
             req.name_en.into(),
             req.description_en.into(),
+            req.name_he.into(),
+            req.description_he.into(),
             req.image_url.into(),
             req.video_url.into(),
             req.is_available.into(),
@@ -617,6 +682,10 @@ pub(crate) struct TeaProductRequest {
     pub name_en: Option<String>,
     pub description_en: Option<String>,
     pub subcategory_en: Option<String>,
+    // Bilingual HE fields (migration 086, all optional)
+    pub name_he: Option<String>,
+    pub description_he: Option<String>,
+    pub subcategory_he: Option<String>,
 }
 
 fn tea_product_row(r: &sea_orm::QueryResult) -> Value {
@@ -641,6 +710,9 @@ fn tea_product_row(r: &sea_orm::QueryResult) -> Value {
         "name_en": r.try_get::<Option<String>>("", "name_en").ok().flatten(),
         "description_en": r.try_get::<Option<String>>("", "description_en").ok().flatten(),
         "subcategory_en": r.try_get::<Option<String>>("", "subcategory_en").ok().flatten(),
+        "name_he": r.try_get::<Option<String>>("", "name_he").ok().flatten(),
+        "description_he": r.try_get::<Option<String>>("", "description_he").ok().flatten(),
+        "subcategory_he": r.try_get::<Option<String>>("", "subcategory_he").ok().flatten(),
     })
 }
 
@@ -662,6 +734,12 @@ async fn get_tea_products(
     } else {
         "SELECT id, name, subcategory, description, price::float8 AS price, stock, image_url, video_url, is_available, name_en, description_en, subcategory_en FROM tea_products WHERE is_available = TRUE ORDER BY name LIMIT 2000"
     };
+    // Add Hebrew columns to both queries
+    let sql = sql.replace(
+        "subcategory_en",
+        "subcategory_en, name_he, description_he, subcategory_he",
+    );
+
     let rows = state
         .db
         .orm
@@ -754,6 +832,21 @@ fn validate_tea_product_request(req: &TeaProductRequest) -> Result<(), StatusCod
             return Err(StatusCode::BAD_REQUEST);
         }
     }
+    if let Some(ref n) = req.name_he {
+        if n.len() > 200 {
+            return Err(StatusCode::BAD_REQUEST);
+        }
+    }
+    if let Some(ref d) = req.description_he {
+        if d.len() > 1000 {
+            return Err(StatusCode::BAD_REQUEST);
+        }
+    }
+    if let Some(ref s) = req.subcategory_he {
+        if s.len() > 200 {
+            return Err(StatusCode::BAD_REQUEST);
+        }
+    }
     if !req.price.is_finite() || req.price < 0.0 || req.price > 1_000_000.0 {
         return Err(StatusCode::BAD_REQUEST);
     }
@@ -792,6 +885,9 @@ async fn create_tea_product(
             req.name_en.into(),
             req.description_en.into(),
             req.subcategory_en.into(),
+            req.name_he.into(),
+            req.description_he.into(),
+            req.subcategory_he.into(),
         ],
     )).await.map_err(|e| { tracing::error!("create_tea_product: {e}"); StatusCode::INTERNAL_SERVER_ERROR })?;
     Ok(Json(json!({ "success": true, "id": id })))
@@ -823,6 +919,9 @@ async fn update_tea_product(
             req.name_en.into(),
             req.description_en.into(),
             req.subcategory_en.into(),
+            req.name_he.into(),
+            req.description_he.into(),
+            req.subcategory_he.into(),
             req.is_available.unwrap_or(true).into(),
             id.into(),
         ],
@@ -876,6 +975,9 @@ pub(crate) struct TeaSetRequest {
     // Bilingual EN fields (migration 016, all optional)
     pub name_en: Option<String>,
     pub description_en: Option<String>,
+    // Bilingual HE fields (migration 086, all optional)
+    pub name_he: Option<String>,
+    pub description_he: Option<String>,
 }
 
 fn tea_set_row(r: &sea_orm::QueryResult) -> Value {
@@ -903,6 +1005,8 @@ fn tea_set_row(r: &sea_orm::QueryResult) -> Value {
         "is_available": r.try_get::<bool>("", "is_available").unwrap_or(false),
         "name_en": r.try_get::<Option<String>>("", "name_en").ok().flatten(),
         "description_en": r.try_get::<Option<String>>("", "description_en").ok().flatten(),
+        "name_he": r.try_get::<Option<String>>("", "name_he").ok().flatten(),
+        "description_he": r.try_get::<Option<String>>("", "description_he").ok().flatten(),
         "image_url": r.try_get::<Option<String>>("", "image_url").ok().flatten(),
         "video_url": r.try_get::<Option<String>>("", "video_url").ok().flatten(),
     })
@@ -926,6 +1030,12 @@ async fn get_tea_sets(
     } else {
         "SELECT id, name, description, icon, items, total_price::float8 AS total_price, discount_percent::float8 AS discount_percent, is_available, name_en, description_en, image_url, video_url FROM tea_sets WHERE is_available = TRUE ORDER BY name LIMIT 2000"
     };
+    // Add Hebrew columns to both queries
+    let sql = sql.replace(
+        "description_en",
+        "description_en, name_he, description_he",
+    );
+
     let rows = state
         .db
         .orm
@@ -959,6 +1069,16 @@ fn validate_tea_set_request(req: &TeaSetRequest) -> Result<(), StatusCode> {
         }
     }
     if let Some(ref d) = req.description_en {
+        if d.len() > 1000 {
+            return Err(StatusCode::BAD_REQUEST);
+        }
+    }
+    if let Some(ref n) = req.name_he {
+        if n.len() > 200 {
+            return Err(StatusCode::BAD_REQUEST);
+        }
+    }
+    if let Some(ref d) = req.description_he {
         if d.len() > 1000 {
             return Err(StatusCode::BAD_REQUEST);
         }
@@ -1008,6 +1128,8 @@ async fn create_tea_set(
             req.discount_percent.unwrap_or(0.0).into(),
             req.name_en.into(),
             req.description_en.into(),
+            req.name_he.into(),
+            req.description_he.into(),
             req.image_url.filter(|s| !s.is_empty()).into(),
             req.video_url.into(),
         ],
@@ -1043,6 +1165,8 @@ async fn update_tea_set(
             req.discount_percent.unwrap_or(0.0).into(),
             req.name_en.into(),
             req.description_en.into(),
+            req.name_he.into(),
+            req.description_he.into(),
             req.image_url.filter(|s| !s.is_empty()).into(),
             req.video_url.into(),
             req.is_available.into(),
@@ -1131,6 +1255,11 @@ pub(crate) struct SetRequest {
     pub name_en: Option<String>,
     #[serde(default)]
     pub description_en: Option<String>,
+    // Migration 086: Hebrew name/description.
+    #[serde(default)]
+    pub name_he: Option<String>,
+    #[serde(default)]
+    pub description_he: Option<String>,
     // Migration 040 (Packs Phase 1): total pack weight + one promo badge.
     #[serde(default)]
     pub total_weight_grams: Option<f64>,
@@ -1187,6 +1316,8 @@ fn set_row(r: &sea_orm::QueryResult) -> Value {
         "video_url": r.try_get::<Option<String>>("", "video_url").ok().flatten(),
         "name_en": r.try_get::<Option<String>>("", "name_en").ok().flatten(),
         "description_en": r.try_get::<Option<String>>("", "description_en").ok().flatten(),
+        "name_he": r.try_get::<Option<String>>("", "name_he").ok().flatten(),
+        "description_he": r.try_get::<Option<String>>("", "description_he").ok().flatten(),
     })
 }
 
@@ -1208,7 +1339,7 @@ async fn get_sets(
         // Use a single compatible query that works with or without accessory_ids column.
         let rows = state.db.orm.query_all(Statement::from_string(
             DbBackend::Postgres,
-            "SELECT id, name, description, icon, strain_ids, COALESCE(accessory_ids, NULL::text[]) AS accessory_ids, total_price::float8 AS total_price, discount_percent::float8 AS discount_percent, is_available, COALESCE(is_deal_of_day, false) AS is_deal_of_day, image_url, video_url, name_en, description_en, COALESCE(total_weight_grams, 0)::float8 AS total_weight_grams, COALESCE(badge, 'none') AS badge FROM sets ORDER BY name LIMIT 5000".to_string(),
+            "SELECT id, name, description, icon, strain_ids, COALESCE(accessory_ids, NULL::text[]) AS accessory_ids, total_price::float8 AS total_price, discount_percent::float8 AS discount_percent, is_available, COALESCE(is_deal_of_day, false) AS is_deal_of_day, image_url, video_url, name_en, description_en, name_he, description_he, COALESCE(total_weight_grams, 0)::float8 AS total_weight_grams, COALESCE(badge, 'none') AS badge FROM sets ORDER BY name LIMIT 5000".to_string(),
         )).await.map_err(|e| { tracing::error!("get_sets admin: {e}"); StatusCode::INTERNAL_SERVER_ERROR })?;
         let items: Vec<Value> = rows.iter().map(set_row).collect();
         return Ok(Json(json!({ "sets": items })));
@@ -1224,12 +1355,12 @@ async fn get_sets(
     // root cause for ops.
     let accessory_sets = state.db.orm.query_all(Statement::from_string(
         DbBackend::Postgres,
-        "SELECT id, name, description, icon, accessories, total_price::float8 AS total_price, discount_percent::float8 AS discount_percent, is_available, is_deal_of_day, name_en, description_en, image_url, video_url, EXTRACT(EPOCH FROM created_at)::float8 AS created_at_epoch FROM accessory_sets WHERE is_available = TRUE LIMIT 2000".to_string(),
+        "SELECT id, name, description, icon, accessories, total_price::float8 AS total_price, discount_percent::float8 AS discount_percent, is_available, is_deal_of_day, name_en, description_en, name_he, description_he, image_url, video_url, EXTRACT(EPOCH FROM created_at)::float8 AS created_at_epoch FROM accessory_sets WHERE is_available = TRUE LIMIT 2000".to_string(),
     )).await.unwrap_or_else(|e| { tracing::error!("get_sets accessory_sets (degraded to empty): {e}"); Vec::new() });
 
     let tea_sets = state.db.orm.query_all(Statement::from_string(
         DbBackend::Postgres,
-        "SELECT id, name, description, icon, items, total_price::float8 AS total_price, discount_percent::float8 AS discount_percent, is_available, name_en, description_en, image_url, video_url, EXTRACT(EPOCH FROM created_at)::float8 AS created_at_epoch FROM tea_sets WHERE is_available = TRUE LIMIT 2000".to_string(),
+        "SELECT id, name, description, icon, items, total_price::float8 AS total_price, discount_percent::float8 AS discount_percent, is_available, name_en, description_en, name_he, description_he, image_url, video_url, EXTRACT(EPOCH FROM created_at)::float8 AS created_at_epoch FROM tea_sets WHERE is_available = TRUE LIMIT 2000".to_string(),
     )).await.unwrap_or_else(|e| { tracing::error!("get_sets tea_sets (degraded to empty): {e}"); Vec::new() });
 
     // General `sets` (strain + accessory bundles, the admin "Sets" tab). Bug fix:
@@ -1276,6 +1407,8 @@ async fn get_sets(
             "is_deal_of_day": r.try_get::<bool>("", "is_deal_of_day").unwrap_or(false),
             "name_en": r.try_get::<Option<String>>("", "name_en").ok().flatten(),
             "description_en": r.try_get::<Option<String>>("", "description_en").ok().flatten(),
+            "name_he": r.try_get::<Option<String>>("", "name_he").ok().flatten(),
+            "description_he": r.try_get::<Option<String>>("", "description_he").ok().flatten(),
             "image_url": r.try_get::<Option<String>>("", "image_url").ok().flatten(),
             "video_url": r.try_get::<Option<String>>("", "video_url").ok().flatten(),
             "created_at_epoch": r.try_get::<f64>("", "created_at_epoch").unwrap_or(0.0),
@@ -1310,6 +1443,8 @@ async fn get_sets(
             "is_deal_of_day": false,
             "name_en": r.try_get::<Option<String>>("", "name_en").ok().flatten(),
             "description_en": r.try_get::<Option<String>>("", "description_en").ok().flatten(),
+            "name_he": r.try_get::<Option<String>>("", "name_he").ok().flatten(),
+            "description_he": r.try_get::<Option<String>>("", "description_he").ok().flatten(),
             "image_url": r.try_get::<Option<String>>("", "image_url").ok().flatten(),
             "video_url": r.try_get::<Option<String>>("", "video_url").ok().flatten(),
             "created_at_epoch": r.try_get::<f64>("", "created_at_epoch").unwrap_or(0.0),
@@ -1368,6 +1503,8 @@ async fn get_sets(
             "is_deal_of_day": r.try_get::<bool>("", "is_deal_of_day").unwrap_or(false),
             "name_en": r.try_get::<Option<String>>("", "name_en").ok().flatten(),
             "description_en": r.try_get::<Option<String>>("", "description_en").ok().flatten(),
+            "name_he": r.try_get::<Option<String>>("", "name_he").ok().flatten(),
+            "description_he": r.try_get::<Option<String>>("", "description_he").ok().flatten(),
             "image_url": r.try_get::<Option<String>>("", "image_url").ok().flatten(),
             "video_url": r.try_get::<Option<String>>("", "video_url").ok().flatten(),
             "created_at_epoch": r.try_get::<f64>("", "created_at_epoch").unwrap_or(0.0),
@@ -1423,6 +1560,16 @@ fn validate_set_request(req: &SetRequest) -> Result<(), StatusCode> {
             return Err(StatusCode::BAD_REQUEST);
         }
     }
+    if let Some(ref n) = req.name_he {
+        if n.len() > 200 {
+            return Err(StatusCode::BAD_REQUEST);
+        }
+    }
+    if let Some(ref d) = req.description_he {
+        if d.len() > 1000 {
+            return Err(StatusCode::BAD_REQUEST);
+        }
+    }
     crate::api::validate_url(&req.video_url)?;
     Ok(())
 }
@@ -1469,6 +1616,8 @@ async fn create_set(
             req.video_url.into(),
             req.name_en.filter(|s| !s.is_empty()).into(),
             req.description_en.filter(|s| !s.is_empty()).into(),
+            req.name_he.filter(|s| !s.is_empty()).into(),
+            req.description_he.filter(|s| !s.is_empty()).into(),
             req.total_weight_grams.unwrap_or(0.0).into(),
             normalize_badge(req.badge).into(),
         ],
@@ -1510,6 +1659,8 @@ async fn update_set(
             req.is_available.into(),
             req.name_en.filter(|s| !s.is_empty()).into(),
             req.description_en.filter(|s| !s.is_empty()).into(),
+            req.name_he.filter(|s| !s.is_empty()).into(),
+            req.description_he.filter(|s| !s.is_empty()).into(),
             req.total_weight_grams.unwrap_or(0.0).into(),
             normalize_badge(req.badge).into(),
             id.into(),
@@ -1594,6 +1745,9 @@ mod tests {
             name_en: Some("Pipe".into()),
             description_en: Some("Nice pipe".into()),
             category_en: Some("Glass".into()),
+            name_he: None,
+            description_he: None,
+            category_he: None,
         }
     }
 
@@ -1724,6 +1878,9 @@ mod tests {
             name_en: Some("Green Tea".into()),
             description_en: Some("Fresh".into()),
             subcategory_en: Some("Herbal".into()),
+            name_he: None,
+            description_he: None,
+            subcategory_he: None,
         }
     }
 
@@ -1804,6 +1961,8 @@ mod tests {
             is_deal_of_day: Some(false),
             name_en: Some("Set".into()),
             description_en: Some("desc".into()),
+            name_he: None,
+            description_he: None,
         }
     }
 
@@ -1855,6 +2014,8 @@ mod tests {
             is_available: Some(true),
             name_en: Some("Tea Set".into()),
             description_en: Some("desc".into()),
+            name_he: None,
+            description_he: None,
         }
     }
 
@@ -1898,6 +2059,8 @@ mod tests {
             is_deal_of_day: Some(false),
             name_en: None,
             description_en: None,
+            name_he: None,
+            description_he: None,
             total_weight_grams: Some(10.0),
             badge: Some("none".into()),
         }

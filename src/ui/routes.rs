@@ -6,7 +6,7 @@
 use crate::ui::components::lazy_screen::LazyScreen;
 use crate::ui::screens::{
     AboutAgencyScreen, AdminScreen, AgencyHomeScreen, CalendarScreen, EventDetailScreen,
-    EventsScreen, GameScreen, GardenScreen, MyBookingsScreen, OrderDetailScreen, OrdersScreen,
+    EventsScreen, GameScreen, MyBookingsScreen, OrderDetailScreen, OrdersScreen,
     ProfileQuestsScreen, ProfileScreen as GivelProfileScreen, QuestsScreen, ReferralsScreen, ToursScreen,
     SecretEventsScreen, ServicesScreen, SkateScreen, SuccessScreen, TechTreeScreen,
 };
@@ -37,16 +37,8 @@ pub enum Route {
     Transport {},
     #[route("/application")]
     Application {},
-    #[route("/menu")]
-    Menu {},
-    #[route("/sets")]
-    Sets {},
     #[route("/sommelier")]
     Sommelier {},
-    #[route("/accessories")]
-    Accessories {},
-    #[route("/tea")]
-    Tea {},
     #[route("/events")]
     Events {},
     #[route("/events/:id")]
@@ -79,8 +71,6 @@ pub enum Route {
     ProfileQuests {},
     #[route("/agency/quests/:id")]
     ProfileQuestEntry { id: String },
-    #[route("/garden")]
-    Garden {},
     #[route("/game")]
     Game {},
     #[route("/skate")]
@@ -160,51 +150,7 @@ fn Profile() -> Element {
 }
 
 #[component]
-fn Menu() -> Element {
-    // Good Time Agency: legacy product route is closed for users.
-    // Screen module stays compiled; the route lands on the agency home.
-    rsx! {
-        LazyScreen {
-            AgencyHomeScreen {}
-        }
-    }
-}
-
-#[component]
-fn Sets() -> Element {
-    // Good Time Agency: legacy product route is closed for users.
-    // Screen module stays compiled; the route lands on the agency home.
-    rsx! {
-        LazyScreen {
-            AgencyHomeScreen {}
-        }
-    }
-}
-
-#[component]
 fn Sommelier() -> Element {
-    // Good Time Agency: legacy product route is closed for users.
-    // Screen module stays compiled; the route lands on the agency home.
-    rsx! {
-        LazyScreen {
-            AgencyHomeScreen {}
-        }
-    }
-}
-
-#[component]
-fn Accessories() -> Element {
-    // Good Time Agency: legacy product route is closed for users.
-    // Screen module stays compiled; the route lands on the agency home.
-    rsx! {
-        LazyScreen {
-            AgencyHomeScreen {}
-        }
-    }
-}
-
-#[component]
-fn Tea() -> Element {
     // Good Time Agency: legacy product route is closed for users.
     // Screen module stays compiled; the route lands on the agency home.
     rsx! {
@@ -351,15 +297,6 @@ fn ProfileQuestEntry(id: String) -> Element {
     rsx! {
         LazyScreen {
             ProfileQuestsScreen { preselect: id.parse::<i64>().ok() }
-        }
-    }
-}
-
-#[component]
-fn Garden() -> Element {
-    rsx! {
-        LazyScreen { heavy: true,
-            GardenScreen {}
         }
     }
 }

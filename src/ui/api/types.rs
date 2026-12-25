@@ -30,6 +30,14 @@ pub struct Strain {
     pub effect: Option<String>,
     #[serde(default)]
     pub flavor_profile: Option<String>,
+    #[serde(default)]
+    pub name_he: Option<String>,
+    #[serde(default)]
+    pub description_he: Option<String>,
+    #[serde(default)]
+    pub effect_he: Option<String>,
+    #[serde(default)]
+    pub flavor_profile_he: Option<String>,
 
     // ── TZ #2 marketing flags (cycle #131) ───────────────────────────
     // Server-side `db::strains::Strain` serialises these on every
@@ -70,6 +78,10 @@ impl Default for Strain {
             strain_of_day_discount: 0.0,
             effect: None,
             flavor_profile: None,
+            name_he: None,
+            description_he: None,
+            effect_he: None,
+            flavor_profile_he: None,
             discount_percent: 0.0,
             sale_price: None,
             sale_active: false,
@@ -118,6 +130,10 @@ pub struct Accessory {
     pub id: String,
     pub name: String,
     pub category: String,
+    #[serde(default)]
+    pub name_he: Option<String>,
+    #[serde(default)]
+    pub category_he: Option<String>,
     pub price: f64,
     pub image_url: String,
     pub is_available: bool,
@@ -129,6 +145,10 @@ pub struct Set {
     pub id: String,
     pub name: String,
     pub description: String,
+    #[serde(default)]
+    pub name_he: Option<String>,
+    #[serde(default)]
+    pub description_he: Option<String>,
     #[serde(default)]
     pub icon: String,
     #[serde(rename = "type", default)]
@@ -150,6 +170,10 @@ pub struct TeaProduct {
     pub id: String,
     pub name: String,
     pub description: String,
+    #[serde(default)]
+    pub name_he: Option<String>,
+    #[serde(default)]
+    pub description_he: Option<String>,
     pub price: f64,
     pub image_url: String,
     pub is_available: bool,
@@ -161,6 +185,10 @@ pub struct ProductSet {
     pub id: String,
     pub name: String,
     pub description: String,
+    #[serde(default)]
+    pub name_he: Option<String>,
+    #[serde(default)]
+    pub description_he: Option<String>,
     pub price: f64,
     pub items: Vec<Strain>,
     pub image_url: String,
@@ -270,6 +298,12 @@ pub struct AccessoryRequest {
     pub name: String,
     pub category: Option<String>,
     pub description: Option<String>,
+    #[serde(default)]
+    pub name_he: Option<String>,
+    #[serde(default)]
+    pub category_he: Option<String>,
+    #[serde(default)]
+    pub description_he: Option<String>,
     pub price: f64,
     pub stock: Option<i32>,
     pub image_url: Option<String>,
@@ -282,6 +316,12 @@ pub struct TeaProductRequest {
     pub name: String,
     pub subcategory: Option<String>,
     pub description: Option<String>,
+    #[serde(default)]
+    pub name_he: Option<String>,
+    #[serde(default)]
+    pub subcategory_he: Option<String>,
+    #[serde(default)]
+    pub description_he: Option<String>,
     pub price: f64,
     pub stock: Option<i32>,
     pub image_url: Option<String>,
@@ -293,6 +333,10 @@ pub struct TeaProductRequest {
 pub struct SetRequest {
     pub name: String,
     pub description: Option<String>,
+    #[serde(default)]
+    pub name_he: Option<String>,
+    #[serde(default)]
+    pub description_he: Option<String>,
     pub icon: Option<String>,
     pub strain_ids: Option<Vec<String>>,
     pub accessory_ids: Option<Vec<String>>,
@@ -306,6 +350,10 @@ pub struct SetRequest {
 pub struct AccessorySetRequest {
     pub name: String,
     pub description: Option<String>,
+    #[serde(default)]
+    pub name_he: Option<String>,
+    #[serde(default)]
+    pub description_he: Option<String>,
     pub icon: Option<String>,
     pub accessories: Option<Vec<String>>,
     pub total_price: f64,
@@ -413,6 +461,10 @@ pub struct EventBooking {
     pub username: Option<String>,
     #[serde(default)]
     pub first_name: Option<String>,
+    /// Contact the user left (phone, @nick, other) — only for bookings made
+    /// by users without a Telegram @username.
+    #[serde(default)]
+    pub contact: Option<String>,
     pub seats: i32,
     pub status: String,
     #[serde(default)]
@@ -430,6 +482,8 @@ pub struct BookEventRequest {
     pub telegram_id: i64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seats: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub contact: Option<String>,
 }
 
 // ── Variant C: Reviews / Lab Certificates / LINE broadcast ─────
@@ -553,4 +607,45 @@ pub struct ServerCartMerge {
     pub telegram_id: i64,
     #[serde(default)]
     pub items: Vec<ServerCartItem>,
+}
+
+/// Island tour — matches backend /api/tours JSON schema.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Tour {
+    pub id: String,
+    pub slug: String,
+    pub title: String,
+    #[serde(default)]
+    pub title_en: Option<String>,
+    pub title_he: Option<String>,
+    pub description: String,
+    #[serde(default)]
+    pub description_en: Option<String>,
+    pub description_he: Option<String>,
+    #[serde(default)]
+    pub duration: i32,
+    pub price: Option<f64>,
+    #[serde(default)]
+    pub image_url: Option<String>,
+    #[serde(default)]
+    pub photos: Vec<String>,
+    #[serde(default)]
+    pub is_active: bool,
+}
+
+/// Island tour request payload for admin CRUD — matches backend /api/admin/tours JSON schema.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TourRequest {
+    pub slug: String,
+    pub title: String,
+    pub title_en: Option<String>,
+    pub title_he: Option<String>,
+    pub description: String,
+    pub description_en: Option<String>,
+    pub description_he: Option<String>,
+    pub duration: Option<i32>,
+    pub price: Option<f64>,
+    pub image_url: Option<String>,
+    pub photos: Option<Vec<String>>,
+    pub is_active: Option<bool>,
 }

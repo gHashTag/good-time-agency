@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::cell::RefCell;
 use std::sync::LazyLock;
+use urlencoding;
 use wasm_bindgen::JsCast;
 use web_sys;
 
@@ -49,7 +50,7 @@ use crate::trios::i18n::{
 use crate::ui::api::context::api_base_url;
 use crate::ui::api::types::{
     Accessory, BroadcastProduct, BroadcastRequest, Event as AdminEvent, EventBooking, Set, Strain,
-    TeaProduct,
+    TeaProduct, Tour, TourRequest,
 };
 use crate::ui::components::{
     EmptyState, IdPicker, Modal, Skeleton, SkeletonShape, Toast, ToastContainer, ToastKind,
@@ -58,7 +59,8 @@ use crate::ui::components::{
 use crate::ui::screens::events_screen::parse_event_start;
 use crate::ui::share::{product_deep_link, ProductKind};
 use crate::ui::telegram::{
-    use_telegram_id, use_telegram_init_data, HapticNotification, TelegramApp,
+    use_telegram_id, use_telegram_id_or_admin, use_telegram_init_data,
+    HapticNotification, TelegramApp,
 };
 
 /// Read the cached admin token. Order of precedence:
@@ -169,198 +171,7 @@ fn render_toasts(mut toasts: Signal<Vec<ToastItem>>) -> Element {
     }
 }
 
-// ── Data models ───────────────────────────────────────────────
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-struct AdminStrain {
-    id: String,
-    name: String,
-    category: Option<String>,
-    thc_percent: Option<f64>,
-    cbd_percent: Option<f64>,
-    effect: Option<String>,
-    flavor_profile: Option<String>,
-    description: Option<String>,
-    price_per_gram: f64,
-    available_grams: Option<f64>,
-    is_available: bool,
-    image_url: Option<String>,
-    #[serde(default)]
-    video_url: Option<String>,
-    name_en: Option<String>,
-    description_en: Option<String>,
-    effect_en: Option<String>,
-    flavor_profile_en: Option<String>,
-    strain_type_en: Option<String>,
-    // Marketing flags (migration 028, TZ #2)
-    #[serde(default)]
-    is_strain_of_day: bool,
-    #[serde(default)]
-    strain_of_day_discount: f64,
-    #[serde(default)]
-    discount_percent: f64,
-    #[serde(default)]
-    sale_price: Option<f64>,
-    #[serde(default)]
-    sale_active: bool,
-    #[serde(default)]
-    sale_until: Option<String>,
-    #[serde(default)]
-    is_best_seller: bool,
-    #[serde(default)]
-    is_new_arrival: bool,
-    #[serde(default)]
-    new_until: Option<String>,
-    #[serde(default)]
-    display_order: i32,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-struct AdminAccessory {
-    id: String,
-    name: String,
-    category: Option<String>,
-    description: Option<String>,
-    price: f64,
-    stock: Option<i32>,
-    is_available: bool,
-    #[serde(default)]
-    image_url: Option<String>,
-    #[serde(default)]
-    video_url: Option<String>,
-    name_en: Option<String>,
-    description_en: Option<String>,
-    category_en: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-struct AdminTea {
-    id: String,
-    name: String,
-    subcategory: Option<String>,
-    description: Option<String>,
-    price: f64,
-    stock: Option<i32>,
-    is_available: bool,
-    image_url: Option<String>,
-    #[serde(default)]
-    video_url: Option<String>,
-    name_en: Option<String>,
-    description_en: Option<String>,
-    subcategory_en: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-struct AdminSet {
-    id: String,
-    name: String,
-    #[serde(default)]
-    description: Option<String>,
-    #[serde(default)]
-    icon: Option<String>,
-    #[serde(default)]
-    strain_ids: Vec<String>,
-    #[serde(default)]
-    accessory_ids: Vec<String>,
-    total_price: f64,
-    #[serde(default)]
-    discount_percent: f64,
-    is_available: bool,
-    #[serde(default)]
-    is_deal_of_day: bool,
-    /// Migration 034: image upload symmetric with AccessorySet.
-    #[serde(default)]
-    image_url: Option<String>,
-    #[serde(default)]
-    video_url: Option<String>,
-    /// Migration 038: bilingual name/description, symmetric with the other set types.
-    #[serde(default)]
-    name_en: Option<String>,
-    #[serde(default)]
-    description_en: Option<String>,
-    /// Migration 040 (Packs Phase 1): total pack weight + one promo badge.
-    #[serde(default)]
-    total_weight_grams: f64,
-    #[serde(default)]
-    badge: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-struct AdminAccessorySet {
-    id: String,
-    name: String,
-    #[serde(default)]
-    description: Option<String>,
-    #[serde(default)]
-    icon: Option<String>,
-    #[serde(default)]
-    accessories: Vec<String>,
-    total_price: f64,
-    #[serde(default)]
-    discount_percent: f64,
-    is_available: bool,
-    #[serde(default)]
-    is_deal_of_day: bool,
-    #[serde(default)]
-    name_en: Option<String>,
-    #[serde(default)]
-    description_en: Option<String>,
-    #[serde(default)]
-    image_url: Option<String>,
-    #[serde(default)]
-    video_url: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-struct AdminTeaSet {
-    id: String,
-    name: String,
-    #[serde(default)]
-    description: Option<String>,
-    #[serde(default)]
-    icon: Option<String>,
-    #[serde(default)]
-    items: Vec<String>,
-    total_price: f64,
-    #[serde(default)]
-    discount_percent: f64,
-    is_available: bool,
-    #[serde(default)]
-    name_en: Option<String>,
-    #[serde(default)]
-    description_en: Option<String>,
-    /// Migration 034: image upload symmetric with AccessorySet.
-    #[serde(default)]
-    image_url: Option<String>,
-    #[serde(default)]
-    video_url: Option<String>,
-}
-
-#[derive(Debug, Deserialize)]
-struct StrainsResp {
-    strains: Vec<AdminStrain>,
-}
-#[derive(Debug, Deserialize)]
-struct AccessoriesResp {
-    accessories: Vec<AdminAccessory>,
-}
-#[derive(Debug, Deserialize)]
-struct TeaResp {
-    tea_products: Vec<AdminTea>,
-}
-#[derive(Debug, Deserialize)]
-struct SetsResp {
-    sets: Vec<AdminSet>,
-}
-#[derive(Debug, Deserialize)]
-struct AccessorySetsResp {
-    accessory_sets: Vec<AdminAccessorySet>,
-}
-#[derive(Debug, Deserialize)]
-struct TeaSetsResp {
-    tea_sets: Vec<AdminTeaSet>,
-}
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Deserialize)]
 struct AdminCheck {
     is_admin: bool,
     #[serde(default)]
@@ -369,19 +180,13 @@ struct AdminCheck {
 
 #[derive(Clone, Copy, PartialEq)]
 enum Tab {
-    Strains,
-    Accessories,
-    Tea,
-    Sets,
-    AccessorySets,
-    TeaSets,
     Dashboard,
     Orders,
     ProfileQuests,
-    Garden,
     Loyalty,
     Managers,
     Events,
+    Tours,
     AgencyQuests,
     Broadcast,
     Ops,
@@ -794,2804 +599,21 @@ fn AdminPanel(active_tab: Signal<Tab>, mut password_token: Signal<String>) -> El
                 {tab_btn(Tab::ProfileQuests, "🎯 Квесты профиля")}
                 {tab_btn(Tab::Managers, "👥 Менеджеры")}
                 {tab_btn(Tab::Broadcast, "📣 Рассылка")}
+                {tab_btn(Tab::Tours, "🗺 Туры")}
                 {tab_btn(Tab::Ops, "🛠 Ops")}
             }
             match current {
-                Tab::Strains => rsx!(TabMount { tab: current, expected: Tab::Strains, StrainsTab {} }),
-                Tab::Accessories => rsx!(TabMount { tab: current, expected: Tab::Accessories, AccessoriesTab {} }),
-                Tab::Tea => rsx!(TabMount { tab: current, expected: Tab::Tea, TeaTab {} }),
-                Tab::Sets => rsx!(TabMount { tab: current, expected: Tab::Sets, SetsTab {} }),
-                Tab::AccessorySets => rsx!(TabMount { tab: current, expected: Tab::AccessorySets, AccessorySetsTab {} }),
-                Tab::TeaSets => rsx!(TabMount { tab: current, expected: Tab::TeaSets, TeaSetsTab {} }),
                 Tab::Dashboard => rsx!(TabMount { tab: current, expected: Tab::Dashboard, DashboardTab {} }),
                 Tab::Orders => rsx!(TabMount { tab: current, expected: Tab::Orders, OrdersTab {} }),
                 Tab::Ops => rsx!(TabMount { tab: current, expected: Tab::Ops, crate::ui::screens::admin_ops_screen::OpsTab {} }),
                 Tab::ProfileQuests => rsx!(TabMount { tab: current, expected: Tab::ProfileQuests, crate::ui::screens::profile_quests_admin::ProfileQuestsAdmin {} }),
-                Tab::Garden => rsx!(TabMount { tab: current, expected: Tab::Garden, GardenTab {} }),
                 Tab::Loyalty => rsx!(TabMount { tab: current, expected: Tab::Loyalty, LoyaltyTab {} }),
                 Tab::Managers => rsx!(TabMount { tab: current, expected: Tab::Managers, ManagersTab {} }),
                 Tab::Events => rsx!(TabMount { tab: current, expected: Tab::Events, EventsTab {} }),
                 Tab::AgencyQuests => rsx!(TabMount { tab: current, expected: Tab::AgencyQuests, crate::ui::screens::quests_admin::QuestsAdmin {} }),
                 Tab::Broadcast => rsx!(TabMount { tab: current, expected: Tab::Broadcast, BroadcastTab {} }),
+                Tab::Tours => rsx!(TabMount { tab: current, expected: Tab::Tours, crate::ui::screens::tours_screen::ToursScreen {} }),
             }
-        }
-    }
-}
-
-// ── Strains tab (Optimistic UI) ───────────────────────────────
-
-#[component]
-fn StrainsTab() -> Element {
-    let telegram_id = use_telegram_id().unwrap_or(0);
-    let init_data = use_signal(use_telegram_init_data);
-    let mut cache: Signal<Vec<AdminStrain>> = use_signal(|| {
-        #[cfg(target_arch = "wasm32")]
-        {
-            if let Some(window) = web_sys::window() {
-                if let Ok(Some(storage)) = window.local_storage() {
-                    if let Ok(Some(json)) = storage.get_item("wwb_admin_strains") {
-                        if json.len() <= 1_000_000 {
-                            if let Ok(data) = serde_json::from_str::<Vec<AdminStrain>>(&json) {
-                                return data;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        Vec::new()
-    });
-    let mut loading = use_signal(|| true);
-    let mut name = use_signal(String::new);
-    let mut category = use_signal(|| "hybrid".to_string());
-    let mut price = use_signal(String::new);
-    let mut thc = use_signal(String::new);
-    let mut cbd = use_signal(String::new);
-    let mut grams = use_signal(String::new);
-    let mut description = use_signal(String::new);
-    let mut effect = use_signal(String::new);
-    let mut flavor_profile = use_signal(String::new);
-    let mut image_url = use_signal(String::new);
-    let mut video_url = use_signal(String::new);
-    let mut name_en = use_signal(String::new);
-    let mut description_en = use_signal(String::new);
-    let mut effect_en = use_signal(String::new);
-    let mut flavor_profile_en = use_signal(String::new);
-    let mut strain_type_en = use_signal(String::new);
-    let mut status = use_signal(String::new);
-    let mut submitting = use_signal(|| false);
-    let mut editing_id: Signal<Option<String>> = use_signal(|| None);
-    let mut delete_target_id: Signal<Option<String>> = use_signal(|| None);
-    let mut search_query = use_signal(String::new);
-    let reload = use_signal(|| 0u32);
-    let toasts: Signal<Vec<ToastItem>> = use_signal(Vec::new);
-
-    // Cycle #134: bulk-marketing selection state. `selected_ids` is
-    // the set of strain ids currently checked in the list; the bulk
-    // action bar above the list fires POST /api/strains/bulk-marketing
-    // for each toggle. Selection cleared after a successful apply.
-    let mut selected_ids: Signal<std::collections::HashSet<String>> =
-        use_signal(std::collections::HashSet::new);
-
-    // Cycle #136: TЗ #2 §5 self-service — current state of the
-    // "hide marketing badges" admin toggle. `None` until first fetch
-    // completes (`use_effect` below). `Some(true)` means badges are
-    // hidden on the customer menu right now.
-    let badges_hidden: Signal<Option<bool>> = use_signal(|| None);
-
-    {
-        let init_for_fetch = init_data.read().clone();
-        use_effect(move || {
-            let init = init_for_fetch.clone();
-            let mut state = badges_hidden;
-            spawn(async move {
-                let url = format!("{}/api/admin/marketing-display", api_base_url());
-                if let Ok(r) = HTTP_CLIENT
-                    .clone()
-                    .get(&url)
-                    .header("X-Telegram-Init-Data", init)
-                    .header("X-Admin-Token", admin_token())
-                    .send()
-                    .await
-                {
-                    if r.status().is_success() {
-                        if let Ok(data) = r.json::<serde_json::Value>().await {
-                            if let Some(v) = data.get("hidden").and_then(|x| x.as_bool()) {
-                                state.set(Some(v));
-                            }
-                        }
-                    }
-                }
-            });
-        });
-    }
-
-    use_effect(move || {
-        if editing_id.read().is_some() {
-            let _ = js_sys::eval("setTimeout(()=>{var el=document.querySelector('[data-editing]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},100);");
-        }
-    });
-
-    // Persist cache to localStorage
-    use_effect(move || {
-        let data = cache.read().clone();
-        #[cfg(target_arch = "wasm32")]
-        {
-            if let Some(window) = web_sys::window() {
-                if let Ok(Some(storage)) = window.local_storage() {
-                    let _ = storage.set_item(
-                        "wwb_admin_strains",
-                        &serde_json::to_string(&data).unwrap_or_default(),
-                    );
-                }
-            }
-        }
-    });
-
-    // Fetch data into cache (runs on mount + when reload changes)
-    let _ = use_resource(move || {
-        let _ = reload.read();
-        let init_data = init_data.read().clone();
-        async move {
-            let url = format!("{}/api/strains?include_hidden=1", api_base_url());
-            if let Ok(resp) = HTTP_CLIENT
-                .clone()
-                .get(&url)
-                .header("X-Telegram-Init-Data", init_data.clone())
-                .header("X-Admin-Token", admin_token())
-                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                .send()
-                .await
-            {
-                let text = resp.text().await.unwrap_or_default();
-                if let Ok(data) = serde_json::from_str::<StrainsResp>(&text) {
-                    cache.set(data.strains);
-                }
-            }
-            loading.set(false);
-            Some(())
-        }
-    });
-
-    let filtered: Vec<AdminStrain> = {
-        let q = search_query.read().to_lowercase();
-        cache
-            .read()
-            .iter()
-            .filter(|s| {
-                q.is_empty()
-                    || s.name.to_lowercase().contains(&q)
-                    || s.category
-                        .as_deref()
-                        .unwrap_or("")
-                        .to_lowercase()
-                        .contains(&q)
-            })
-            .cloned()
-            .collect()
-    };
-
-    rsx! {
-           div {
-               FormCard {
-                   title: "Добавить страйн".to_string(),
-                   children: rsx!{
-                       input { style: input_style(), placeholder: "Название (RU)", value: "{name}",
-                           oninput: move |e| name.set(e.value()) }
-                       select { style: input_style(), value: "{category}",
-                           oninput: move |e| category.set(e.value()),
-                           option { value: "sativa", "☀️ Sativa" }
-                           option { value: "indica", "🌙 Indica" }
-                           option { value: "hybrid", "⚖️ Hybrid" }
-                       }
-                       input { style: input_style(), placeholder: "Цена ฿/г", value: "{price}", r#type: "number",
-                           oninput: move |e| price.set(e.value()) }
-                       input { style: input_style(), placeholder: "THC %", value: "{thc}", r#type: "number",
-                           oninput: move |e| thc.set(e.value()) }
-                       input { style: input_style(), placeholder: "CBD %", value: "{cbd}", r#type: "number",
-                           oninput: move |e| cbd.set(e.value()) }
-                       input { style: input_style(), placeholder: "Граммы", value: "{grams}", r#type: "number",
-                           oninput: move |e| grams.set(e.value()) }
-                       textarea { style: textarea_style(), placeholder: "Описание (RU)", value: "{description}",
-                           oninput: move |e| description.set(e.value()) }
-                       textarea { style: textarea_style(), placeholder: "Эффект (RU)", value: "{effect}",
-                           oninput: move |e| effect.set(e.value()) }
-                       textarea { style: textarea_style(), placeholder: "Вкусовой профиль (RU)", value: "{flavor_profile}",
-                           oninput: move |e| flavor_profile.set(e.value()) }
-                       ImageUpload { image_url: image_url.read().clone(), on_change: move |url: String| image_url.set(url) }
-                       VideoUpload { video_url: video_url.read().clone(), on_change: move |url: String| video_url.set(url) }
-                       div { style: en_section_style(), "🇬🇧 English" }
-                       input { style: input_style(), placeholder: "Name (EN)", value: "{name_en}",
-                           oninput: move |e| name_en.set(e.value()) }
-                       textarea { style: textarea_style(), placeholder: "Description (EN)", value: "{description_en}",
-                           oninput: move |e| description_en.set(e.value()) }
-                       textarea { style: textarea_style(), placeholder: "Effect (EN)", value: "{effect_en}",
-                           oninput: move |e| effect_en.set(e.value()) }
-                       textarea { style: textarea_style(), placeholder: "Flavor (EN)", value: "{flavor_profile_en}",
-                           oninput: move |e| flavor_profile_en.set(e.value()) }
-                       input { style: input_style(), placeholder: "Type (EN)", value: "{strain_type_en}",
-                           oninput: move |e| strain_type_en.set(e.value()) }
-                       button {
-                           style: if *submitting.read() { submit_btn_disabled_style() } else { submit_btn_style() },
-                           disabled: *submitting.read(),
-                           r#type: "button",
-                           onclick: move |_| {
-                               let n = name().trim().to_string(); let c = category();
-                               let p = match price.read().trim().parse::<f64>() {
-                                   Ok(v) if v > 0.0 && v.is_finite() => v,
-                                   _ => { status.set("❌ Цена должна быть числом больше 0".into()); return; }
-                               };
-                               let t = thc.read().trim().parse::<f64>().ok().filter(|v| v.is_finite());
-                               let cb = cbd.read().trim().parse::<f64>().ok().filter(|v| v.is_finite());
-                               let g = match grams.read().trim().parse::<f64>() {
-                                   Ok(v) if v >= 0.0 && v.is_finite() => v,
-                                   _ => { status.set("❌ Граммы должны быть числом ≥ 0".into()); return; }
-                               };
-                               if n.is_empty() { status.set("❌ Название обязательно".into()); return; }
-                               let d = description(); let ef = effect(); let fp = flavor_profile();
-                               let img = image_url(); let vid = video_url();
-                               let ne = name_en(); let de = description_en(); let ee = effect_en();
-                               let fpe = flavor_profile_en(); let ste = strain_type_en();
-                               submitting.set(true);
-                               // ── Optimistic: insert immediately ──
-                               let temp_id = format!("temp-{}", uuid::Uuid::new_v4());
-                               cache.write().insert(0, AdminStrain {
-                                   id: temp_id.clone(), name: n.clone(), category: Some(c.clone()),
-                                   thc_percent: t, cbd_percent: cb,
-                                   effect: if ef.is_empty() { None } else { Some(ef.clone()) },
-                                   flavor_profile: if fp.is_empty() { None } else { Some(fp.clone()) },
-                                   description: if d.is_empty() { None } else { Some(d.clone()) },
-                                   price_per_gram: p, available_grams: Some(g), is_available: true,
-                                   image_url: if img.is_empty() { None } else { Some(img.clone()) },
-                                   video_url: if vid.is_empty() { None } else { Some(vid.clone()) },
-                                   name_en: if ne.is_empty() { None } else { Some(ne.clone()) },
-                                   description_en: if de.is_empty() { None } else { Some(de.clone()) },
-                                   effect_en: if ee.is_empty() { None } else { Some(ee.clone()) },
-                                   flavor_profile_en: if fpe.is_empty() { None } else { Some(fpe.clone()) },
-                                   strain_type_en: if ste.is_empty() { None } else { Some(ste.clone()) },
-                                   // TZ #2 marketing flags default-off for new strains; admin
-                                   // turns them on via the EditStrainCard marketing block.
-                                   is_strain_of_day: false, strain_of_day_discount: 0.0,
-                                   discount_percent: 0.0, sale_price: None, sale_active: false,
-                                   sale_until: None, is_best_seller: false,
-                                   is_new_arrival: false, new_until: None, display_order: 0,
-                               });
-                               status.set("✅ Добавлен!".into());
-                               name.set(String::new()); price.set(String::new());
-                               thc.set(String::new()); cbd.set(String::new()); grams.set(String::new());
-                               description.set(String::new()); effect.set(String::new()); flavor_profile.set(String::new());
-                               image_url.set(String::new()); video_url.set(String::new());
-                               name_en.set(String::new()); description_en.set(String::new());
-                               effect_en.set(String::new()); flavor_profile_en.set(String::new());
-                               strain_type_en.set(String::new());
-                               auto_scroll_to_list();
-                               spawn(async move {
-                                   let body = json!({
-                                       "name": n, "category": c, "price_per_gram": p,
-                                       "thc_percent": t, "cbd_percent": cb, "available_grams": g, "is_available": true,
-                                       "effect": if ef.is_empty() { serde_json::Value::Null } else { ef.into() },
-                                       "flavor_profile": if fp.is_empty() { serde_json::Value::Null } else { fp.into() },
-                                       "description": if d.is_empty() { serde_json::Value::Null } else { d.into() },
-                                       "image_url": if img.is_empty() { serde_json::Value::Null } else { img.into() },
-                                       "video_url": if vid.is_empty() { serde_json::Value::Null } else { vid.clone().into() },
-                                       "name_en": if ne.is_empty() { serde_json::Value::Null } else { ne.into() },
-                                       "description_en": if de.is_empty() { serde_json::Value::Null } else { de.into() },
-                                       "effect_en": if ee.is_empty() { serde_json::Value::Null } else { ee.into() },
-                                       "flavor_profile_en": if fpe.is_empty() { serde_json::Value::Null } else { fpe.into() },
-                                       "strain_type_en": if ste.is_empty() { serde_json::Value::Null } else { ste.into() },
-                                   });
-                                   let url = format!("{}/api/strains", api_base_url());
-                                   let res = HTTP_CLIENT.clone().post(&url)
-                                       .header("X-Telegram-Init-Data", init_data.read().clone())
-    .header("X-Admin-Token", admin_token())
-    .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                       .json(&body).send().await;
-                                   submitting.set(false);
-                                   match res {
-                                       Ok(r) if r.status().is_success() => {
-                                           if let Ok(data) = r.json::<serde_json::Value>().await {
-                                               if let Some(real_id) = data["id"].as_str() {
-                                                   if let Some(s) = cache.write().iter_mut().find(|s| s.id == temp_id) { s.id = real_id.to_string(); }
-                                               }
-                                           }
-                                           TelegramApp::init().haptic_notification(HapticNotification::Success);
-                                       }
-                                       _ => {
-                                           cache.write().retain(|s| s.id != temp_id);
-                                           status.set("❌ Ошибка добавления".into());
-                                           TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                       }
-                                   }
-                               });
-                           },
-                           if *submitting.read() { "⏳..." } else { "➕ Добавить" }
-                       }
-                       {render_status(status)}
-                   }
-               }
-
-               div { style: "display:flex;align-items:center;gap:6px;margin-bottom:6px;",
-                   input {
-                       style: "flex:1;padding:6px 10px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:13px;",
-                       placeholder: "🔍 Поиск...",
-                       value: "{search_query}",
-                       oninput: move |e: Event<FormData>| search_query.set(e.value())
-                   }
-                   // Cycle #136: TЗ #2 §5 admin-UI toggle for hiding promo
-                   // badges (Sale / Best / New) on the customer menu.
-                   // Compact icon button so the search + toggle fit one line.
-                   {
-                       let current = *badges_hidden.read();
-                       let (icon, bg, color, border, label, is_disabled) = match current {
-                           None => ("⏳", "var(--bg2)", "var(--text2)", "var(--border)", "Загрузка состояния меток…", true),
-                           Some(true) => ("🚫", "var(--bg2)", "var(--text2)", "var(--border)", "Показать промо-метки", false),
-                           Some(false) => ("👁", "#1a3a1a", "#9efb9e", "#2a5a2a", "Скрыть промо-метки", false),
-                       };
-                       let init_for_toggle = init_data.read().clone();
-                       rsx! {
-                           button {
-                               style: "min-width:44px;min-height:44px;padding:8px;background:{bg};color:{color};border:1px solid {border};border-radius:4px;font-size:16px;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;",
-                               disabled: is_disabled,
-                               "aria-label": "{label}",
-                               onclick: move |_| {
-                                   if let Some(hidden) = current {
-                                       let next = !hidden;
-                                       let init = init_for_toggle.clone();
-                                       let mut state = badges_hidden;
-                                       spawn(async move {
-                                           let url = format!("{}/api/admin/marketing-display", api_base_url());
-                                           let res = HTTP_CLIENT.clone().put(&url)
-                                               .header("X-Telegram-Init-Data", init)
-                                               .header("X-Admin-Token", admin_token())
-                                               .json(&json!({ "hidden": next }))
-                                               .send().await;
-                                           if matches!(res, Ok(ref r) if r.status().is_success()) {
-                                               state.set(Some(next));
-                                           }
-                                       });
-                                   }
-                               },
-                               "{icon}"
-                           }
-                       }
-                   }
-               }
-               h3 { style: "font-size:12px;color:#64748b;margin:0 0 4px 0;", "Страйны ({filtered.len()})" }
-               if *loading.read() {
-                   div { style: "display:flex;flex-direction:column;gap:4px;",
-                       for _ in 0..4 {
-                           div { style: "background:var(--bg2);padding:4px 6px;border-radius:6px;display:flex;align-items:center;gap:4px;",
-                               Skeleton { shape: SkeletonShape::Avatar }
-                               div { style: "flex:1;display:flex;flex-direction:column;gap:4px;",
-                                   Skeleton { shape: SkeletonShape::Text, width: Some("60%".into()) }
-                                   Skeleton { shape: SkeletonShape::TextSm, width: Some("40%".into()) }
-                               }
-                           }
-                       }
-                   }
-               } else if filtered.is_empty() {
-                   EmptyState {
-                       icon: "🔍",
-                       title: "Ничего не найдено",
-                       description: "Попробуйте изменить запрос поиска",
-                       action: rsx! {
-                           button {
-                               style: "padding:8px 16px;background:var(--bg2);color:var(--text2);border:none;border-radius:4px;font-size:13px;cursor:pointer;",
-                               onclick: move |_| search_query.set(String::new()),
-                               "Очистить поиск"
-                           }
-                       },
-                   }
-               } else {
-                   // Cycle #134: bulk-marketing action bar. Renders when any
-                   // strain is selected. Three "ON" buttons (BEST / NEW /
-                   // SALE) — turning a flag OFF in bulk is rarer; admins
-                   // do that via per-strain edit. Disabled while a bulk
-                   // request is in flight to prevent N concurrent POSTs.
-                   {
-                       let selected_count = selected_ids.read().len();
-                       if selected_count > 0 {
-                           rsx! {
-                               div { style: "background:var(--bg2);border:2px solid #ffe600;border-radius:6px;padding:10px 12px;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;",
-                                   span { style: "font-weight:700;color:#ffe600;",
-                                       "✓ {selected_count} выбрано"
-                                   }
-                                   // Cycle #135: six bulk buttons — ON/OFF for each
-                                   // of the three promo flags. Same endpoint, value
-                                   // differs. ON = orange (action colour), OFF = dark
-                                   // grey (de-emphasised — "rare" path).
-                                   {[
-                                       ("⭐ BEST", "is_best_seller", true),
-                                       ("🆕 NEW",  "is_new_arrival", true),
-                                       ("🔥 SALE", "sale_active",    true),
-                                       ("⭐ BEST", "is_best_seller", false),
-                                       ("🆕 NEW",  "is_new_arrival", false),
-                                       ("🔥 SALE", "sale_active",    false),
-                                   ].iter().map(|(label, flag, value)| {
-                                       let flag = *flag;
-                                       let label = *label;
-                                       let value = *value;
-                                       let init_for_bulk = init_data.read().clone();
-                                       let btn_style = if value {
-                                           "padding:6px 12px;background:#ff9d00;color:#000;border:none;border-radius:4px;font-size:13px;font-weight:700;cursor:pointer;"
-                                       } else {
-                                           "padding:6px 12px;background:var(--bg2);color:#64748b;border:none;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;"
-                                       };
-                                       let suffix = if value { "ON" } else { "OFF" };
-                                       rsx! {
-                                           button {
-                                               key: "{flag}-{suffix}",
-                                               style: "{btn_style}",
-                                               onclick: move |_| {
-                                                   let ids: Vec<String> = selected_ids.read().iter().cloned().collect();
-                                                   if ids.is_empty() { return; }
-                                                   let init = init_for_bulk.clone();
-                                                   let mut reload_s = reload;
-                                                   let mut selected_s = selected_ids;
-                                                   let body = json!({ "ids": ids, flag: value });
-                                                   spawn(async move {
-                                                       let url = format!("{}/api/strains/bulk-marketing", api_base_url());
-                                                       let res = HTTP_CLIENT.clone().post(&url)
-                                                           .header("X-Telegram-Init-Data", init)
-                                                           .header("X-Admin-Token", admin_token())
-                                                           .json(&body)
-                                                           .send().await;
-                                                       if matches!(res, Ok(ref r) if r.status().is_success()) {
-                                                           selected_s.set(std::collections::HashSet::new());
-                                                           let n = reload_s.read().wrapping_add(1);
-                                                           reload_s.set(n);
-                                                       }
-                                                   });
-                                               },
-                                               "{label} {suffix}"
-                                           }
-                                       }
-                                   })}
-                                   button {
-                                       style: "padding:6px 12px;background:transparent;color:#64748b;border: 1px solid var(--border);border-radius:4px;font-size:13px;cursor:pointer;",
-                                       onclick: move |_| {
-                                           selected_ids.set(std::collections::HashSet::new());
-                                       },
-                                       "Очистить"
-                                   }
-                               }
-                           }
-                       } else {
-                           rsx! {}
-                       }
-                   }
-                   div { "data-list": "true", style: "display:flex;flex-direction:column;gap:4px;",
-                       for s in filtered {
-                           if editing_id.read().as_deref() == Some(s.id.as_str()) {
-                               EditStrainCard {
-                                   key: "{s.id}",
-                                   item: s.clone(),
-                                   cache: cache,
-                                   on_saved: move |_| editing_id.set(None),
-                                   on_cancel: move |_| editing_id.set(None),
-                               }
-                           } else {
-                               // Cycle #134: wrap row with selection checkbox.
-                               {
-                                   let row_id = s.id.clone();
-                                   let row_id_for_checkbox = row_id.clone();
-                                   let is_checked = selected_ids.read().contains(&row_id);
-                                   rsx! {
-                                       div { key: "wrap-{row_id}", style: "display:flex;align-items:center;gap:8px;",
-                                           label {
-                                               style: "display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer;flex-shrink:0;",
-                                               input {
-                                               r#type: "checkbox",
-                                               style: "width:18px;height:18px;margin:0;flex-shrink:0;",
-                                               checked: is_checked,
-                                               onchange: move |e| {
-                                                   let mut set = selected_ids.write();
-                                                   if e.value() == "true" {
-                                                       set.insert(row_id_for_checkbox.clone());
-                                                   } else {
-                                                       set.remove(&row_id_for_checkbox);
-                                                   }
-                                               },
-                                           }
-                                           }
-                                           div { style: "flex:1;",
-                                               ItemRow {
-                                   key: "{s.id}",
-                                   name: s.name.clone(),
-                                   sub: format!("{} • {}฿/г • {}г", s.category.clone().unwrap_or_default(), s.price_per_gram, s.available_grams.unwrap_or(0.0)),
-                                   is_available: s.is_available,
-                                   image_url: s.image_url.clone(),
-                                   video_url: s.video_url.clone(),
-                                   on_edit: {
-                                       let id = s.id.clone();
-                                       move |_| editing_id.set(Some(id.clone()))
-                                   },
-                                   on_toggle: {
-                                       let id = s.id.clone();
-                                       let next_avail = !s.is_available;
-                                       move |_| {
-                                           let id = id.clone();
-                                           if let Some(s) = cache.write().iter_mut().find(|s| s.id == id) { s.is_available = next_avail; }
-                                           spawn(async move {
-                                               let url = format!("{}/api/strains/{}/availability", api_base_url(), id);
-                                               let res = HTTP_CLIENT.clone().put(&url)
-                                                   .header("X-Telegram-Init-Data", init_data.read().clone())
-                                                   .header("X-Admin-Token", admin_token())
-                                                   .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                                   .json(&json!({ "is_available": next_avail }))
-                                                   .send().await;
-                                               match res {
-                                                   Ok(r) if r.status().is_success() => { TelegramApp::init().haptic_notification(HapticNotification::Success); }
-                                                   _ => {
-                                                       if let Some(s) = cache.write().iter_mut().find(|s| s.id == id) { s.is_available = !next_avail; }
-                                                       push_toast(toasts, "Не удалось изменить статус страйна".into(), ToastKind::Error);
-                                                       TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                                   }
-                                               }
-                                           });
-                                       }
-                                   },
-                                   on_delete: {
-                                       let id = s.id.clone();
-                                       move |_| delete_target_id.set(Some(id.clone()))
-                                   }
-                               }
-                                           } // close inner div { style:"flex:1;" }
-                                       } // close outer wrap div { key:"wrap-..." }
-                                   } // close rsx! macro
-                               } // close { let row_id...; rsx!{...} } block expression
-                           }
-                       }
-                   }
-               }
-               DeleteConfirmModal {
-                   target: delete_target_id,
-                   item_name: "страйн".to_string(),
-                   on_confirm: move |id: String| {
-                       let deleted = cache.read().iter().find(|s| s.id == id).cloned();
-                       cache.write().retain(|s| s.id != id);
-                       spawn(async move {
-                           let url = format!("{}/api/strains/{}", api_base_url(), id);
-                           let res = HTTP_CLIENT.clone().delete(&url)
-                               .header("X-Telegram-Init-Data", init_data.read().clone())
-                               .header("X-Admin-Token", admin_token())
-                               .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                               .send().await;
-                           match res {
-                               Ok(r) if r.status().is_success() => { push_toast(toasts, "Страйн удалён".into(), ToastKind::Success); TelegramApp::init().haptic_notification(HapticNotification::Success); }
-                               _ => {
-                                   if let Some(item) = deleted { cache.write().push(item); }
-                                   push_toast(toasts, "Не удалось удалить страйн".into(), ToastKind::Error);
-                                   TelegramApp::init().haptic_notification(HapticNotification::Error);
-                               }
-                           }
-                       });
-                   }
-               }
-               {render_toasts(toasts)}
-           }
-       }
-}
-
-// ── Accessories tab (Optimistic UI) ───────────────────────────
-
-#[component]
-fn AccessoriesTab() -> Element {
-    let telegram_id = use_telegram_id().unwrap_or(0);
-    let init_data = use_signal(use_telegram_init_data);
-    let mut cache: Signal<Vec<AdminAccessory>> = use_signal(|| {
-        #[cfg(target_arch = "wasm32")]
-        {
-            if let Some(window) = web_sys::window() {
-                if let Ok(Some(storage)) = window.local_storage() {
-                    if let Ok(Some(json)) = storage.get_item("wwb_admin_accessories") {
-                        if json.len() <= 1_000_000 {
-                            if let Ok(data) = serde_json::from_str::<Vec<AdminAccessory>>(&json) {
-                                return data;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        Vec::new()
-    });
-    let mut loading = use_signal(|| true);
-    let mut name = use_signal(String::new);
-    let mut category = use_signal(|| "other".to_string());
-    let mut price = use_signal(String::new);
-    let mut stock = use_signal(String::new);
-    let mut description = use_signal(String::new);
-    let mut image_url = use_signal(String::new);
-    let mut video_url = use_signal(String::new);
-    let mut name_en = use_signal(String::new);
-    let mut description_en = use_signal(String::new);
-    let mut category_en = use_signal(String::new);
-    let mut status = use_signal(String::new);
-    let mut submitting = use_signal(|| false);
-    let mut editing_id: Signal<Option<String>> = use_signal(|| None);
-    let mut delete_target_id: Signal<Option<String>> = use_signal(|| None);
-    let mut search_query = use_signal(String::new);
-    let reload = use_signal(|| 0u32);
-    let toasts: Signal<Vec<ToastItem>> = use_signal(Vec::new);
-
-    use_effect(move || {
-        if editing_id.read().is_some() {
-            let _ = js_sys::eval("setTimeout(()=>{var el=document.querySelector('[data-editing]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},100);");
-        }
-    });
-
-    // Persist cache to localStorage
-    use_effect(move || {
-        let data = cache.read().clone();
-        #[cfg(target_arch = "wasm32")]
-        {
-            if let Some(window) = web_sys::window() {
-                if let Ok(Some(storage)) = window.local_storage() {
-                    let _ = storage.set_item(
-                        "wwb_admin_accessories",
-                        &serde_json::to_string(&data).unwrap_or_default(),
-                    );
-                }
-            }
-        }
-    });
-
-    let _ = use_resource(move || {
-        let _ = reload.read();
-        let init_data = init_data.read().clone();
-        async move {
-            let url = format!("{}/api/accessories?include_hidden=1", api_base_url());
-            if let Ok(resp) = HTTP_CLIENT
-                .clone()
-                .get(&url)
-                .header("X-Telegram-Init-Data", init_data.clone())
-                .header("X-Admin-Token", admin_token())
-                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                .send()
-                .await
-            {
-                if let Ok(data) = resp.json::<AccessoriesResp>().await {
-                    cache.set(data.accessories);
-                }
-            }
-            loading.set(false);
-            Some(())
-        }
-    });
-
-    let filtered: Vec<AdminAccessory> = {
-        let q = search_query.read().to_lowercase();
-        cache
-            .read()
-            .iter()
-            .filter(|a| {
-                q.is_empty()
-                    || a.name.to_lowercase().contains(&q)
-                    || a.category
-                        .as_deref()
-                        .unwrap_or("")
-                        .to_lowercase()
-                        .contains(&q)
-            })
-            .cloned()
-            .collect()
-    };
-
-    rsx! {
-           div {
-               FormCard {
-                   title: "Добавить аксессуар".to_string(),
-                   children: rsx!{
-                       input { style: input_style(), placeholder: "Название (RU)", value: "{name}",
-                           oninput: move |e| name.set(e.value()) }
-                       select { style: input_style(), value: "{category}",
-                           oninput: move |e| category.set(e.value()),
-                           option { value: "grinder", "🌀 Grinder" }
-                           option { value: "papers", "📄 Papers" }
-                           option { value: "lighter", "🔥 Lighter" }
-                           option { value: "pipe", "🚬 Pipe" }
-                           option { value: "bong", "💨 Bong" }
-                           option { value: "storage", "📦 Storage" }
-                           option { value: "clothing", "👕 Clothing" }
-                           option { value: "other", "🔧 Other" }
-                       }
-                       input { style: input_style(), placeholder: "Цена ฿", value: "{price}", r#type: "number",
-                           oninput: move |e| price.set(e.value()) }
-                       input { style: input_style(), placeholder: "Кол-во", value: "{stock}", r#type: "number",
-                           oninput: move |e| stock.set(e.value()) }
-                       textarea { style: textarea_style(), placeholder: "Описание (RU)", value: "{description}",
-                           oninput: move |e| description.set(e.value()) }
-                       ImageUpload { image_url: image_url.read().clone(), on_change: move |url: String| image_url.set(url) }
-                       VideoUpload { video_url: video_url.read().clone(), on_change: move |url: String| video_url.set(url) }
-                       div { style: en_section_style(), "🇬🇧 English" }
-                       input { style: input_style(), placeholder: "Name (EN)", value: "{name_en}",
-                           oninput: move |e| name_en.set(e.value()) }
-                       textarea { style: textarea_style(), placeholder: "Description (EN)", value: "{description_en}",
-                           oninput: move |e| description_en.set(e.value()) }
-                       input { style: input_style(), placeholder: "Category (EN)", value: "{category_en}",
-                           oninput: move |e| category_en.set(e.value()) }
-                       button {
-                           style: if *submitting.read() { submit_btn_disabled_style() } else { submit_btn_style() },
-                           disabled: *submitting.read(),
-                           onclick: move |_| {
-                               let n = name(); let c = category();
-                               if n.trim().is_empty() { status.set("❌ Имя обязательно".into()); return; }
-                               // Cycle #139: strict parse for price + stock. Pre-#139
-                               // a typo silently became 0/0 — only the downstream
-                               // `p <= 0.0` guard caught it, and the toast said only
-                               // "❌ Name + price" without naming the bad field.
-                               let p = match crate::trios::validation::parse_finite_float_in_range(
-                                   &price.read(), "Цена", 0.01, 1_000_000.0,
-                               ) {
-                                   Ok(v) => v,
-                                   Err(msg) => { status.set(format!("❌ {}", msg)); return; }
-                               };
-                               let s_val = match crate::trios::validation::parse_int_in_range(
-                                   &stock.read(), "Количество", 0, 1_000_000,
-                               ) {
-                                   Ok(v) => v,
-                                   Err(msg) => { status.set(format!("❌ {}", msg)); return; }
-                               };
-                               let d = description();
-                               // Normalize free-text URLs so a scheme-less paste
-                               // (e.g. "bucket-…/x.mov") doesn't 400 server-side.
-                               let img = crate::trios::validation::normalize_media_url(&image_url());
-                               let vid = crate::trios::validation::normalize_media_url(&video_url());
-                               let ne = name_en(); let de = description_en(); let ce = category_en();
-                               submitting.set(true);
-                               let temp_id = format!("temp-{}", uuid::Uuid::new_v4());
-                               cache.write().insert(0, AdminAccessory {
-                                   id: temp_id.clone(), name: n.clone(), category: Some(c.clone()),
-                                   description: if d.is_empty() { None } else { Some(d.clone()) },
-                                   price: p, stock: Some(s_val), is_available: true,
-                                   image_url: if img.is_empty() { None } else { Some(img.clone()) },
-                                   video_url: if vid.is_empty() { None } else { Some(vid.clone()) },
-                                   name_en: if ne.is_empty() { None } else { Some(ne.clone()) },
-                                   description_en: if de.is_empty() { None } else { Some(de.clone()) },
-                                   category_en: if ce.is_empty() { None } else { Some(ce.clone()) },
-                               });
-                               status.set("✅ Добавлен!".into());
-                               name.set(String::new()); price.set(String::new()); stock.set(String::new());
-                               description.set(String::new()); image_url.set(String::new()); video_url.set(String::new());
-                               name_en.set(String::new()); description_en.set(String::new()); category_en.set(String::new());
-                               auto_scroll_to_list();
-                               spawn(async move {
-                                   let body = json!({
-                                       "name": n, "category": c, "price": p, "stock": s_val,
-                                       "description": if d.is_empty() { serde_json::Value::Null } else { d.into() },
-                                       "image_url": if img.is_empty() { serde_json::Value::Null } else { img.into() },
-                                       "video_url": if vid.is_empty() { serde_json::Value::Null } else { vid.clone().into() },
-                                       "name_en": if ne.is_empty() { serde_json::Value::Null } else { ne.into() },
-                                       "description_en": if de.is_empty() { serde_json::Value::Null } else { de.into() },
-                                       "category_en": if ce.is_empty() { serde_json::Value::Null } else { ce.into() },
-                                   });
-                                   let url = format!("{}/api/accessories", api_base_url());
-                                   let res = HTTP_CLIENT.clone().post(&url)
-                                       .header("X-Telegram-Init-Data", init_data.read().clone())
-    .header("X-Admin-Token", admin_token())
-    .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                       .json(&body).send().await;
-                                   submitting.set(false);
-                                   match res {
-                                       Ok(r) if r.status().is_success() => {
-                                           if let Ok(data) = r.json::<serde_json::Value>().await {
-                                               if let Some(real_id) = data["id"].as_str() {
-                                                   if let Some(a) = cache.write().iter_mut().find(|a| a.id == temp_id) { a.id = real_id.to_string(); }
-                                               }
-                                           }
-                                           TelegramApp::init().haptic_notification(HapticNotification::Success);
-                                       }
-                                       _ => { cache.write().retain(|a| a.id != temp_id); status.set("❌ Error".into()); TelegramApp::init().haptic_notification(HapticNotification::Error); }
-                                   }
-                               });
-                           },
-                           if *submitting.read() { "⏳..." } else { "➕ Добавить" }
-                       }
-                       {render_status(status)}
-                   }
-               }
-               h3 { style: list_title_style(), "Аксессуары ({filtered.len()})" }
-               {render_search(search_query)}
-               if *loading.read() {
-                   div { style: "display:flex;flex-direction:column;gap:8px;",
-                       for _ in 0..4 {
-                           div { style: "background:var(--bg2);padding:8px 10px;border-radius:6px;display:flex;align-items:center;gap:6px;",
-                               Skeleton { shape: SkeletonShape::Avatar }
-                               div { style: "flex:1;display:flex;flex-direction:column;gap:4px;",
-                                   Skeleton { shape: SkeletonShape::Text, width: Some("60%".into()) }
-                                   Skeleton { shape: SkeletonShape::TextSm, width: Some("40%".into()) }
-                               }
-                           }
-                       }
-                   }
-               } else if filtered.is_empty() {
-                   EmptyState {
-                       icon: "🔍",
-                       title: "Ничего не найдено",
-                       description: "Попробуйте изменить запрос поиска",
-                       action: rsx! {
-                           button {
-                               style: "padding:8px 16px;background:var(--bg2);color:var(--text2);border:none;border-radius:4px;font-size:13px;cursor:pointer;",
-                               onclick: move |_| search_query.set(String::new()),
-                               "Очистить поиск"
-                           }
-                       },
-                   }
-               } else {
-                   div { "data-list": "true", style: "display:flex;flex-direction:column;gap:8px;",
-                       for a in filtered {
-                           if editing_id.read().as_deref() == Some(a.id.as_str()) {
-                               EditAccessoryCard {
-                                   key: "{a.id}",
-                                   item: a.clone(),
-                                   cache: cache,
-                                   on_saved: move |_| editing_id.set(None),
-                                   on_cancel: move |_| editing_id.set(None),
-                               }
-                           } else {
-                               ItemRow {
-                                   key: "{a.id}",
-                                   name: a.name.clone(),
-                                   sub: format!("{} • {}฿ • {} шт.", a.category.clone().unwrap_or_default(), a.price, a.stock.unwrap_or(0)),
-                                   is_available: a.is_available,
-                                   image_url: a.image_url.clone(),
-                                   video_url: a.video_url.clone(),
-                                   on_edit: { let id = a.id.clone(); move |_| editing_id.set(Some(id.clone())) },
-                                   on_toggle: {
-                                       let id = a.id.clone(); let next = !a.is_available;
-                                       move |_| {
-                                           let id = id.clone();
-                                           if let Some(a) = cache.write().iter_mut().find(|a| a.id == id) { a.is_available = next; }
-                                           spawn(async move {
-                                               let url = format!("{}/api/accessories/{}/availability", api_base_url(), id);
-                                               let res = HTTP_CLIENT.clone().put(&url)
-                                                   .header("X-Telegram-Init-Data", init_data.read().clone())
-                                                   .header("X-Admin-Token", admin_token())
-                                                   .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                                   .json(&json!({ "is_available": next })).send().await;
-                                               match res {
-                                                   Ok(r) if r.status().is_success() => { TelegramApp::init().haptic_notification(HapticNotification::Success); }
-                                                   _ => {
-                                                       if let Some(a) = cache.write().iter_mut().find(|a| a.id == id) { a.is_available = !next; }
-                                                       push_toast(toasts, "Не удалось изменить статус аксессуара".into(), ToastKind::Error);
-                                                       TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                                   }
-                                               }
-                                           });
-                                       }
-                                   },
-                                   on_delete: {
-                                       let id = a.id.clone();
-                                       move |_| delete_target_id.set(Some(id.clone()))
-                                   }
-                               }
-                           }
-                       }
-                   }
-               }
-               DeleteConfirmModal {
-                   target: delete_target_id,
-                   item_name: "аксессуар".to_string(),
-                   on_confirm: move |id: String| {
-                       let deleted = cache.read().iter().find(|a| a.id == id).cloned();
-                       cache.write().retain(|a| a.id != id);
-                       spawn(async move {
-                           let url = format!("{}/api/accessories/{}", api_base_url(), id);
-                           let res = HTTP_CLIENT.clone().delete(&url)
-                               .header("X-Telegram-Init-Data", init_data.read().clone())
-                               .header("X-Admin-Token", admin_token())
-                               .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                               .send().await;
-                           match res {
-                               Ok(r) if r.status().is_success() => { push_toast(toasts, "Аксессуар удалён".into(), ToastKind::Success); TelegramApp::init().haptic_notification(HapticNotification::Success); }
-                               _ => {
-                                   if let Some(item) = deleted { cache.write().push(item); }
-                                   push_toast(toasts, "Не удалось удалить аксессуар".into(), ToastKind::Error);
-                                   TelegramApp::init().haptic_notification(HapticNotification::Error);
-                               }
-                           }
-                       });
-                   }
-               }
-               {render_toasts(toasts)}
-           }
-       }
-}
-
-// ── Tea tab (Optimistic UI) ───────────────────────────────────
-
-#[component]
-fn TeaTab() -> Element {
-    let telegram_id = use_telegram_id().unwrap_or(0);
-    let init_data = use_signal(use_telegram_init_data);
-    let mut cache: Signal<Vec<AdminTea>> = use_signal(|| {
-        #[cfg(target_arch = "wasm32")]
-        {
-            if let Some(window) = web_sys::window() {
-                if let Ok(Some(storage)) = window.local_storage() {
-                    if let Ok(Some(json)) = storage.get_item("wwb_admin_tea") {
-                        if json.len() <= 1_000_000 {
-                            if let Ok(data) = serde_json::from_str::<Vec<AdminTea>>(&json) {
-                                return data;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        Vec::new()
-    });
-    let mut loading = use_signal(|| true);
-    let mut name = use_signal(String::new);
-    // Holds the selected category's canonical KEY, or "__new__" to create one.
-    let mut subcategory = use_signal(|| "tea".to_string());
-    // Bilingual inputs shown only when "__new__" is selected.
-    let mut new_cat_ru = use_signal(String::new);
-    let mut new_cat_en = use_signal(String::new);
-    let mut price = use_signal(String::new);
-    let mut stock = use_signal(String::new);
-    let mut description = use_signal(String::new);
-    let mut image_url = use_signal(String::new);
-    let mut video_url = use_signal(String::new);
-    let mut name_en = use_signal(String::new);
-    let mut description_en = use_signal(String::new);
-    let mut status = use_signal(String::new);
-    let mut submitting = use_signal(|| false);
-    let mut editing_id: Signal<Option<String>> = use_signal(|| None);
-    let mut delete_target_id: Signal<Option<String>> = use_signal(|| None);
-    let mut search_query = use_signal(String::new);
-    let reload = use_signal(|| 0u32);
-    let toasts: Signal<Vec<ToastItem>> = use_signal(Vec::new);
-
-    use_effect(move || {
-        if editing_id.read().is_some() {
-            let _ = js_sys::eval("setTimeout(()=>{var el=document.querySelector('[data-editing]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},100);");
-        }
-    });
-
-    // Persist cache to localStorage
-    use_effect(move || {
-        let data = cache.read().clone();
-        #[cfg(target_arch = "wasm32")]
-        {
-            if let Some(window) = web_sys::window() {
-                if let Ok(Some(storage)) = window.local_storage() {
-                    let _ = storage.set_item(
-                        "wwb_admin_tea",
-                        &serde_json::to_string(&data).unwrap_or_default(),
-                    );
-                }
-            }
-        }
-    });
-
-    let _ = use_resource(move || {
-        let _ = reload.read();
-        let init_data = init_data.read().clone();
-        async move {
-            let url = format!("{}/api/tea-products?include_hidden=1", api_base_url());
-            if let Ok(resp) = HTTP_CLIENT
-                .clone()
-                .get(&url)
-                .header("X-Telegram-Init-Data", init_data.clone())
-                .header("X-Admin-Token", admin_token())
-                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                .send()
-                .await
-            {
-                if let Ok(data) = resp.json::<TeaResp>().await {
-                    cache.set(data.tea_products);
-                }
-            }
-            loading.set(false);
-            Some(())
-        }
-    });
-
-    let filtered: Vec<AdminTea> = {
-        let q = search_query.read().to_lowercase();
-        cache
-            .read()
-            .iter()
-            .filter(|t| {
-                q.is_empty()
-                    || t.name.to_lowercase().contains(&q)
-                    || t.subcategory
-                        .as_deref()
-                        .unwrap_or("")
-                        .to_lowercase()
-                        .contains(&q)
-            })
-            .cloned()
-            .collect()
-    };
-
-    rsx! {
-           div {
-               FormCard {
-                   title: "Добавить чай".to_string(),
-                   children: rsx!{
-                       input { style: input_style(), placeholder: "Название (RU)", value: "{name}",
-                           oninput: move |e| name.set(e.value()) }
-                       // Category dropdown — built dynamically from existing
-                       // catalog categories (+ built-in starters), with a
-                       // "create new" option. New categories auto-appear.
-                       {
-                           let cats = crate::trios::drink_categories::admin_categories(
-                               cache.read().iter().map(|t| (
-                                   t.subcategory.as_deref().unwrap_or(""),
-                                   t.subcategory_en.as_deref(),
-                               )),
-                           );
-                           rsx! {
-                               select { style: input_style(), value: "{subcategory}",
-                                   oninput: move |e| subcategory.set(e.value()),
-                                   for cat in cats.iter() {
-                                       option { value: "{cat.key}",
-                                           "{crate::trios::drink_categories::emoji(&cat.key)} {cat.ru} / {cat.en}" }
-                                   }
-                                   option { value: "__new__", "➕ Новая категория" }
-                               }
-                           }
-                       }
-                       if subcategory() == "__new__" {
-                           input { style: input_style(), placeholder: "Категория (RU), напр. Смузи", value: "{new_cat_ru}",
-                               oninput: move |e| new_cat_ru.set(e.value()) }
-                           input { style: input_style(), placeholder: "Category (EN), e.g. Smoothie", value: "{new_cat_en}",
-                               oninput: move |e| new_cat_en.set(e.value()) }
-                       }
-                       input { style: input_style(), placeholder: "Цена ฿", value: "{price}", r#type: "number",
-                           oninput: move |e| price.set(e.value()) }
-                       input { style: input_style(), placeholder: "Кол-во", value: "{stock}", r#type: "number",
-                           oninput: move |e| stock.set(e.value()) }
-                       textarea { style: textarea_style(), placeholder: "Описание (RU)", value: "{description}",
-                           oninput: move |e| description.set(e.value()) }
-                       ImageUpload { image_url: image_url.read().clone(), on_change: move |url: String| image_url.set(url) }
-                       VideoUpload { video_url: video_url.read().clone(), on_change: move |url: String| video_url.set(url) }
-                       div { style: en_section_style(), "🇬🇧 English" }
-                       input { style: input_style(), placeholder: "Name (EN)", value: "{name_en}",
-                           oninput: move |e| name_en.set(e.value()) }
-                       textarea { style: textarea_style(), placeholder: "Description (EN)", value: "{description_en}",
-                           oninput: move |e| description_en.set(e.value()) }
-                       button {
-                           style: if *submitting.read() { submit_btn_disabled_style() } else { submit_btn_style() },
-                           disabled: *submitting.read(),
-                           onclick: move |_| {
-                               let n = name();
-                               if n.trim().is_empty() { status.set("❌ Имя обязательно".into()); return; }
-                               // Resolve the chosen category into bilingual labels
-                               // (sc = RU, sce = EN). Both persist on the drink so
-                               // a brand-new category is fully defined by its first
-                               // item. See trios::drink_categories.
-                               let key = subcategory();
-                               let (sc, sce) = if key == "__new__" {
-                                   let ru = new_cat_ru().trim().to_string();
-                                   let en = new_cat_en().trim().to_string();
-                                   if ru.is_empty() { status.set("❌ Введите название категории (RU)".into()); return; }
-                                   (ru.clone(), if en.is_empty() { ru } else { en })
-                               } else {
-                                   let cats = crate::trios::drink_categories::admin_categories(
-                                       cache.read().iter().map(|t| (
-                                           t.subcategory.as_deref().unwrap_or(""),
-                                           t.subcategory_en.as_deref(),
-                                       )),
-                                   );
-                                   match cats.iter().find(|c| c.key == key) {
-                                       Some(c) => (c.ru.clone(), c.en.clone()),
-                                       None => (key.clone(), key.clone()),
-                                   }
-                               };
-                               // Cycle #139: strict parse for price + stock (mirrors
-                               // the accessory form). Specific field error replaces
-                               // the generic "Name + price" toast.
-                               let p = match crate::trios::validation::parse_finite_float_in_range(
-                                   &price.read(), "Цена", 0.01, 1_000_000.0,
-                               ) {
-                                   Ok(v) => v,
-                                   Err(msg) => { status.set(format!("❌ {}", msg)); return; }
-                               };
-                               let s_val = match crate::trios::validation::parse_int_in_range(
-                                   &stock.read(), "Количество", 0, 1_000_000,
-                               ) {
-                                   Ok(v) => v,
-                                   Err(msg) => { status.set(format!("❌ {}", msg)); return; }
-                               };
-                               let d = description(); let img = image_url(); let vid = video_url();
-                               let ne = name_en(); let de = description_en();
-                               submitting.set(true);
-                               let temp_id = format!("temp-{}", uuid::Uuid::new_v4());
-                               cache.write().insert(0, AdminTea {
-                                   id: temp_id.clone(), name: n.clone(), subcategory: Some(sc.clone()),
-                                   description: if d.is_empty() { None } else { Some(d.clone()) },
-                                   price: p, stock: Some(s_val), is_available: true,
-                                   image_url: if img.is_empty() { None } else { Some(img.clone()) },
-                                   video_url: if vid.is_empty() { None } else { Some(vid.clone()) },
-                                   name_en: if ne.is_empty() { None } else { Some(ne.clone()) },
-                                   description_en: if de.is_empty() { None } else { Some(de.clone()) },
-                                   subcategory_en: if sce.is_empty() { None } else { Some(sce.clone()) },
-                               });
-                               status.set("✅ Добавлен!".into());
-                               name.set(String::new()); price.set(String::new()); stock.set(String::new());
-                               description.set(String::new()); image_url.set(String::new()); video_url.set(String::new());
-                               name_en.set(String::new()); description_en.set(String::new());
-                               subcategory.set("tea".to_string()); new_cat_ru.set(String::new()); new_cat_en.set(String::new());
-                               auto_scroll_to_list();
-                               spawn(async move {
-                                   let body = json!({
-                                       "name": n, "subcategory": sc, "price": p, "stock": s_val,
-                                       "description": if d.is_empty() { serde_json::Value::Null } else { d.into() },
-                                       "image_url": if img.is_empty() { serde_json::Value::Null } else { img.into() },
-                                       "video_url": if vid.is_empty() { serde_json::Value::Null } else { vid.into() },
-                                       "name_en": if ne.is_empty() { serde_json::Value::Null } else { ne.into() },
-                                       "description_en": if de.is_empty() { serde_json::Value::Null } else { de.into() },
-                                       "subcategory_en": if sce.is_empty() { serde_json::Value::Null } else { sce.into() },
-                                   });
-                                   let url = format!("{}/api/tea-products", api_base_url());
-                                   let res = HTTP_CLIENT.clone().post(&url)
-                                       .header("X-Telegram-Init-Data", init_data.read().clone())
-    .header("X-Admin-Token", admin_token())
-    .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                       .json(&body).send().await;
-                                   submitting.set(false);
-                                   match res {
-                                       Ok(r) if r.status().is_success() => {
-                                           if let Ok(data) = r.json::<serde_json::Value>().await {
-                                               if let Some(real_id) = data["id"].as_str() {
-                                                   if let Some(t) = cache.write().iter_mut().find(|t| t.id == temp_id) { t.id = real_id.to_string(); }
-                                               }
-                                           }
-                                           TelegramApp::init().haptic_notification(HapticNotification::Success);
-                                       }
-                                       _ => { cache.write().retain(|t| t.id != temp_id); status.set("❌ Error".into()); TelegramApp::init().haptic_notification(HapticNotification::Error); }
-                                   }
-                               });
-                           },
-                           if *submitting.read() { "⏳..." } else { "➕ Добавить" }
-                       }
-                       {render_status(status)}
-                   }
-               }
-               h3 { style: list_title_style(), "Чай ({filtered.len()})" }
-               {render_search(search_query)}
-               if *loading.read() {
-                   div { style: "display:flex;flex-direction:column;gap:8px;",
-                       for _ in 0..4 {
-                           div { style: "background:var(--bg2);padding:8px 10px;border-radius:6px;display:flex;align-items:center;gap:6px;",
-                               Skeleton { shape: SkeletonShape::Avatar }
-                               div { style: "flex:1;display:flex;flex-direction:column;gap:4px;",
-                                   Skeleton { shape: SkeletonShape::Text, width: Some("60%".into()) }
-                                   Skeleton { shape: SkeletonShape::TextSm, width: Some("40%".into()) }
-                               }
-                           }
-                       }
-                   }
-               } else if filtered.is_empty() {
-                   EmptyState {
-                       icon: "🔍",
-                       title: "Ничего не найдено",
-                       description: "Попробуйте изменить запрос поиска",
-                       action: rsx! {
-                           button {
-                               style: "padding:8px 16px;background:var(--bg2);color:var(--text2);border:none;border-radius:4px;font-size:13px;cursor:pointer;",
-                               onclick: move |_| search_query.set(String::new()),
-                               "Очистить поиск"
-                           }
-                       },
-                   }
-               } else {
-                   div { "data-list": "true", style: "display:flex;flex-direction:column;gap:8px;",
-                       for t in filtered {
-                           if editing_id.read().as_deref() == Some(t.id.as_str()) {
-                               EditTeaCard {
-                                   key: "{t.id}",
-                                   item: t.clone(),
-                                   cache: cache,
-                                   on_saved: move |_| editing_id.set(None),
-                                   on_cancel: move |_| editing_id.set(None),
-                               }
-                           } else {
-                               ItemRow {
-                                   key: "{t.id}",
-                                   name: t.name.clone(),
-                                   sub: format!("{} • {}฿ • {} шт.", t.subcategory.clone().unwrap_or_default(), t.price, t.stock.unwrap_or(0)),
-                                   is_available: t.is_available,
-                                   image_url: t.image_url.clone(),
-                                   video_url: t.video_url.clone(),
-                                   on_edit: { let id = t.id.clone(); move |_| editing_id.set(Some(id.clone())) },
-                                   on_toggle: {
-                                       let id = t.id.clone(); let next = !t.is_available;
-                                       move |_| {
-                                           let id = id.clone();
-                                           if let Some(t) = cache.write().iter_mut().find(|t| t.id == id) { t.is_available = next; }
-                                           spawn(async move {
-                                               let url = format!("{}/api/tea-products/{}/availability", api_base_url(), id);
-                                               let res = HTTP_CLIENT.clone().put(&url)
-                                                   .header("X-Telegram-Init-Data", init_data.read().clone())
-                                                   .header("X-Admin-Token", admin_token())
-                                                   .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                                   .json(&json!({ "is_available": next })).send().await;
-                                               match res {
-                                                   Ok(r) if r.status().is_success() => { TelegramApp::init().haptic_notification(HapticNotification::Success); }
-                                                   _ => {
-                                                       if let Some(t) = cache.write().iter_mut().find(|t| t.id == id) { t.is_available = !next; }
-                                                       push_toast(toasts, "Не удалось изменить статус чая".into(), ToastKind::Error);
-                                                       TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                                   }
-                                               }
-                                           });
-                                       }
-                                   },
-                                   on_delete: {
-                                       let id = t.id.clone();
-                                       move |_| delete_target_id.set(Some(id.clone()))
-                                   }
-                               }
-                           }
-                       }
-                   }
-               }
-               DeleteConfirmModal {
-                   target: delete_target_id,
-                   item_name: "чай".to_string(),
-                   on_confirm: move |id: String| {
-                       let deleted = cache.read().iter().find(|t| t.id == id).cloned();
-                       cache.write().retain(|t| t.id != id);
-                       spawn(async move {
-                           let url = format!("{}/api/tea-products/{}", api_base_url(), id);
-                           let res = HTTP_CLIENT.clone().delete(&url)
-                               .header("X-Telegram-Init-Data", init_data.read().clone())
-                               .header("X-Admin-Token", admin_token())
-                               .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                               .send().await;
-                           match res {
-                               Ok(r) if r.status().is_success() => { push_toast(toasts, "Чай удалён".into(), ToastKind::Success); TelegramApp::init().haptic_notification(HapticNotification::Success); }
-                               _ => {
-                                   if let Some(item) = deleted { cache.write().push(item); }
-                                   push_toast(toasts, "Не удалось удалить чай".into(), ToastKind::Error);
-                                   TelegramApp::init().haptic_notification(HapticNotification::Error);
-                               }
-                           }
-                       });
-                   }
-               }
-               {render_toasts(toasts)}
-           }
-       }
-}
-
-// ── Sets tab (Optimistic UI) ──────────────────────────────────
-
-#[component]
-fn SetsTab() -> Element {
-    let telegram_id = use_telegram_id().unwrap_or(0);
-    let init_data = use_signal(use_telegram_init_data);
-    let mut cache: Signal<Vec<AdminSet>> = use_signal(|| {
-        #[cfg(target_arch = "wasm32")]
-        {
-            if let Some(window) = web_sys::window() {
-                if let Ok(Some(storage)) = window.local_storage() {
-                    if let Ok(Some(json)) = storage.get_item("wwb_admin_sets") {
-                        if json.len() <= 1_000_000 {
-                            if let Ok(data) = serde_json::from_str::<Vec<AdminSet>>(&json) {
-                                return data;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        Vec::new()
-    });
-    let mut loading = use_signal(|| true);
-    let mut name = use_signal(String::new);
-    let mut description = use_signal(String::new);
-    let mut icon = use_signal(String::new);
-    let mut image_url = use_signal(String::new);
-    let mut video_url = use_signal(String::new);
-    let mut name_en = use_signal(String::new);
-    let mut description_en = use_signal(String::new);
-    // Phase 3 / next cycle: IDs are now signals of Vec<String> rather
-    // than comma-separated text. The IdPicker component mutates these
-    // in-place via checkbox toggles.
-    let mut strain_ids: Signal<Vec<String>> = use_signal(Vec::new);
-    let mut accessory_ids: Signal<Vec<String>> = use_signal(Vec::new);
-    let mut total_price = use_signal(String::new);
-    let mut discount_percent = use_signal(String::new);
-    let mut is_deal_of_day = use_signal(|| false);
-    // Packs Phase 1: total weight (grams) + one promo badge.
-    let mut total_weight = use_signal(String::new);
-    let mut badge = use_signal(|| "none".to_string());
-    let mut status = use_signal(String::new);
-    let mut submitting = use_signal(|| false);
-    let mut editing_id: Signal<Option<String>> = use_signal(|| None);
-    let mut delete_target_id: Signal<Option<String>> = use_signal(|| None);
-    let mut search_query = use_signal(String::new);
-    let reload = use_signal(|| 0u32);
-    let toasts: Signal<Vec<ToastItem>> = use_signal(Vec::new);
-
-    // Catalog fetches for the IdPicker — separate from the main sets
-    // cache because they read different endpoints. Both are admin
-    // views (include_hidden=1) so the picker can target unavailable
-    // items if needed.
-    let mut strain_catalog: Signal<Vec<(String, String)>> = use_signal(Vec::new);
-    let mut accessory_catalog: Signal<Vec<(String, String)>> = use_signal(Vec::new);
-    let _ = use_resource(move || {
-        let init_data = init_data.read().clone();
-        async move {
-            let url = format!("{}/api/strains?include_hidden=1", api_base_url());
-            if let Ok(resp) = HTTP_CLIENT
-                .clone()
-                .get(&url)
-                .header("X-Telegram-Init-Data", init_data.clone())
-                .header("X-Admin-Token", admin_token())
-                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                .send()
-                .await
-            {
-                if let Ok(data) = resp.json::<StrainsResp>().await {
-                    strain_catalog.set(data.strains.into_iter().map(|s| (s.id, s.name)).collect());
-                }
-            }
-            Some(())
-        }
-    });
-    let _ = use_resource(move || {
-        let init_data = init_data.read().clone();
-        async move {
-            let url = format!("{}/api/accessories?include_hidden=1", api_base_url());
-            if let Ok(resp) = HTTP_CLIENT
-                .clone()
-                .get(&url)
-                .header("X-Telegram-Init-Data", init_data.clone())
-                .header("X-Admin-Token", admin_token())
-                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                .send()
-                .await
-            {
-                if let Ok(data) = resp.json::<AccessoriesResp>().await {
-                    accessory_catalog.set(
-                        data.accessories
-                            .into_iter()
-                            .map(|a| (a.id, a.name))
-                            .collect(),
-                    );
-                }
-            }
-            Some(())
-        }
-    });
-
-    use_effect(move || {
-        if editing_id.read().is_some() {
-            let _ = js_sys::eval("setTimeout(()=>{var el=document.querySelector('[data-editing]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},100);");
-        }
-    });
-
-    use_effect(move || {
-        let data = cache.read().clone();
-        #[cfg(target_arch = "wasm32")]
-        {
-            if let Some(window) = web_sys::window() {
-                if let Ok(Some(storage)) = window.local_storage() {
-                    let _ = storage.set_item(
-                        "wwb_admin_sets",
-                        &serde_json::to_string(&data).unwrap_or_default(),
-                    );
-                }
-            }
-        }
-    });
-
-    let _ = use_resource(move || {
-        let _ = reload.read();
-        let init_data = init_data.read().clone();
-        async move {
-            let url = format!("{}/api/sets?include_hidden=1", api_base_url());
-            if let Ok(resp) = HTTP_CLIENT
-                .clone()
-                .get(&url)
-                .header("X-Telegram-Init-Data", init_data.clone())
-                .header("X-Admin-Token", admin_token())
-                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                .send()
-                .await
-            {
-                if let Ok(data) = resp.json::<SetsResp>().await {
-                    cache.set(data.sets);
-                }
-            }
-            loading.set(false);
-            Some(())
-        }
-    });
-
-    let filtered: Vec<AdminSet> = {
-        let q = search_query.read().to_lowercase();
-        cache
-            .read()
-            .iter()
-            .filter(|s| q.is_empty() || s.name.to_lowercase().contains(&q))
-            .cloned()
-            .collect()
-    };
-
-    rsx! {
-        div {
-            FormCard {
-                title: "Добавить сет".to_string(),
-                children: rsx!{
-                    input { style: input_style(), placeholder: "Название", value: "{name}",
-                        oninput: move |e| name.set(e.value()) }
-                    textarea { style: textarea_style(), placeholder: "Описание", value: "{description}",
-                        oninput: move |e| description.set(e.value()) }
-                    input { style: input_style(), placeholder: "Иконка (emoji или URL)", value: "{icon}",
-                        oninput: move |e| icon.set(e.value()) }
-                    ImageUpload { image_url: image_url.read().clone(), on_change: move |url: String| image_url.set(url) }
-                    VideoUpload { video_url: video_url.read().clone(), on_change: move |url: String| video_url.set(url) }
-                    input { style: input_style(), placeholder: "Название (EN)", value: "{name_en}",
-                        oninput: move |e| name_en.set(e.value()) }
-                    textarea { style: textarea_style(), placeholder: "Описание (EN)", value: "{description_en}",
-                        oninput: move |e| description_en.set(e.value()) }
-                    IdPicker {
-                        label: "Сорта".to_string(),
-                        options: strain_catalog.read().clone(),
-                        selected: strain_ids,
-                    }
-                    IdPicker {
-                        label: "Аксессуары".to_string(),
-                        options: accessory_catalog.read().clone(),
-                        selected: accessory_ids,
-                    }
-                    input { style: input_style(), placeholder: "Цена ฿", value: "{total_price}", r#type: "number",
-                        oninput: move |e| total_price.set(e.value()) }
-                    input { style: input_style(), placeholder: "Скидка %", value: "{discount_percent}", r#type: "number",
-                        oninput: move |e| discount_percent.set(e.value()) }
-                    input { style: input_style(), placeholder: "Общий вес (г), напр. 10", value: "{total_weight}", r#type: "number",
-                        oninput: move |e| total_weight.set(e.value()) }
-                    select { style: input_style(), value: "{badge}", oninput: move |e| badge.set(e.value()),
-                        option { value: "none", "Без бейджа" }
-                        option { value: "sale", "🔴 SALE" }
-                        option { value: "special", "🟡 SPECIAL OFFER" }
-                        option { value: "limited", "🟣 LIMITED EDITION" }
-                    }
-                    label { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:#64748b;",
-                        input { r#type: "checkbox", checked: is_deal_of_day(),
-                            onchange: move |e| is_deal_of_day.set(e.checked()) }
-                        "Deal of the day"
-                    }
-                    button {
-                        style: if *submitting.read() { submit_btn_disabled_style() } else { submit_btn_style() },
-                        disabled: *submitting.read(),
-                        onclick: move |_| {
-                            let n = name().trim().to_string();
-                            let p = match total_price.read().trim().parse::<f64>() {
-                                Ok(v) if v >= 0.0 && v.is_finite() => v,
-                                _ => { status.set("❌ Цена должна быть числом ≥ 0".into()); return; }
-                            };
-                            let d = match discount_percent.read().trim().parse::<f64>() {
-                                Ok(v) if v.is_finite() => v,
-                                _ => { status.set("❌ Скидка должна быть числом".into()); return; }
-                            };
-                            // Weight is optional; empty → 0. Bound-check to the server range.
-                            let w = match total_weight.read().trim() {
-                                "" => 0.0,
-                                s => match s.parse::<f64>() {
-                                    Ok(v) if v.is_finite() && (0.0..=100_000.0).contains(&v) => v,
-                                    _ => { status.set("❌ Вес: число 0–100000".into()); return; }
-                                },
-                            };
-                            let bdg = badge();
-                            if n.is_empty() { status.set("❌ Название обязательно".into()); return; }
-                            let s_ids: Vec<String> = strain_ids.read().clone();
-                            let a_ids: Vec<String> = accessory_ids.read().clone();
-                            let desc = description();
-                            let ic = icon(); let img = image_url(); let vid = video_url();
-                            let ne = name_en(); let de = description_en();
-                            let deal = is_deal_of_day();
-                            submitting.set(true);
-                            let temp_id = format!("temp-{}", uuid::Uuid::new_v4());
-                            cache.write().insert(0, AdminSet {
-                                id: temp_id.clone(), name: n.clone(),
-                                description: if desc.is_empty() { None } else { Some(desc.clone()) },
-                                icon: if ic.is_empty() { None } else { Some(ic.clone()) },
-                                image_url: if img.is_empty() { None } else { Some(img.clone()) },
-                                video_url: if vid.is_empty() { None } else { Some(vid.clone()) },
-                                strain_ids: s_ids.clone(), accessory_ids: a_ids.clone(),
-                                total_price: p, discount_percent: d,
-                                is_available: true, is_deal_of_day: deal,
-                                name_en: if ne.is_empty() { None } else { Some(ne.clone()) },
-                                description_en: if de.is_empty() { None } else { Some(de.clone()) },
-                                total_weight_grams: w, badge: bdg.clone(),
-                            });
-                            status.set("✅ Добавлен!".into());
-                            name.set(String::new()); description.set(String::new()); icon.set(String::new());
-                            image_url.set(String::new()); video_url.set(String::new());
-                            name_en.set(String::new()); description_en.set(String::new());
-                            strain_ids.set(Vec::new()); accessory_ids.set(Vec::new());
-                            total_price.set(String::new()); discount_percent.set(String::new());
-                            is_deal_of_day.set(false);
-                            total_weight.set(String::new()); badge.set("none".to_string());
-                            auto_scroll_to_list();
-                            spawn(async move {
-                                let body = json!({
-                                    "name": n, "total_price": p, "discount_percent": d,
-                                    "description": if desc.is_empty() { serde_json::Value::Null } else { desc.into() },
-                                    "icon": if ic.is_empty() { serde_json::Value::Null } else { ic.into() },
-                                    "image_url": if img.is_empty() { serde_json::Value::Null } else { img.into() },
-                                    "video_url": if vid.is_empty() { serde_json::Value::Null } else { vid.into() },
-                                    "name_en": if ne.is_empty() { serde_json::Value::Null } else { ne.into() },
-                                    "description_en": if de.is_empty() { serde_json::Value::Null } else { de.into() },
-                                    "strain_ids": s_ids, "accessory_ids": a_ids,
-                                    "is_deal_of_day": deal,
-                                    "total_weight_grams": w, "badge": bdg,
-                                });
-                                let url = format!("{}/api/sets", api_base_url());
-                                let res = HTTP_CLIENT.clone().post(&url)
-                                    .header("X-Telegram-Init-Data", init_data.read().clone())
-                                    .header("X-Admin-Token", admin_token())
-                                    .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                    .json(&body).send().await;
-                                submitting.set(false);
-                                match res {
-                                    Ok(r) if r.status().is_success() => {
-                                        if let Ok(data) = r.json::<serde_json::Value>().await {
-                                            if let Some(real_id) = data["id"].as_str() {
-                                                if let Some(s) = cache.write().iter_mut().find(|s| s.id == temp_id) { s.id = real_id.to_string(); }
-                                            }
-                                        }
-                                        TelegramApp::init().haptic_notification(HapticNotification::Success);
-                                    }
-                                    _ => {
-                                        cache.write().retain(|s| s.id != temp_id);
-                                        status.set("❌ Ошибка добавления".into());
-                                        TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                    }
-                                }
-                            });
-                        },
-                        if *submitting.read() { "⏳..." } else { "➕ Добавить" }
-                    }
-                    {render_status(status)}
-                }
-            }
-            h3 { style: list_title_style(), "Сеты ({filtered.len()})" }
-            {render_search(search_query)}
-            if *loading.read() {
-                div { style: "display:flex;flex-direction:column;gap:8px;",
-                    for _ in 0..4 {
-                        div { style: "background:var(--bg2);padding:8px 10px;border-radius:6px;display:flex;align-items:center;gap:6px;",
-                            Skeleton { shape: SkeletonShape::Avatar }
-                            div { style: "flex:1;display:flex;flex-direction:column;gap:4px;",
-                                Skeleton { shape: SkeletonShape::Text, width: Some("60%".into()) }
-                                Skeleton { shape: SkeletonShape::TextSm, width: Some("40%".into()) }
-                            }
-                        }
-                    }
-                }
-            } else if cache.read().is_empty() && search_query.read().is_empty() {
-                EmptyState {
-                    icon: "📦",
-                    title: "Пока ничего нет",
-                    description: "Заполните форму выше — кнопка «➕ Добавить» создаст первую запись.",
-                }
-            } else if filtered.is_empty() {
-                EmptyState {
-                    icon: "🔍",
-                    title: "Ничего не найдено",
-                    description: "Попробуйте изменить запрос поиска",
-                    action: rsx! {
-                        button {
-                            style: "padding:8px 16px;background:var(--bg2);color:var(--text2);border:none;border-radius:4px;font-size:13px;cursor:pointer;",
-                            onclick: move |_| search_query.set(String::new()),
-                            "Очистить поиск"
-                        }
-                    },
-                }
-            } else {
-                div { "data-list": "true", style: "display:flex;flex-direction:column;gap:8px;",
-                    for s in filtered {
-                        if editing_id.read().as_deref() == Some(s.id.as_str()) {
-                            EditSetCard {
-                                key: "{s.id}",
-                                item: s.clone(),
-                                cache: cache,
-                                strain_catalog: strain_catalog.read().clone(),
-                                accessory_catalog: accessory_catalog.read().clone(),
-                                on_saved: move |_| editing_id.set(None),
-                                on_cancel: move |_| editing_id.set(None),
-                            }
-                        } else {
-                            ItemRow {
-                                key: "{s.id}",
-                                name: s.name.clone(),
-                                sub: format!("{} strains • {} accessories • {}฿", s.strain_ids.len(), s.accessory_ids.len(), s.total_price),
-                                is_available: s.is_available,
-                                image_url: s.icon.clone().filter(|i| i.starts_with("http://") || i.starts_with("https://") || (i.starts_with("/") && !i.starts_with("//"))),
-                                video_url: s.video_url.clone(),
-                                on_edit: { let id = s.id.clone(); move |_| editing_id.set(Some(id.clone())) },
-                                on_toggle: {
-                                    let id = s.id.clone(); let next = !s.is_available;
-                                    move |_| {
-                                        let id = id.clone();
-                                        if let Some(s) = cache.write().iter_mut().find(|s| s.id == id) { s.is_available = next; }
-                                        spawn(async move {
-                                            let url = format!("{}/api/sets/{}/availability", api_base_url(), id);
-                                            let res = HTTP_CLIENT.clone().put(&url)
-                                                .header("X-Telegram-Init-Data", init_data.read().clone())
-                                                .header("X-Admin-Token", admin_token())
-                                                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                                .json(&json!({ "is_available": next })).send().await;
-                                            match res {
-                                                Ok(r) if r.status().is_success() => { TelegramApp::init().haptic_notification(HapticNotification::Success); }
-                                                _ => {
-                                                    if let Some(s) = cache.write().iter_mut().find(|s| s.id == id) { s.is_available = !next; }
-                                                    push_toast(toasts, "Не удалось изменить статус сета".into(), ToastKind::Error);
-                                                    TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                                }
-                                            }
-                                        });
-                                    }
-                                },
-                                on_delete: { let id = s.id.clone(); move |_| delete_target_id.set(Some(id.clone())) }
-                            }
-                        }
-                    }
-                }
-            }
-            DeleteConfirmModal {
-                target: delete_target_id,
-                item_name: "сет".to_string(),
-                on_confirm: move |id: String| {
-                    let deleted = cache.read().iter().find(|s| s.id == id).cloned();
-                    cache.write().retain(|s| s.id != id);
-                    spawn(async move {
-                        let url = format!("{}/api/sets/{}", api_base_url(), id);
-                        let res = HTTP_CLIENT.clone().delete(&url)
-                            .header("X-Telegram-Init-Data", init_data.read().clone())
-                            .header("X-Admin-Token", admin_token())
-                            .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                            .send().await;
-                        match res {
-                            Ok(r) if r.status().is_success() => { push_toast(toasts, "Сет удалён".into(), ToastKind::Success); TelegramApp::init().haptic_notification(HapticNotification::Success); }
-                            _ => {
-                                if let Some(item) = deleted { cache.write().push(item); }
-                                push_toast(toasts, "Не удалось удалить сет".into(), ToastKind::Error);
-                                TelegramApp::init().haptic_notification(HapticNotification::Error);
-                            }
-                        }
-                    });
-                }
-            }
-            {render_toasts(toasts)}
-        }
-    }
-}
-
-#[component]
-fn EditSetCard(
-    item: AdminSet,
-    cache: Signal<Vec<AdminSet>>,
-    strain_catalog: Vec<(String, String)>,
-    accessory_catalog: Vec<(String, String)>,
-    on_saved: EventHandler<()>,
-    on_cancel: EventHandler<()>,
-) -> Element {
-    let telegram_id = use_telegram_id().unwrap_or(0);
-    let init_data = use_signal(use_telegram_init_data);
-    let mut name = use_signal(|| item.name.clone());
-    let mut description = use_signal(|| item.description.clone().unwrap_or_default());
-    let mut icon = use_signal(|| item.icon.clone().unwrap_or_default());
-    let mut image_url = use_signal(|| item.image_url.clone().unwrap_or_default());
-    let mut video_url = use_signal(|| item.video_url.clone().unwrap_or_default());
-    let mut name_en = use_signal(|| item.name_en.clone().unwrap_or_default());
-    let mut description_en = use_signal(|| item.description_en.clone().unwrap_or_default());
-    let strain_ids: Signal<Vec<String>> = use_signal(|| item.strain_ids.clone());
-    let accessory_ids: Signal<Vec<String>> = use_signal(|| item.accessory_ids.clone());
-    let mut total_price = use_signal(|| item.total_price.to_string());
-    let mut discount_percent = use_signal(|| item.discount_percent.to_string());
-    let mut is_deal_of_day = use_signal(|| item.is_deal_of_day);
-    let mut total_weight = use_signal(|| {
-        if item.total_weight_grams > 0.0 {
-            item.total_weight_grams.to_string()
-        } else {
-            String::new()
-        }
-    });
-    let mut badge = use_signal(|| {
-        if item.badge.is_empty() {
-            "none".to_string()
-        } else {
-            item.badge.clone()
-        }
-    });
-    let mut status = use_signal(String::new);
-    let item_id = item.id.clone();
-    let is_available = item.is_available;
-    rsx! {
-        div { "data-editing": "true", style: edit_card_style(),
-            div { style: edit_header_style(), "✏️ Редактирование" }
-            input { style: input_style(), placeholder: "Название", value: "{name}", oninput: move |e| name.set(e.value()) }
-            textarea { style: textarea_style(), placeholder: "Описание", value: "{description}", oninput: move |e| description.set(e.value()) }
-            input { style: input_style(), placeholder: "Иконка", value: "{icon}", oninput: move |e| icon.set(e.value()) }
-            ImageUpload { image_url: image_url.read().clone(), on_change: move |url: String| image_url.set(url) }
-            VideoUpload { video_url: video_url.read().clone(), on_change: move |url: String| video_url.set(url) }
-            input { style: input_style(), placeholder: "Название (EN)", value: "{name_en}", oninput: move |e| name_en.set(e.value()) }
-            textarea { style: textarea_style(), placeholder: "Описание (EN)", value: "{description_en}", oninput: move |e| description_en.set(e.value()) }
-            IdPicker {
-                label: "Сорта".to_string(),
-                options: strain_catalog,
-                selected: strain_ids,
-            }
-            IdPicker {
-                label: "Аксессуары".to_string(),
-                options: accessory_catalog,
-                selected: accessory_ids,
-            }
-            input { style: input_style(), placeholder: "Цена ฿", value: "{total_price}", r#type: "number", oninput: move |e| total_price.set(e.value()) }
-            input { style: input_style(), placeholder: "Скидка %", value: "{discount_percent}", r#type: "number", oninput: move |e| discount_percent.set(e.value()) }
-            input { style: input_style(), placeholder: "Общий вес (г)", value: "{total_weight}", r#type: "number", oninput: move |e| total_weight.set(e.value()) }
-            select { style: input_style(), value: "{badge}", oninput: move |e| badge.set(e.value()),
-                option { value: "none", "Без бейджа" }
-                option { value: "sale", "🔴 SALE" }
-                option { value: "special", "🟡 SPECIAL OFFER" }
-                option { value: "limited", "🟣 LIMITED EDITION" }
-            }
-            label { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:#64748b;",
-                input { r#type: "checkbox", checked: is_deal_of_day(),
-                    onchange: move |e| is_deal_of_day.set(e.checked()) }
-                "Deal of the day"
-            }
-            div { style: "display:flex;gap:8px;",
-                button { style: submit_btn_style(),
-                    onclick: move |_| {
-                        let n = name().trim().to_string();
-                        let p = match total_price.read().trim().parse::<f64>() {
-                            Ok(v) if v >= 0.0 && v.is_finite() => v,
-                            _ => { status.set("❌ Цена должна быть числом ≥ 0".into()); return; }
-                        };
-                        let d = match discount_percent.read().trim().parse::<f64>() {
-                            Ok(v) if v.is_finite() => v,
-                            _ => { status.set("❌ Скидка должна быть числом".into()); return; }
-                        };
-                        let w = match total_weight.read().trim() {
-                            "" => 0.0,
-                            s => match s.parse::<f64>() {
-                                Ok(v) if v.is_finite() && (0.0..=100_000.0).contains(&v) => v,
-                                _ => { status.set("❌ Вес: число 0–100000".into()); return; }
-                            },
-                        };
-                        let bdg = badge();
-                        if n.is_empty() { status.set("❌ Название обязательно".into()); return; }
-                        let desc = description();
-                        let ic = icon(); let img = image_url(); let vid = video_url();
-                        let ne = name_en(); let de = description_en();
-                        let s_ids: Vec<String> = strain_ids.read().clone();
-                        let a_ids: Vec<String> = accessory_ids.read().clone();
-                        let deal = is_deal_of_day();
-                        let id = item_id.clone();
-                        let original = cache.read().iter().find(|s| s.id == id).cloned();
-                        if let Some(s) = cache.write().iter_mut().find(|s| s.id == id) {
-                            s.name = n.clone();
-                            s.description = if desc.is_empty() { None } else { Some(desc.clone()) };
-                            s.icon = if ic.is_empty() { None } else { Some(ic.clone()) };
-                            s.image_url = if img.is_empty() { None } else { Some(img.clone()) };
-                            s.video_url = if vid.is_empty() { None } else { Some(vid.clone()) };
-                            s.strain_ids = s_ids.clone();
-                            s.accessory_ids = a_ids.clone();
-                            s.total_price = p;
-                            s.discount_percent = d;
-                            s.is_deal_of_day = deal;
-                            s.is_available = is_available;
-                            s.name_en = if ne.is_empty() { None } else { Some(ne.clone()) };
-                            s.description_en = if de.is_empty() { None } else { Some(de.clone()) };
-                            s.total_weight_grams = w;
-                            s.badge = bdg.clone();
-                        }
-                        spawn(async move {
-                            let body = json!({
-                                "name": n, "total_price": p, "discount_percent": d,
-                                "description": if desc.is_empty() { serde_json::Value::Null } else { desc.into() },
-                                "icon": if ic.is_empty() { serde_json::Value::Null } else { ic.into() },
-                                "image_url": if img.is_empty() { serde_json::Value::Null } else { img.into() },
-                                "video_url": if vid.is_empty() { serde_json::Value::Null } else { vid.into() },
-                                "name_en": if ne.is_empty() { serde_json::Value::Null } else { ne.into() },
-                                "description_en": if de.is_empty() { serde_json::Value::Null } else { de.into() },
-                                "strain_ids": s_ids, "accessory_ids": a_ids,
-                                "is_deal_of_day": deal,
-                                "is_available": is_available,
-                                "total_weight_grams": w, "badge": bdg,
-                            });
-                            let url = format!("{}/api/sets/{}", api_base_url(), id);
-                            let res = HTTP_CLIENT.clone().put(&url)
-                                .header("X-Telegram-Init-Data", init_data.read().clone())
-                                .header("X-Admin-Token", admin_token())
-                                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                .json(&body).send().await;
-                            // Surface the real reason (HTTP status + body) instead
-                            // of an opaque "Не сохранено", like the accessory/garden fix.
-                            let outcome = match res {
-                                Ok(r) if r.status().is_success() => Ok(()),
-                                Ok(r) => {
-                                    let st = r.status().as_u16();
-                                    let body = r.text().await.unwrap_or_default();
-                                    let b = body.trim();
-                                    if b.is_empty() { Err(format!("HTTP {st}")) }
-                                    else { Err(format!("HTTP {st}: {}", b.chars().take(80).collect::<String>())) }
-                                }
-                                Err(_) => Err("сеть/таймаут".to_string()),
-                            };
-                            match outcome {
-                                Ok(()) => {
-                                    on_saved.call(());
-                                    TelegramApp::init().haptic_notification(HapticNotification::Success);
-                                }
-                                Err(reason) => {
-                                    TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                    if let Some(orig) = original { if let Some(s) = cache.write().iter_mut().find(|s| s.id == id) { *s = orig; } }
-                                    status.set(format!("❌ Не сохранено ({reason})"));
-                                }
-                            }
-                        });
-                    },
-                    "💾 Сохранить"
-                }
-                button { style: cancel_btn_style(), onclick: move |_| on_cancel.call(()), "Отмена" }
-            }
-            {render_status(status)}
-        }
-    }
-}
-
-// ── Accessory Sets tab (Optimistic UI) ────────────────────────
-
-#[component]
-fn AccessorySetsTab() -> Element {
-    let telegram_id = use_telegram_id().unwrap_or(0);
-    let init_data = use_signal(use_telegram_init_data);
-    let mut cache: Signal<Vec<AdminAccessorySet>> = use_signal(|| {
-        #[cfg(target_arch = "wasm32")]
-        {
-            if let Some(window) = web_sys::window() {
-                if let Ok(Some(storage)) = window.local_storage() {
-                    if let Ok(Some(json)) = storage.get_item("wwb_admin_accessory_sets") {
-                        if json.len() <= 1_000_000 {
-                            if let Ok(data) = serde_json::from_str::<Vec<AdminAccessorySet>>(&json)
-                            {
-                                return data;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        Vec::new()
-    });
-    let mut loading = use_signal(|| true);
-    let mut name = use_signal(String::new);
-    let mut description = use_signal(String::new);
-    let mut icon = use_signal(String::new);
-    let mut image_url = use_signal(String::new);
-    let mut video_url = use_signal(String::new);
-    // Cycle (this commit): textarea-of-comma-separated-IDs replaced by
-    // IdPicker checkbox list — same pattern as SetsTab.
-    let mut accessories: Signal<Vec<String>> = use_signal(Vec::new);
-    let mut total_price = use_signal(String::new);
-    let mut discount_percent = use_signal(String::new);
-    let mut is_deal_of_day = use_signal(|| false);
-    let mut name_en = use_signal(String::new);
-    let mut description_en = use_signal(String::new);
-    let mut status = use_signal(String::new);
-    let mut submitting = use_signal(|| false);
-    let mut editing_id: Signal<Option<String>> = use_signal(|| None);
-    let mut delete_target_id: Signal<Option<String>> = use_signal(|| None);
-    let mut search_query = use_signal(String::new);
-    let reload = use_signal(|| 0u32);
-    let toasts: Signal<Vec<ToastItem>> = use_signal(Vec::new);
-
-    // Catalog fetch for the IdPicker — accessories admin endpoint.
-    let mut accessory_catalog: Signal<Vec<(String, String)>> = use_signal(Vec::new);
-    let _ = use_resource(move || {
-        let init_data = init_data.read().clone();
-        async move {
-            let url = format!("{}/api/accessories?include_hidden=1", api_base_url());
-            if let Ok(resp) = HTTP_CLIENT
-                .clone()
-                .get(&url)
-                .header("X-Telegram-Init-Data", init_data.clone())
-                .header("X-Admin-Token", admin_token())
-                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                .send()
-                .await
-            {
-                if let Ok(data) = resp.json::<AccessoriesResp>().await {
-                    accessory_catalog.set(
-                        data.accessories
-                            .into_iter()
-                            .map(|a| (a.id, a.name))
-                            .collect(),
-                    );
-                }
-            }
-            Some(())
-        }
-    });
-
-    use_effect(move || {
-        if editing_id.read().is_some() {
-            let _ = js_sys::eval("setTimeout(()=>{var el=document.querySelector('[data-editing]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},100);");
-        }
-    });
-
-    use_effect(move || {
-        let data = cache.read().clone();
-        #[cfg(target_arch = "wasm32")]
-        {
-            if let Some(window) = web_sys::window() {
-                if let Ok(Some(storage)) = window.local_storage() {
-                    let _ = storage.set_item(
-                        "wwb_admin_accessory_sets",
-                        &serde_json::to_string(&data).unwrap_or_default(),
-                    );
-                }
-            }
-        }
-    });
-
-    let _ = use_resource(move || {
-        let _ = reload.read();
-        let init_data = init_data.read().clone();
-        async move {
-            let url = format!("{}/api/accessory-sets?include_hidden=1", api_base_url());
-            if let Ok(resp) = HTTP_CLIENT
-                .clone()
-                .get(&url)
-                .header("X-Telegram-Init-Data", init_data.clone())
-                .header("X-Admin-Token", admin_token())
-                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                .send()
-                .await
-            {
-                if let Ok(data) = resp.json::<AccessorySetsResp>().await {
-                    cache.set(data.accessory_sets);
-                }
-            }
-            loading.set(false);
-            Some(())
-        }
-    });
-
-    let filtered: Vec<AdminAccessorySet> = {
-        let q = search_query.read().to_lowercase();
-        cache
-            .read()
-            .iter()
-            .filter(|s| q.is_empty() || s.name.to_lowercase().contains(&q))
-            .cloned()
-            .collect()
-    };
-
-    rsx! {
-        div {
-            FormCard {
-                title: "Добавить набор аксессуаров".to_string(),
-                children: rsx!{
-                    input { style: input_style(), placeholder: "Название (RU)", value: "{name}",
-                        oninput: move |e| name.set(e.value()) }
-                    textarea { style: textarea_style(), placeholder: "Описание (RU)", value: "{description}",
-                        oninput: move |e| description.set(e.value()) }
-                    input { style: input_style(), placeholder: "Иконка (emoji или URL)", value: "{icon}",
-                        oninput: move |e| icon.set(e.value()) }
-                    ImageUpload { image_url: image_url.read().clone(), on_change: move |url: String| image_url.set(url) }
-                    VideoUpload { video_url: video_url.read().clone(), on_change: move |url: String| video_url.set(url) }
-                    IdPicker {
-                        label: "Аксессуары".to_string(),
-                        options: accessory_catalog.read().clone(),
-                        selected: accessories,
-                    }
-                    input { style: input_style(), placeholder: "Цена ฿", value: "{total_price}", r#type: "number",
-                        oninput: move |e| total_price.set(e.value()) }
-                    input { style: input_style(), placeholder: "Скидка %", value: "{discount_percent}", r#type: "number",
-                        oninput: move |e| discount_percent.set(e.value()) }
-                    label { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:#64748b;",
-                        input { r#type: "checkbox", checked: is_deal_of_day(),
-                            onchange: move |e| is_deal_of_day.set(e.checked()) }
-                        "Deal of the day"
-                    }
-                    div { style: en_section_style(), "🇬🇧 English" }
-                    input { style: input_style(), placeholder: "Name (EN)", value: "{name_en}",
-                        oninput: move |e| name_en.set(e.value()) }
-                    textarea { style: textarea_style(), placeholder: "Description (EN)", value: "{description_en}",
-                        oninput: move |e| description_en.set(e.value()) }
-                    button {
-                        style: if *submitting.read() { submit_btn_disabled_style() } else { submit_btn_style() },
-                        disabled: *submitting.read(),
-                        onclick: move |_| {
-                            let n = name().trim().to_string();
-                            let p = match total_price.read().trim().parse::<f64>() {
-                                Ok(v) if v >= 0.0 && v.is_finite() => v,
-                                _ => { status.set("❌ Цена должна быть числом ≥ 0".into()); return; }
-                            };
-                            let d = match discount_percent.read().trim().parse::<f64>() {
-                                Ok(v) if (0.0..=100.0).contains(&v) && v.is_finite() => v,
-                                _ => { status.set("❌ Скидка должна быть числом 0–100".into()); return; }
-                            };
-                            if n.is_empty() { status.set("❌ Название обязательно".into()); return; }
-                            let accs: Vec<String> = accessories.read().clone();
-                            let desc = description();
-                            let ic = icon(); let img = image_url(); let vid = video_url();
-                            let deal = is_deal_of_day();
-                            let ne = name_en(); let de = description_en();
-                            submitting.set(true);
-                            let temp_id = format!("temp-{}", uuid::Uuid::new_v4());
-                            cache.write().insert(0, AdminAccessorySet {
-                                id: temp_id.clone(), name: n.clone(),
-                                description: if desc.is_empty() { None } else { Some(desc.clone()) },
-                                icon: if ic.is_empty() { None } else { Some(ic.clone()) },
-                                accessories: accs.clone(),
-                                total_price: p, discount_percent: d,
-                                is_available: true, is_deal_of_day: deal,
-                                name_en: if ne.is_empty() { None } else { Some(ne.clone()) },
-                                description_en: if de.is_empty() { None } else { Some(de.clone()) },
-                                image_url: if img.is_empty() { None } else { Some(img.clone()) },
-                                video_url: if vid.is_empty() { None } else { Some(vid.clone()) },
-                            });
-                            status.set("✅ Добавлен!".into());
-                            name.set(String::new()); description.set(String::new()); icon.set(String::new()); image_url.set(String::new()); video_url.set(String::new());
-                            accessories.set(Vec::new()); total_price.set(String::new()); discount_percent.set(String::new());
-                            is_deal_of_day.set(false); name_en.set(String::new()); description_en.set(String::new());
-                            auto_scroll_to_list();
-                            spawn(async move {
-                                let body = json!({
-                                    "name": n, "total_price": p, "discount_percent": d,
-                                    "description": if desc.is_empty() { serde_json::Value::Null } else { desc.into() },
-                                    "icon": if ic.is_empty() { serde_json::Value::Null } else { ic.into() },
-                                    "image_url": if img.is_empty() { serde_json::Value::Null } else { img.into() },
-                                    "video_url": if vid.is_empty() { serde_json::Value::Null } else { vid.into() },
-                                    "accessories": accs,
-                                    "is_deal_of_day": deal,
-                                    "is_available": true,
-                                    "name_en": if ne.is_empty() { serde_json::Value::Null } else { ne.into() },
-                                    "description_en": if de.is_empty() { serde_json::Value::Null } else { de.into() },
-                                });
-                                let url = format!("{}/api/accessory-sets", api_base_url());
-                                let res = HTTP_CLIENT.clone().post(&url)
-                                    .header("X-Telegram-Init-Data", init_data.read().clone())
-                                    .header("X-Admin-Token", admin_token())
-                                    .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                    .json(&body).send().await;
-                                submitting.set(false);
-                                match res {
-                                    Ok(r) if r.status().is_success() => {
-                                        if let Ok(data) = r.json::<serde_json::Value>().await {
-                                            if let Some(real_id) = data["id"].as_str() {
-                                                if let Some(s) = cache.write().iter_mut().find(|s| s.id == temp_id) { s.id = real_id.to_string(); }
-                                            }
-                                        }
-                                        TelegramApp::init().haptic_notification(HapticNotification::Success);
-                                    }
-                                    _ => {
-                                        cache.write().retain(|s| s.id != temp_id);
-                                        status.set("❌ Ошибка добавления".into());
-                                        TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                    }
-                                }
-                            });
-                        },
-                        if *submitting.read() { "⏳..." } else { "➕ Добавить" }
-                    }
-                    {render_status(status)}
-                }
-            }
-            h3 { style: list_title_style(), "Наборы аксессуаров ({filtered.len()})" }
-            {render_search(search_query)}
-            if *loading.read() {
-                div { style: "display:flex;flex-direction:column;gap:8px;",
-                    for _ in 0..4 {
-                        div { style: "background:var(--bg2);padding:8px 10px;border-radius:6px;display:flex;align-items:center;gap:6px;",
-                            Skeleton { shape: SkeletonShape::Avatar }
-                            div { style: "flex:1;display:flex;flex-direction:column;gap:4px;",
-                                Skeleton { shape: SkeletonShape::Text, width: Some("60%".into()) }
-                                Skeleton { shape: SkeletonShape::TextSm, width: Some("40%".into()) }
-                            }
-                        }
-                    }
-                }
-            } else if cache.read().is_empty() && search_query.read().is_empty() {
-                EmptyState {
-                    icon: "📦",
-                    title: "Пока ничего нет",
-                    description: "Заполните форму выше — кнопка «➕ Добавить» создаст первую запись.",
-                }
-            } else if filtered.is_empty() {
-                EmptyState {
-                    icon: "🔍",
-                    title: "Ничего не найдено",
-                    description: "Попробуйте изменить запрос поиска",
-                    action: rsx! {
-                        button {
-                            style: "padding:8px 16px;background:var(--bg2);color:var(--text2);border:none;border-radius:4px;font-size:13px;cursor:pointer;",
-                            onclick: move |_| search_query.set(String::new()),
-                            "Очистить поиск"
-                        }
-                    },
-                }
-            } else {
-                div { "data-list": "true", style: "display:flex;flex-direction:column;gap:8px;",
-                    for s in filtered {
-                        if editing_id.read().as_deref() == Some(s.id.as_str()) {
-                            EditAccessorySetCard {
-                                key: "{s.id}",
-                                item: s.clone(),
-                                cache: cache,
-                                accessory_catalog: accessory_catalog.read().clone(),
-                                on_saved: move |_| editing_id.set(None),
-                                on_cancel: move |_| editing_id.set(None),
-                            }
-                        } else {
-                            ItemRow {
-                                key: "{s.id}",
-                                name: s.name.clone(),
-                                sub: format!("{} items • {}฿", s.accessories.len(), s.total_price),
-                                is_available: s.is_available,
-                                image_url: s.image_url.clone().filter(|i| i.starts_with("http://") || i.starts_with("https://") || (i.starts_with("/") && !i.starts_with("//"))).or_else(|| s.icon.clone().filter(|i| i.starts_with("http://") || i.starts_with("https://") || (i.starts_with("/") && !i.starts_with("//")))),
-                                video_url: s.video_url.clone(),
-                                on_edit: { let id = s.id.clone(); move |_| editing_id.set(Some(id.clone())) },
-                                on_toggle: {
-                                    let id = s.id.clone(); let next = !s.is_available;
-                                    move |_| {
-                                        let id = id.clone();
-                                        if let Some(s) = cache.write().iter_mut().find(|s| s.id == id) { s.is_available = next; }
-                                        spawn(async move {
-                                            let url = format!("{}/api/accessory-sets/{}/availability", api_base_url(), id);
-                                            let res = HTTP_CLIENT.clone().put(&url)
-                                                .header("X-Telegram-Init-Data", init_data.read().clone())
-                                                .header("X-Admin-Token", admin_token())
-                                                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                                .json(&json!({ "is_available": next })).send().await;
-                                            match res {
-                                                Ok(r) if r.status().is_success() => { TelegramApp::init().haptic_notification(HapticNotification::Success); }
-                                                _ => {
-                                                    if let Some(s) = cache.write().iter_mut().find(|s| s.id == id) { s.is_available = !next; }
-                                                    push_toast(toasts, "Не удалось изменить статус".into(), ToastKind::Error);
-                                                    TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                                }
-                                            }
-                                        });
-                                    }
-                                },
-                                on_delete: { let id = s.id.clone(); move |_| delete_target_id.set(Some(id.clone())) }
-                            }
-                        }
-                    }
-                }
-            }
-            DeleteConfirmModal {
-                target: delete_target_id,
-                item_name: "набор".to_string(),
-                on_confirm: move |id: String| {
-                    let deleted = cache.read().iter().find(|s| s.id == id).cloned();
-                    cache.write().retain(|s| s.id != id);
-                    spawn(async move {
-                        let url = format!("{}/api/accessory-sets/{}", api_base_url(), id);
-                        let res = HTTP_CLIENT.clone().delete(&url)
-                            .header("X-Telegram-Init-Data", init_data.read().clone())
-                            .header("X-Admin-Token", admin_token())
-                            .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                            .send().await;
-                        match res {
-                            Ok(r) if r.status().is_success() => { push_toast(toasts, "Набор удалён".into(), ToastKind::Success); TelegramApp::init().haptic_notification(HapticNotification::Success); }
-                            _ => {
-                                if let Some(item) = deleted { cache.write().push(item); }
-                                push_toast(toasts, "Не удалось удалить набор".into(), ToastKind::Error);
-                                TelegramApp::init().haptic_notification(HapticNotification::Error);
-                            }
-                        }
-                    });
-                }
-            }
-            {render_toasts(toasts)}
-        }
-    }
-}
-
-#[component]
-fn EditAccessorySetCard(
-    item: AdminAccessorySet,
-    cache: Signal<Vec<AdminAccessorySet>>,
-    accessory_catalog: Vec<(String, String)>,
-    on_saved: EventHandler<()>,
-    on_cancel: EventHandler<()>,
-) -> Element {
-    let telegram_id = use_telegram_id().unwrap_or(0);
-    let init_data = use_signal(use_telegram_init_data);
-    let mut name = use_signal(|| item.name.clone());
-    let mut description = use_signal(|| item.description.clone().unwrap_or_default());
-    let mut icon = use_signal(|| item.icon.clone().unwrap_or_default());
-    let mut image_url = use_signal(|| item.image_url.clone().unwrap_or_default());
-    let mut video_url = use_signal(|| item.video_url.clone().unwrap_or_default());
-    let accessories: Signal<Vec<String>> = use_signal(|| item.accessories.clone());
-    let mut total_price = use_signal(|| item.total_price.to_string());
-    let mut discount_percent = use_signal(|| item.discount_percent.to_string());
-    let mut is_deal_of_day = use_signal(|| item.is_deal_of_day);
-    let mut name_en = use_signal(|| item.name_en.clone().unwrap_or_default());
-    let mut description_en = use_signal(|| item.description_en.clone().unwrap_or_default());
-    let mut status = use_signal(String::new);
-    let item_id = item.id.clone();
-    let is_available = item.is_available;
-    rsx! {
-        div { "data-editing": "true", style: edit_card_style(),
-            div { style: edit_header_style(), "✏️ Редактирование" }
-            input { style: input_style(), placeholder: "Название (RU)", value: "{name}", oninput: move |e| name.set(e.value()) }
-            textarea { style: textarea_style(), placeholder: "Описание (RU)", value: "{description}", oninput: move |e| description.set(e.value()) }
-            input { style: input_style(), placeholder: "Иконка", value: "{icon}", oninput: move |e| icon.set(e.value()) }
-            ImageUpload { image_url: image_url.read().clone(), on_change: move |url: String| image_url.set(url) }
-            VideoUpload { video_url: video_url.read().clone(), on_change: move |url: String| video_url.set(url) }
-            IdPicker {
-                label: "Аксессуары".to_string(),
-                options: accessory_catalog,
-                selected: accessories,
-            }
-            input { style: input_style(), placeholder: "Цена ฿", value: "{total_price}", r#type: "number", oninput: move |e| total_price.set(e.value()) }
-            input { style: input_style(), placeholder: "Скидка %", value: "{discount_percent}", r#type: "number", oninput: move |e| discount_percent.set(e.value()) }
-            label { style: "display:flex;align-items:center;gap:8px;font-size:13px;color:#64748b;",
-                input { r#type: "checkbox", checked: is_deal_of_day(),
-                    onchange: move |e| is_deal_of_day.set(e.checked()) }
-                "Deal of the day"
-            }
-            div { style: en_section_style(), "🇬🇧 English" }
-            input { style: input_style(), placeholder: "Name (EN)", value: "{name_en}", oninput: move |e| name_en.set(e.value()) }
-            textarea { style: textarea_style(), placeholder: "Description (EN)", value: "{description_en}", oninput: move |e| description_en.set(e.value()) }
-            div { style: "display:flex;gap:8px;",
-                button { style: submit_btn_style(),
-                    onclick: move |_| {
-                        let n = name().trim().to_string();
-                        let p = match total_price.read().trim().parse::<f64>() {
-                            Ok(v) if v >= 0.0 && v.is_finite() => v,
-                            _ => { status.set("❌ Цена должна быть числом ≥ 0".into()); return; }
-                        };
-                        let d = match discount_percent.read().trim().parse::<f64>() {
-                            Ok(v) if (0.0..=100.0).contains(&v) && v.is_finite() => v,
-                            _ => { status.set("❌ Скидка должна быть числом 0–100".into()); return; }
-                        };
-                        if n.is_empty() { status.set("❌ Название обязательно".into()); return; }
-                        let accs: Vec<String> = accessories.read().clone();
-                        let desc = description();
-                        let ic = icon(); let img = image_url(); let vid = video_url();
-                        let deal = is_deal_of_day();
-                        let ne = name_en(); let de = description_en();
-                        let id = item_id.clone();
-                        let original = cache.read().iter().find(|s| s.id == id).cloned();
-                        if let Some(s) = cache.write().iter_mut().find(|s| s.id == id) {
-                            s.name = n.clone();
-                            s.description = if desc.is_empty() { None } else { Some(desc.clone()) };
-                            s.icon = if ic.is_empty() { None } else { Some(ic.clone()) };
-                            s.image_url = if img.is_empty() { None } else { Some(img.clone()) };
-                            s.video_url = if vid.is_empty() { None } else { Some(vid.clone()) };
-                            s.accessories = accs.clone();
-                            s.total_price = p;
-                            s.discount_percent = d;
-                            s.is_deal_of_day = deal;
-                            s.is_available = is_available;
-                            s.name_en = if ne.is_empty() { None } else { Some(ne.clone()) };
-                            s.description_en = if de.is_empty() { None } else { Some(de.clone()) };
-                        }
-                        spawn(async move {
-                            let body = json!({
-                                "name": n, "total_price": p, "discount_percent": d,
-                                "description": if desc.is_empty() { serde_json::Value::Null } else { desc.into() },
-                                "icon": if ic.is_empty() { serde_json::Value::Null } else { ic.into() },
-                                "image_url": if img.is_empty() { serde_json::Value::Null } else { img.into() },
-                                "video_url": if vid.is_empty() { serde_json::Value::Null } else { vid.into() },
-                                "accessories": accs,
-                                "is_deal_of_day": deal,
-                                "is_available": is_available,
-                                "name_en": if ne.is_empty() { serde_json::Value::Null } else { ne.into() },
-                                "description_en": if de.is_empty() { serde_json::Value::Null } else { de.into() },
-                            });
-                            let url = format!("{}/api/accessory-sets/{}", api_base_url(), id);
-                            let res = HTTP_CLIENT.clone().put(&url)
-                                .header("X-Telegram-Init-Data", init_data.read().clone())
-                                .header("X-Admin-Token", admin_token())
-                                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                .json(&body).send().await;
-                            let outcome = match res {
-                                Ok(r) if r.status().is_success() => Ok(()),
-                                Ok(r) => {
-                                    let st = r.status().as_u16();
-                                    let body = r.text().await.unwrap_or_default();
-                                    let b = body.trim();
-                                    if b.is_empty() { Err(format!("HTTP {st}")) }
-                                    else { Err(format!("HTTP {st}: {}", b.chars().take(80).collect::<String>())) }
-                                }
-                                Err(_) => Err("сеть/таймаут".to_string()),
-                            };
-                            match outcome {
-                                Ok(()) => {
-                                    on_saved.call(());
-                                    status.set("✅ Сохранено".into());
-                                    TelegramApp::init().haptic_notification(HapticNotification::Success);
-                                }
-                                Err(reason) => {
-                                    TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                    if let Some(orig) = original { if let Some(s) = cache.write().iter_mut().find(|s| s.id == id) { *s = orig; } }
-                                    status.set(format!("❌ Не сохранено ({reason})"));
-                                }
-                            }
-                        });
-                    },
-                    "💾 Сохранить"
-                }
-                button { style: cancel_btn_style(), onclick: move |_| on_cancel.call(()), "Отмена" }
-            }
-            {render_status(status)}
-        }
-    }
-}
-
-// ── Tea Sets tab (Optimistic UI) ──────────────────────────────
-
-#[component]
-fn TeaSetsTab() -> Element {
-    let telegram_id = use_telegram_id().unwrap_or(0);
-    let init_data = use_signal(use_telegram_init_data);
-    let mut cache: Signal<Vec<AdminTeaSet>> = use_signal(|| {
-        #[cfg(target_arch = "wasm32")]
-        {
-            if let Some(window) = web_sys::window() {
-                if let Ok(Some(storage)) = window.local_storage() {
-                    if let Ok(Some(json)) = storage.get_item("wwb_admin_tea_sets") {
-                        if json.len() <= 1_000_000 {
-                            if let Ok(data) = serde_json::from_str::<Vec<AdminTeaSet>>(&json) {
-                                return data;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        Vec::new()
-    });
-    let mut loading = use_signal(|| true);
-    let mut name = use_signal(String::new);
-    let mut description = use_signal(String::new);
-    let mut icon = use_signal(String::new);
-    let mut image_url = use_signal(String::new);
-    let mut video_url = use_signal(String::new);
-    // Cycle (this commit): same upgrade as SetsTab/AccessorySetsTab.
-    let mut items: Signal<Vec<String>> = use_signal(Vec::new);
-    let mut total_price = use_signal(String::new);
-    let mut discount_percent = use_signal(String::new);
-    let mut name_en = use_signal(String::new);
-    let mut description_en = use_signal(String::new);
-    let mut status = use_signal(String::new);
-    let mut submitting = use_signal(|| false);
-    let mut editing_id: Signal<Option<String>> = use_signal(|| None);
-    let mut delete_target_id: Signal<Option<String>> = use_signal(|| None);
-    let mut search_query = use_signal(String::new);
-    let reload = use_signal(|| 0u32);
-    let toasts: Signal<Vec<ToastItem>> = use_signal(Vec::new);
-
-    // Catalog fetch for the IdPicker — tea-products admin endpoint.
-    let mut tea_catalog: Signal<Vec<(String, String)>> = use_signal(Vec::new);
-    let _ = use_resource(move || {
-        let init_data = init_data.read().clone();
-        async move {
-            let url = format!("{}/api/tea-products?include_hidden=1", api_base_url());
-            if let Ok(resp) = HTTP_CLIENT
-                .clone()
-                .get(&url)
-                .header("X-Telegram-Init-Data", init_data.clone())
-                .header("X-Admin-Token", admin_token())
-                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                .send()
-                .await
-            {
-                if let Ok(data) = resp.json::<TeaResp>().await {
-                    tea_catalog.set(
-                        data.tea_products
-                            .into_iter()
-                            .map(|t| (t.id, t.name))
-                            .collect(),
-                    );
-                }
-            }
-            Some(())
-        }
-    });
-
-    use_effect(move || {
-        if editing_id.read().is_some() {
-            let _ = js_sys::eval("setTimeout(()=>{var el=document.querySelector('[data-editing]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},100);");
-        }
-    });
-
-    use_effect(move || {
-        let data = cache.read().clone();
-        #[cfg(target_arch = "wasm32")]
-        {
-            if let Some(window) = web_sys::window() {
-                if let Ok(Some(storage)) = window.local_storage() {
-                    let _ = storage.set_item(
-                        "wwb_admin_tea_sets",
-                        &serde_json::to_string(&data).unwrap_or_default(),
-                    );
-                }
-            }
-        }
-    });
-
-    let _ = use_resource(move || {
-        let _ = reload.read();
-        let init_data = init_data.read().clone();
-        async move {
-            let url = format!("{}/api/tea-sets?include_hidden=1", api_base_url());
-            if let Ok(resp) = HTTP_CLIENT
-                .clone()
-                .get(&url)
-                .header("X-Telegram-Init-Data", init_data.clone())
-                .header("X-Admin-Token", admin_token())
-                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                .send()
-                .await
-            {
-                if let Ok(data) = resp.json::<TeaSetsResp>().await {
-                    cache.set(data.tea_sets);
-                }
-            }
-            loading.set(false);
-            Some(())
-        }
-    });
-
-    let filtered: Vec<AdminTeaSet> = {
-        let q = search_query.read().to_lowercase();
-        cache
-            .read()
-            .iter()
-            .filter(|s| q.is_empty() || s.name.to_lowercase().contains(&q))
-            .cloned()
-            .collect()
-    };
-
-    rsx! {
-        div {
-            FormCard {
-                title: "Добавить набор чая".to_string(),
-                children: rsx!{
-                    input { style: input_style(), placeholder: "Название (RU)", value: "{name}",
-                        oninput: move |e| name.set(e.value()) }
-                    textarea { style: textarea_style(), placeholder: "Описание (RU)", value: "{description}",
-                        oninput: move |e| description.set(e.value()) }
-                    input { style: input_style(), placeholder: "Иконка (emoji или URL)", value: "{icon}",
-                        oninput: move |e| icon.set(e.value()) }
-                    ImageUpload { image_url: image_url.read().clone(), on_change: move |url: String| image_url.set(url) }
-                    VideoUpload { video_url: video_url.read().clone(), on_change: move |url: String| video_url.set(url) }
-                    IdPicker {
-                        label: "Чай".to_string(),
-                        options: tea_catalog.read().clone(),
-                        selected: items,
-                    }
-                    input { style: input_style(), placeholder: "Цена ฿", value: "{total_price}", r#type: "number",
-                        oninput: move |e| total_price.set(e.value()) }
-                    input { style: input_style(), placeholder: "Скидка %", value: "{discount_percent}", r#type: "number",
-                        oninput: move |e| discount_percent.set(e.value()) }
-                    div { style: en_section_style(), "🇬🇧 English" }
-                    input { style: input_style(), placeholder: "Name (EN)", value: "{name_en}",
-                        oninput: move |e| name_en.set(e.value()) }
-                    textarea { style: textarea_style(), placeholder: "Description (EN)", value: "{description_en}",
-                        oninput: move |e| description_en.set(e.value()) }
-                    button {
-                        style: if *submitting.read() { submit_btn_disabled_style() } else { submit_btn_style() },
-                        disabled: *submitting.read(),
-                        onclick: move |_| {
-                            let n = name().trim().to_string();
-                            let p = match total_price.read().trim().parse::<f64>() {
-                                Ok(v) if v >= 0.0 && v.is_finite() => v,
-                                _ => { status.set("❌ Цена должна быть числом ≥ 0".into()); return; }
-                            };
-                            let d = match discount_percent.read().trim().parse::<f64>() {
-                                Ok(v) if v.is_finite() => v,
-                                _ => { status.set("❌ Скидка должна быть числом".into()); return; }
-                            };
-                            if n.is_empty() { status.set("❌ Название обязательно".into()); return; }
-                            let tea_items: Vec<String> = items.read().clone();
-                            let desc = description();
-                            let ic = icon(); let img = image_url(); let vid = video_url();
-                            let ne = name_en(); let de = description_en();
-                            submitting.set(true);
-                            let temp_id = format!("temp-{}", uuid::Uuid::new_v4());
-                            cache.write().insert(0, AdminTeaSet {
-                                id: temp_id.clone(), name: n.clone(),
-                                description: if desc.is_empty() { None } else { Some(desc.clone()) },
-                                icon: if ic.is_empty() { None } else { Some(ic.clone()) },
-                                image_url: if img.is_empty() { None } else { Some(img.clone()) },
-                                video_url: if vid.is_empty() { None } else { Some(vid.clone()) },
-                                items: tea_items.clone(),
-                                total_price: p, discount_percent: d,
-                                is_available: true,
-                                name_en: if ne.is_empty() { None } else { Some(ne.clone()) },
-                                description_en: if de.is_empty() { None } else { Some(de.clone()) },
-                            });
-                            status.set("✅ Добавлен!".into());
-                            name.set(String::new()); description.set(String::new()); icon.set(String::new());
-                            image_url.set(String::new()); video_url.set(String::new());
-                            items.set(Vec::new()); total_price.set(String::new()); discount_percent.set(String::new());
-                            name_en.set(String::new()); description_en.set(String::new());
-                            auto_scroll_to_list();
-                            spawn(async move {
-                                let body = json!({
-                                    "name": n, "total_price": p, "discount_percent": d,
-                                    "description": if desc.is_empty() { serde_json::Value::Null } else { desc.into() },
-                                    "icon": if ic.is_empty() { serde_json::Value::Null } else { ic.into() },
-                                    "image_url": if img.is_empty() { serde_json::Value::Null } else { img.into() },
-                                    "video_url": if vid.is_empty() { serde_json::Value::Null } else { vid.into() },
-                                    "items": tea_items,
-                                    "name_en": if ne.is_empty() { serde_json::Value::Null } else { ne.into() },
-                                    "description_en": if de.is_empty() { serde_json::Value::Null } else { de.into() },
-                                });
-                                let url = format!("{}/api/tea-sets", api_base_url());
-                                let res = HTTP_CLIENT.clone().post(&url)
-                                    .header("X-Telegram-Init-Data", init_data.read().clone())
-                                    .header("X-Admin-Token", admin_token())
-                                    .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                    .json(&body).send().await;
-                                submitting.set(false);
-                                match res {
-                                    Ok(r) if r.status().is_success() => {
-                                        if let Ok(data) = r.json::<serde_json::Value>().await {
-                                            if let Some(real_id) = data["id"].as_str() {
-                                                if let Some(s) = cache.write().iter_mut().find(|s| s.id == temp_id) { s.id = real_id.to_string(); }
-                                            }
-                                        }
-                                        TelegramApp::init().haptic_notification(HapticNotification::Success);
-                                    }
-                                    _ => {
-                                        cache.write().retain(|s| s.id != temp_id);
-                                        status.set("❌ Ошибка добавления".into());
-                                        TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                    }
-                                }
-                            });
-                        },
-                        if *submitting.read() { "⏳..." } else { "➕ Добавить" }
-                    }
-                    {render_status(status)}
-                }
-            }
-            h3 { style: list_title_style(), "Наборы чая ({filtered.len()})" }
-            {render_search(search_query)}
-            if *loading.read() {
-                div { style: "display:flex;flex-direction:column;gap:8px;",
-                    for _ in 0..4 {
-                        div { style: "background:var(--bg2);padding:8px 10px;border-radius:6px;display:flex;align-items:center;gap:6px;",
-                            Skeleton { shape: SkeletonShape::Avatar }
-                            div { style: "flex:1;display:flex;flex-direction:column;gap:4px;",
-                                Skeleton { shape: SkeletonShape::Text, width: Some("60%".into()) }
-                                Skeleton { shape: SkeletonShape::TextSm, width: Some("40%".into()) }
-                            }
-                        }
-                    }
-                }
-            } else if cache.read().is_empty() && search_query.read().is_empty() {
-                EmptyState {
-                    icon: "📦",
-                    title: "Пока ничего нет",
-                    description: "Заполните форму выше — кнопка «➕ Добавить» создаст первую запись.",
-                }
-            } else if filtered.is_empty() {
-                EmptyState {
-                    icon: "🔍",
-                    title: "Ничего не найдено",
-                    description: "Попробуйте изменить запрос поиска",
-                    action: rsx! {
-                        button {
-                            style: "padding:8px 16px;background:var(--bg2);color:var(--text2);border:none;border-radius:4px;font-size:13px;cursor:pointer;",
-                            onclick: move |_| search_query.set(String::new()),
-                            "Очистить поиск"
-                        }
-                    },
-                }
-            } else {
-                div { "data-list": "true", style: "display:flex;flex-direction:column;gap:8px;",
-                    for s in filtered {
-                        if editing_id.read().as_deref() == Some(s.id.as_str()) {
-                            EditTeaSetCard {
-                                key: "{s.id}",
-                                item: s.clone(),
-                                cache: cache,
-                                tea_catalog: tea_catalog.read().clone(),
-                                on_saved: move |_| editing_id.set(None),
-                                on_cancel: move |_| editing_id.set(None),
-                            }
-                        } else {
-                            ItemRow {
-                                key: "{s.id}",
-                                name: s.name.clone(),
-                                sub: format!("{} items • {}฿", s.items.len(), s.total_price),
-                                is_available: s.is_available,
-                                image_url: s.icon.clone().filter(|i| i.starts_with("http://") || i.starts_with("https://") || (i.starts_with("/") && !i.starts_with("//"))),
-                                video_url: s.video_url.clone(),
-                                on_edit: { let id = s.id.clone(); move |_| editing_id.set(Some(id.clone())) },
-                                on_toggle: {
-                                    let id = s.id.clone(); let next = !s.is_available;
-                                    move |_| {
-                                        let id = id.clone();
-                                        if let Some(s) = cache.write().iter_mut().find(|s| s.id == id) { s.is_available = next; }
-                                        spawn(async move {
-                                            let url = format!("{}/api/tea-sets/{}/availability", api_base_url(), id);
-                                            let res = HTTP_CLIENT.clone().put(&url)
-                                                .header("X-Telegram-Init-Data", init_data.read().clone())
-                                                .header("X-Admin-Token", admin_token())
-                                                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                                .json(&json!({ "is_available": next })).send().await;
-                                            match res {
-                                                Ok(r) if r.status().is_success() => { TelegramApp::init().haptic_notification(HapticNotification::Success); }
-                                                _ => {
-                                                    if let Some(s) = cache.write().iter_mut().find(|s| s.id == id) { s.is_available = !next; }
-                                                    push_toast(toasts, "Не удалось изменить статус".into(), ToastKind::Error);
-                                                    TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                                }
-                                            }
-                                        });
-                                    }
-                                },
-                                on_delete: { let id = s.id.clone(); move |_| delete_target_id.set(Some(id.clone())) }
-                            }
-                        }
-                    }
-                }
-            }
-            DeleteConfirmModal {
-                target: delete_target_id,
-                item_name: "набор чая".to_string(),
-                on_confirm: move |id: String| {
-                    let deleted = cache.read().iter().find(|s| s.id == id).cloned();
-                    cache.write().retain(|s| s.id != id);
-                    spawn(async move {
-                        let url = format!("{}/api/tea-sets/{}", api_base_url(), id);
-                        let res = HTTP_CLIENT.clone().delete(&url)
-                            .header("X-Telegram-Init-Data", init_data.read().clone())
-                            .header("X-Admin-Token", admin_token())
-                            .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                            .send().await;
-                        match res {
-                            Ok(r) if r.status().is_success() => { push_toast(toasts, "Набор чая удалён".into(), ToastKind::Success); TelegramApp::init().haptic_notification(HapticNotification::Success); }
-                            _ => {
-                                if let Some(item) = deleted { cache.write().push(item); }
-                                push_toast(toasts, "Не удалось удалить набор чая".into(), ToastKind::Error);
-                                TelegramApp::init().haptic_notification(HapticNotification::Error);
-                            }
-                        }
-                    });
-                }
-            }
-            {render_toasts(toasts)}
-        }
-    }
-}
-
-#[component]
-fn EditTeaSetCard(
-    item: AdminTeaSet,
-    cache: Signal<Vec<AdminTeaSet>>,
-    tea_catalog: Vec<(String, String)>,
-    on_saved: EventHandler<()>,
-    on_cancel: EventHandler<()>,
-) -> Element {
-    let telegram_id = use_telegram_id().unwrap_or(0);
-    let init_data = use_signal(use_telegram_init_data);
-    let mut name = use_signal(|| item.name.clone());
-    let mut description = use_signal(|| item.description.clone().unwrap_or_default());
-    let mut icon = use_signal(|| item.icon.clone().unwrap_or_default());
-    let mut image_url = use_signal(|| item.image_url.clone().unwrap_or_default());
-    let mut video_url = use_signal(|| item.video_url.clone().unwrap_or_default());
-    let items: Signal<Vec<String>> = use_signal(|| item.items.clone());
-    let mut total_price = use_signal(|| item.total_price.to_string());
-    let mut discount_percent = use_signal(|| item.discount_percent.to_string());
-    let mut name_en = use_signal(|| item.name_en.clone().unwrap_or_default());
-    let mut description_en = use_signal(|| item.description_en.clone().unwrap_or_default());
-    let mut status = use_signal(String::new);
-    let item_id = item.id.clone();
-    let is_available = item.is_available;
-    rsx! {
-        div { "data-editing": "true", style: edit_card_style(),
-            div { style: edit_header_style(), "✏️ Редактирование" }
-            input { style: input_style(), placeholder: "Название (RU)", value: "{name}", oninput: move |e| name.set(e.value()) }
-            textarea { style: textarea_style(), placeholder: "Описание (RU)", value: "{description}", oninput: move |e| description.set(e.value()) }
-            input { style: input_style(), placeholder: "Иконка", value: "{icon}", oninput: move |e| icon.set(e.value()) }
-            ImageUpload { image_url: image_url.read().clone(), on_change: move |url: String| image_url.set(url) }
-            VideoUpload { video_url: video_url.read().clone(), on_change: move |url: String| video_url.set(url) }
-            IdPicker {
-                label: "Чай".to_string(),
-                options: tea_catalog,
-                selected: items,
-            }
-            input { style: input_style(), placeholder: "Цена ฿", value: "{total_price}", r#type: "number", oninput: move |e| total_price.set(e.value()) }
-            input { style: input_style(), placeholder: "Скидка %", value: "{discount_percent}", r#type: "number", oninput: move |e| discount_percent.set(e.value()) }
-            div { style: en_section_style(), "🇬🇧 English" }
-            input { style: input_style(), placeholder: "Name (EN)", value: "{name_en}", oninput: move |e| name_en.set(e.value()) }
-            textarea { style: textarea_style(), placeholder: "Description (EN)", value: "{description_en}", oninput: move |e| description_en.set(e.value()) }
-            div { style: "display:flex;gap:8px;",
-                button { style: submit_btn_style(),
-                    onclick: move |_| {
-                        let n = name().trim().to_string();
-                        let p = match total_price.read().trim().parse::<f64>() {
-                            Ok(v) if v >= 0.0 && v.is_finite() => v,
-                            _ => { status.set("❌ Цена должна быть числом ≥ 0".into()); return; }
-                        };
-                        let d = match discount_percent.read().trim().parse::<f64>() {
-                            Ok(v) if v.is_finite() => v,
-                            _ => { status.set("❌ Скидка должна быть числом".into()); return; }
-                        };
-                        if n.is_empty() { status.set("❌ Название обязательно".into()); return; }
-                        let tea_items: Vec<String> = items.read().clone();
-                        let desc = description();
-                        let ic = icon(); let img = image_url(); let vid = video_url();
-                        let ne = name_en(); let de = description_en();
-                        let id = item_id.clone();
-                        let original = cache.read().iter().find(|s| s.id == id).cloned();
-                        if let Some(s) = cache.write().iter_mut().find(|s| s.id == id) {
-                            s.name = n.clone();
-                            s.description = if desc.is_empty() { None } else { Some(desc.clone()) };
-                            s.icon = if ic.is_empty() { None } else { Some(ic.clone()) };
-                            s.image_url = if img.is_empty() { None } else { Some(img.clone()) };
-                            s.video_url = if vid.is_empty() { None } else { Some(vid.clone()) };
-                            s.items = tea_items.clone();
-                            s.total_price = p;
-                            s.discount_percent = d;
-                            s.is_available = is_available;
-                            s.name_en = if ne.is_empty() { None } else { Some(ne.clone()) };
-                            s.description_en = if de.is_empty() { None } else { Some(de.clone()) };
-                        }
-                        spawn(async move {
-                            let body = json!({
-                                "name": n, "total_price": p, "discount_percent": d,
-                                "description": if desc.is_empty() { serde_json::Value::Null } else { desc.into() },
-                                "icon": if ic.is_empty() { serde_json::Value::Null } else { ic.into() },
-                                "image_url": if img.is_empty() { serde_json::Value::Null } else { img.into() },
-                                "video_url": if vid.is_empty() { serde_json::Value::Null } else { vid.into() },
-                                "items": tea_items,
-                                "is_available": is_available,
-                                "name_en": if ne.is_empty() { serde_json::Value::Null } else { ne.into() },
-                                "description_en": if de.is_empty() { serde_json::Value::Null } else { de.into() },
-                            });
-                            let url = format!("{}/api/tea-sets/{}", api_base_url(), id);
-                            let res = HTTP_CLIENT.clone().put(&url)
-                                .header("X-Telegram-Init-Data", init_data.read().clone())
-                                .header("X-Admin-Token", admin_token())
-                                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                .json(&body).send().await;
-                            let outcome = match res {
-                                Ok(r) if r.status().is_success() => Ok(()),
-                                Ok(r) => {
-                                    let st = r.status().as_u16();
-                                    let body = r.text().await.unwrap_or_default();
-                                    let b = body.trim();
-                                    if b.is_empty() { Err(format!("HTTP {st}")) }
-                                    else { Err(format!("HTTP {st}: {}", b.chars().take(80).collect::<String>())) }
-                                }
-                                Err(_) => Err("сеть/таймаут".to_string()),
-                            };
-                            match outcome {
-                                Ok(()) => {
-                                    on_saved.call(());
-                                    status.set("✅ Сохранено".into());
-                                    TelegramApp::init().haptic_notification(HapticNotification::Success);
-                                }
-                                Err(reason) => {
-                                    TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                    if let Some(orig) = original { if let Some(s) = cache.write().iter_mut().find(|s| s.id == id) { *s = orig; } }
-                                    status.set(format!("❌ Не сохранено ({reason})"));
-                                }
-                            }
-                        });
-                    },
-                    "💾 Сохранить"
-                }
-                button { style: cancel_btn_style(), onclick: move |_| on_cancel.call(()), "Отмена" }
-            }
-            {render_status(status)}
         }
     }
 }
@@ -3879,685 +901,6 @@ fn ItemRow(
     }
 }
 
-// ── Edit components (write directly to cache) ─────────────────
-
-#[component]
-fn EditStrainCard(
-    item: AdminStrain,
-    cache: Signal<Vec<AdminStrain>>,
-    on_saved: EventHandler<()>,
-    on_cancel: EventHandler<()>,
-) -> Element {
-    let telegram_id = use_telegram_id().unwrap_or(0);
-    let init_data = use_signal(use_telegram_init_data);
-    let mut name = use_signal(|| item.name.clone());
-    let mut category = use_signal(|| {
-        item.category
-            .clone()
-            .unwrap_or_else(|| "hybrid".to_string())
-    });
-    let mut price = use_signal(|| item.price_per_gram.to_string());
-    let mut thc = use_signal(|| item.thc_percent.map(|v| v.to_string()).unwrap_or_default());
-    let mut cbd = use_signal(|| item.cbd_percent.map(|v| v.to_string()).unwrap_or_default());
-    let mut grams = use_signal(|| item.available_grams.unwrap_or(0.0).to_string());
-    let mut description = use_signal(|| item.description.clone().unwrap_or_default());
-    let mut effect = use_signal(|| item.effect.clone().unwrap_or_default());
-    let mut flavor_profile = use_signal(|| item.flavor_profile.clone().unwrap_or_default());
-    let mut image_url = use_signal(|| item.image_url.clone().unwrap_or_default());
-    let mut video_url = use_signal(|| item.video_url.clone().unwrap_or_default());
-    let mut name_en = use_signal(|| item.name_en.clone().unwrap_or_default());
-    let mut description_en = use_signal(|| item.description_en.clone().unwrap_or_default());
-    let mut effect_en = use_signal(|| item.effect_en.clone().unwrap_or_default());
-    let mut flavor_profile_en = use_signal(|| item.flavor_profile_en.clone().unwrap_or_default());
-    let mut strain_type_en = use_signal(|| item.strain_type_en.clone().unwrap_or_default());
-    // TZ #2 marketing signals — pre-seeded from the row, dispatched via the
-    // same `update_strain` body so admin saves once and gets all updates.
-    let mut is_sotd = use_signal(|| item.is_strain_of_day);
-    let mut sotd_discount = use_signal(|| {
-        if item.strain_of_day_discount > 0.0 {
-            item.strain_of_day_discount.to_string()
-        } else {
-            String::new()
-        }
-    });
-    let mut sale_active = use_signal(|| item.sale_active);
-    let mut discount_percent = use_signal(|| {
-        if item.discount_percent > 0.0 {
-            item.discount_percent.to_string()
-        } else {
-            String::new()
-        }
-    });
-    let mut sale_price = use_signal(|| item.sale_price.map(|v| v.to_string()).unwrap_or_default());
-    // sale_until / new_until inputs use HTML <input type="datetime-local">.
-    // That widget gives a value like "2026-07-15T18:30" (no timezone, no
-    // seconds). We append ":00Z" on submit so the server parses it as RFC3339.
-    let mut sale_until = use_signal(|| {
-        item.sale_until
-            .clone()
-            .and_then(|s| s.get(..16).map(str::to_string))
-            .unwrap_or_default()
-    });
-    let mut is_best_seller = use_signal(|| item.is_best_seller);
-    let mut is_new_arrival = use_signal(|| item.is_new_arrival);
-    let mut new_until = use_signal(|| {
-        item.new_until
-            .clone()
-            .and_then(|s| s.get(..16).map(str::to_string))
-            .unwrap_or_default()
-    });
-    let mut display_order = use_signal(|| item.display_order.to_string());
-    let mut status = use_signal(String::new);
-    let item_id = item.id.clone();
-    rsx! {
-           div { "data-editing": "true", style: edit_card_style(),
-               div { style: edit_header_style(), "✏️ Редактирование" }
-               input { style: input_style(), placeholder: "Название", value: "{name}", oninput: move |e| name.set(e.value()) }
-               select { style: input_style(), value: "{category}", oninput: move |e| category.set(e.value()),
-                   option { value: "sativa", "☀️ Sativa" } option { value: "indica", "🌙 Indica" } option { value: "hybrid", "⚖️ Hybrid" } }
-               input { style: input_style(), placeholder: "Цена ฿/г", value: "{price}", r#type: "number", oninput: move |e| price.set(e.value()) }
-               input { style: input_style(), placeholder: "THC %", value: "{thc}", r#type: "number", oninput: move |e| thc.set(e.value()) }
-               input { style: input_style(), placeholder: "CBD %", value: "{cbd}", r#type: "number", oninput: move |e| cbd.set(e.value()) }
-               input { style: input_style(), placeholder: "Граммы", value: "{grams}", r#type: "number", oninput: move |e| grams.set(e.value()) }
-               textarea { style: textarea_style(), placeholder: "Описание (RU)", value: "{description}", oninput: move |e| description.set(e.value()) }
-               textarea { style: textarea_style(), placeholder: "Эффект (RU)", value: "{effect}", oninput: move |e| effect.set(e.value()) }
-               textarea { style: textarea_style(), placeholder: "Вкусовой профиль (RU)", value: "{flavor_profile}", oninput: move |e| flavor_profile.set(e.value()) }
-               ImageUpload { image_url: image_url.read().clone(), on_change: move |url: String| image_url.set(url) }
-               VideoUpload { video_url: video_url.read().clone(), on_change: move |url: String| video_url.set(url) }
-               div { style: en_section_style(), "🇬🇧 English" }
-               input { style: input_style(), placeholder: "Name (EN)", value: "{name_en}", oninput: move |e| name_en.set(e.value()) }
-               textarea { style: textarea_style(), placeholder: "Description (EN)", value: "{description_en}", oninput: move |e| description_en.set(e.value()) }
-               textarea { style: textarea_style(), placeholder: "Effect (EN)", value: "{effect_en}", oninput: move |e| effect_en.set(e.value()) }
-               textarea { style: textarea_style(), placeholder: "Flavor (EN)", value: "{flavor_profile_en}", oninput: move |e| flavor_profile_en.set(e.value()) }
-               input { style: input_style(), placeholder: "Type (EN)", value: "{strain_type_en}", oninput: move |e| strain_type_en.set(e.value()) }
-
-               // ── Marketing controls (TZ #2) ────────────────────────────
-               // All four flags + display order go in one block, submitted
-               // by the same Save button below. Date inputs use datetime-local;
-               // empty = no expiry. The hero blocks in menu_screen pick these
-               // up via priority CASE / `is_active_until`.
-               div { style: en_section_style(), "📣 Маркетинг" }
-               div { style: "display:flex;flex-direction:column;gap:8px;background:var(--bg2);padding:10px;border-radius:6px;",
-                   // Strain of the Day toggle
-                   div { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap;",
-                       button {
-                           r#type: "button",
-                           style: if *is_sotd.read() {
-                               "padding:8px 14px;background:#ffe600;color:#000;border:none;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;".to_string()
-                           } else {
-                               "padding:8px 14px;background:var(--bg2);color:#64748b;border:none;border-radius:6px;font-size:13px;cursor:pointer;".to_string()
-                           },
-                           onclick: move |_| { let next = !*is_sotd.read(); is_sotd.set(next); },
-                           if *is_sotd.read() { "⭐ STRAIN OF DAY ON" } else { "⭐ STRAIN OF DAY off" }
-                       }
-                       input {
-                           style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:13px;width:90px;",
-                           placeholder: "SOTD %",
-                           r#type: "number",
-                           value: "{sotd_discount}",
-                           oninput: move |e| sotd_discount.set(e.value()),
-                       }
-                   }
-                   // Sale toggle + discount % + sale_price + sale_until
-                   div { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap;",
-                       button {
-                           r#type: "button",
-                           style: if *sale_active.read() {
-                               "padding:8px 14px;background:#ff4757;color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;".to_string()
-                           } else {
-                               "padding:8px 14px;background:var(--bg2);color:#64748b;border:none;border-radius:6px;font-size:13px;cursor:pointer;".to_string()
-                           },
-                           onclick: move |_| { let next = !*sale_active.read(); sale_active.set(next); },
-                           if *sale_active.read() { "🔥 SALE ON" } else { "🔥 SALE off" }
-                       }
-                       input {
-                           style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:13px;width:90px;",
-                           placeholder: "Скидка %",
-                           r#type: "number",
-                           value: "{discount_percent}",
-                           oninput: move |e| discount_percent.set(e.value()),
-                       }
-                       input {
-                           style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:13px;width:110px;",
-                           placeholder: "Цена ฿",
-                           r#type: "number",
-                           value: "{sale_price}",
-                           oninput: move |e| sale_price.set(e.value()),
-                       }
-                   }
-                   div { style: "display:flex;gap:8px;align-items:center;",
-                       span { style: "font-size:12px;color:#64748b;min-width:90px;", "Sale до:" }
-                       input {
-                           style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:13px;flex:1;",
-                           r#type: "datetime-local",
-                           value: "{sale_until}",
-                           oninput: move |e| sale_until.set(e.value()),
-                       }
-                   }
-                   // Best seller
-                   button {
-                       r#type: "button",
-                       style: if *is_best_seller.read() {
-                           "padding:8px 14px;background:#ff9d00;color:#000;border:none;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;".to_string()
-                       } else {
-                           "padding:8px 14px;background:var(--bg2);color:#64748b;border:none;border-radius:6px;font-size:13px;cursor:pointer;".to_string()
-                       },
-                       onclick: move |_| { let next = !*is_best_seller.read(); is_best_seller.set(next); },
-                       if *is_best_seller.read() { "⭐ BEST SELLER ON" } else { "⭐ BEST SELLER off" }
-                   }
-                   // New arrival + expiry
-                   button {
-                       r#type: "button",
-                       style: if *is_new_arrival.read() {
-                           "padding:8px 14px;background:#00e5ff;color:#000;border:none;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;".to_string()
-                       } else {
-                           "padding:8px 14px;background:var(--bg2);color:#64748b;border:none;border-radius:6px;font-size:13px;cursor:pointer;".to_string()
-                       },
-                       onclick: move |_| { let next = !*is_new_arrival.read(); is_new_arrival.set(next); },
-                       if *is_new_arrival.read() { "🆕 NEW ARRIVAL ON" } else { "🆕 NEW ARRIVAL off" }
-                   }
-                   div { style: "display:flex;gap:8px;align-items:center;",
-                       span { style: "font-size:12px;color:#64748b;min-width:90px;", "Новинка до:" }
-                       input {
-                           style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:13px;flex:1;",
-                           r#type: "datetime-local",
-                           value: "{new_until}",
-                           oninput: move |e| new_until.set(e.value()),
-                       }
-                   }
-                   // Display order — lower number shows first within priority group
-                   div { style: "display:flex;gap:8px;align-items:center;",
-                       span { style: "font-size:12px;color:#64748b;min-width:90px;", "Порядок:" }
-                       input {
-                           style: "padding:8px 10px;background:var(--bg2);color:var(--text2);border: 1px solid var(--border);border-radius:4px;font-size:13px;width:90px;",
-                           r#type: "number",
-                           value: "{display_order}",
-                           oninput: move |e| display_order.set(e.value()),
-                       }
-                   }
-               }
-
-               div { style: "display:flex;gap:8px;",
-                   button { style: submit_btn_style(),
-                       onclick: move |_| {
-                           let n = name().trim().to_string();
-                           let c = category();
-                           let p = match price.read().trim().parse::<f64>() {
-                               Ok(v) if v > 0.0 && v.is_finite() => v,
-                               _ => { status.set("❌ Цена должна быть числом больше 0".into()); return; }
-                           };
-                           let t = thc.read().trim().parse::<f64>().ok().filter(|v| v.is_finite());
-                           let cb = cbd.read().trim().parse::<f64>().ok().filter(|v| v.is_finite());
-                           let g = match grams.read().trim().parse::<f64>() {
-                               Ok(v) if v >= 0.0 && v.is_finite() => v,
-                               _ => { status.set("❌ Граммы должны быть числом ≥ 0".into()); return; }
-                           };
-                           if n.is_empty() { status.set("❌ Название обязательно".into()); return; }
-                           let d = description(); let ef = effect(); let fp = flavor_profile(); let img = image_url(); let vid = video_url();
-                           let ne = name_en(); let de = description_en(); let ee = effect_en();
-                           let fpe = flavor_profile_en(); let ste = strain_type_en();
-                           // Marketing values (TZ #2). The server wants RFC3339; the
-                           // datetime-local widget's value is only "YYYY-MM-DDTHH:MM" by
-                           // convention, so the conversion goes through the shared,
-                           // tested helper instead of string concatenation — see
-                           // trios::calendar::datetime_local_to_rfc3339.
-                           let sotd_b = *is_sotd.read();
-                           // Clamp to the server's accepted range (0..=100). An
-                           // out-of-range value made `extract_discount` reject the
-                           // whole request with 400, so the discount silently never
-                           // landed.
-                           let sotd_pct = sotd_discount.read().trim().parse::<f64>().ok()
-                               .filter(|v| v.is_finite())
-                               .map(|v| v.clamp(0.0, 100.0))
-                               .unwrap_or(0.0);
-                           let sale_b = *sale_active.read();
-                           let dp = discount_percent.read().trim().parse::<f64>().ok().filter(|v| v.is_finite() && *v >= 0.0);
-                           let sp = sale_price.read().trim().parse::<f64>().ok().filter(|v| v.is_finite() && *v > 0.0);
-                           let su = sale_until().trim().to_string();
-                           let su_rfc = if su.is_empty() { None } else {
-                               match crate::trios::calendar::datetime_local_to_rfc3339(&su, "Z") {
-                                   Some(s) => Some(s),
-                                   // Dropping it silently would save the product with no
-                                   // sale end date at all, which reads as success.
-                                   None => { status.set(format!("❌ Не понял дату конца скидки: «{su}»")); return; }
-                               }
-                           };
-                           let best_b = *is_best_seller.read();
-                           let new_b = *is_new_arrival.read();
-                           let nu = new_until().trim().to_string();
-                           let nu_rfc = if nu.is_empty() { None } else {
-                               match crate::trios::calendar::datetime_local_to_rfc3339(&nu, "Z") {
-                                   Some(s) => Some(s),
-                                   None => { status.set(format!("❌ Не понял дату конца «новинки»: «{nu}»")); return; }
-                               }
-                           };
-                           let ord = display_order.read().trim().parse::<i32>().ok().unwrap_or(0);
-                           let id = item_id.clone();
-                           let original = cache.read().iter().find(|s| s.id == id).cloned();
-                           // Optimistic update in cache
-                           if let Some(s) = cache.write().iter_mut().find(|s| s.id == id) {
-                               s.name = n.clone(); s.category = Some(c.clone()); s.price_per_gram = p;
-                               s.thc_percent = t; s.cbd_percent = cb;
-                               s.description = if d.is_empty() { None } else { Some(d.clone()) };
-                               s.effect = if ef.is_empty() { None } else { Some(ef.clone()) };
-                               s.flavor_profile = if fp.is_empty() { None } else { Some(fp.clone()) };
-                               s.available_grams = Some(g);
-                               s.image_url = if img.is_empty() { None } else { Some(img.clone()) };
-                               s.video_url = if vid.is_empty() { None } else { Some(vid.clone()) };
-                               s.name_en = if ne.is_empty() { None } else { Some(ne.clone()) };
-                               s.description_en = if de.is_empty() { None } else { Some(de.clone()) };
-                               s.effect_en = if ee.is_empty() { None } else { Some(ee.clone()) };
-                               s.flavor_profile_en = if fpe.is_empty() { None } else { Some(fpe.clone()) };
-                               s.strain_type_en = if ste.is_empty() { None } else { Some(ste.clone()) };
-                               s.is_strain_of_day = sotd_b;
-                               s.strain_of_day_discount = sotd_pct;
-                               s.discount_percent = dp.unwrap_or(0.0);
-                               s.sale_price = sp;
-                               s.sale_active = sale_b;
-                               s.sale_until = su_rfc.clone();
-                               s.is_best_seller = best_b;
-                               s.is_new_arrival = new_b;
-                               s.new_until = nu_rfc.clone();
-                               s.display_order = ord;
-                           }
-                           spawn(async move {
-                               let body = json!({
-                                   "name": n, "category": c, "price_per_gram": p, "available_grams": g,
-                                   "thc_percent": t, "cbd_percent": cb,
-                                   "description": if d.is_empty() { serde_json::Value::Null } else { d.into() },
-                                   "effect": if ef.is_empty() { serde_json::Value::Null } else { ef.into() },
-                                   "flavor_profile": if fp.is_empty() { serde_json::Value::Null } else { fp.into() },
-                                   "is_available": item.is_available,
-                                   "image_url": if img.is_empty() { serde_json::Value::Null } else { img.into() },
-                                   "video_url": if vid.is_empty() { serde_json::Value::Null } else { vid.clone().into() },
-                                   "name_en": if ne.is_empty() { serde_json::Value::Null } else { ne.into() },
-                                   "description_en": if de.is_empty() { serde_json::Value::Null } else { de.into() },
-                                   "effect_en": if ee.is_empty() { serde_json::Value::Null } else { ee.into() },
-                                   "flavor_profile_en": if fpe.is_empty() { serde_json::Value::Null } else { fpe.into() },
-                                   "strain_type_en": if ste.is_empty() { serde_json::Value::Null } else { ste.into() },
-                                   // TZ #2 marketing fields. Send them all every save so the
-                                   // server treats this as an authoritative state snapshot.
-                                   "discount_percent": dp.unwrap_or(0.0),
-                                   "sale_price": sp,
-                                   "sale_active": sale_b,
-                                   "sale_until": su_rfc.clone(),
-                                   "is_best_seller": best_b,
-                                   "is_new_arrival": new_b,
-                                   "new_until": nu_rfc.clone(),
-                                   "display_order": ord,
-                               });
-                               // SOTD toggle goes through its dedicated endpoint
-                               // (preserves the strain_of_day_set_at audit column).
-                               //
-                               // Previously this was gated on `sotd_b != item.is_strain_of_day`
-                               // and fire-and-forget. Two bugs followed:
-                               //   * editing ONLY the discount of an already-featured strain
-                               //     sent no request at all — the new percent was written to
-                               //     the local cache, shown as "✅ Сохранено", and lost on reload;
-                               //   * a rejected request (409 `sotd_limit` when 3 strains are
-                               //     already featured, 400, 401) was swallowed, so "сорт дня"
-                               //     appeared to be set but never was.
-                               // Now: always send when the flag is on or is being turned off,
-                               // and surface the server's answer.
-                               let mut sotd_error: Option<String> = None;
-                               if sotd_b || item.is_strain_of_day {
-                                   let sotd_url = format!("{}/api/strains/{}/strain-of-day", api_base_url(), id);
-                                   let sotd_body = if sotd_b {
-                                       json!({ "is_strain_of_day": true, "discount": sotd_pct })
-                                   } else {
-                                       json!({ "is_strain_of_day": false, "discount": 0 })
-                                   };
-                                   let init_for_sotd = init_data.read().clone();
-                                   let sotd_res = HTTP_CLIENT.clone().put(&sotd_url)
-                                       .header("X-Telegram-Init-Data", init_for_sotd)
-                                       .header("X-Admin-Token", admin_token())
-                                       .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                       .json(&sotd_body).send().await;
-                                   sotd_error = match sotd_res {
-                                       Ok(r) if r.status().is_success() => None,
-                                       Ok(r) => {
-                                           let code = r.status().as_u16();
-                                           let msg = r.json::<serde_json::Value>().await.ok()
-                                               .and_then(|v| v.get("message")
-                                                   .or_else(|| v.get("error"))
-                                                   .and_then(|m| m.as_str())
-                                                   .map(|s| s.to_string()));
-                                           Some(msg.unwrap_or_else(|| format!("сорт дня не сохранён ({code})")))
-                                       }
-                                       Err(_) => Some("сорт дня не сохранён (нет связи)".into()),
-                                   };
-                               }
-                               let url = format!("{}/api/strains/{}", api_base_url(), id);
-                               let res = HTTP_CLIENT.clone().put(&url)
-                                   .header("X-Telegram-Init-Data", init_data.read().clone())
-    .header("X-Admin-Token", admin_token())
-    .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                   .json(&body).send().await;
-                               let _ = &res;
-                               let success = match res {
-                                   Ok(r) => r.status().is_success(),
-                                   Err(_) => false,
-                               };
-                               if success {
-                                   on_saved.call(());
-                                   match &sotd_error {
-                                       None => {
-                                           status.set("✅ Сохранено".into());
-                                           TelegramApp::init().haptic_notification(HapticNotification::Success);
-                                       }
-                                       Some(err) => {
-                                           // The strain itself saved, but the SOTD flag/discount
-                                           // did not — roll the featured state back in the cache
-                                           // so the UI stops showing a value the server rejected.
-                                           if let Some(s) = cache.write().iter_mut().find(|s| s.id == id) {
-                                               s.is_strain_of_day = item.is_strain_of_day;
-                                               s.strain_of_day_discount = item.strain_of_day_discount;
-                                           }
-                                           status.set(format!("⚠️ Сохранено, но {err}"));
-                                           TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                       }
-                                   }
-                               } else {
-                                   TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                   if let Some(orig) = original {
-                                       if let Some(s) = cache.write().iter_mut().find(|s| s.id == id) { *s = orig; }
-                                   }
-                                   status.set("❌ Не сохранено. Попробуйте снова".into());
-                               }
-                           });
-                       },
-                       "💾 Сохранить"
-                   }
-                   button { style: cancel_btn_style(), onclick: move |_| on_cancel.call(()), "Отмена" }
-               }
-               {render_status(status)}
-           }
-       }
-}
-
-#[component]
-fn EditAccessoryCard(
-    item: AdminAccessory,
-    cache: Signal<Vec<AdminAccessory>>,
-    on_saved: EventHandler<()>,
-    on_cancel: EventHandler<()>,
-) -> Element {
-    let telegram_id = use_telegram_id().unwrap_or(0);
-    let init_data = use_signal(use_telegram_init_data);
-    let mut name = use_signal(|| item.name.clone());
-    let mut category = use_signal(|| item.category.clone().unwrap_or_else(|| "other".to_string()));
-    let mut price = use_signal(|| item.price.to_string());
-    let mut stock = use_signal(|| item.stock.map(|s| s.to_string()).unwrap_or_default());
-    let mut description = use_signal(|| item.description.clone().unwrap_or_default());
-    let mut image_url = use_signal(|| item.image_url.clone().unwrap_or_default());
-    let mut video_url = use_signal(|| item.video_url.clone().unwrap_or_default());
-    let mut name_en = use_signal(|| item.name_en.clone().unwrap_or_default());
-    let mut description_en = use_signal(|| item.description_en.clone().unwrap_or_default());
-    let mut category_en = use_signal(|| item.category_en.clone().unwrap_or_default());
-    let mut status = use_signal(String::new);
-    let item_id = item.id.clone();
-    rsx! {
-           div { "data-editing": "true", style: edit_card_style(),
-               div { style: edit_header_style(), "✏️ Редактирование" }
-               input { style: input_style(), placeholder: "Название", value: "{name}", oninput: move |e| name.set(e.value()) }
-               select { style: input_style(), value: "{category}", oninput: move |e| category.set(e.value()),
-                   option { value: "grinder", "🌀 Grinder" } option { value: "papers", "📄 Papers" }
-                   option { value: "lighter", "🔥 Lighter" } option { value: "pipe", "🚬 Pipe" }
-                   option { value: "bong", "💨 Bong" } option { value: "storage", "📦 Storage" }
-                   option { value: "clothing", "👕 Clothing" } option { value: "other", "🔧 Other" } }
-               input { style: input_style(), placeholder: "Цена ฿", value: "{price}", r#type: "number", oninput: move |e| price.set(e.value()) }
-               input { style: input_style(), placeholder: "Кол-во", value: "{stock}", r#type: "number", oninput: move |e| stock.set(e.value()) }
-               textarea { style: textarea_style(), placeholder: "Описание (RU)", value: "{description}", oninput: move |e| description.set(e.value()) }
-               ImageUpload { image_url: image_url.read().clone(), on_change: move |url: String| image_url.set(url) }
-               VideoUpload { video_url: video_url.read().clone(), on_change: move |url: String| video_url.set(url) }
-               div { style: en_section_style(), "🇬🇧 English" }
-               input { style: input_style(), placeholder: "Name (EN)", value: "{name_en}", oninput: move |e| name_en.set(e.value()) }
-               textarea { style: textarea_style(), placeholder: "Description (EN)", value: "{description_en}", oninput: move |e| description_en.set(e.value()) }
-               input { style: input_style(), placeholder: "Category (EN)", value: "{category_en}", oninput: move |e| category_en.set(e.value()) }
-               div { style: "display:flex;gap:8px;",
-                   button { style: submit_btn_style(),
-                       onclick: move |_| {
-                           let n = name().trim().to_string();
-                           let c = category();
-                           let p = match price.read().trim().parse::<f64>() {
-                               Ok(v) if v > 0.0 && v.is_finite() => v,
-                               _ => { status.set("❌ Цена должна быть числом больше 0".into()); return; }
-                           };
-                           let s_str = stock();
-                           let s_val: i32 = match s_str.trim().parse() {
-                               Ok(v) if v >= 0 => v,
-                               _ => { status.set("❌ Количество должно быть числом ≥ 0".into()); return; }
-                           };
-                           if n.is_empty() { status.set("❌ Название обязательно".into()); return; }
-                           let d = description();
-                           // Normalize free-text URLs so a scheme-less paste
-                           // (e.g. "bucket-…/x.mov") doesn't 400 server-side.
-                           let img = crate::trios::validation::normalize_media_url(&image_url());
-                           let vid = crate::trios::validation::normalize_media_url(&video_url());
-                           let ne = name_en(); let de = description_en(); let ce = category_en();
-                           let id = item_id.clone();
-                           let original = cache.read().iter().find(|a| a.id == id).cloned();
-                           if let Some(a) = cache.write().iter_mut().find(|a| a.id == id) {
-                               a.name = n.clone(); a.category = Some(c.clone()); a.price = p; a.stock = Some(s_val);
-                               a.description = if d.is_empty() { None } else { Some(d.clone()) };
-                               a.image_url = if img.is_empty() { None } else { Some(img.clone()) };
-                               a.video_url = if vid.is_empty() { None } else { Some(vid.clone()) };
-                               a.name_en = if ne.is_empty() { None } else { Some(ne.clone()) };
-                               a.description_en = if de.is_empty() { None } else { Some(de.clone()) };
-                               a.category_en = if ce.is_empty() { None } else { Some(ce.clone()) };
-                           }
-                           spawn(async move {
-                               let body = json!({
-                                   "name": n, "category": c, "price": p, "stock": s_val, "is_available": item.is_available,
-                                   "description": if d.is_empty() { serde_json::Value::Null } else { d.into() },
-                                   "image_url": if img.is_empty() { serde_json::Value::Null } else { img.into() },
-                                   "video_url": if vid.is_empty() { serde_json::Value::Null } else { vid.into() },
-                                   "name_en": if ne.is_empty() { serde_json::Value::Null } else { ne.into() },
-                                   "description_en": if de.is_empty() { serde_json::Value::Null } else { de.into() },
-                                   "category_en": if ce.is_empty() { serde_json::Value::Null } else { ce.into() },
-                               });
-                               let url = format!("{}/api/accessories/{}", api_base_url(), id);
-                               let res = HTTP_CLIENT.clone().put(&url)
-                                   .header("X-Telegram-Init-Data", init_data.read().clone())
-    .header("X-Admin-Token", admin_token())
-    .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                   .json(&body).send().await;
-                               // Surface the real reason so a save failure is
-                               // diagnosable (HTTP status vs network) instead of an
-                               // opaque "не сохранено".
-                               let outcome = match res {
-                                   Ok(r) if r.status().is_success() => Ok(()),
-                                   Ok(r) => {
-                                       // Surface the server's reason body (e.g. which field
-                                       // validation rejected) so a 400 is self-diagnosable
-                                       // from the client without server-log access.
-                                       let st = r.status().as_u16();
-                                       let body = r.text().await.unwrap_or_default();
-                                       let b = body.trim();
-                                       if b.is_empty() {
-                                           Err(format!("HTTP {st}"))
-                                       } else {
-                                           let snip: String = b.chars().take(100).collect();
-                                           Err(format!("HTTP {st}: {snip}"))
-                                       }
-                                   }
-                                   Err(_) => Err("сеть/таймаут".to_string()),
-                               };
-                               match outcome {
-                                   Ok(()) => {
-                                       on_saved.call(());
-                                       status.set("✅ Сохранено".into());
-                                       TelegramApp::init().haptic_notification(HapticNotification::Success);
-                                   }
-                                   Err(reason) => {
-                                       TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                       if let Some(orig) = original {
-                                           if let Some(a) = cache.write().iter_mut().find(|a| a.id == id) { *a = orig; }
-                                       }
-                                       status.set(format!("❌ Не сохранено ({reason}). Попробуйте снова"));
-                                   }
-                               }
-                           });
-                       },
-                       "💾 Сохранить"
-                   }
-                   button { style: cancel_btn_style(), onclick: move |_| on_cancel.call(()), "Отмена" }
-               }
-               {render_status(status)}
-           }
-       }
-}
-
-#[component]
-fn EditTeaCard(
-    item: AdminTea,
-    cache: Signal<Vec<AdminTea>>,
-    on_saved: EventHandler<()>,
-    on_cancel: EventHandler<()>,
-) -> Element {
-    let telegram_id = use_telegram_id().unwrap_or(0);
-    let init_data = use_signal(use_telegram_init_data);
-    let mut name = use_signal(|| item.name.clone());
-    // Preselect the item's current category by its canonical key.
-    let mut subcategory = use_signal(|| {
-        crate::trios::drink_categories::canonical_key(
-            item.subcategory.as_deref().unwrap_or(""),
-            item.subcategory_en.as_deref(),
-        )
-    });
-    let mut new_cat_ru = use_signal(String::new);
-    let mut new_cat_en = use_signal(String::new);
-    let mut price = use_signal(|| item.price.to_string());
-    let mut stock = use_signal(|| item.stock.map(|s| s.to_string()).unwrap_or_default());
-    let mut description = use_signal(|| item.description.clone().unwrap_or_default());
-    let mut image_url = use_signal(|| item.image_url.clone().unwrap_or_default());
-    let mut video_url = use_signal(|| item.video_url.clone().unwrap_or_default());
-    let mut name_en = use_signal(|| item.name_en.clone().unwrap_or_default());
-    let mut description_en = use_signal(|| item.description_en.clone().unwrap_or_default());
-    let mut status = use_signal(String::new);
-    let item_id = item.id.clone();
-    rsx! {
-           div { "data-editing": "true", style: edit_card_style(),
-               div { style: edit_header_style(), "✏️ Редактирование" }
-               input { style: input_style(), placeholder: "Название", value: "{name}", oninput: move |e| name.set(e.value()) }
-               {
-                   let cats = crate::trios::drink_categories::admin_categories(
-                       cache.read().iter().map(|t| (
-                           t.subcategory.as_deref().unwrap_or(""),
-                           t.subcategory_en.as_deref(),
-                       )),
-                   );
-                   rsx! {
-                       select { style: input_style(), value: "{subcategory}", oninput: move |e| subcategory.set(e.value()),
-                           for cat in cats.iter() {
-                               option { value: "{cat.key}",
-                                   "{crate::trios::drink_categories::emoji(&cat.key)} {cat.ru} / {cat.en}" }
-                           }
-                           option { value: "__new__", "➕ Новая категория" }
-                       }
-                   }
-               }
-               if subcategory() == "__new__" {
-                   input { style: input_style(), placeholder: "Категория (RU)", value: "{new_cat_ru}", oninput: move |e| new_cat_ru.set(e.value()) }
-                   input { style: input_style(), placeholder: "Category (EN)", value: "{new_cat_en}", oninput: move |e| new_cat_en.set(e.value()) }
-               }
-               input { style: input_style(), placeholder: "Цена ฿", value: "{price}", r#type: "number", oninput: move |e| price.set(e.value()) }
-               input { style: input_style(), placeholder: "Кол-во", value: "{stock}", r#type: "number", oninput: move |e| stock.set(e.value()) }
-               textarea { style: textarea_style(), placeholder: "Описание (RU)", value: "{description}", oninput: move |e| description.set(e.value()) }
-               ImageUpload { image_url: image_url.read().clone(), on_change: move |url: String| image_url.set(url) }
-               VideoUpload { video_url: video_url.read().clone(), on_change: move |url: String| video_url.set(url) }
-               div { style: en_section_style(), "🇬🇧 English" }
-               input { style: input_style(), placeholder: "Name (EN)", value: "{name_en}", oninput: move |e| name_en.set(e.value()) }
-               textarea { style: textarea_style(), placeholder: "Description (EN)", value: "{description_en}", oninput: move |e| description_en.set(e.value()) }
-               div { style: "display:flex;gap:8px;",
-                   button { style: submit_btn_style(),
-                       onclick: move |_| {
-                           let n = name().trim().to_string();
-                           if n.is_empty() { status.set("❌ Название обязательно".into()); return; }
-                           // Resolve the chosen category into bilingual labels.
-                           let key = subcategory();
-                           let (sc, sce) = if key == "__new__" {
-                               let ru = new_cat_ru().trim().to_string();
-                               let en = new_cat_en().trim().to_string();
-                               if ru.is_empty() { status.set("❌ Введите название категории (RU)".into()); return; }
-                               (ru.clone(), if en.is_empty() { ru } else { en })
-                           } else {
-                               let cats = crate::trios::drink_categories::admin_categories(
-                                   cache.read().iter().map(|t| (
-                                       t.subcategory.as_deref().unwrap_or(""),
-                                       t.subcategory_en.as_deref(),
-                                   )),
-                               );
-                               match cats.iter().find(|c| c.key == key) {
-                                   Some(c) => (c.ru.clone(), c.en.clone()),
-                                   None => (key.clone(), key.clone()),
-                               }
-                           };
-                           let p = match price.read().trim().parse::<f64>() {
-                               Ok(v) if v > 0.0 && v.is_finite() => v,
-                               _ => { status.set("❌ Цена должна быть числом больше 0".into()); return; }
-                           };
-                           let s_str = stock();
-                           let s_val: i32 = match s_str.trim().parse() {
-                               Ok(v) if v >= 0 => v,
-                               _ => { status.set("❌ Количество должно быть числом ≥ 0".into()); return; }
-                           };
-                           let d = description(); let img = image_url(); let vid = video_url();
-                           let ne = name_en(); let de = description_en();
-                           let id = item_id.clone();
-                           let original = cache.read().iter().find(|t| t.id == id).cloned();
-                           if let Some(t) = cache.write().iter_mut().find(|t| t.id == id) {
-                               t.name = n.clone(); t.subcategory = Some(sc.clone()); t.price = p; t.stock = Some(s_val);
-                               t.description = if d.is_empty() { None } else { Some(d.clone()) };
-                               t.image_url = if img.is_empty() { None } else { Some(img.clone()) };
-                               t.video_url = if vid.is_empty() { None } else { Some(vid.clone()) };
-                               t.name_en = if ne.is_empty() { None } else { Some(ne.clone()) };
-                               t.description_en = if de.is_empty() { None } else { Some(de.clone()) };
-                               t.subcategory_en = if sce.is_empty() { None } else { Some(sce.clone()) };
-                           }
-                           spawn(async move {
-                               let body = json!({
-                                   "name": n, "subcategory": sc, "price": p, "stock": s_val, "is_available": item.is_available,
-                                   "description": if d.is_empty() { serde_json::Value::Null } else { d.into() },
-                                   "image_url": if img.is_empty() { serde_json::Value::Null } else { img.into() },
-                                   "video_url": if vid.is_empty() { serde_json::Value::Null } else { vid.into() },
-                                   "name_en": if ne.is_empty() { serde_json::Value::Null } else { ne.into() },
-                                   "description_en": if de.is_empty() { serde_json::Value::Null } else { de.into() },
-                                   "subcategory_en": if sce.is_empty() { serde_json::Value::Null } else { sce.into() },
-                               });
-                               let url = format!("{}/api/tea-products/{}", api_base_url(), id);
-                               let res = HTTP_CLIENT.clone().put(&url)
-                                   .header("X-Telegram-Init-Data", init_data.read().clone())
-    .header("X-Admin-Token", admin_token())
-    .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                   .json(&body).send().await;
-                               let success = match res {
-                                   Ok(r) => r.status().is_success(),
-                                   Err(_) => false,
-                               };
-                               if success {
-                                   on_saved.call(());
-                                   status.set("✅ Сохранено".into());
-                                   TelegramApp::init().haptic_notification(HapticNotification::Success);
-                               } else {
-                                   TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                   if let Some(orig) = original {
-                                       if let Some(t) = cache.write().iter_mut().find(|t| t.id == id) { *t = orig; }
-                                   }
-                                   status.set("❌ Не сохранено. Попробуйте снова".into());
-                               }
-                           });
-                       },
-                       "💾 Сохранить"
-                   }
-                   button { style: cancel_btn_style(), onclick: move |_| on_cancel.call(()), "Отмена" }
-               }
-               {render_status(status)}
-           }
-       }
-}
-
-// ══════════════════════════════════════════════════════════════
 // ── 7 NEW TABS ────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════
 
@@ -5306,298 +1649,6 @@ fn OrdersTab() -> Element {
             }
             if let Some(o) = selected_order.read().clone() {
                 OrderDetailModal { order: o.clone(), on_close: move |_| selected_order.set(None) }
-            }
-        }
-    }
-}
-
-// ─── Garden ───────────────────────────────────────────────────
-
-#[derive(Debug, Clone, Deserialize)]
-struct GardenConfig {
-    #[serde(default = "default_true")]
-    is_enabled: bool,
-    #[serde(default)]
-    reward_discount_percent: f64,
-    #[serde(default)]
-    reward_bonus_points: f64,
-    #[serde(default)]
-    reward_expiration_days: f64,
-}
-
-fn default_true() -> bool {
-    true
-}
-
-#[component]
-fn GardenTab() -> Element {
-    let telegram_id = use_telegram_id().unwrap_or(0);
-    let init_data = use_signal(use_telegram_init_data);
-    let mut config: Signal<Option<GardenConfig>> = use_signal(|| None);
-    let mut loading = use_signal(|| true);
-    let mut saving = use_signal(|| false);
-    let mut is_enabled = use_signal(|| true);
-    let mut discount = use_signal(|| "10".to_string());
-    let mut bonus_points = use_signal(|| "100".to_string());
-    let mut expire_days = use_signal(|| "7".to_string());
-    let mut error = use_signal(String::new);
-    let toasts: Signal<Vec<ToastItem>> = use_signal(Vec::new);
-
-    let _ = use_resource(move || {
-        let init_data = init_data.read().clone();
-        async move {
-            let url = format!("{}/api/garden/config", api_base_url());
-            match HTTP_CLIENT
-                .clone()
-                .get(&url)
-                .header("X-Telegram-Init-Data", init_data)
-                .header("X-Admin-Token", admin_token())
-                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                .send()
-                .await
-            {
-                Ok(resp) if resp.status().is_success() => {
-                    if let Ok(cfg) = resp.json::<GardenConfig>().await {
-                        is_enabled.set(cfg.is_enabled);
-                        discount.set(cfg.reward_discount_percent.to_string());
-                        bonus_points.set(cfg.reward_bonus_points.to_string());
-                        expire_days.set(cfg.reward_expiration_days.to_string());
-                        config.set(Some(cfg));
-                    }
-                }
-                _ => {}
-            }
-            loading.set(false);
-            Some(())
-        }
-    });
-
-    rsx! {
-        div {
-            {render_toasts(toasts)}
-            h3 { class: "admin-card-title", "🌱 Сад — Настройки" }
-            if *loading.read() {
-                EmptyState { icon: "⏳".to_string(), title: "Загрузка...".to_string(), description: "Получаем данные с сервера".to_string() }
-            } else {
-                div {
-                    // Toggle enabled
-                    div { class: "admin-card",
-                        div { class: "admin-row",
-                            div { class: "admin-row-main",
-                                div { class: "admin-card-title", "Игра активна" }
-                                div { class: "admin-card-meta", "Включить/выключить игру Сад" }
-                            }
-                            button {
-                                class: if *is_enabled.read() { "admin-btn primary" } else { "admin-btn danger" },
-                                onclick: move |_| { let v = !*is_enabled.read(); is_enabled.set(v); },
-                                if *is_enabled.read() { "✓ Вкл" } else { "✖ Выкл" }
-                            }
-                        }
-                    }
-                    // Discount
-                    div { class: "admin-form-group",
-                        label { class: "admin-label", "Скидка за награду (%)" }
-                        input { class: "admin-input", r#type: "number",
-                            value: "{discount}", oninput: move |e| discount.set(e.value()) }
-                    }
-                    // Bonus points
-                    div { class: "admin-form-group",
-                        label { class: "admin-label", "Бонусные баллы за урожай" }
-                        input { class: "admin-input", r#type: "number",
-                            value: "{bonus_points}", oninput: move |e| bonus_points.set(e.value()) }
-                    }
-                    // Expiration days
-                    div { class: "admin-form-group",
-                        label { class: "admin-label", "Срок действия награды (дней)" }
-                        input { class: "admin-input", r#type: "number",
-                            value: "{expire_days}", oninput: move |e| expire_days.set(e.value()) }
-                    }
-                    if !error.read().is_empty() {
-                        div { class: "admin-badge danger", "{error}" }
-                    }
-                    button {
-                        class: if *saving.read() { "admin-btn" } else { "admin-btn primary" },
-                        disabled: *saving.read(),
-                        onclick: move |_| {
-                            let enabled = *is_enabled.read();
-                            // The backend wants integers (u32); serde_json will NOT
-                            // coerce a JSON float like `10.0` into u32, so sending
-                            // floats here yielded a silent 422 ("не сохранялось").
-                            // Parse + round to integers and bound-check to match the
-                            // server's validate_garden_config_update ranges.
-                            let disc = match discount.read().trim().parse::<f64>() {
-                                Ok(v) if v.is_finite() && (0.0..=100.0).contains(&v) => v.round() as u32,
-                                _ => { error.set("Скидка: число 0–100".into()); return; }
-                            };
-                            let bp = match bonus_points.read().trim().parse::<f64>() {
-                                Ok(v) if v.is_finite() && (0.0..=1_000_000.0).contains(&v) => v.round() as u32,
-                                _ => { error.set("Бонусы: число 0–1000000".into()); return; }
-                            };
-                            let ed = match expire_days.read().trim().parse::<f64>() {
-                                Ok(v) if v.is_finite() && (1.0..=365.0).contains(&v) => v.round() as u32,
-                                _ => { error.set("Срок: число 1–365 дней".into()); return; }
-                            };
-                            let id_data = init_data.read().clone();
-                            saving.set(true);
-                            error.set(String::new());
-                            let mut saving2 = saving;
-                            let toasts2 = toasts;
-                            let mut error2 = error;
-                            spawn(async move {
-                                let body = json!({
-                                    "is_enabled": enabled,
-                                    "reward_discount_percent": disc,
-                                    "reward_bonus_points": bp,
-                                    "reward_expiration_days": ed,
-                                });
-                                let url = format!("{}/api/garden/config", api_base_url());
-                                let res = HTTP_CLIENT.clone().put(&url)
-                                    .header("X-Telegram-Init-Data", id_data)
-                                    .header("X-Admin-Token", admin_token())
-                                    .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                    .json(&body).send().await;
-                                saving2.set(false);
-                                match res {
-                                    Ok(r) if r.status().is_success() => {
-                                        push_toast(toasts2, "✓ Настройки сохранены!".into(), ToastKind::Success);
-                                    }
-                                    Ok(r) => {
-                                        let st = r.status().as_u16();
-                                        let body = r.text().await.unwrap_or_default();
-                                        let b = body.trim();
-                                        let msg = if b.is_empty() { format!("Ошибка сохранения (HTTP {st})") }
-                                            else { format!("Ошибка сохранения (HTTP {st}): {}", b.chars().take(80).collect::<String>()) };
-                                        error2.set(msg.clone());
-                                        push_toast(toasts2, msg, ToastKind::Error);
-                                    }
-                                    Err(_) => {
-                                        error2.set("Ошибка сети/таймаут".into());
-                                        push_toast(toasts2, "Ошибка сети/таймаут".into(), ToastKind::Error);
-                                    }
-                                }
-                            });
-                        },
-                        if *saving.read() { "⏳ Сохранение..." } else { "💾 Сохранить настройки" }
-                    }
-                    GardenEligibility {}
-                }
-            }
-        }
-    }
-}
-
-// ─── Garden eligibility (B5: opt products in/out of the garden chooser) ───
-
-#[derive(Debug, Clone, Deserialize, PartialEq)]
-struct EligProduct {
-    catalog: String,
-    id: String,
-    name: String,
-    #[serde(default = "default_true")]
-    garden_eligible: bool,
-}
-
-#[derive(Debug, Deserialize)]
-struct EligResp {
-    #[serde(default)]
-    products: Vec<EligProduct>,
-}
-
-fn garden_catalog_label(c: &str) -> &'static str {
-    match c {
-        "strain" => "🌿 Сорта",
-        "accessory" => "💨 Аксессуары",
-        "tea" => "🥤 Напитки",
-        "set" => "📦 Наборы",
-        "accessory_set" => "🔧 Сеты аксессуаров",
-        "tea_set" => "🫖 Сеты напитков",
-        _ => "Прочее",
-    }
-}
-
-#[component]
-fn GardenEligibility() -> Element {
-    let telegram_id = use_telegram_id().unwrap_or(0);
-    let init_data = use_signal(use_telegram_init_data);
-    let mut items: Signal<Vec<EligProduct>> = use_signal(Vec::new);
-    let mut loading = use_signal(|| true);
-
-    let _ = use_resource(move || {
-        let init = init_data.read().clone();
-        async move {
-            let url = format!("{}/api/garden/eligibility", api_base_url());
-            if let Ok(resp) = HTTP_CLIENT
-                .clone()
-                .get(&url)
-                .header("X-Telegram-Init-Data", init)
-                .header("X-Admin-Token", admin_token())
-                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                .send()
-                .await
-            {
-                if resp.status().is_success() {
-                    if let Ok(data) = resp.json::<EligResp>().await {
-                        items.set(data.products);
-                    }
-                }
-            }
-            loading.set(false);
-            Some(())
-        }
-    });
-
-    rsx! {
-        div { style: "margin-top:20px;",
-            h3 { class: "admin-card-title", "🌱 Участвуют в саду" }
-            div { class: "admin-card-meta", style: "margin-bottom:10px;",
-                "Выключи товар — и его нельзя будет выбрать для выращивания скидки." }
-            if *loading.read() {
-                EmptyState { icon: "⏳".to_string(), title: "Загрузка...".to_string(), description: "".to_string() }
-            } else {
-                for p in items.read().clone().into_iter() {
-                    {
-                        let on = p.garden_eligible;
-                        let cat = p.catalog.clone();
-                        let pid = p.id.clone();
-                        let name = p.name.clone();
-                        let badge = garden_catalog_label(&p.catalog);
-                        let id_data = init_data.read().clone();
-                        rsx! {
-                            div { style: "display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg2);padding:8px 10px;border-radius:6px;margin-bottom:6px;",
-                                div { style: "min-width:0;",
-                                    div { style: "font-size:10px;color:#8b8b9e;", "{badge}" }
-                                    div { style: "font-size:13px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;", "{name}" }
-                                }
-                                button {
-                                    class: if on { "admin-btn primary" } else { "admin-btn danger" },
-                                    onclick: move |_| {
-                                        let new_val = !on;
-                                        let cat = cat.clone(); let pid = pid.clone(); let id_data = id_data.clone();
-                                        let mut items2 = items;
-                                        spawn(async move {
-                                            let url = format!("{}/api/garden/eligible", api_base_url());
-                                            let body = json!({ "catalog": cat, "product_id": pid, "eligible": new_val });
-                                            let res = HTTP_CLIENT.clone().put(&url)
-                                                .header("X-Telegram-Init-Data", id_data)
-                                                .header("X-Admin-Token", admin_token())
-                                                .header("X-Admin-Telegram-Id", telegram_id.to_string())
-                                                .json(&body).send().await;
-                                            if matches!(res, Ok(ref r) if r.status().is_success()) {
-                                                if let Some(it) = items2.write().iter_mut().find(|x| x.id == pid && x.catalog == cat) {
-                                                    it.garden_eligible = new_val;
-                                                }
-                                                TelegramApp::init().haptic_notification(HapticNotification::Success);
-                                            } else {
-                                                TelegramApp::init().haptic_notification(HapticNotification::Error);
-                                            }
-                                        });
-                                    },
-                                    if on { "✓ Вкл" } else { "✖ Выкл" }
-                                }
-                            }
-                        }
-                    }
-                }
             }
         }
     }
@@ -7061,6 +3112,579 @@ fn EventsTab() -> Element {
 }
 
 #[component]
+fn ToursTab() -> Element {
+    let telegram_id = use_telegram_id_or_admin();
+    let init_data = use_signal(use_telegram_init_data);
+    let mut cache: Signal<Vec<Tour>> = use_signal(Vec::new);
+    let mut loading = use_signal(|| true);
+    let mut reload = use_signal(|| 0u32);
+    let toasts: Signal<Vec<ToastItem>> = use_signal(Vec::new);
+    let mut search_query = use_signal(String::new);
+
+    // Form fields for tour creation/editing
+    let mut title = use_signal(String::new);
+    let mut title_en = use_signal(String::new);
+    let mut title_he = use_signal(String::new);
+    let mut description = use_signal(String::new);
+    let mut description_en = use_signal(String::new);
+    let mut description_he = use_signal(String::new);
+    let mut slug = use_signal(String::new);
+    let mut duration = use_signal(String::new);
+    let mut price = use_signal(String::new);
+    let mut image_url = use_signal(String::new);
+    let mut photos: Signal<Vec<String>> = use_signal(Vec::new);
+    let mut is_active = use_signal(|| true);
+    let mut editing_id: Signal<Option<String>> = use_signal(|| None);
+    let mut delete_target_id: Signal<Option<String>> = use_signal(|| None);
+    let mut submitting = use_signal(|| false);
+
+    // Handle API headers for admin requests
+    fn admin_tour_headers(init: String, telegram_id: i64) -> Vec<(&'static str, String)> {
+        vec![
+            ("X-Telegram-Init-Data", init),
+            ("X-Admin-Token", admin_token()),
+            ("X-Admin-Telegram-Id", telegram_id.to_string()),
+        ]
+    }
+
+    // Clear form when cancelling or creating new tour
+    let clear_form = use_callback(move |()| {
+        title.set(String::new());
+        title_en.set(String::new());
+        title_he.set(String::new());
+        description.set(String::new());
+        description_en.set(String::new());
+        description_he.set(String::new());
+        slug.set(String::new());
+        duration.set(String::new());
+        price.set(String::new());
+        image_url.set(String::new());
+        photos.set(Vec::new());
+        is_active.set(true);
+        editing_id.set(None);
+    });
+
+    // Load tours from API using use_resource
+    let _ = use_resource(move || {
+        let _ = reload.read();
+        let init = init_data.read().clone();
+        async move {
+            let url = format!("{}/api/admin/tours", api_base_url());
+            if let Ok(resp) = HTTP_CLIENT
+                .clone()
+                .get(&url)
+                .headers(admin_tour_headers(init, telegram_id))
+                .send()
+                .await
+            {
+                if let Ok(data) = resp.json::<serde_json::Value>().await {
+                    let tours = data
+                        .get("tours")
+                        .and_then(|v| v.as_array())
+                        .map(|arr| {
+                            arr.iter()
+                                .filter_map(|v| serde_json::from_value(v.clone()).ok())
+                                .collect::<Vec<Tour>>()
+                        })
+                        .unwrap_or_default();
+                    cache.set(tours);
+                }
+            }
+            loading.set(false);
+            Some(())
+        }
+    });
+
+    // Handle tour creation/update
+    let create_or_update = move |_| {
+        if title.read().trim().is_empty() || description.read().trim().is_empty() {
+            push_toast(
+                toasts,
+                "Название и описание обязательны".into(),
+                ToastKind::Error,
+            );
+            return;
+        }
+
+        if slug.read().trim().is_empty() || slug.read().len() > 100 {
+            push_toast(toasts, "Slug обязателен (max 100 символов)".into(), ToastKind::Error);
+            return;
+        }
+
+        submitting.set(true);
+        let init = init_data.read().clone();
+        let id_opt = editing_id.read().clone().filter(|id| !id.is_empty());
+        
+        // Snapshot form values for optimistic cache update
+        let title_clone = title.read().clone();
+        let title_en_clone = title_en.read().clone();
+        let title_he_clone = title_he.read().clone();
+        let description_clone = description.read().clone();
+        let description_en_clone = description_en.read().clone();
+        let description_he_clone = description_he.read().clone();
+        let slug_clone = slug.read().clone();
+        let duration_clone = duration.read().clone();
+        let price_clone = price.read().clone();
+        let image_url_clone = image_url.read().clone();
+        let photos_clone = photos.read().clone();
+        let is_active_clone = *is_active.read();
+
+        let body = json!({
+            "slug": slug.read().trim(),
+            "title": title.read().clone(),
+            "title_en": if title_en.read().trim().is_empty() { serde_json::Value::Null } else { title_en.read().clone().into() },
+            "title_he": if title_he.read().trim().is_empty() { serde_json::Value::Null } else { title_he.read().clone().into() },
+            "description": description.read().clone(),
+            "description_en": if description_en.read().trim().is_empty() { serde_json::Value::Null } else { description_en.read().clone().into() },
+            "description_he": if description_he.read().trim().is_empty() { serde_json::Value::Null } else { description_he.read().clone().into() },
+            "duration": duration.read().parse::<i32>().ok().map(|d| d.max(1).min(30)),
+            "price": price.read().parse::<f64>().ok().filter(|v| *v >= 0.0),
+            "image_url": if image_url.read().trim().is_empty() { serde_json::Value::Null } else { image_url.read().clone().into() },
+            "photos": serde_json::Value::Array(photos.read().iter().map(|s| serde_json::Value::String(s.clone())).collect()),
+            "is_active": is_active_clone,
+        });
+
+        spawn(async move {
+            let res = if let Some(ref id) = id_opt {
+                let url = format!("{}/api/admin/tours/{}", api_base_url(), urlencoding::encode(id));
+                HTTP_CLIENT
+                    .clone()
+                    .put(&url)
+                    .headers(admin_tour_headers(init, telegram_id))
+                    .json(&body)
+                    .send()
+                    .await
+            } else {
+                let url = format!("{}/api/admin/tours", api_base_url());
+                HTTP_CLIENT
+                    .clone()
+                    .post(&url)
+                    .headers(admin_tour_headers(init, telegram_id))
+                    .json(&body)
+                    .send()
+                    .await
+            };
+            submitting.set(false);
+            match res {
+                Ok(r) if r.status().is_success() => {
+                    let is_create = id_opt.is_none();
+                    let returned_id = if is_create {
+                        r.json::<serde_json::Value>()
+                            .await
+                            .ok()
+                            .and_then(|v| v.get("id").and_then(|i| i.as_str()).map(String::from))
+                    } else {
+                        id_opt.clone()
+                    };
+                    clear_form.call(());
+                    // Optimistic refresh: rebuild the cache entry from form values
+                    cache.with_mut(|list| {
+                        let empty_or_none = |s: &str| {
+                            if s.trim().is_empty() {
+                                None
+                            } else {
+                                Some(s.to_string())
+                            }
+                        };
+                        let new_tour = Tour {
+                            id: returned_id.unwrap_or_default(),
+                            slug: slug_clone,
+                            title: title_clone,
+                            title_en: empty_or_none(&title_en_clone),
+                            title_he: empty_or_none(&title_he_clone),
+                            description: description_clone,
+                            description_en: empty_or_none(&description_en_clone),
+                            description_he: empty_or_none(&description_he_clone),
+                            duration: duration_clone.parse::<i32>().unwrap_or(5),
+                            price: price_clone.parse::<f64>().ok(),
+                            image_url: empty_or_none(&image_url_clone),
+                            photos: photos_clone,
+                            is_active: is_active_clone,
+                        };
+                        if let Some(existing) = id_opt {
+                            if let Some(idx) = list.iter().position(|t| t.id == existing) {
+                                list[idx] = new_tour;
+                                return;
+                            }
+                        }
+                        list.push(new_tour);
+                    });
+                    let next = *reload.read() + 1;
+                    reload.set(next);
+                    push_toast(toasts, "Сохранено".into(), ToastKind::Success);
+                }
+                Ok(r) => {
+                    let status = r.status().as_u16();
+                    let body = r.text().await.unwrap_or_default();
+                    let reason = body.trim();
+                    let msg = if reason.is_empty() {
+                        format!("Ошибка сохранения ({status})")
+                    } else {
+                        let short: String = reason.chars().take(300).collect();
+                        format!("Ошибка сохранения ({status}): {short}")
+                    };
+                    push_toast(toasts, msg, ToastKind::Error);
+                }
+                Err(e) => {
+                    push_toast(
+                        toasts,
+                        format!("Сеть недоступна, тур не сохранен: {e}"),
+                        ToastKind::Error,
+                    );
+                }
+            }
+        });
+    };
+
+    // Handle tour deletion
+    let confirm_delete = move |_| {
+        let id = delete_target_id.read().clone();
+        if let Some(id) = id {
+            let init = init_data.read().clone();
+            delete_target_id.set(None);
+            spawn(async move {
+                let url = format!(
+                    "{}/api/admin/tours/{}",
+                    api_base_url(),
+                    urlencoding::encode(&id)
+                );
+                match HTTP_CLIENT
+                    .clone()
+                    .delete(&url)
+                    .headers(admin_tour_headers(init, telegram_id))
+                    .send()
+                    .await
+                {
+                    Ok(r) if r.status().is_success() => {
+                        let next = *reload.read() + 1;
+                        reload.set(next);
+                        push_toast(toasts, "Удалено".into(), ToastKind::Success);
+                    }
+                    _ => {
+                        push_toast(toasts, "Ошибка удаления".into(), ToastKind::Error);
+                    }
+                }
+            });
+        }
+    };
+
+    // Filter tours based on search query
+    let filtered: Vec<Tour> = {
+        let q = search_query.read().to_lowercase();
+        cache
+            .read()
+            .iter()
+            .filter(|t| {
+                t.title.to_lowercase().contains(&q)
+                    || t.description.to_lowercase().contains(&q)
+                    || t.slug.to_lowercase().contains(&q)
+                    || t.title_en.as_ref().unwrap_or(&"".to_string()).to_lowercase().contains(&q)
+                    || t.title_he.as_ref().unwrap_or(&"".to_string()).to_lowercase().contains(&q)
+            })
+            .cloned()
+            .collect()
+    };
+
+    // Handle starting to edit a tour
+    let mut start_edit = move |tour: Tour| {
+        title.set(tour.title.clone());
+        title_en.set(tour.title_en.clone().unwrap_or_default());
+        title_he.set(tour.title_he.clone().unwrap_or_default());
+        description.set(tour.description.clone());
+        description_en.set(tour.description_en.clone().unwrap_or_default());
+        description_he.set(tour.description_he.clone().unwrap_or_default());
+        slug.set(tour.slug.clone());
+        duration.set(tour.duration.to_string());
+        price.set(tour.price.map(|v| format!("{}", v)).unwrap_or_default());
+        image_url.set(tour.image_url.clone().unwrap_or_default());
+        photos.set(tour.photos.clone());
+        is_active.set(tour.is_active);
+        editing_id.set(Some(tour.id.clone()));
+    };
+
+    // Render tours list
+    let tour_rows = {
+        if filtered.is_empty() {
+            rsx! {
+                div { class: "admin-empty-enhanced",
+                    div { class: "icon", "🗺" }
+                    h3 { "Нет туров" }
+                    p { "Создайте первый тур — нажмите «➕ Тур»" }
+                }
+            }
+        } else {
+            rsx! {
+                div { class: "admin-list",
+                    {
+                        filtered.into_iter().map(move |tour| {
+                            let tour_id = tour.id.clone();
+                            let tour_clone2 = tour.clone();
+                            let price_label = tour.price.map(|p| format!("{:.0} ฿", p)).unwrap_or_else(|| "бесплатно".to_string());
+                            let active_cls = if tour.is_active { "admin-badge success" } else { "admin-badge muted" };
+                            rsx! {
+                                div { key: "{tour.id}", class: "admin-list-item",
+                                    div { class: "admin-list-item-main",
+                                        div { class: "admin-list-item-title", "{tour.title}" }
+                                        div { class: "admin-list-item-sub",
+                                            "{tour.slug} • {price_label}"
+                                            if let Some(en) = &tour.title_en {
+                                                span { style: "margin-left:8px;color:#6699ff;font-size:12px;", "[EN: {en}]" }
+                                            }
+                                            if let Some(he) = &tour.title_he {
+                                                span { style: "margin-left:8px;color:#ff6699;font-size:12px;", "[HE: {he}]" }
+                                            }
+                                        }
+                                    }
+                                    div { class: "admin-list-item-actions",
+                                        div { class: active_cls, if tour.is_active { "активен" } else { "неактивен" } }
+                                        button {
+                                            class: "admin-btn secondary admin-btn-sm",
+                                            "aria-label": "Редактировать",
+                                            onclick: move |_| start_edit(tour_clone2.clone()),
+                                            "✎"
+                                        }
+                                        button {
+                                            class: "admin-btn danger admin-btn-sm",
+                                            "aria-label": "Удалить",
+                                            onclick: move |_| delete_target_id.set(Some(tour_id.clone())),
+                                            "🗑"
+                                        }
+                                    }
+                                }
+                            }
+                        })
+                    }
+                }
+            }
+        }
+    };
+
+    // Render form modal
+    let modal_open = editing_id.read().is_some();
+
+    if let Some((msg, kind)) = take_global_toast() {
+        push_toast(toasts, msg, kind);
+    }
+
+    rsx! {
+        div { class: "admin-page",
+            div { class: "admin-section",
+                div {
+                    h2 { class: "admin-section-title", "🗺 Туры" }
+                    p { class: "admin-card-meta", "Управление экскурсиями и турами" }
+                }
+            }
+            div { class: "admin-toolbar",
+                div { class: "admin-filter-bar",
+                    input {
+                        class: "admin-input",
+                        r#type: "text",
+                        placeholder: "Поиск туров…",
+                        value: "{search_query}",
+                        oninput: move |evt| search_query.set(evt.value()),
+                    }
+                }
+                button {
+                    class: "admin-btn primary admin-btn-sm",
+                    onclick: move |_| {
+                        clear_form.call(());
+                        editing_id.set(Some(String::new()));
+                    },
+                    "➕ Тур"
+                }
+            }
+            { render_toasts(toasts) }
+            if *loading.read() {
+                div { class: "admin-list",
+                    for _ in 0..3 {
+                        div { class: "admin-list-item",
+                            div { class: "admin-list-item-main",
+                                div { class: "admin-skeleton-title" }
+                                div { class: "admin-skeleton-text" }
+                            }
+                            div { class: "admin-list-item-actions",
+                                div { class: "admin-skeleton", style: "width:60px;height:24px;" }
+                            }
+                        }
+                    }
+                }
+            } else {
+                { tour_rows }
+            }
+        }
+
+        if modal_open {
+            Modal {
+                open: true,
+                title: if editing_id.read().is_some() && !editing_id.read().as_ref().unwrap().is_empty() {
+                    "Редактировать тур".to_string()
+                } else {
+                    "Новый тур".to_string()
+                },
+                show_close: true,
+                on_close: move |_| { clear_form.call(()); editing_id.set(None); },
+                div { class: "admin-form",
+                    div { class: "admin-form-group",
+                        label { class: "admin-label", "Slug URL *" }
+                        input {
+                            class: "admin-input",
+                            r#type: "text",
+                            placeholder: "tour-slug-name",
+                            value: "{slug}",
+                            oninput: move |evt| slug.set(evt.value()),
+                        }
+                    }
+                    div { class: "admin-form-group",
+                        label { class: "admin-label", "Название *" }
+                        input {
+                            class: "admin-input",
+                            r#type: "text",
+                            placeholder: "Название тура",
+                            value: "{title}",
+                            oninput: move |evt| title.set(evt.value()),
+                        }
+                    }
+                    div { class: "admin-form-group",
+                        label { class: "admin-label", "Название (EN)" }
+                        input {
+                            class: "admin-input",
+                            r#type: "text",
+                            placeholder: "Tour name in English",
+                            value: "{title_en}",
+                            oninput: move |evt| title_en.set(evt.value()),
+                        }
+                    }
+                    div { class: "admin-form-group",
+                        label { class: "admin-label", "Название (HE)" }
+                        input {
+                            class: "admin-input",
+                            r#type: "text",
+                            placeholder: "שם הסיור בעברית",
+                            value: "{title_he}",
+                            oninput: move |evt| title_he.set(evt.value()),
+                        }
+                    }
+                    div { class: "admin-form-group",
+                        label { class: "admin-label", "Описание *" }
+                        textarea {
+                            class: "admin-textarea",
+                            placeholder: "Описание тура",
+                            value: "{description}",
+                            oninput: move |evt| description.set(evt.value()),
+                        }
+                    }
+                    div { class: "admin-form-group",
+                        label { class: "admin-label", "Описание (EN)" }
+                        textarea {
+                            class: "admin-textarea",
+                            placeholder: "Tour description in English",
+                            value: "{description_en}",
+                            oninput: move |evt| description_en.set(evt.value()),
+                        }
+                    }
+                    div { class: "admin-form-group",
+                        label { class: "admin-label", "Описание (HE)" }
+                        textarea {
+                            class: "admin-textarea",
+                            placeholder: "תיאור הסיור בעברית",
+                            value: "{description_he}",
+                            oninput: move |evt| description_he.set(evt.value()),
+                        }
+                    }
+                    div { class: "admin-form-row-2col",
+                        div { class: "admin-form-group",
+                            label { class: "admin-label", "Продолжительность (мин)" }
+                            input {
+                                class: "admin-input",
+                                r#type: "number",
+                                placeholder: "60",
+                                value: "{duration}",
+                                oninput: move |evt| duration.set(evt.value()),
+                            }
+                        }
+                        div { class: "admin-form-group",
+                            label { class: "admin-label", "Цена (฿)" }
+                            input {
+                                class: "admin-input",
+                                r#type: "number",
+                                placeholder: "1500",
+                                value: "{price}",
+                                oninput: move |evt| price.set(evt.value()),
+                            }
+                        }
+                    }
+                    div { class: "admin-form-group",
+                        label { class: "admin-label", "URL главной картинки" }
+                        input {
+                            class: "admin-input",
+                            r#type: "text",
+                            placeholder: "https://example.com/tour-image.jpg",
+                            value: "{image_url}",
+                            oninput: move |evt| image_url.set(evt.value()),
+                        }
+                    }
+                    div { class: "admin-form-group",
+                        label { class: "admin-label", "Фотографии (URL, по одной в строке)" }
+                        textarea {
+                            class: "admin-textarea",
+                            placeholder: "https://example.com/photo1.jpg\nhttps://example.com/photo2.jpg",
+                            value: photos.read().join("\n"),
+                            oninput: move |evt| {
+                                let urls = evt.value()
+                                    .lines()
+                                    .map(|line| line.trim().to_string())
+                                    .filter(|line| !line.is_empty())
+                                    .collect();
+                                photos.set(urls);
+                            },
+                        }
+                    }
+                    div { class: "admin-form-group",
+                        div {
+                            class: "admin-checkbox",
+                            input {
+                                r#type: "checkbox",
+                                checked: "{*is_active.read()}",
+                                onchange: move |evt| is_active.set(evt.checked()),
+                            }
+                            span { "Активен" }
+                        }
+                    }
+                    div { style: "display:flex;gap:8px;justify-content:flex-end;margin-top:var(--space-lg);",
+                        button { 
+                            class: "admin-btn secondary admin-btn-sm", 
+                            onclick: move |_| { clear_form.call(()); editing_id.set(None); }, 
+                            "Отмена" 
+                        }
+                        button {
+                            class: "admin-btn primary admin-btn-sm",
+                            disabled: *submitting.read(),
+                            onclick: create_or_update,
+                            if *submitting.read() { "⏳ Сохранение…" } else { "💾 Сохранить" }
+                        }
+                    }
+                }
+            }
+        }
+
+        if delete_target_id.read().is_some() {
+            Modal {
+                open: true,
+                title: Some("Удалить тур?".to_string()),
+                show_close: true,
+                on_close: move |_| delete_target_id.set(None),
+                div { style: "display:flex;flex-direction:column;gap:12px;",
+                    p { style: "color:var(--text2);font-size:14px;", "Это навсегда удалит тур. Продолжить?" }
+                    div { style: "display:flex;gap:8px;justify-content:flex-end;",
+                        button { style: cancel_btn_style(), onclick: move |_| delete_target_id.set(None), "Отмена" }
+                        button { style: danger_btn_style(), onclick: confirm_delete, "Удалить" }
+                    }
+                }
+            }
+        }
+    }
+}
+#[component]
 fn PhotoGalleryEditor(
     photos: Signal<Vec<String>>,
     on_change: EventHandler<Vec<String>>,
@@ -7223,10 +3847,7 @@ impl BroadcastCatalog {
     }
     fn product_kind(self) -> ProductKind {
         match self {
-            Self::Strains => ProductKind::Strain,
-            Self::Accessories => ProductKind::Accessory,
-            Self::Tea => ProductKind::Tea,
-            Self::Sets => ProductKind::Set,
+            Self::Strains | Self::Accessories | Self::Tea | Self::Sets => ProductKind::Event,
         }
     }
 }

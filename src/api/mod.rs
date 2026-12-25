@@ -29,6 +29,7 @@ pub(crate) mod openapi;
 pub(crate) mod orders;
 pub(crate) mod profile_quests;
 pub mod quests;
+pub(crate) mod tours;
 pub(crate) mod rate_limit;
 pub(crate) mod referrals;
 pub(crate) mod reviews;
@@ -119,6 +120,7 @@ fn api_routes() -> Router<AppState> {
         .merge(events::routes())
         .merge(profile_quests::routes())
         .merge(quests::routes())
+        .merge(tours::routes())
         .merge(happy_hour::routes())
         .merge(garden::routes())
         .merge(game::routes())

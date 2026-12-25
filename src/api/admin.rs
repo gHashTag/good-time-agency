@@ -71,10 +71,6 @@ fn broadcast_reply_markup(
     button_text: Option<&str>,
 ) -> Option<InlineKeyboardMarkup> {
     let prefix = match product.kind.as_str() {
-        "strain" => "p_strain",
-        "accessory" => "p_acc",
-        "tea" => "p_tea",
-        "set" => "p_set",
         "event" => "p_event",
         _ => return None,
     };

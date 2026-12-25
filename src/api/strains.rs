@@ -35,6 +35,11 @@ pub(crate) struct CreateStrainRequest {
     pub effect_en: Option<String>,
     pub flavor_profile_en: Option<String>,
     pub strain_type_en: Option<String>,
+    // Bilingual HE fields (all optional)
+    pub name_he: Option<String>,
+    pub description_he: Option<String>,
+    pub effect_he: Option<String>,
+    pub flavor_profile_he: Option<String>,
     // Marketing flags (migration 028, TZ #2). All optional so older clients
     // that don't set them keep working — server defaults each to 0/false/null.
     #[serde(default)]
@@ -385,6 +390,10 @@ async fn create_strain(
         effect_en: Set(req.effect_en.clone()),
         flavor_profile_en: Set(req.flavor_profile_en.clone()),
         strain_type_en: Set(req.strain_type_en.clone()),
+        name_he: Set(req.name_he.clone()),
+        description_he: Set(req.description_he.clone()),
+        effect_he: Set(req.effect_he.clone()),
+        flavor_profile_he: Set(req.flavor_profile_he.clone()),
         discount_percent: Set(discount_percent),
         sale_price: Set(req.sale_price),
         sale_active: Set(sale_active),
@@ -452,6 +461,10 @@ async fn update_strain(
         effect_en: Set(req.effect_en.clone()),
         flavor_profile_en: Set(req.flavor_profile_en.clone()),
         strain_type_en: Set(req.strain_type_en.clone()),
+        name_he: Set(req.name_he.clone()),
+        description_he: Set(req.description_he.clone()),
+        effect_he: Set(req.effect_he.clone()),
+        flavor_profile_he: Set(req.flavor_profile_he.clone()),
         is_available: Set(req.is_available.unwrap_or(true)),
         discount_percent: Set(discount_percent),
         sale_price: Set(req.sale_price),
@@ -765,6 +778,10 @@ mod tests {
             effect_en: None,
             flavor_profile_en: None,
             strain_type_en: None,
+            name_he: None,
+            description_he: None,
+            effect_he: None,
+            flavor_profile_he: None,
             discount_percent: 25.0,
             sale_price: Some(75.0),
             sale_active: true,
@@ -888,6 +905,10 @@ mod tests {
             effect_en: Some("Relax".into()),
             flavor_profile_en: Some("Earthy".into()),
             strain_type_en: Some("Indica".into()),
+            name_he: None,
+            description_he: None,
+            effect_he: None,
+            flavor_profile_he: None,
             // TZ #2 marketing fields default to None — tests check the
             // request validator, not the marketing precedence (that lives in
             // trios::pricing with its own table-driven tests).

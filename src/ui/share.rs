@@ -26,54 +26,28 @@ const BOT_USERNAME: &str = "Woody_WeedPecker_bot";
 /// Product catalog kinds that support sharing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProductKind {
-    Strain,
-    Accessory,
-    Set,
-    Tea,
     Event,
 }
 
 impl ProductKind {
     /// Payload prefix used in `startapp`.
     pub fn payload_prefix(self) -> &'static str {
-        match self {
-            Self::Strain => "p_strain",
-            Self::Accessory => "p_acc",
-            Self::Set => "p_set",
-            Self::Tea => "p_tea",
-            Self::Event => "p_event",
-        }
+        "p_event"
     }
 
     /// This kind, as the shared vocabulary spells it.
     pub fn to_core(self) -> crate::trios::deeplink::Kind {
-        match self {
-            Self::Strain => crate::trios::deeplink::Kind::Strain,
-            Self::Accessory => crate::trios::deeplink::Kind::Accessory,
-            Self::Set => crate::trios::deeplink::Kind::Set,
-            Self::Tea => crate::trios::deeplink::Kind::Tea,
-            Self::Event => crate::trios::deeplink::Kind::Event,
-        }
+        crate::trios::deeplink::Kind::Event
     }
 
     /// The same kind, as the shared vocabulary spells it.
-    pub fn from_core(kind: crate::trios::deeplink::Kind) -> Self {
-        match kind {
-            crate::trios::deeplink::Kind::Strain => Self::Strain,
-            crate::trios::deeplink::Kind::Accessory => Self::Accessory,
-            crate::trios::deeplink::Kind::Set => Self::Set,
-            crate::trios::deeplink::Kind::Tea => Self::Tea,
-            crate::trios::deeplink::Kind::Event => Self::Event,
-        }
+    pub fn from_core(_kind: crate::trios::deeplink::Kind) -> Self {
+        Self::Event
     }
 
     /// Route the recipient should land on.
     pub fn route(self) -> Route {
         match self {
-            Self::Strain => Route::Menu {},
-            Self::Accessory => Route::Accessories {},
-            Self::Set => Route::Sets {},
-            Self::Tea => Route::Tea {},
             Self::Event => Route::Calendar {},
         }
     }
@@ -210,15 +184,6 @@ pub struct PendingReorder(pub Option<String>);
 
 /// A garden deep link is waiting to be opened.
 ///
-/// Separate from the invite signal below it, because the two answer different
-/// questions: *go to the garden* is true for both `garden` and
-/// `garden__<referrer>`, while *show the invite modal* is true only for the
-/// second. Conflating them is what left `startapp=garden` resolving correctly
-/// and then doing nothing at all — the parser said "garden", the analytics
-/// event fired, and the customer stayed on the home screen.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct PendingGarden(pub bool);
-
 /// A quest deep link is waiting to be opened: which quest, and whose invite
 /// opened the door (`quest_{id}` or `quest_{id}__{referrer}`). Distinct newtype
 /// for the same reason [`PendingOrder`] is — Dioxus keys context by type.
@@ -268,131 +233,6 @@ pub fn reorder_deep_link(order_id: &str) -> String {
         bot_username(),
         reorder_start_param(order_id)
     )
-}
-
-/// Build a `startapp` parameter that opens the Mini App on the garden screen.
-/// When `referrer_id` is provided, the invitee can be attributed back to the
-/// referrer for a two-sided garden-referral reward.
-pub fn garden_start_param(referrer_id: Option<i64>) -> String {
-    crate::trios::deeplink::payload_for(&crate::trios::deeplink::Target::Garden {
-        referrer: referrer_id,
-        source: None,
-    })
-    .unwrap_or_else(|| "garden".to_string())
-}
-
-/// Raw `t.me` deep link that opens the Mini App in the garden.
-pub fn garden_deep_link(referrer_id: Option<i64>) -> String {
-    format!(
-        "https://t.me/{}?start={}",
-        bot_username(),
-        garden_start_param(referrer_id)
-    )
-}
-
-/// Parse a garden `startapp` value. Plain `garden` returns no referrer.
-/// `garden__{id}[__{source}]` returns the referrer id and optional source.
-/// The id segment must be a valid i64 and the optional source is safe chars only.
-pub fn parse_garden_start_param(param: &str) -> Option<(Option<i64>, Option<&str>)> {
-    match crate::trios::deeplink::parse(param)? {
-        crate::trios::deeplink::Target::Garden { referrer, .. } => {
-            let source = param
-                .strip_prefix("garden__")
-                .and_then(|rest| rest.find("__").map(|at| &rest[at + 2..]));
-            Some((referrer, source))
-        }
-        _ => None,
-    }
-}
-
-/// Open Telegram's native share picker for the garden.
-///
-/// Primary path: the server prepares an inline card (`kind:"garden"`) whose
-/// button URL carries `garden__{authenticated user}` — the referrer is
-/// derived from auth, so a client cannot grow someone else's viral counter,
-/// and a button URL is immune to the underscore mangling that eats bare
-/// `garden__…` links (see `trios::referrals::invite_link`).
-///
-/// Fallback (old client, server refusal): text-only share with the link
-/// wrapped in a markdown label — never the bare `share/url?url=` draft, which
-/// is exactly what lost referrals before.
-///
-/// `referrer_id` (the caller's own id, from initData) and `source` (an A/B
-/// label like "utm_a") only shape the fallback link; the prepared card
-/// re-derives both server-side.
-pub fn share_garden(referrer_id: Option<i64>, source: Option<&str>) {
-    #[cfg(target_arch = "wasm32")]
-    {
-        let fallback_referrer = referrer_id;
-        let fallback_source = source.map(str::to_string);
-        dioxus::prelude::spawn(async move {
-            let tg = crate::ui::telegram::TelegramApp::init();
-            if tg.supports_share_message() {
-                if let Some(tid) = tg.get_user_id() {
-                    let lang_code = match current_lang() {
-                        crate::trios::core::Lang::Russian => "ru",
-                        _ => "en",
-                    };
-                    let source_json = fallback_source
-                        .as_deref()
-                        .filter(|_| fallback_referrer.is_some())
-                        .map(|s| format!("\"{}\"", s.replace('"', "")))
-                        .unwrap_or_else(|| "null".to_string());
-                    // The garden branch ignores `id`; the shared request
-                    // shape keeps the field for the catalog kinds.
-                    let body = format!(
-                        r#"{{"kind":"garden","id":"","telegram_id":{},"lang":"{}","source":{}}}"#,
-                        tid, lang_code, source_json
-                    );
-                    let url = format!(
-                        "{}/api/share/prepare",
-                        crate::ui::api::context::api_base_url()
-                    );
-                    let init_data = tg.get_init_data();
-                    if let Ok(resp) =
-                        crate::ui::api::http::post_json_authed(&url, &init_data, &body).await
-                    {
-                        if let Some(prepared) = serde_json::from_str::<serde_json::Value>(&resp)
-                            .ok()
-                            .and_then(|v| {
-                                v.get("prepared_message_id")
-                                    .and_then(|p| p.as_str())
-                                    .map(String::from)
-                            })
-                        {
-                            if tg.share_message(&prepared) {
-                                return;
-                            }
-                        }
-                    }
-                }
-            }
-            garden_share_link_only(fallback_referrer, fallback_source.as_deref());
-        });
-    }
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        garden_share_link_only(referrer_id, source);
-    }
-}
-
-/// Fallback garden share: the garden invite copy with the link wrapped in a
-/// markdown label. Text only — passing the bare link through
-/// `share/url?url=` is what ate the underscores out of referral invites, and
-/// `garden__{id}__{source}` is even more pairable than those were.
-fn garden_share_link_only(referrer_id: Option<i64>, source: Option<&str>) {
-    let mut link = garden_deep_link(referrer_id);
-    if let Some(s) = source {
-        // The parser expects garden__{id}__{source}; append source if present.
-        if referrer_id.is_some() {
-            link.push_str("__");
-            link.push_str(s);
-        }
-    }
-    let text = crate::trios::referrals::garden_share_text(&link, current_lang());
-    let promo = text.lines().next().unwrap_or("");
-    let share_url = share_intent_url(&link, promo);
-    open_telegram_link(&share_url);
 }
 
 /// Build a `startapp` parameter that opens the Mini App on a quest screen:
@@ -533,8 +373,8 @@ pub fn share_event(link: &str, promo: &str) {
     let payload = format!("{} {}", promo.trim(), link);
     let whatsapp = format!("https://wa.me/?text={}", urlencoding::encode(&payload));
     let tg = share_intent_url(link, promo.trim());
-    // Telegram intent first (in-app), WhatsApp second, copy last. Each opens
-    // the same deep link; the copy path is what an Instagram DM/story needs.
+    // Telegram intent opens in-app via Telegram's native picker. WhatsApp is
+    // opened separately by the share sheet (wa.me link).
     open_telegram_link(&tg);
     let _ = whatsapp;
 }
@@ -589,20 +429,14 @@ pub fn open_telegram_link(url: &str) {
 }
 
 /// Wire name for `kind`, matching `api::share::ShareKind::parse`.
-fn share_kind_wire(kind: ProductKind) -> &'static str {
-    match kind {
-        ProductKind::Strain => "strain",
-        ProductKind::Accessory => "accessory",
-        ProductKind::Set => "set",
-        ProductKind::Tea => "tea",
-        ProductKind::Event => "event",
-    }
+fn share_kind_wire(_kind: ProductKind) -> &'static str {
+    "event"
 }
 
 /// Fallback share: the promo line plus the deep link wrapped as a markdown
 /// label. The link points at the bot, so the recipient sees the bot's profile
 /// card rather than the product — but the link itself must still arrive
-/// intact: `p_strain_<id>` carries underscores on top of the bot username's
+/// intact: `p_event_<id>` carries underscores on top of the bot username's
 /// own two, and a bare `share/url?url=` draft is exactly where Telegram's
 /// italic pairing ate the referral invites. Only used when the rich path is
 /// unavailable (old client, server refusal).
@@ -766,63 +600,34 @@ mod tests {
     use super::*;
 
     #[test]
-    fn parse_valid_strain_payload() {
-        let p = parse_start_param("p_strain_abc123").unwrap();
-        assert_eq!(p.kind, ProductKind::Strain);
-        assert_eq!(p.id, "abc123");
-    }
-
-    #[test]
-    fn parse_valid_set_payload_with_uuid_like_id() {
-        let p = parse_start_param("p_set_550e8400-e29b-41d4-a716-446655440000").unwrap();
-        assert_eq!(p.kind, ProductKind::Set);
-        assert_eq!(p.id, "550e8400-e29b-41d4-a716-446655440000");
-    }
-
-    #[test]
-    fn parse_rejects_ambiguous_single_underscore_prefix() {
-        // "p_set_xxx" must NOT be mis-parsed as prefix "p" + id "set_xxx".
-        assert!(parse_start_param("p_set_123").is_some());
-        let p = parse_start_param("p_set_123").unwrap();
-        assert_eq!(p.kind, ProductKind::Set);
-        assert_eq!(p.id, "123");
-    }
-
-    #[test]
     fn parse_rejects_unknown_prefix() {
         assert!(parse_start_param("p_unknown_123").is_none());
     }
 
     #[test]
     fn parse_rejects_too_long_payload() {
-        let long = format!("p_strain_{}", "x".repeat(80));
+        let long = format!("p_event_{}", "x".repeat(80));
         assert!(parse_start_param(&long).is_none());
     }
 
     #[test]
     fn deep_link_contains_startapp() {
-        let url = deep_link_url(ProductKind::Tea, "t42");
-        assert!(url.contains("start=p_tea_t42"));
+        let url = deep_link_url(ProductKind::Event, "t42");
+        assert!(url.contains("start=p_event_t42"));
         assert!(url.starts_with("https://t.me/Woody_WeedPecker_bot"));
     }
 
     #[test]
     fn product_deep_link_public_wrapper_matches_internal() {
         let via_public =
-            product_deep_link(ProductKind::Set, "550e8400-e29b-41d4-a716-446655440000");
-        let via_internal = deep_link_url(ProductKind::Set, "550e8400-e29b-41d4-a716-446655440000");
+            product_deep_link(ProductKind::Event, "550e8400-e29b-41d4-a716-446655440000");
+        let via_internal = deep_link_url(ProductKind::Event, "550e8400-e29b-41d4-a716-446655440000");
         assert_eq!(via_public, via_internal);
     }
 
     #[test]
     fn all_catalog_kinds_round_trip_through_parse() {
-        let cases = [
-            (ProductKind::Strain, "strain-42"),
-            (ProductKind::Accessory, "acc-99"),
-            (ProductKind::Set, "set-007"),
-            (ProductKind::Tea, "tea-chai"),
-            (ProductKind::Event, "evt-42"),
-        ];
+        let cases = [(ProductKind::Event, "evt-42")];
         for (kind, id) in cases {
             let link = product_deep_link(kind, id);
             let start_param = link.split("start=").nth(1).unwrap();
@@ -871,59 +676,6 @@ mod tests {
         let url = reorder_deep_link(id);
         let start_param = url.split("start=").nth(1).unwrap();
         assert_eq!(parse_reorder_start_param(start_param).unwrap(), id);
-    }
-
-    #[test]
-    fn garden_start_param_plain() {
-        assert_eq!(garden_start_param(None), "garden");
-    }
-
-    #[test]
-    fn garden_start_param_with_referrer() {
-        assert_eq!(garden_start_param(Some(12345)), "garden__12345");
-    }
-
-    #[test]
-    fn parse_garden_plain() {
-        assert_eq!(parse_garden_start_param("garden"), Some((None, None)));
-    }
-
-    #[test]
-    fn parse_garden_with_referrer() {
-        assert_eq!(
-            parse_garden_start_param("garden__12345"),
-            Some((Some(12345), None))
-        );
-    }
-
-    #[test]
-    fn parse_garden_with_referrer_and_source() {
-        assert_eq!(
-            parse_garden_start_param("garden__12345__utm_a"),
-            Some((Some(12345), Some("utm_a")))
-        );
-    }
-
-    #[test]
-    fn parse_garden_rejects_non_positive_id() {
-        assert!(parse_garden_start_param("garden__0").is_none());
-        assert!(parse_garden_start_param("garden__-5").is_none());
-    }
-
-    #[test]
-    fn parse_garden_rejects_malformed_source() {
-        assert!(parse_garden_start_param("garden__12345__").is_none());
-        assert!(parse_garden_start_param("garden__12345__utm!").is_none());
-    }
-
-    #[test]
-    fn garden_deep_link_round_trips() {
-        let url = garden_deep_link(Some(12345));
-        let start_param = url.split("start=").nth(1).unwrap();
-        assert_eq!(
-            parse_garden_start_param(start_param),
-            Some((Some(12345), None))
-        );
     }
 
     #[test]

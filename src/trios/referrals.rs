@@ -69,54 +69,10 @@ pub fn invite_share_text(link: &str, lang: crate::trios::core::Lang) -> String {
     )
 }
 
-/// Garden invite deep link: `garden__{referrer}[__{source}]`, via the shared
-/// `deeplink::payload_for` builder so emit and parse can never disagree.
-///
-/// Same underscore rules as [`invite_link`]: the payload marker itself is
-/// underscores (`garden__…`) on top of the username's own two, so this URL is
-/// strictly more pairable than a referral link. It may only travel where
-/// structure protects it — a prepared-card button URL (the primary garden
-/// share path, server-built in `api::share`), or a markdown-wrapped label
-/// (see [`garden_share_text`]). Never a bare `t.me/share/url?url=` draft.
-///
-/// `source` is an A/B analytics label (e.g. `utm_a`); an untransportable one
-/// degrades to a link without it — attribution is nice, a working link is the
-/// product.
-pub fn garden_invite_link(bot_username: &str, referrer_id: i64, source: Option<&str>) -> String {
-    let target = crate::trios::deeplink::Target::Garden {
-        referrer: Some(referrer_id),
-        source: source.map(|s| s.to_string()),
-    };
-    let with_source = crate::trios::deeplink::payload_for(&target).filter(|_| source.is_some());
-    let payload = with_source.unwrap_or_else(|| {
-        // Either no source was asked for, or it failed validation: ship the
-        // plain-attribution payload rather than nothing.
-        crate::trios::deeplink::payload_for(&crate::trios::deeplink::Target::Garden {
-            referrer: Some(referrer_id),
-            source: None,
-        })
-        .unwrap_or_else(|| "garden".to_string())
-    });
-    format!("https://t.me/{bot_username}?start={payload}")
-}
-
-/// Garden fallback share text: the garden invite copy, then the link wrapped
-/// as `[label](url)`. Identical contract to [`invite_share_text`] — the
-/// wrapper is what keeps `garden__{id}__{source}` alive in a chat draft.
-pub fn garden_share_text(link: &str, lang: crate::trios::core::Lang) -> String {
-    use crate::trios::i18n::{tf, T_GARDEN_SHARE_TEXT, T_GARDEN_SHARE_TITLE, T_SHARE_OPEN_APP};
-    format!(
-        "{}\n{}\n[{}]({})",
-        tf(lang, T_GARDEN_SHARE_TITLE, &[]),
-        tf(lang, T_GARDEN_SHARE_TEXT, &[]),
-        tf(lang, T_SHARE_OPEN_APP, &[]),
-        link
-    )
-}
 
 /// Quest invite deep link: `quest_{id}[__{referrer}]`, via the shared
 /// `deeplink::payload_for` builder. Same underscore discipline as
-/// [`garden_invite_link`]: the payload may only travel where structure
+/// [`quest_invite_link`]: the payload may only travel where structure
 /// protects it — a prepared-card button URL (the primary quest share path,
 /// server-built in `api::share`), a QR value, or a markdown-wrapped label.
 pub fn quest_invite_link(bot_username: &str, quest_id: i64, referrer_id: Option<i64>) -> String {
@@ -130,7 +86,7 @@ pub fn quest_invite_link(bot_username: &str, quest_id: i64, referrer_id: Option<
 }
 
 /// Quest fallback share text: promo copy, then the link wrapped as
-/// `[label](url)` — same contract as [`garden_share_text`].
+/// `[label](url)` — same contract as [`quest_share_text`].
 pub fn quest_share_text(link: &str, lang: crate::trios::core::Lang) -> String {
     use crate::trios::i18n::{tf, T_QUEST_SHARE_TEXT, T_QUEST_SHARE_TITLE, T_SHARE_OPEN_APP};
     format!(
@@ -260,7 +216,7 @@ mod tests {
         assert_eq!(parse_invite_payload("ref"), None);
         assert_eq!(parse_invite_payload(""), None);
         // A Mini App payload must never be mistaken for a referral code.
-        assert_eq!(parse_invite_payload("p_set_42"), None);
+        assert_eq!(parse_invite_payload("p_event_42"), None);
         assert_eq!(parse_invite_payload("garden__7"), None);
     }
 
@@ -318,66 +274,4 @@ mod tests {
         );
     }
 
-    // ── garden invite links ─────────────────────────────────────────
-
-    #[test]
-    fn garden_invite_link_round_trips_with_and_without_source() {
-        let bot = "Woody_WeedPecker_bot";
-        let plain = garden_invite_link(bot, 12345, None);
-        assert!(
-            plain.ends_with("start=garden__12345"),
-            "unexpected plain link: {plain}"
-        );
-        let with_source = garden_invite_link(bot, 12345, Some("utm_a"));
-        assert!(
-            with_source.ends_with("start=garden__12345__utm_a"),
-            "unexpected sourced link: {with_source}"
-        );
-        // The parse side is the app's; both payloads must resolve back to the
-        // same referrer or the attribution is fiction.
-        for link in [&plain, &with_source] {
-            let payload = link.rsplit_once("start=").expect("start=").1;
-            let parsed = crate::trios::deeplink::parse(payload).expect("garden payload must parse");
-            assert_eq!(
-                parsed,
-                crate::trios::deeplink::Target::Garden {
-                    referrer: Some(12345),
-                    source: if link.ends_with("utm_a") {
-                        Some("utm_a".to_string())
-                    } else {
-                        None
-                    }
-                }
-            );
-        }
-    }
-
-    #[test]
-    fn garden_invite_link_drops_an_unusable_source_instead_of_the_link() {
-        // A source with characters the parser rejects must not take the whole
-        // link down — the invite matters more than the analytics label.
-        let link = garden_invite_link("Woody_WeedPecker_bot", 7, Some("utm!"));
-        assert!(
-            link.ends_with("start=garden__7"),
-            "expected fallback to plain attribution: {link}"
-        );
-    }
-
-    #[test]
-    fn garden_share_text_never_leaves_the_link_bare() {
-        // `garden__{id}__{source}` carries four-plus underscores — more
-        // pairable than the referral link the incident was reported on. The
-        // markdown wrapper is the only safe vehicle in shared text.
-        let link = garden_invite_link("Woody_WeedPecker_bot", 12345, Some("utm_a"));
-        let text = garden_share_text(&link, crate::trios::core::Lang::Russian);
-        assert!(
-            text.contains(&format!("]({link})")),
-            "link not wrapped: {text}"
-        );
-        assert!(!text.ends_with(&link), "bare link as the last line: {text}");
-        assert!(
-            text.contains("Загляни в мой сад"),
-            "garden promo line missing: {text}"
-        );
-    }
 }

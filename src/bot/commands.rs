@@ -1148,8 +1148,8 @@ mod tests {
         // The shared-card payload must survive into the Mini App URL so the
         // app can open the exact card instead of the home screen.
         assert_eq!(
-            build_app_url_with_start("https://app.com", "ru", None, Some("p_strain_abc123")),
-            "https://app.com?lang=ru&v=4&startapp=p_strain_abc123"
+            build_app_url_with_start("https://app.com", "ru", None, Some("p_event_abc123")),
+            "https://app.com?lang=ru&v=4&startapp=p_event_abc123"
         );
     }
 
@@ -1169,14 +1169,9 @@ mod tests {
     #[test]
     fn test_miniapp_start_payloads_are_recognised() {
         for good in [
-            "p_strain_abc",
-            "p_acc_1",
-            "p_set_x",
-            "p_tea_t42",
-            "p_event_e1",
+            "p_event_abc",
             "o_7f3a",
             "reorder__7f3a",
-            "garden__1234",
             "cart",
         ] {
             assert!(
@@ -1189,8 +1184,9 @@ mod tests {
             "channel",
             "ref_WOODY123",
             "refWOODY123",
-            "p_strain_abc def",
-            "p_strain_\u{43e}\u{43f}",
+            "p_event_abc def",
+            "p_event_\u{43e}\u{43f}",
+            "garden__1234",
         ] {
             assert!(
                 !crate::bot::is_miniapp_start_payload(bad),
@@ -1199,7 +1195,7 @@ mod tests {
         }
         // Over the 64-char Telegram limit.
         assert!(!crate::bot::is_miniapp_start_payload(&format!(
-            "p_strain_{}",
+            "p_event_{}",
             "a".repeat(64)
         )));
     }
@@ -1364,7 +1360,7 @@ mod deep_link_button_tests {
     /// and a base arriving with Telegram's own fragment already attached.
     #[test]
     fn the_button_url_for_a_shared_card_parses() {
-        let payload = "p_set_fe346171-aa5b-4f88-93ed-8be0ec38aa6c";
+        let payload = "p_event_fe346171-aa5b-4f88-93ed-8be0ec38aa6c";
         for base in [
             "https://woody-weed-bot-production-370f.up.railway.app/?cache=181",
             "https://woody-weed-bot-production-370f.up.railway.app/",

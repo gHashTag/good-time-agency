@@ -137,15 +137,9 @@ impl Subject {
     pub fn deeplink_target(&self) -> Option<crate::trios::deeplink::Target> {
         use crate::trios::deeplink::{Kind, Target};
         let kind = match self {
-            Subject::Strain { .. } => Kind::Strain,
-            Subject::Accessory { .. } => Kind::Accessory,
-            Subject::Tea { .. } => Kind::Tea,
-            Subject::Set { .. } => Kind::Set,
+            Subject::Strain { .. } | Subject::Accessory { .. } | Subject::Tea { .. } | Subject::Set { .. } => Kind::Event,
             Subject::Event { .. } | Subject::EventSoon { .. } => Kind::Event,
-            Subject::Bestseller { kind, .. } => match kind {
-                BestsellerKind::Strain => Kind::Strain,
-                BestsellerKind::Set => Kind::Set,
-            },
+            Subject::Bestseller { kind: _, .. } => Kind::Event,
         };
         Some(Target::Product {
             kind,

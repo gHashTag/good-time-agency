@@ -31,7 +31,7 @@ use crate::ui::components::bottom_nav::BottomNav;
 use crate::ui::components::skeleton::{Skeleton, SkeletonShape};
 use crate::ui::routes::Route;
 use crate::ui::share::{ProductKind, SharedProduct};
-use crate::ui::telegram::{use_telegram_id, use_telegram_init_data};
+use crate::ui::telegram::{use_telegram_id, use_telegram_init_data, use_telegram_username};
 use chrono::{Datelike, FixedOffset, NaiveDate, Utc, Weekday};
 use dioxus::prelude::*;
 use serde_json::json;
@@ -574,6 +574,13 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
     let has_stars_price = ev.price_stars.is_some_and(|s| s > 0);
     let can_book = props.telegram_id.is_some() && !ev.is_sold_out() && !has_started;
 
+    // Users without a Telegram @username must leave a contact so the manager
+    // can reach them. Users with a @username are reachable via Telegram and
+    // skip the contact field entirely.
+    let username = use_telegram_username();
+    let show_contact = username.is_none();
+    let mut contact_input = use_signal(|| String::new());
+
     let date_label = starts.map(|s| s.format("%d %b %Y • %H:%M").to_string());
 
     let cap_badge = ev.max_seats.map(|cap| {
@@ -679,6 +686,27 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
     };
 
     let ev_for_book = ev.clone();
+    let contact_field = if show_contact {
+        let contact_label = t(lang, T_EVENTS_BOOK_CONTACT_LABEL).to_string();
+        let contact_placeholder = t(lang, T_EVENTS_BOOK_CONTACT_PLACEHOLDER).to_string();
+        let contact_val = contact_input.clone();
+        rsx! {
+            div { style: "margin-top:16px;",
+                div { style: "font-size:12px;color:#ffe600;background:rgba(255,230,0,0.1);padding:6px 10px;border:2px solid #ffe600;margin-bottom:8px;",
+                    "⚠ {contact_label}"
+                }
+                input {
+                    style: "width:100%;padding:12px;border-radius:8px;border:2px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;box-shadow:2px 2px 0 #000;",
+                    placeholder: "{contact_placeholder}",
+                    value: "{contact_val}",
+                    oninput: move |e: Event<FormData>| { contact_input.set(e.value()); },
+                }
+            }
+        }
+    } else {
+        rsx! {}
+    };
+
     let booking_area = match state.read().clone() {
         BookingState::Idle | BookingState::Loading => rsx! {
             button {
@@ -697,7 +725,15 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                             // double-tap are still collapsed by the server-side duplicate guard.
                             let idempotency_key = format!("evt_{}_{}_{}", ev_clone.id, tid, js_sys::Date::now() as u64);
                             let seats = seats_to_book().clamp(1, max_available) as i32;
-                            let body = json!({ "telegram_id": tid, "seats": seats }).to_string();
+                            let contact_val = if show_contact {
+                                let v = contact_input.read().clone();
+                                if v.is_empty() { None } else { Some(v) }
+                            } else { None };
+                            let mut body = serde_json::json!({ "telegram_id": tid, "seats": seats });
+                            if let Some(contact) = contact_val {
+                                body.as_object_mut().unwrap().insert("contact".to_string(), serde_json::json!(contact));
+                            }
+                            let body = body.to_string();
                             track_event("booking_attempted", "B");
                             match post_json_authed_idempotent_full(&url, &init, &idempotency_key, &body).await {
                                 Ok((status, _)) if (200..300).contains(&status) => {
@@ -908,6 +944,7 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
                     { price_badge }
                 }
                 { seat_selector }
+                { contact_field }
                 { booking_area }
             }
 

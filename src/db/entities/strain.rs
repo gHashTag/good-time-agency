@@ -40,6 +40,11 @@ pub struct Model {
     pub effect_en: Option<String>,
     pub flavor_profile_en: Option<String>,
     pub strain_type_en: Option<String>,
+    // ── Bilingual HE fields ──────────────────────────────────────────
+    pub name_he: Option<String>,
+    pub description_he: Option<String>,
+    pub effect_he: Option<String>,
+    pub flavor_profile_he: Option<String>,
 
     // ── Media columns (022_strains_video_url.sql) ────────────────────
     pub video_url: Option<String>,

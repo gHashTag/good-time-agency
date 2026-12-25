@@ -30,43 +30,21 @@ pub const MAX_START_PARAM_LEN: usize = 64;
 /// Catalog kinds that can be shared as a card.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
-    Strain,
-    Accessory,
-    Set,
-    Tea,
     Event,
 }
 
 impl Kind {
     /// Every kind, so a test can sweep them rather than list them and drift.
-    pub const ALL: [Kind; 5] = [
-        Kind::Strain,
-        Kind::Accessory,
-        Kind::Set,
-        Kind::Tea,
-        Kind::Event,
-    ];
+    pub const ALL: [Kind; 1] = [Kind::Event];
 
     /// The payload prefix, without its trailing underscore.
     pub fn prefix(self) -> &'static str {
-        match self {
-            Kind::Strain => "p_strain",
-            Kind::Accessory => "p_acc",
-            Kind::Set => "p_set",
-            Kind::Tea => "p_tea",
-            Kind::Event => "p_event",
-        }
+        "p_event"
     }
 
     /// The name this kind travels under on the share API's wire.
     pub fn wire(self) -> &'static str {
-        match self {
-            Kind::Strain => "strain",
-            Kind::Accessory => "accessory",
-            Kind::Set => "set",
-            Kind::Tea => "tea",
-            Kind::Event => "event",
-        }
+        "event"
     }
 }
 
@@ -91,13 +69,8 @@ pub enum Target {
         source: String,
     },
     Reorder(String),
-    Garden {
-        referrer: Option<i64>,
-        source: Option<String>,
-    },
     /// `quest_{id}`, or `quest_{id}__{referrer}` when a friend's personal
-    /// link opened it. The referrer is a telegram id, like `garden__`'s —
-    /// this payload has no campaign/source segment.
+    /// link opened it. The referrer is a telegram id.
     Quest {
         id: i64,
         referrer: Option<i64>,
@@ -141,8 +114,8 @@ pub fn product_payload_from(kind: Kind, id: &str, source: Option<&str>) -> Strin
 /// Read a payload back into the thing it opens.
 ///
 /// `strip_prefix` rather than `split_once('_')`: the prefixes contain an
-/// underscore themselves, so splitting on the first one turns `p_set_x` into
-/// kind `p` and id `set_x`.
+/// underscore themselves, so splitting on the first one turns `p_event_x` into
+/// kind `p` and id `event_x`.
 pub fn parse(payload: &str) -> Option<Target> {
     if !transportable(payload) {
         return None;
@@ -190,35 +163,6 @@ pub fn parse(payload: &str) -> Option<Target> {
         return (!id.is_empty()).then(|| Target::Order(id.to_string()));
     }
 
-    if payload == "garden" {
-        return Some(Target::Garden {
-            referrer: None,
-            source: None,
-        });
-    }
-    if let Some(rest) = payload.strip_prefix("garden__") {
-        if rest.is_empty() {
-            return None;
-        }
-        let (id_part, source) = match rest.find("__") {
-            Some(at) => (&rest[..at], Some(&rest[at + 2..])),
-            None => (rest, None),
-        };
-        if let Some(s) = source {
-            if !usable_source(s) {
-                return None;
-            }
-        }
-        let referrer = id_part.parse::<i64>().ok()?;
-        if referrer <= 0 {
-            return None;
-        }
-        return Some(Target::Garden {
-            referrer: Some(referrer),
-            source: source.map(str::to_string),
-        });
-    }
-
     if let Some(rest) = payload.strip_prefix("quest_") {
         if rest.is_empty() {
             return None;
@@ -264,18 +208,6 @@ pub fn payload_for(target: &Target) -> Option<String> {
         Target::Reorder(id) => format!("reorder__{id}"),
         Target::Cart { source } if source.is_empty() => "cart".to_string(),
         Target::Cart { source } => format!("cart__{source}"),
-        Target::Garden {
-            referrer: None,
-            source: _,
-        } => "garden".to_string(),
-        Target::Garden {
-            referrer: Some(id),
-            source: None,
-        } => format!("garden__{id}"),
-        Target::Garden {
-            referrer: Some(id),
-            source: Some(s),
-        } => format!("garden__{id}__{s}"),
         Target::Quest { id, referrer: None } => format!("quest_{id}"),
         Target::Quest {
             id,
@@ -289,9 +221,11 @@ pub fn payload_for(target: &Target) -> Option<String> {
 ///
 /// Written here, as an exhaustive `match`, because the app forgot one. Every
 /// other target reached its screen — the product screens, the cart, the order,
-/// the reorder — and `Garden` had a resolver, an analytics event and an invite
-/// signal but **no navigation**, so `startapp=garden` (the link the watering
-/// reminder sends) resolved correctly and left the customer on the home screen.
+/// Every target names a screen, and none of them names the home screen.
+///
+/// "Landed on the home screen" is precisely how a broken deep link looks to
+/// a customer: no error, no 404, just the wrong place. This is the one
+/// guarantee: every variant here resolves to a real route.
 ///
 /// A sixth variant cannot be added without the compiler stopping here, which is
 /// the only guarantee available: the wiring itself lives in `src/ui`, and no
@@ -299,16 +233,11 @@ pub fn payload_for(target: &Target) -> Option<String> {
 pub fn destination(target: &Target) -> &'static str {
     match target {
         Target::Product { kind, .. } => match kind {
-            Kind::Strain => "/menu",
-            Kind::Accessory => "/accessories",
-            Kind::Set => "/sets",
-            Kind::Tea => "/tea",
             Kind::Event => "/calendar",
         },
         Target::Order(_) => "/orders",
         Target::Reorder(_) => "/cart",
         Target::Cart { .. } => "/cart",
-        Target::Garden { .. } => "/garden",
         // Good Time Agency: code-word quest stories now live under the
         // agency profile namespace; `/quests` is the island-quest catalogue.
         Target::Quest { .. } => "/agency/quests",
@@ -341,8 +270,8 @@ mod tests {
     /// Every target names a screen, and none of them names the home screen.
     ///
     /// "Landed on the home screen" is precisely how a broken deep link looks to
-    /// a customer: no error, no 404, just the wrong place. `Garden` shipped in
-    /// exactly that state.
+    /// a customer: no error, no 404, just the wrong place. This is the one
+    /// guarantee: every variant here resolves to a real route.
     #[test]
     fn every_target_names_a_screen_that_is_not_the_home_screen() {
         let mut seen = std::collections::BTreeSet::new();
@@ -358,14 +287,6 @@ mod tests {
             Target::Reorder("x".into()),
             Target::Cart {
                 source: String::new(),
-            },
-            Target::Garden {
-                referrer: None,
-                source: None,
-            },
-            Target::Garden {
-                referrer: Some(7),
-                source: Some("tg".into()),
             },
             Target::Quest {
                 id: 9,
@@ -452,7 +373,7 @@ mod tests {
     #[test]
     fn a_plain_share_carries_no_campaign() {
         let plain = Target::Product {
-            kind: Kind::Set,
+            kind: Kind::Event,
             id: "fe346171-aa5b-4f88-93ed-8be0ec38aa6c".into(),
             source: None,
         };
@@ -493,18 +414,6 @@ mod tests {
         targets.push(Target::Cart {
             source: "utm_instagram".to_string(),
         });
-        targets.push(Target::Garden {
-            referrer: None,
-            source: None,
-        });
-        targets.push(Target::Garden {
-            referrer: Some(144_022_504),
-            source: None,
-        });
-        targets.push(Target::Garden {
-            referrer: Some(144_022_504),
-            source: Some("tg".to_string()),
-        });
         targets.push(Target::Quest {
             id: 42,
             referrer: None,
@@ -532,14 +441,14 @@ mod tests {
                 payload.len()
             );
         }
-        assert_eq!(targets.len(), 5 * IDS.len() + 2 * IDS.len() + 5 + 2);
+        assert_eq!(targets.len(), 3 * IDS.len() + 4);
     }
 
     /// The shapes `src/ui/share.rs` writes by hand, pinned here where a test
     /// can see them. If a builder there drifts, this is the file that says so.
     #[test]
     fn the_wire_shapes_are_exactly_what_the_app_writes() {
-        let cases: [(Target, &str); 9] = [
+        let cases: [(Target, &str); 6] = [
             (
                 Target::Cart {
                     source: String::new(),
@@ -554,27 +463,6 @@ mod tests {
             ),
             (Target::Order("abc".into()), "o_abc"),
             (Target::Reorder("abc".into()), "reorder__abc"),
-            (
-                Target::Garden {
-                    referrer: None,
-                    source: None,
-                },
-                "garden",
-            ),
-            (
-                Target::Garden {
-                    referrer: Some(7),
-                    source: None,
-                },
-                "garden__7",
-            ),
-            (
-                Target::Garden {
-                    referrer: Some(7),
-                    source: Some("tg".into()),
-                },
-                "garden__7__tg",
-            ),
             (
                 Target::Quest {
                     id: 9,
@@ -603,7 +491,7 @@ mod tests {
         for bad in ["has space", "a/b", "emoji🌿", &"x".repeat(70)] {
             assert_eq!(
                 payload_for(&Target::Product {
-                    kind: Kind::Set,
+                    kind: Kind::Event,
                     id: bad.to_string(),
                     source: None,
                 }),
@@ -658,8 +546,6 @@ mod tests {
             "cart__utm_a",
             "o_7f3a",
             "reorder__7f3a",
-            "garden",
-            "garden__123",
             "quest_9",
             "quest_9__123",
         ] {
@@ -667,7 +553,7 @@ mod tests {
             checked += 1;
         }
         // A scan that checks nothing reports a clean sweep.
-        assert!(checked >= 26, "only {checked} payloads were checked");
+        assert!(checked >= 10, "only {checked} payloads were checked");
     }
 
     #[test]
@@ -687,15 +573,15 @@ mod tests {
 
     #[test]
     fn telegrams_own_limits_are_enforced_rather_than_discovered_in_production() {
-        let longest_id = "x".repeat(MAX_START_PARAM_LEN - "p_set_".len());
-        let at_the_limit = product_payload(Kind::Set, &longest_id);
+        let longest_id = "x".repeat(MAX_START_PARAM_LEN - "p_event_".len());
+        let at_the_limit = product_payload(Kind::Event, &longest_id);
         assert_eq!(at_the_limit.len(), MAX_START_PARAM_LEN);
         assert!(
             parse(&at_the_limit).is_some(),
             "a payload at the cap must work"
         );
 
-        let over = product_payload(Kind::Set, &format!("{longest_id}x"));
+        let over = product_payload(Kind::Event, &format!("{longest_id}x"));
         assert_eq!(over.len(), MAX_START_PARAM_LEN + 1);
         assert!(
             parse(&over).is_none(),
@@ -703,7 +589,7 @@ mod tests {
         );
 
         // Characters Telegram refuses, and one that would need encoding.
-        for bad in ["p_set_a b", "p_set_кириллица", "p_set_a.b", "p_set_a/b", ""] {
+        for bad in ["p_event_a b", "p_event_кириллица", "p_event_a.b", "p_event_a/b", ""] {
             assert!(parse(bad).is_none(), "{bad:?} should be refused");
         }
     }
@@ -753,15 +639,15 @@ mod tests {
         assert!(parse("quest_abc").is_none(), "not a number at all");
     }
 
-    /// `p_set_x` must not be read as kind `p` with id `set_x`, which is what
+    /// `p_event_x` must not be read as kind `p` with id `event_x`, which is what
     /// splitting on the first underscore does.
     #[test]
     fn a_prefix_containing_an_underscore_is_not_split_at_the_first_one() {
         assert_eq!(
-            parse("p_set_set_x"),
+            parse("p_event_event_x"),
             Some(Target::Product {
-                kind: Kind::Set,
-                id: "set_x".to_string(),
+                kind: Kind::Event,
+                id: "event_x".to_string(),
                 source: None,
             })
         );
@@ -783,30 +669,9 @@ mod tests {
                 source: "utm_a".into()
             })
         );
-        assert_eq!(
-            parse("garden"),
-            Some(Target::Garden {
-                referrer: None,
-                source: None
-            })
-        );
-        assert_eq!(
-            parse("garden__123__utm_a"),
-            Some(Target::Garden {
-                referrer: Some(123),
-                source: Some("utm_a".into())
-            })
-        );
         // A reorder is not an order: `reorder__x` must not be read as an order
         // whose id happens to start with `reorder`.
         assert!(matches!(parse("reorder__x"), Some(Target::Reorder(_))));
-    }
-
-    #[test]
-    fn a_garden_referrer_must_be_a_real_seat_number() {
-        assert!(parse("garden__0").is_none(), "0 is not a referrer");
-        assert!(parse("garden__-5").is_none(), "negative is not a referrer");
-        assert!(parse("garden__abc").is_none(), "not a number at all");
     }
 }
 

@@ -1,18 +1,9 @@
-use crate::trios::garden::{calculate_progress, next_streak_milestone, GrowthStage, Plant};
 use crate::trios::i18n::{
-    t, tf, T_ADD_TO_CART, T_GARDEN_HARVEST_CTA, T_GARDEN_START_FIRST_GARDEN,
-    T_GARDEN_START_FIRST_GARDEN_CTA, T_GARDEN_WATER_CTA, T_HOME_CATEGORIES, T_HOME_GARDEN_CTA,
-    T_HOME_GARDEN_GROWING, T_HOME_GARDEN_HARVEST, T_HOME_GARDEN_TITLE, T_HOME_GARDEN_WATER,
-    T_HOME_NO_SOTD, T_HOME_QUEST_BADGE, T_HOME_REORDER_CTA, T_HOME_REORDER_LAST,
-    T_HOME_REORDER_STATUS, T_HOME_SETS_PACKS, T_HOME_SHARE, T_HOME_SOMMELIER, T_HOME_SOTD,
-    T_HOME_SUBTITLE, T_HOME_WATCH_VIDEO, T_MENU_OFF, T_MENU_SET_LABEL, T_MENU_THC,
-    T_NAV_ACCESSORIES, T_NAV_GARDEN, T_NAV_MENU, T_NAV_SETS, T_NAV_TEA, T_TRUST_AGE, T_TRUST_GACP,
+    t, tf, T_ADD_TO_CART, T_HOME_CATEGORIES, T_HOME_NO_SOTD, T_HOME_QUEST_BADGE,
+    T_HOME_REORDER_CTA, T_HOME_REORDER_LAST, T_HOME_REORDER_STATUS, T_HOME_SETS_PACKS,
+    T_HOME_SHARE, T_HOME_SOMMELIER, T_HOME_SOTD, T_HOME_SUBTITLE, T_HOME_WATCH_VIDEO,
+    T_MENU_OFF, T_MENU_SET_LABEL, T_MENU_THC, T_NAV_MENU, T_NAV_SETS, T_TRUST_AGE, T_TRUST_GACP,
     T_TRUST_MEDICAL, T_TRUST_SUPPORT,
-};
-// Cycle #19 garden retention copy
-use crate::trios::i18n::{
-    T_GARDEN_HOME_VIRAL_CTA, T_GARDEN_MILESTONE_HINT, T_GARDEN_NEXT_WATER_COUNTDOWN,
-    T_GARDEN_WATER_NOW,
 };
 use crate::ui::api::context::api_base_url;
 use crate::ui::api::http::{fetch_text_authed, merge_server_cart, post_client_event};
@@ -22,7 +13,7 @@ use crate::ui::components::skeleton::{Skeleton, SkeletonShape};
 use crate::ui::components::video_modal::VideoModal;
 use crate::ui::routes::Route;
 use crate::ui::share::{
-    share_garden, share_product, PendingGarden, PendingOrder, PendingQuest, PendingReorder,
+    share_product, PendingOrder, PendingQuest, PendingReorder,
     ProductKind, SharedProduct,
 };
 use crate::ui::state::{Cart, CartItem, CartItemType};
@@ -150,45 +141,6 @@ fn reorder_item_to_cart_item(item: &ReorderOrderItem) -> Option<CartItem> {
     })
 }
 
-/// Compact garden plant snapshot for the home widget. Mirrors the API shape
-/// returned by `GET /api/garden/plants` (see `src/ui/game/garden.rs`).
-#[derive(Debug, Clone, Deserialize)]
-struct HomeGardenPlant {
-    id: String,
-    strain_id: String,
-    strain_name: String,
-    current_stage: GrowthStage,
-    water_count: u32,
-    is_completed: bool,
-    planted_at: i64,
-    #[serde(default)]
-    last_watered_at: Option<i64>,
-    reward_claimed: bool,
-}
-
-impl From<&HomeGardenPlant> for Plant {
-    fn from(a: &HomeGardenPlant) -> Self {
-        Plant {
-            id: a.id.clone(),
-            user_id: String::new(),
-            strain_id: a.strain_id.clone(),
-            strain_name: a.strain_name.clone(),
-            current_stage: a.current_stage,
-            planted_at: a.planted_at,
-            is_completed: a.is_completed,
-            harvested_at: None,
-            reward_claimed: a.reward_claimed,
-            water_count: a.water_count,
-            last_watered_at: a.last_watered_at,
-        }
-    }
-}
-
-#[derive(Debug, Deserialize)]
-struct HomeGardenResponse {
-    plants: Vec<HomeGardenPlant>,
-}
-
 /// Loop #16: compact user order for the home reorder widget.
 #[derive(Debug, Clone, Deserialize)]
 struct HomeOrder {
@@ -220,40 +172,6 @@ struct HomeQuestCard {
     title_en: String,
 }
 
-/// Loop #17: compact streak snapshot for the Home garden widget. Extra fields
-/// are kept in sync with the API response for forward-compatibility.
-#[derive(Debug, Clone, Deserialize)]
-#[allow(dead_code)]
-struct HomeGardenStreak {
-    has_plant: bool,
-    #[serde(default)]
-    plant_id: String,
-    #[serde(default)]
-    strain_name: String,
-    #[serde(default)]
-    streak: u32,
-    #[serde(default)]
-    max_streak: u32,
-    #[serde(default)]
-    next_water_at: i64,
-    #[serde(default)]
-    is_ready_to_harvest: bool,
-    #[serde(default)]
-    reward_expires_at: Option<i64>,
-}
-
-async fn fetch_home_garden_streak(telegram_id: i64, init_data: &str) -> Option<HomeGardenStreak> {
-    let base = api_base_url();
-    let url = format!("{}/api/garden/streak?telegram_id={}", base, telegram_id);
-    let (status, body) = crate::ui::api::http::fetch_text_authed_full(&url, init_data)
-        .await
-        .ok()?;
-    if !(200..300).contains(&status) {
-        return None;
-    }
-    serde_json::from_str::<HomeGardenStreak>(&body).ok()
-}
-
 async fn fetch_home_last_order(
     telegram_id: i64,
     init_data: &str,
@@ -269,30 +187,6 @@ async fn fetch_home_last_order(
     let resp = serde_json::from_str::<HomeOrdersResponse>(&body)
         .map_err(|e| format!("orders parse: {e}"))?;
     Ok(resp.orders.into_iter().next())
-}
-
-/// Fetch the user's active garden plant. Returns `Ok(None)` when the user has
-/// no plant yet — the widget should then show the empty-state CTA.
-async fn fetch_home_garden_plant(
-    telegram_id: i64,
-    init_data: &str,
-) -> Result<Option<HomeGardenPlant>, ()> {
-    let base = api_base_url();
-    let url = format!("{}/api/garden/plants?telegram_id={}", base, telegram_id);
-    let (status, body) = crate::ui::api::http::fetch_text_authed_full(&url, init_data)
-        .await
-        .map_err(|_| ())?;
-    if status == 401 || status == 403 {
-        // Auth problems are expected in external browsers; don't show a noisy
-        // error on the home screen, just hide the widget.
-        return Ok(None);
-    }
-    if !(200..300).contains(&status) {
-        return Err(());
-    }
-    serde_json::from_str::<HomeGardenResponse>(&body)
-        .map(|r| r.plants.into_iter().next())
-        .map_err(|_| ())
 }
 
 fn status_color(status: &str) -> &'static str {
@@ -385,7 +279,7 @@ fn render_home_pack_card(p: HomePack) -> Element {
 
     rsx! {
         Link {
-            to: Route::Sets {},
+            to: Route::Events {},
             style: "flex:0 0 70%;scroll-snap-align:center;box-sizing:border-box;",
             div { style: "position:relative;width:100%;height:0;padding-bottom:135%;background:var(--card);border:4px solid var(--border);box-shadow:4px 4px 0 #000;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;",
                 // Full-bleed image covers the whole card height.
@@ -411,7 +305,7 @@ fn render_home_pack_card(p: HomePack) -> Element {
                             "aria-label": t(crate::ui::lang::current_lang(), T_HOME_SHARE),
                             onclick: move |e: Event<MouseData>| {
                                 e.stop_propagation();
-                                share_product(ProductKind::Set, &share_id, &share_name);
+                                share_product(ProductKind::Event, &share_id, &share_name);
                             },
                             "🔗"
                         }
@@ -446,7 +340,6 @@ pub fn HomeScreen() -> Element {
     let mut pending_order = use_context::<Signal<PendingOrder>>();
     let mut pending_cart = use_context::<Signal<bool>>();
     let mut pending_reorder = use_context::<Signal<PendingReorder>>();
-    let mut pending_garden = use_context::<Signal<PendingGarden>>();
     let mut pending_quest = use_context::<Signal<PendingQuest>>();
     let nav = navigator();
     let telegram_id = use_telegram_id();
@@ -469,18 +362,6 @@ pub fn HomeScreen() -> Element {
         if pending_cart() {
             pending_cart.set(false);
             nav.push(Route::Cart {});
-        }
-        // The garden deep link had every step of this except the last one: it
-        // resolved, reported the open and stored the invite, and then left the
-        // customer on this screen. `startapp=garden` is the link the watering
-        // reminder sends, so the reminder led nowhere.
-        //
-        // The invite signal is deliberately NOT cleared here — GardenScreen
-        // reads it to show the welcome modal, and it can only do that once the
-        // customer is actually on it.
-        if pending_garden.read().0 {
-            pending_garden.set(PendingGarden(false));
-            nav.push(Route::Garden {});
         }
         // Quest deep link (`quest_{id}[__{referrer}]`): land in the quest's
         // dialog. The referral, when the payload carried one, was already
@@ -541,9 +422,6 @@ pub fn HomeScreen() -> Element {
     let home_subtitle = t(crate::ui::lang::current_lang(), T_HOME_SUBTITLE).to_string();
     let nav_menu = t(crate::ui::lang::current_lang(), T_NAV_MENU).to_string();
     let nav_sets = t(crate::ui::lang::current_lang(), T_NAV_SETS).to_string();
-    let nav_accessories = t(crate::ui::lang::current_lang(), T_NAV_ACCESSORIES).to_string();
-    let nav_tea = t(crate::ui::lang::current_lang(), T_NAV_TEA).to_string();
-    let nav_garden = t(crate::ui::lang::current_lang(), T_NAV_GARDEN).to_string();
     let add_to_cart_label = t(crate::ui::lang::current_lang(), T_ADD_TO_CART).to_string();
 
     // Secret admin entry: 5 rapid taps on the logo navigates to /admin.
@@ -595,19 +473,8 @@ pub fn HomeScreen() -> Element {
 
     let telegram_id = use_telegram_id();
     let init_data = use_telegram_init_data();
-    let init_data_for_garden = init_data.clone();
-    let garden_resource = use_resource(move || {
-        let tid = telegram_id;
-        let init = init_data_for_garden.clone();
-        async move {
-            match tid {
-                Some(id) => fetch_home_garden_plant(id, &init).await.ok().flatten(),
-                None => None,
-            }
-        }
-    });
 
-    // Loop #16: last-order widget resource.
+    // Last-order widget resource.
     let init_data_for_orders = init_data.clone();
     let orders_resource = use_resource(move || {
         let tid = telegram_id;
@@ -615,19 +482,6 @@ pub fn HomeScreen() -> Element {
         async move {
             match tid {
                 Some(id) if id > 0 => fetch_home_last_order(id, &init).await.ok().flatten(),
-                _ => None,
-            }
-        }
-    });
-
-    // Loop #17: garden streak/urgency snapshot for the Home widget.
-    let init_data_for_garden_streak = init_data.clone();
-    let garden_streak_resource = use_resource(move || {
-        let tid = telegram_id;
-        let init = init_data_for_garden_streak.clone();
-        async move {
-            match tid {
-                Some(id) if id > 0 => fetch_home_garden_streak(id, &init).await,
                 _ => None,
             }
         }
@@ -713,179 +567,6 @@ pub fn HomeScreen() -> Element {
                 }
             }
 
-            // Compact garden progress widget — retention surface for the
-            // daily watering loop. Uses the streak snapshot for urgency and
-            // the plant snapshot for visuals.
-            {
-                let streak_opt = garden_streak_resource.read_unchecked().clone().flatten();
-                match &*garden_resource.read() {
-                    Some(Some(plant)) => {
-                        let lang = crate::ui::lang::current_lang();
-                        let progress = calculate_progress(&Plant::from(plant),
-                            js_sys::Date::now() as i64,
-                        );
-                        let emoji = progress.stage_emoji;
-                        let stage_label = progress.stage_name;
-                        let pct = progress.total_progress;
-                        let (cta, reminder_visible) = if progress.is_ready_to_harvest {
-                            (t(lang, T_HOME_GARDEN_HARVEST).to_string(), true)
-                        } else if progress.can_water {
-                            (t(lang, T_HOME_GARDEN_WATER).to_string(), true)
-                        } else {
-                            (t(lang, T_HOME_GARDEN_CTA).to_string(), false)
-                        };
-                        let reminder_text = if progress.is_ready_to_harvest {
-                            t(lang, T_GARDEN_HARVEST_CTA).to_string()
-                        } else {
-                            t(lang, T_GARDEN_WATER_CTA).to_string()
-                        };
-                        let growing = t(lang, T_HOME_GARDEN_GROWING).to_string();
-                        let strain = plant.strain_name.clone();
-                        let streak = streak_opt.as_ref().map(|s| s.streak).unwrap_or(0);
-                        let _max_streak = streak_opt.as_ref().map(|s| s.max_streak).unwrap_or(0);
-                        let now_ms = js_sys::Date::now() as i64;
-                        let remaining_ms = progress.next_water_at.saturating_sub(now_ms);
-                        let countdown_text = if progress.is_ready_to_harvest {
-                            t(lang, T_HOME_GARDEN_HARVEST).to_string()
-                        } else if progress.can_water {
-                            t(lang, T_GARDEN_WATER_NOW).to_string()
-                        } else {
-                            let total_minutes = remaining_ms / (60 * 1000);
-                            let hours = total_minutes / 60;
-                            let minutes = total_minutes % 60;
-                            let cd = if hours > 0 {
-                                format!("{}h {}m", hours, minutes)
-                            } else {
-                                format!("{}m", minutes)
-                            };
-                            tf(lang, T_GARDEN_NEXT_WATER_COUNTDOWN, &[cd])
-                        };
-                        let (milestone, days_left) = next_streak_milestone(streak);
-                        let milestone_text = if milestone > 0 {
-                            tf(lang, T_GARDEN_MILESTONE_HINT, &[milestone.to_string(), days_left.to_string()])
-                        } else {
-                            String::new()
-                        };
-                        rsx! {
-                            {
-                                let garden_kind = if progress.is_ready_to_harvest { "harvest" } else { "water" };
-                                rsx! {
-                                    Link {
-                                        to: Route::Garden {},
-                                        style: "text-decoration:none;",
-                                        onclick: move |_| {
-                                            let base = api_base_url();
-                                            let kind = garden_kind.to_string();
-                                            spawn(async move {
-                                                let _ = post_client_event(&base, "garden_reminder_clicked", &kind).await;
-                                            });
-                                        },
-                                            div { style: "margin:0 16px 16px;background:linear-gradient(135deg,var(--bg2),var(--card));border:4px solid #39ff14;box-shadow:4px 4px 0 #000;padding:14px;cursor:pointer;display:flex;align-items:center;gap:12px;",
-                                            div { style: "font-size:36px;line-height:1;", "{emoji}" }
-                                            div { style: "flex:1;min-width:0;",
-                                                div { style: "display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin-bottom:4px;min-width:0;",
-                                                    span { style: "font-size:12px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;", {t(lang, T_HOME_GARDEN_TITLE)} }
-                                                    span { style: "font-size:11px;color:#8b8b9e;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", "{stage_label}" }
-                                                    if streak > 0 {
-                                                        span { style: "font-size:11px;background:#ff4757;color:#fff;padding:2px 6px;border-radius:8px;", "🔥 {streak}" }
-                                                    }
-                                                }
-                                                div { style: "font-size:14px;font-weight:700;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px;", "{strain}" }
-                                                div { style: "display:flex;align-items:center;gap:8px;",
-                                                    div { style: "flex:1;height:8px;background:var(--bg2);border:2px solid #e2e8f0;overflow:hidden;",
-                                                        div { style: "width:{pct}%;height:100%;background:linear-gradient(90deg,#39ff14,#2d9e0f);" }
-                                                    }
-                                                    span { style: "font-size:12px;font-weight:700;color:#8b8b9e;min-width:38px;text-align:right;", "{pct}% {growing}" }
-                                                }
-                                                // `space-between` with no wrap squeezed these two
-                                                // sentences into narrow columns that broke mid-word
-                                                // ("Можно / полить / сейчас"). Let them wrap onto
-                                                // their own lines instead of fighting for width.
-                                                div { style: "display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;margin-top:6px;min-width:0;",
-                                                    span { style: "font-size:11px;color:#8b8b9e;min-width:0;", "⏳ {countdown_text}" }
-                                                    if !milestone_text.is_empty() {
-                                                        span { style: "font-size:11px;color:var(--text);min-width:0;", "🎯 {milestone_text}" }
-                                                    }
-                                                }
-                                            }
-                                            // `flex:0 0 auto` — the CTA keeps its own width instead
-                                            // of being squeezed by the text beside it.
-                                            div { style: "flex:0 0 auto;background:var(--text);color:var(--bg);padding:8px 12px;border:3px solid #2d9e0f;font-size:12px;font-weight:700;box-shadow:2px 2px 0 #000;white-space:nowrap;", "{cta}" }
-                                        }
-                                        if reminder_visible {
-                                            {
-                                                let reminder = reminder_text.clone();
-                                                rsx! {
-                                                    // Side margins to match the 16px gutter every
-                                    // card on this screen uses. Without them the
-                                    // banner sat flush against both edges while
-                                    // the cards above and below were inset — it
-                                    // reads as a rendering fault rather than as
-                                    // part of the same list.
-                                    div { style: "margin:8px 16px 0;background:var(--bg2);border:2px dashed #ffe600;padding:8px 12px;font-size:12px;color:#ffe600;text-align:center;",
-                                                        "{reminder}"
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        // Loop #20: viral CTA when streak is active.
-                                        if streak > 0 {
-                                            {
-                                                let tid = telegram_id.unwrap_or(0);
-                                                let viral_text = t(lang, T_GARDEN_HOME_VIRAL_CTA).to_string();
-                                                rsx! {
-                                                    div {
-                                                        // Same 16px gutter as the cards.
-                                                        style: "margin:8px 16px 0;background:var(--bg2);border:2px solid #ff4757;padding:8px 12px;font-size:12px;color:#ff4757;text-align:center;cursor:pointer;",
-                                                        onclick: move |e: Event<MouseData>| {
-                                                            e.stop_propagation();
-                                                            share_garden(Some(tid), Some("home_viral"));
-                                                        },
-                                                        "{viral_text}"
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    // Loop #17: no plant yet — show an acquisition surface so the
-                    // home screen still drives users into the garden loop.
-                    Some(None) => {
-                        if let Some(ref s) = streak_opt {
-                            if !s.has_plant {
-                                let lang = crate::ui::lang::current_lang();
-                                rsx! {
-                                    Link {
-                                        to: Route::Garden {},
-                                        style: "text-decoration:none;",
-                                        onclick: move |_| {
-                                            let base = api_base_url();
-                                            spawn(async move {
-                                                let _ = post_client_event(&base, "garden_choose_product_tapped", "home_empty").await;
-                                            });
-                                        },
-                                        div { style: "margin:0 16px 16px;background:linear-gradient(135deg,var(--bg2),var(--card));border:4px dashed #39ff14;box-shadow:4px 4px 0 #000;padding:14px;cursor:pointer;display:flex;align-items:center;gap:12px;",
-                                            div { style: "font-size:36px;line-height:1;", "🌱" }
-                                            div { style: "flex:1;min-width:0;",
-                                                div { style: "font-size:14px;font-weight:700;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px;", {t(lang, T_GARDEN_START_FIRST_GARDEN)} }
-                                                div { style: "font-size:12px;color:#8b8b9e;", {t(lang, T_GARDEN_START_FIRST_GARDEN_CTA)} }
-                                            }
-                                        }
-                                    }
-                                }
-                            } else {
-                                rsx! {}
-                            }
-                        } else {
-                            rsx! {}
-                        }
-                    }
-                    None => rsx! {},
-                }
-            }
 
             // Loop #16: last-order widget — one-tap reorder surface.
             {
@@ -1085,7 +766,7 @@ pub fn HomeScreen() -> Element {
                     {t(crate::ui::lang::current_lang(), T_HOME_CATEGORIES)}
                 }
                 div { style: "display:grid;grid-template-columns:repeat(3,1fr);gap:12px;",
-                    Link { to: Route::Menu {},
+                    Link { to: Route::Events {},
                         div { style: "
                             background:var(--card);border:4px solid #2a2a4a;
                             box-shadow:4px 4px 0 #000;
@@ -1095,7 +776,7 @@ pub fn HomeScreen() -> Element {
                             div { style: "font-size:13px;font-weight:700;color:var(--text2);", "{nav_menu}" }
                         }
                     }
-                    Link { to: Route::Sets {},
+                    Link { to: Route::Events {},
                         div { style: "
                             background:var(--card);border:4px solid #2a2a4a;
                             box-shadow:4px 4px 0 #000;
@@ -1113,36 +794,6 @@ pub fn HomeScreen() -> Element {
                         ",
                             div { style: "font-size:28px;margin-bottom:6px;", "🍷" }
                             div { style: "font-size:13px;font-weight:700;color:var(--text2);", {t(crate::ui::lang::current_lang(), T_HOME_SOMMELIER)} }
-                        }
-                    }
-                    Link { to: Route::Accessories {},
-                        div { style: "
-                            background:var(--card);border:4px solid #2a2a4a;
-                            box-shadow:4px 4px 0 #000;
-                            padding:14px 8px;text-align:center;cursor:pointer;
-                        ",
-                            div { style: "font-size:28px;margin-bottom:6px;", "💨" }
-                            div { style: "font-size:13px;font-weight:700;color:var(--text2);", "{nav_accessories}" }
-                        }
-                    }
-                    Link { to: Route::Tea {},
-                        div { style: "
-                            background:var(--card);border:4px solid #2a2a4a;
-                            box-shadow:4px 4px 0 #000;
-                            padding:14px 8px;text-align:center;cursor:pointer;
-                        ",
-                            div { style: "font-size:28px;margin-bottom:6px;", "🥤" }
-                            div { style: "font-size:13px;font-weight:700;color:var(--text2);", "{nav_tea}" }
-                        }
-                    }
-                    Link { to: Route::Garden {},
-                        div { style: "
-                            background:var(--card);border:4px solid #2a2a4a;
-                            box-shadow:4px 4px 0 #000;
-                            padding:14px 8px;text-align:center;cursor:pointer;
-                        ",
-                            div { style: "font-size:28px;margin-bottom:6px;", "🌱" }
-                            div { style: "font-size:13px;font-weight:700;color:var(--text2);", "{nav_garden}" }
                         }
                     }
                 }

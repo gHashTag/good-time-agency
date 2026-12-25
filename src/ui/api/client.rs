@@ -115,6 +115,20 @@ impl ApiClient {
         Self::run(req).await
     }
 
+    async fn put<T: for<'de> Deserialize<'de>, P: Serialize>(
+        &self,
+        path: &str,
+        body: &P,
+    ) -> Result<T> {
+        let url = self.build_url(path);
+        let body_str = serde_json::to_string(body).map_err(|e| ApiError::Parse(e.to_string()))?;
+        let req = self
+            .with_auth(Request::put(&url).header("content-type", "application/json"))
+            .body(body_str)
+            .map_err(|e| ApiError::Network(e.to_string()))?;
+        Self::run(req).await
+    }
+
     // Strain endpoints
     pub async fn get_strains(&self) -> Result<Vec<Strain>> {
         #[derive(Deserialize)]
@@ -269,6 +283,7 @@ impl ApiClient {
         let body_str = serde_json::to_string(&BookEventRequest {
             telegram_id,
             seats: if seats == 1 { None } else { Some(seats) },
+            contact: None,
         })
         .map_err(|e| ApiError::Parse(e.to_string()))?;
         let req = self
@@ -311,6 +326,39 @@ impl ApiClient {
 
     pub async fn send_broadcast(&self, req: &BroadcastRequest) -> Result<serde_json::Value> {
         self.post("/api/admin/broadcast", req).await
+    }
+
+    // Tours catalogue endpoints
+    pub async fn get_tours(&self) -> Result<Vec<Tour>> {
+        #[derive(Deserialize)]
+        struct ToursResponse {
+            tours: Vec<Tour>,
+        }
+        let resp: ToursResponse = self.get("/api/tours").await?;
+        Ok(resp.tours)
+    }
+
+    pub async fn get_tour(&self, id: &str) -> Result<Tour> {
+        #[derive(Deserialize)]
+        struct TourResponse {
+            tour: Tour,
+        }
+        let resp: TourResponse = self
+            .get(&format!("/api/tours/{}", urlencoding::encode(id)))
+            .await?;
+        Ok(resp.tour)
+    }
+
+    pub async fn create_tour(&self, req: &TourRequest) -> Result<serde_json::Value> {
+        self.post("/api/admin/tours", req).await
+    }
+
+    pub async fn update_tour(&self, id: &str, req: &TourRequest) -> Result<serde_json::Value> {
+        self.put(&format!("/api/admin/tours/{}", urlencoding::encode(id)), req).await
+    }
+
+    pub async fn delete_tour(&self, id: &str) -> Result<serde_json::Value> {
+        self.delete(&format!("/api/admin/tours/{}", urlencoding::encode(id))).await
     }
 
     // Delivery zones / ETA

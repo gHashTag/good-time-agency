@@ -113,6 +113,8 @@ pub(crate) struct BookEventRequest {
     pub telegram_id: i64,
     #[serde(default)]
     pub seats: Option<i32>,
+    #[serde(default)]
+    pub contact: Option<String>,
 }
 
 // ── Helpers ──────────────────────────────────────────────────
@@ -480,6 +482,7 @@ fn booking_row(r: &sea_orm::QueryResult) -> Value {
         "telegram_id": r.try_get::<i64>("", "telegram_id").unwrap_or(0),
         "username": r.try_get::<Option<String>>("", "username").ok().flatten(),
         "first_name": r.try_get::<Option<String>>("", "first_name").ok().flatten(),
+        "contact": r.try_get::<Option<String>>("", "contact").ok().flatten(),
         "seats": r.try_get::<i32>("", "seats").unwrap_or(1),
         "status": r.try_get::<String>("", "status").unwrap_or_default(),
         "order_id": r.try_get::<Option<String>>("", "order_id").ok().flatten(),
@@ -881,7 +884,7 @@ async fn book_event(
         // `column "stars_paid" is of type bigint but expression is of type text`
         // and the user sees a bare HTTP 500 (issue #45, owner screenshot
         // 2026-12-16). `::bigint`/`::int` coerce either binding style.
-        "INSERT INTO event_bookings (id, event_id, telegram_id, seats, status, idempotency_key, stars_paid, stars_tx_id, username, first_name) VALUES ($1,$2,$3::bigint,$4::int,$5,$6,$7::bigint,$8,$9,$10)",
+        "INSERT INTO event_bookings (id, event_id, telegram_id, seats, status, idempotency_key, stars_paid, stars_tx_id, username, first_name, contact) VALUES ($1,$2,$3::bigint,$4::int,$5,$6,$7::bigint,$8,$9,$10,$11)",
         [
             booking_id.clone().into(),
             id.clone().into(),
@@ -893,6 +896,7 @@ async fn book_event(
             stars_tx_id.into(),
             booker_username.clone().into(),
             booker_first_name.clone().into(),
+            req.contact.clone().into(),
         ],
     )).await.map_err(|e| {
         tracing::error!("book_event insert: {e}");
@@ -1471,13 +1475,14 @@ async fn join_waitlist(
         .orm
         .execute(Statement::from_sql_and_values(
             DbBackend::Postgres,
-            "INSERT INTO event_bookings (id, event_id, telegram_id, seats, status, username, first_name) VALUES ($1,$2,$3,1,'waitlisted',$4,$5)",
+            "INSERT INTO event_bookings (id, event_id, telegram_id, seats, status, username, first_name, contact) VALUES ($1,$2,$3,1,'waitlisted',$4,$5,$6)",
             [
                 booking_id.clone().into(),
                 id.into(),
                 req.telegram_id.into(),
                 booker_username.into(),
                 booker_first_name.into(),
+                req.contact.clone().into(),
             ],
         ))
         .await
@@ -2253,12 +2258,12 @@ mod sql_shape_tests {
             Path::new(env!("CARGO_MANIFEST_DIR")).join("src/api/events.rs"),
         )
         .expect("read src/api/events.rs");
-        let marker = "INSERT INTO event_bookings (id, event_id, telegram_id, seats, status, idempotency_key, stars_paid, stars_tx_id, username, first_name)";
+        let marker = "INSERT INTO event_bookings (id, event_id, telegram_id, seats, status, idempotency_key, stars_paid, stars_tx_id, username, first_name, contact)";
         let start = src.find(marker).expect("booking INSERT present");
         let fragment = &src[start..start + 900];
         let (cols, vals) = insert_shape(fragment);
-        assert_eq!(cols, 10, "columns: {cols}");
-        assert_eq!(vals, 10, "placeholders: {vals}");
+        assert_eq!(cols, 11, "columns: {cols}");
+        assert_eq!(vals, 11, "placeholders: {vals}");
         // The integer columns must carry explicit casts: a raw sea-orm
         // Statement binds integers as TEXT, and stars_paid is the only
         // bigint in this insert (tick 57's 500).

@@ -189,11 +189,7 @@ mod theme_coverage_tests {
         "src/ui/screens/catalog_screen.rs",
         "src/ui/screens/transport_screen.rs",
         "src/ui/screens/application_screen.rs",
-        "src/ui/screens/menu_screen.rs",
-        "src/ui/screens/sets_screen.rs",
         "src/ui/screens/sommelier_screen.rs",
-        "src/ui/screens/accessories_screen.rs",
-        "src/ui/screens/tea_screen.rs",
         "src/ui/screens/cart_screen.rs",
         "src/ui/screens/checkout_screen.rs",
         // The legacy shop home itself: Route::Home mounts AgencyHomeScreen.
@@ -253,7 +249,7 @@ mod theme_coverage_tests {
             }
         }
         assert!(
-            aliased_mounts.len() >= 8,
+            aliased_mounts.len() >= 7,
             "expected the legacy shop aliases (found {aliased_mounts:?})"
         );
         for mount in &aliased_mounts {

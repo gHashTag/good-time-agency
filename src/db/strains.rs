@@ -24,6 +24,11 @@ pub struct Strain {
     pub effect_en: Option<String>,
     pub flavor_profile_en: Option<String>,
     pub strain_type_en: Option<String>,
+    // Bilingual HE fields
+    pub name_he: Option<String>,
+    pub description_he: Option<String>,
+    pub effect_he: Option<String>,
+    pub flavor_profile_he: Option<String>,
     // Marketing flags (migration 028, TZ #2). Wire-compatible: clients that
     // don't know about these fields just ignore them.
     #[serde(default)]
@@ -72,6 +77,10 @@ mod tests {
             effect_en: None,
             flavor_profile_en: None,
             strain_type_en: None,
+            name_he: Some("OG Kush HE".into()),
+            description_he: None,
+            effect_he: None,
+            flavor_profile_he: None,
             discount_percent: 0.0,
             sale_price: None,
             sale_active: false,
@@ -148,6 +157,10 @@ impl From<crate::db::entities::strain::Model> for Strain {
             effect_en: m.effect_en,
             flavor_profile_en: m.flavor_profile_en,
             strain_type_en: m.strain_type_en,
+            name_he: m.name_he,
+            description_he: m.description_he,
+            effect_he: m.effect_he,
+            flavor_profile_he: m.flavor_profile_he,
             discount_percent: clamp(m.discount_percent),
             sale_price: m.sale_price.filter(|v| v.is_finite()),
             sale_active: m.sale_active,

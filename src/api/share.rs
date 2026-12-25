@@ -43,12 +43,6 @@ pub(crate) struct PrepareShareRequest {
     /// reaches the card.
     #[serde(default)]
     pub lang: Option<String>,
-    /// Garden invites only: the A/B attribution label (e.g. `utm_a`) appended
-    /// to the button's deep link. Ignored for every other kind. Validated by
-    /// the shared `deeplink` builder — an untransportable label drops to a
-    /// plain-attribution link rather than failing the share.
-    #[serde(default)]
-    pub source: Option<String>,
 }
 
 /// The product data a shared card is built from. Always DB-sourced.
@@ -67,20 +61,12 @@ pub(crate) struct ShareCard {
 /// never disagree about what was shared.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum ShareKind {
-    Strain,
-    Accessory,
-    Set,
-    Tea,
     Event,
 }
 
 impl ShareKind {
     pub(crate) fn parse(raw: &str) -> Option<Self> {
         match raw {
-            "strain" => Some(Self::Strain),
-            "accessory" | "acc" => Some(Self::Accessory),
-            "set" => Some(Self::Set),
-            "tea" => Some(Self::Tea),
             "event" => Some(Self::Event),
             _ => None,
         }
@@ -89,10 +75,6 @@ impl ShareKind {
     /// Deep-link payload prefix — must mirror `ui::share::ProductKind`.
     pub(crate) fn payload_prefix(self) -> &'static str {
         match self {
-            Self::Strain => "p_strain",
-            Self::Accessory => "p_acc",
-            Self::Set => "p_set",
-            Self::Tea => "p_tea",
             Self::Event => "p_event",
         }
     }
@@ -182,11 +164,8 @@ pub(crate) fn absolute_share_image_url(web_app_url: &str, raw: &str) -> Option<S
     base.join(raw).ok().map(|url| url.to_string())
 }
 
-pub(crate) fn share_button_text(kind: ShareKind) -> &'static str {
-    match kind {
-        ShareKind::Event => "Открыть мероприятие",
-        _ => "🛒 Открыть товар / Open",
-    }
+pub(crate) fn share_button_text(_kind: ShareKind) -> &'static str {
+    "Открыть мероприятие"
 }
 
 /// A reqwest error with the bot token taken out of it.
@@ -270,34 +249,12 @@ pub(crate) fn build_inline_result(
 /// Load the card for a product straight from the database.
 async fn load_card(
     state: &AppState,
-    kind: ShareKind,
+    _kind: ShareKind,
     id: &str,
 ) -> Result<Option<ShareCard>, sea_orm::DbErr> {
-    // One statement per kind: the tables have genuinely different column
-    // names, and aliasing them here keeps the row-reading code uniform.
-    let sql = match kind {
-        ShareKind::Strain => {
-            "SELECT name AS title, COALESCE(description, '') AS description, \
-             price_per_gram::float8 AS price, image_url FROM strains WHERE id = $1"
-        }
-        ShareKind::Accessory => {
-            "SELECT name AS title, COALESCE(description, '') AS description, \
-             price::float8 AS price, image_url FROM accessories WHERE id = $1"
-        }
-        ShareKind::Tea => {
-            "SELECT name AS title, COALESCE(description, '') AS description, \
-             price::float8 AS price, image_url FROM tea_products WHERE id = $1"
-        }
-        ShareKind::Set => {
-            "SELECT name AS title, COALESCE(description, '') AS description, \
-             total_price::float8 AS price, image_url FROM sets WHERE id = $1"
-        }
-        ShareKind::Event => {
-            "SELECT title AS title, COALESCE(description, '') AS description, \
+    let sql = "SELECT title AS title, COALESCE(description, '') AS description, \
              price_baht::float8 AS price, image_url, starts_at, ends_at \
-             FROM events WHERE id = $1"
-        }
-    };
+             FROM events WHERE id = $1";
     let row = state
         .db
         .orm
@@ -310,19 +267,15 @@ async fn load_card(
     let Some(row) = row else {
         return Ok(None);
     };
-    let schedule = if kind == ShareKind::Event {
-        row.try_get::<DateTime<Utc>>("", "starts_at")
-            .ok()
-            .map(|starts| {
-                let ends = row
-                    .try_get::<Option<DateTime<Utc>>>("", "ends_at")
-                    .ok()
-                    .flatten();
-                format_event_schedule(starts, ends)
-            })
-    } else {
-        None
-    };
+    let schedule = row.try_get::<DateTime<Utc>>("", "starts_at")
+        .ok()
+        .map(|starts| {
+            let ends = row
+                .try_get::<Option<DateTime<Utc>>>("", "ends_at")
+                .ok()
+                .flatten();
+            format_event_schedule(starts, ends)
+        });
     let image_url = row
         .try_get::<Option<String>>("", "image_url")
         .unwrap_or(None)
@@ -393,33 +346,6 @@ async fn prepare_share(
             invite_card(lang),
             crate::trios::referrals::invite_link(&state.config.bot_username, &code),
             invite_button_text(lang).to_string(),
-        )
-    } else if req.kind == "garden" {
-        // The garden invite is the same shape with a different attribution:
-        // the button's deep link credits the *authenticated* user as the
-        // garden referrer. Deriving the referrer server-side means a client
-        // cannot grow someone else's viral counter. The A/B `source` label is
-        // client-chosen but only ever analytics — it rides the link, it
-        // decides nothing. Built via the shared `deeplink` builder so an
-        // untransportable label degrades to plain attribution, not a refusal.
-        let lang = if req.lang.as_deref() == Some("ru") {
-            "ru"
-        } else {
-            "en"
-        };
-        let source = req
-            .source
-            .as_deref()
-            .filter(|s| s.len() <= 32)
-            .map(str::to_string);
-        (
-            garden_card(lang),
-            crate::trios::referrals::garden_invite_link(
-                &state.config.bot_username,
-                user_id,
-                source.as_deref(),
-            ),
-            garden_button_text(lang).to_string(),
         )
     } else if req.kind == "quest" {
         // The quest invite rides the same card machinery as a product, but
@@ -634,39 +560,6 @@ pub(crate) fn invite_button_text(lang: &str) -> &'static str {
     }
 }
 
-/// The garden invite card. Same contract as [`invite_card`]: server-authored
-/// boilerplate, client picks only the language. The copy mirrors the strings
-/// the in-app garden share already uses (`T_GARDEN_SHARE_TITLE`/`_TEXT`), so
-/// the card a friend receives says the same thing no matter which share path
-/// produced it.
-pub(crate) fn garden_card(lang: &str) -> ShareCard {
-    if lang == "ru" {
-        ShareCard {
-            title: "🌿 Woody Weed — загляни в мой сад".into(),
-            schedule: None,
-            description: "Я выращиваю скидки в Woody Weed — присоединяйся!".into(),
-            price_baht: None,
-            image_url: None,
-        }
-    } else {
-        ShareCard {
-            title: "🌿 Woody Weed — check out my garden".into(),
-            schedule: None,
-            description: "I'm growing discounts in Woody Weed — join me!".into(),
-            price_baht: None,
-            image_url: None,
-        }
-    }
-}
-
-pub(crate) fn garden_button_text(lang: &str) -> &'static str {
-    if lang == "ru" {
-        "🌿 Вырастить скидку"
-    } else {
-        "🌿 Grow a discount"
-    }
-}
-
 pub(crate) fn quest_button_text(lang: &str) -> &'static str {
     if lang == "ru" {
         "🏴‍☠️ Открыть квест"
@@ -766,13 +659,7 @@ mod tests {
     fn kind_wire_names_match_deep_link_prefixes() {
         // A card whose button prefix disagreed with the parser would open the
         // Mini App on the wrong catalog — or on nothing at all.
-        for (wire, prefix) in [
-            ("strain", "p_strain"),
-            ("accessory", "p_acc"),
-            ("set", "p_set"),
-            ("tea", "p_tea"),
-            ("event", "p_event"),
-        ] {
+        for (wire, prefix) in [("event", "p_event")] {
             let kind = ShareKind::parse(wire).expect("known kind");
             assert_eq!(kind.payload_prefix(), prefix, "prefix drift for {wire}");
         }
@@ -815,10 +702,10 @@ mod tests {
     fn deep_link_is_a_start_link_not_startapp() {
         // `?startapp=` silently opens the bot chat unless a Main Mini App is
         // configured in BotFather — that is the bug this replaced.
-        let link = deep_link("Woody_WeedPecker_bot", ShareKind::Set, "abc-123");
+        let link = deep_link("Woody_WeedPecker_bot", ShareKind::Event, "abc-123");
         assert_eq!(
             link,
-            "https://t.me/Woody_WeedPecker_bot?start=p_set_abc-123"
+            "https://t.me/Woody_WeedPecker_bot?start=p_event_abc-123"
         );
         assert!(!link.contains("startapp"));
     }
@@ -836,7 +723,6 @@ mod tests {
     #[test]
     fn event_button_opens_the_event_not_a_generic_product() {
         assert_eq!(share_button_text(ShareKind::Event), "Открыть мероприятие");
-        assert_eq!(share_button_text(ShareKind::Set), "🛒 Открыть товар / Open");
     }
 
     #[test]
@@ -938,7 +824,7 @@ mod tests {
 
     #[test]
     fn photo_result_used_when_an_https_image_exists() {
-        let v = build_inline_result("r1", &card(), "Open", "https://t.me/b?start=p_strain_1");
+        let v = build_inline_result("r1", &card(), "Open", "https://t.me/b?start=p_event_1");
         assert_eq!(v["type"], "photo");
         assert_eq!(v["photo_url"], "https://cdn.example/king.png");
         assert_eq!(v["parse_mode"], "HTML");
@@ -951,7 +837,7 @@ mod tests {
         for image in [None, Some("http://insecure/x.png".to_string())] {
             let mut c = card();
             c.image_url = image.clone();
-            let v = build_inline_result("r1", &c, "Open", "https://t.me/b?start=p_strain_1");
+            let v = build_inline_result("r1", &c, "Open", "https://t.me/b?start=p_event_1");
             assert_eq!(v["type"], "article", "image {image:?} should fall back");
             assert!(v["input_message_content"]["message_text"]
                 .as_str()
@@ -962,7 +848,7 @@ mod tests {
 
     #[test]
     fn every_result_carries_the_open_button_with_the_deep_link() {
-        let link = "https://t.me/b?start=p_tea_42";
+        let link = "https://t.me/b?start=p_event_42";
         for image in [Some("https://cdn.example/a.png".to_string()), None] {
             let mut c = card();
             c.image_url = image;
@@ -995,27 +881,5 @@ mod tests {
                 "must not accept {body}"
             );
         }
-    }
-
-    #[test]
-    fn garden_card_is_bilingual_boilerplate_with_no_price() {
-        let ru = garden_card("ru");
-        let en = garden_card("en");
-        assert!(
-            ru.description.contains("выращиваю скидки"),
-            "ru copy drifted: {:?}",
-            ru.description
-        );
-        assert!(
-            en.description.contains("growing discounts"),
-            "en copy drifted: {:?}",
-            en.description
-        );
-        // A garden invite promises a discount that is *grown*, never a fixed
-        // baht figure — a rendered price here would advertise a number the
-        // shop never set.
-        assert!(ru.price_baht.is_none() && en.price_baht.is_none());
-        assert_eq!(garden_button_text("ru"), "🌿 Вырастить скидку");
-        assert_eq!(garden_button_text("en"), "🌿 Grow a discount");
     }
 }

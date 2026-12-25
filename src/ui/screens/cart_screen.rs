@@ -174,7 +174,7 @@ pub fn CartScreen() -> Element {
                                     description: cart_empty_desc.to_string(),
                                     glass: true,
                                     action: rsx! {
-                                        Link { to: Route::Menu {},
+                                        Link { to: Route::Events {},
                                             button { style: "
                                                 font-size: 15px; font-weight: 700; padding: 14px 20px;
                                                 background: #39ff14; color: #000;
@@ -186,7 +186,7 @@ pub fn CartScreen() -> Element {
                                     },
                                 }
                                 div { style: "text-align:center;margin-top:16px;",
-                                    Link { to: Route::Sets {},
+                                    Link { to: Route::Events {},
                                         button { style: "
                                             font-size: 15px; font-weight: 700; padding: 14px 20px;
                                             background: transparent; color: #e8e8e8;
@@ -233,7 +233,7 @@ pub fn CartScreen() -> Element {
 
                             // Actions
                             div { style: "display: flex; gap: 10px; margin-top: 16px;",
-                                Link { to: Route::Menu {},
+                                Link { to: Route::Events {},
                                     button { style: "
                                         font-size: 14px; font-weight: 700; flex: 1; padding: 12px 20px;
                                         background: transparent; color: #e8e8e8;

@@ -1151,7 +1151,7 @@ mod tests {
                 .any(|b| matches!(b.kind, InlineKeyboardButtonKind::Url(_)))
         };
         for link in [
-            Some("https://t.me/woody_bot/app?startapp=p_set_abc"),
+            Some("https://t.me/woody_bot/app?startapp=p_event_abc"),
             None,
             Some("not a url at all"),
         ] {
@@ -1162,7 +1162,7 @@ mod tests {
             );
             assert_eq!(
                 has_url(&kb),
-                link == Some("https://t.me/woody_bot/app?startapp=p_set_abc"),
+                link == Some("https://t.me/woody_bot/app?startapp=p_event_abc"),
                 "open button presence wrong for {link:?}"
             );
         }

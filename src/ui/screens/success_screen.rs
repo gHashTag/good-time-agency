@@ -500,7 +500,7 @@ pub fn SuccessScreen(id: String) -> Element {
 
             // Actions
             div { style: "display: flex; gap: 10px; width: 100%; max-width: 320px; margin-bottom: 16px;",
-                Link { to: Route::Menu {},
+                Link { to: Route::Events {},
                     button { style: "
                         font-size: 14px; font-weight: 700; flex: 1; padding: 12px 20px;
                         background: #39ff14; color: #000;

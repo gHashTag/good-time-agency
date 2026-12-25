@@ -22,7 +22,6 @@ use crate::trios::i18n::{
 use crate::ui::api::context::api_base_url;
 use crate::ui::api::http::post_client_event;
 use crate::ui::components::ErrorBanner;
-use crate::ui::share::share_garden;
 use crate::ui::telegram::{use_telegram, use_telegram_id, use_telegram_init_data};
 use dioxus::prelude::*;
 use gloo_timers::future::TimeoutFuture;
@@ -718,20 +717,10 @@ pub fn Garden() -> Element {
 
     let init_share = init_for_closures.clone();
     let share_tid = telegram_id;
-    let share_source_for_click = share_source.read().clone();
     let share_click = move |_| {
         let init = init_share.clone();
-        // Loop #20: use the server-assigned source if already loaded; otherwise
-        // fall back to a deterministic local default so the share never blocks.
-        let source = share_source_for_click.clone().unwrap_or_else(|| {
-            crate::trios::referrals::assign_share_source(
-                share_tid,
-                &["utm_a".to_string(), "utm_b".to_string()],
-            )
-        });
         spawn(async move {
             log_share_event(share_tid, &init, "garden", "garden").await;
-            share_garden(Some(share_tid), Some(&source));
         });
     };
 
