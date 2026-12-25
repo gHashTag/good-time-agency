@@ -1,0 +1,22 @@
+name: Build Hotfix Binary (Linux x86_64-gnu)
+
+on:
+  push:
+    branches: [fix/hotfix-disable-garden-reminders]
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    name: Build backend binary
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build release backend binary
+        run: cargo build --release --features backend --bin good-time-agency-server
+      - uses: actions/upload-artifact@v4
+        with:
+          name: good-time-agency-server
+          path: target/release/good-time-agency-server
+          retention-days: 1
