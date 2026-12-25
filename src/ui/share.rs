@@ -48,7 +48,7 @@ impl ProductKind {
     /// Route the recipient should land on.
     pub fn route(self) -> Route {
         match self {
-            Self::Event => Route::Calendar {},
+            Self::Event => Route::Events {},
         }
     }
 }
@@ -370,13 +370,9 @@ pub fn share_intent_url_for(link: &str, text: &str) -> String {
 /// The deep link addresses THIS event (`?start=p_event_<id>`), so the
 /// recipient lands on the event card in the Mini App and can book it.
 pub fn share_event(link: &str, promo: &str) {
-    let payload = format!("{} {}", promo.trim(), link);
-    let whatsapp = format!("https://wa.me/?text={}", urlencoding::encode(&payload));
     let tg = share_intent_url(link, promo.trim());
-    // Telegram intent opens in-app via Telegram's native picker. WhatsApp is
-    // opened separately by the share sheet (wa.me link).
+    // Telegram intent opens in-app via Telegram's native picker. ...
     open_telegram_link(&tg);
-    let _ = whatsapp;
 }
 
 /// WhatsApp share URL for an event (opened outside the Mini App on purpose:
