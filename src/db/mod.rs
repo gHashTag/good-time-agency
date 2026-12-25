@@ -366,6 +366,10 @@ const MIGRATIONS: &[(&str, &str)] = &[
         "086_hebrew_fields.sql",
         include_str!("../../migrations/086_hebrew_fields.sql"),
     ),
+    (
+        "087_profile_quests_hebrew.sql",
+        include_str!("../../migrations/087_profile_quests_hebrew.sql"),
+    ),
 ];
 
 /// Columns the catalog endpoints SELECT that were added by *later* migrations

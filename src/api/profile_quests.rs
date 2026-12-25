@@ -107,8 +107,10 @@ struct QuestView {
     id: i64,
     title: String,
     title_en: String,
+    title_he: String,
     description: String,
     description_en: String,
+    description_he: String,
     image_url: String,
     is_published: bool,
     is_locked: bool,
@@ -121,8 +123,10 @@ struct StageView {
     stage_order: i32,
     title: String,
     title_en: String,
+    title_he: String,
     body: String,
     body_en: String,
+    body_he: String,
     image_url: String,
     is_active: bool,
     completed_at: Option<String>,
@@ -140,14 +144,14 @@ async fn list_for_player(
         .orm
         .query_all(Statement::from_sql_and_values(
             DbBackend::Postgres,
-            "SELECT q.id AS quest_id, q.title AS quest_title, q.title_en AS quest_title_en, \
-                    q.description AS quest_description, q.description_en AS quest_description_en, \
+            "SELECT q.id AS quest_id, q.title AS quest_title, q.title_en AS quest_title_en, q.title_he AS quest_title_he, \
+                    q.description AS quest_description, q.description_en AS quest_description_en, q.description_he AS quest_description_he, \
                     q.image_url AS quest_image_url, q.is_published, q.sort_order, \
                     (q.unlock_code_hash <> '') AS is_locked, \
                     EXISTS (SELECT 1 FROM profile_quest_entries e \
                              WHERE e.telegram_id = $1 AND e.quest_id = q.id) AS entered, \
-                    s.id AS stage_id, s.stage_order, s.title AS stage_title, s.title_en AS stage_title_en, \
-                    s.body AS stage_body, s.body_en AS stage_body_en, \
+                    s.id AS stage_id, s.stage_order, s.title AS stage_title, s.title_en AS stage_title_en, s.title_he AS stage_title_he, \
+                    s.body AS stage_body, s.body_en AS stage_body_en, s.body_he AS stage_body_he, \
                     s.image_url AS stage_image_url, s.is_active AS stage_is_active, \
                     to_char(p.completed_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS completed_at \
                FROM profile_quests q \
@@ -171,8 +175,10 @@ async fn list_for_player(
             id,
             title: row.try_get("", "quest_title").unwrap_or_default(),
             title_en: row.try_get("", "quest_title_en").unwrap_or_default(),
+            title_he: row.try_get("", "quest_title_he").unwrap_or_default(),
             description: row.try_get("", "quest_description").unwrap_or_default(),
             description_en: row.try_get("", "quest_description_en").unwrap_or_default(),
+            description_he: row.try_get("", "quest_description_he").unwrap_or_default(),
             image_url: row.try_get("", "quest_image_url").unwrap_or_default(),
             is_published: row.try_get("", "is_published").unwrap_or(false),
             is_locked: row.try_get("", "is_locked").unwrap_or(false),
@@ -184,8 +190,10 @@ async fn list_for_player(
             stage_order: row.try_get("", "stage_order").unwrap_or(0),
             title: row.try_get("", "stage_title").unwrap_or_default(),
             title_en: row.try_get("", "stage_title_en").unwrap_or_default(),
+            title_he: row.try_get("", "stage_title_he").unwrap_or_default(),
             body: row.try_get("", "stage_body").unwrap_or_default(),
             body_en: row.try_get("", "stage_body_en").unwrap_or_default(),
+            body_he: row.try_get("", "stage_body_he").unwrap_or_default(),
             image_url: row.try_get("", "stage_image_url").unwrap_or_default(),
             is_active: row.try_get("", "stage_is_active").unwrap_or(true),
             completed_at: row.try_get("", "completed_at").ok(),
@@ -226,8 +234,10 @@ async fn list_for_player(
                     "stage_order": stage.stage_order,
                     "title": stage.title,
                     "title_en": stage.title_en,
+                    "title_he": stage.title_he,
                     "body": stage.body,
                     "body_en": stage.body_en,
+                    "body_he": stage.body_he,
                     "image_url": stage.image_url,
                     "completed_at": stage.completed_at,
                 })
@@ -244,8 +254,10 @@ async fn list_for_player(
             "id": quest.id,
             "title": quest.title,
             "title_en": quest.title_en,
+            "title_he": quest.title_he,
             "description": quest.description,
             "description_en": quest.description_en,
+            "description_he": quest.description_he,
             "image_url": quest.image_url,
             "completed_stages": shown_done,
             "total_stages": shown_total,
@@ -382,8 +394,10 @@ async fn unlock_stage(
 struct QuestRequest {
     title: Option<String>,
     title_en: Option<String>,
+    title_he: Option<String>,
     description: Option<String>,
     description_en: Option<String>,
+    description_he: Option<String>,
     image_url: Option<String>,
     is_published: Option<bool>,
     sort_order: Option<i32>,
@@ -397,8 +411,10 @@ struct QuestRequest {
 struct StageRequest {
     title: Option<String>,
     title_en: Option<String>,
+    title_he: Option<String>,
     body: Option<String>,
     body_en: Option<String>,
+    body_he: Option<String>,
     image_url: Option<String>,
     code_word: Option<String>,
     is_active: Option<bool>,
@@ -410,11 +426,13 @@ async fn admin_list(
 ) -> Result<Json<Value>, StatusCode> {
     check_admin(&headers, &state)?;
     let rows = state.db.orm.query_all(Statement::from_string(DbBackend::Postgres,
-        "SELECT q.id AS quest_id, q.title AS quest_title, q.title_en AS quest_title_en, q.description, \
-                q.description_en, q.image_url AS quest_image_url, \
+        "SELECT q.id AS quest_id, q.title AS quest_title, q.title_en AS quest_title_en, q.title_he AS quest_title_he, \
+                q.description AS quest_description, q.description_en AS quest_description_en, q.description_he AS quest_description_he, \
+                q.image_url AS quest_image_url, \
                 q.is_published, q.sort_order, (q.unlock_code_hash <> '') AS unlock_code_configured, \
-                s.id AS stage_id, s.stage_order, s.title AS stage_title, s.title_en AS stage_title_en, \
-                s.body, s.body_en, s.image_url AS stage_image_url, s.is_active, \
+                s.id AS stage_id, s.stage_order, s.title AS stage_title, s.title_en AS stage_title_en, s.title_he AS stage_title_he, \
+                s.body AS stage_body, s.body_en AS stage_body_en, s.body_he AS stage_body_he, \
+                s.image_url AS stage_image_url, s.is_active, \
                 s.code_hash <> '' AS code_configured \
            FROM profile_quests q LEFT JOIN profile_quest_stages s ON s.quest_id = q.id \
           ORDER BY q.sort_order, q.id, s.stage_order".to_string())).await.map_err(db_err("admin list"))?;
@@ -427,8 +445,10 @@ async fn admin_list(
                 "id": id,
                 "title": row.try_get::<String>("", "quest_title").unwrap_or_default(),
                 "title_en": row.try_get::<String>("", "quest_title_en").unwrap_or_default(),
+                "title_he": row.try_get::<String>("", "quest_title_he").unwrap_or_default(),
                 "description": row.try_get::<String>("", "description").unwrap_or_default(),
                 "description_en": row.try_get::<String>("", "description_en").unwrap_or_default(),
+                "description_he": row.try_get::<String>("", "description_he").unwrap_or_default(),
                 "image_url": row.try_get::<String>("", "quest_image_url").unwrap_or_default(),
                 "is_published": row.try_get::<bool>("", "is_published").unwrap_or(false),
                 "sort_order": order,
@@ -443,8 +463,10 @@ async fn admin_list(
                     "stage_order": row.try_get::<i32>("", "stage_order").unwrap_or(0),
                     "title": row.try_get::<String>("", "stage_title").unwrap_or_default(),
                     "title_en": row.try_get::<String>("", "stage_title_en").unwrap_or_default(),
+                    "title_he": row.try_get::<String>("", "stage_title_he").unwrap_or_default(),
                     "body": row.try_get::<String>("", "body").unwrap_or_default(),
                     "body_en": row.try_get::<String>("", "body_en").unwrap_or_default(),
+                    "body_he": row.try_get::<String>("", "body_he").unwrap_or_default(),
                     "image_url": row.try_get::<String>("", "stage_image_url").unwrap_or_default(),
                     "is_active": row.try_get::<bool>("", "is_active").unwrap_or(true),
                     "code_configured": row.try_get::<bool>("", "code_configured").unwrap_or(false),
@@ -465,8 +487,10 @@ async fn admin_create_quest(
     check_admin(&headers, &state)?;
     let title = required(req.title, 160)?;
     let title_en = text(req.title_en, 160)?;
+    let title_he = text(req.title_he, 160)?;
     let description = text(req.description, 5000)?;
     let description_en = text(req.description_en, 5000)?;
+    let description_he = text(req.description_he, 5000)?;
     let image_url = text(req.image_url, 2048)?;
     validate_url(&Some(image_url.clone()))?;
     let unlock_hash = req
@@ -476,9 +500,9 @@ async fn admin_create_quest(
         .transpose()?
         .unwrap_or_default();
     let row = state.db.orm.query_one(Statement::from_sql_and_values(DbBackend::Postgres,
-        "INSERT INTO profile_quests (title, title_en, description, description_en, image_url, is_published, sort_order, unlock_code_hash) \
-         VALUES ($1,$2,$3,$4,$5,$6,COALESCE($7,(SELECT COALESCE(MAX(sort_order),0)+1 FROM profile_quests)),$8) RETURNING id",
-        [title.into(), title_en.into(), description.into(), description_en.into(), image_url.into(), req.is_published.unwrap_or(false).into(), req.sort_order.into(), unlock_hash.into()]
+        "INSERT INTO profile_quests (title, title_en, title_he, description, description_en, description_he, image_url, is_published, sort_order, unlock_code_hash) \
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,COALESCE($10,(SELECT COALESCE(MAX(sort_order),0)+1 FROM profile_quests)),$11) RETURNING id",
+        [title.into(), title_en.into(), title_he.into(), description.into(), description_en.into(), description_he.into(), image_url.into(), req.is_published.unwrap_or(false).into(), req.sort_order.into(), unlock_hash.into()]
     )).await.map_err(db_err("create quest"))?.ok_or(StatusCode::INTERNAL_SERVER_ERROR)?;
     Ok(Json(
         json!({"ok": true, "id": row.try_get::<i64>("", "id").unwrap_or(0)}),
@@ -494,9 +518,14 @@ async fn admin_update_quest(
     check_admin(&headers, &state)?;
     let title = req.title.map(|v| required(Some(v), 160)).transpose()?;
     let title_en = req.title_en.map(|v| text(Some(v), 160)).transpose()?;
+    let title_he = req.title_he.map(|v| text(Some(v), 160)).transpose()?;
     let description = req.description.map(|v| text(Some(v), 5000)).transpose()?;
     let description_en = req
         .description_en
+        .map(|v| text(Some(v), 5000))
+        .transpose()?;
+    let description_he = req
+        .description_he
         .map(|v| text(Some(v), 5000))
         .transpose()?;
     let image_url = req.image_url.map(|v| text(Some(v), 2048)).transpose()?;
@@ -516,16 +545,18 @@ async fn admin_update_quest(
         .orm
         .execute(Statement::from_sql_and_values(
             DbBackend::Postgres,
-            "UPDATE profile_quests SET title=COALESCE($1,title), title_en=COALESCE($2,title_en), \
-         description=COALESCE($3,description), description_en=COALESCE($4,description_en), \
-         image_url=COALESCE($5,image_url), is_published=COALESCE($6,is_published), \
-         sort_order=COALESCE($7,sort_order), unlock_code_hash=COALESCE($8,unlock_code_hash), \
-         updated_at=NOW() WHERE id=$9",
+            "UPDATE profile_quests SET title=COALESCE($1,title), title_en=COALESCE($2,title_en), title_he=COALESCE($3,title_he), \
+         description=COALESCE($4,description), description_en=COALESCE($5,description_en), description_he=COALESCE($6,description_he), \
+         image_url=COALESCE($7,image_url), is_published=COALESCE($8,is_published), \
+         sort_order=COALESCE($9,sort_order), unlock_code_hash=COALESCE($10,unlock_code_hash), \
+         updated_at=NOW() WHERE id=$11",
             [
                 title.into(),
                 title_en.into(),
+                title_he.into(),
                 description.into(),
                 description_en.into(),
+                description_he.into(),
                 image_url.into(),
                 req.is_published.into(),
                 req.sort_order.into(),
@@ -575,16 +606,18 @@ async fn admin_create_stage(
     check_admin(&headers, &state)?;
     let title = required(req.title, 160)?;
     let title_en = text(req.title_en, 160)?;
+    let title_he = text(req.title_he, 160)?;
     let body = text(req.body, 5000)?;
     let body_en = text(req.body_en, 5000)?;
+    let body_he = text(req.body_he, 5000)?;
     let image_url = text(req.image_url, 2048)?;
     validate_url(&Some(image_url.clone()))?;
     let code = required(req.code_word, 128)?;
     let hash = code_hash(&state.config.bot_token, &code)?;
     let row = state.db.orm.query_one(Statement::from_sql_and_values(DbBackend::Postgres,
-        "INSERT INTO profile_quest_stages (quest_id,stage_order,title,title_en,body,body_en,image_url,code_hash,is_active) \
-         VALUES ($1,(SELECT COALESCE(MAX(stage_order),0)+1 FROM profile_quest_stages WHERE quest_id=$1),$2,$3,$4,$5,$6,$7,$8) RETURNING id,stage_order",
-        [quest_id.into(), title.into(), title_en.into(), body.into(), body_en.into(), image_url.into(), hash.into(), req.is_active.unwrap_or(true).into()]
+        "INSERT INTO profile_quest_stages (quest_id,stage_order,title,title_en,title_he,body,body_en,body_he,image_url,code_hash,is_active) \
+         VALUES ($1,(SELECT COALESCE(MAX(stage_order),0)+1 FROM profile_quest_stages WHERE quest_id=$1),$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id,stage_order",
+        [quest_id.into(), title.into(), title_en.into(), title_he.into(), body.into(), body_en.into(), body_he.into(), image_url.into(), hash.into(), req.is_active.unwrap_or(true).into()]
     )).await.map_err(db_err("create stage"))?.ok_or(StatusCode::NOT_FOUND)?;
     Ok(Json(
         json!({"ok": true, "id": row.try_get::<i64>("", "id").unwrap_or(0), "stage_order": row.try_get::<i32>("", "stage_order").unwrap_or(0)}),

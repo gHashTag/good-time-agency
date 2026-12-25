@@ -557,20 +557,6 @@ fn EventBookingModal(props: EventBookingModalProps) -> Element {
         .cloned()
         .collect();
     let has_gallery = !valid_photos.is_empty();
-<<<<<<< src/ui/screens/events_screen.rs
-=======
-    let valid_videos: Vec<String> = ev
-        .video_url
-        .as_deref()
-        .filter(|s| {
-            s.starts_with("http://")
-                || s.starts_with("https://")
-                || (s.starts_with("/") && !s.starts_with("//"))
-        })
-        .map(|s| s.to_string())
-        .into_iter()
-        .collect();
->>>>>>> /tmp/theirs.rs
     let has_videos = !valid_videos.is_empty();
     let has_video = ev
         .video_url
