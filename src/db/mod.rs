@@ -359,14 +359,12 @@ const MIGRATIONS: &[(&str, &str)] = &[
         include_str!("../../migrations/083_event_hebrew.sql"),
     ),
     (
-    (
         "084_event_photos_video_url.sql",
         include_str!("../../migrations/084_event_photos_video_url.sql"),
     ),
     (
         "086_hebrew_fields.sql",
         include_str!("../../migrations/086_hebrew_fields.sql"),
-    ),
     ),
 ];
 
