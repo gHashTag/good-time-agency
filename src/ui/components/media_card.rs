@@ -5,6 +5,7 @@
 //! [`VideoModal`]; tapping an image opens [`ImageLightbox`]. Dot indicators at the
 //! bottom show total media count and allow direct selection.
 
+use crate::ui::components::card_media::CardMedia;
 use crate::ui::components::image_lightbox::ImageLightbox;
 use crate::ui::components::video_modal::VideoModal;
 use dioxus::prelude::*;
@@ -73,8 +74,9 @@ pub fn MediaCard(props: MediaCardProps) -> Element {
 
     // Effect: set initial selection on mount
     let mut initialized = use_signal(|| false);
+    let items_for_effect = items.clone();
     use_effect(move || {
-        if !*initialized.read() && !items.is_empty() {
+        if !*initialized.read() && !items_for_effect.is_empty() {
             selected_index.set(default_idx);
             initialized.set(true);
         }
@@ -91,6 +93,34 @@ pub fn MediaCard(props: MediaCardProps) -> Element {
         _ => "Медиа".to_string(),
     };
 
+    // CardMedia requires `children`; media_card renders badges separately as dot nav,
+    // so pass an empty child element.
+    let empty_children = rsx! {};
+
+    let media_view = match selected_item {
+        Some(MediaType::Image { alt, .. }) => rsx! {
+            CardMedia {
+                image_url: Some(selected_url.clone()),
+                video_url: None,
+                emoji: "".to_string(),
+                alt: alt.clone(),
+                on_video_click: |_| {},
+                {empty_children}
+            }
+        },
+        Some(MediaType::Video { .. }) => rsx! {
+            CardMedia {
+                image_url: None,
+                video_url: Some(selected_url.clone()),
+                emoji: "".to_string(),
+                alt: "".to_string(),
+                on_video_click: move |_| on_video_click.call(()),
+                {empty_children}
+            }
+        },
+        None => rsx! {},
+    };
+
     rsx! {
         div {
             class: "comet-card",
@@ -99,43 +129,19 @@ pub fn MediaCard(props: MediaCardProps) -> Element {
             // Inline media preview using CardMedia
             div {
                 style: "position:relative;width:100%;height:auto;min-height:200px;",
-                match selected_item {
-                    Some(MediaType::Image { alt, .. }) => {
-                        CardMedia {
-                            image_url: Some(selected_url.clone()),
-                            video_url: None,
-                            emoji: "".to_string(),
-                            alt: alt.clone(),
-                            on_video_click: |_| {},
-                            on_image_click: move |_| on_image_click.call(()),
-                        }
-                    },
-                    Some(MediaType::Video { .. }) => {
-                        CardMedia {
-                            image_url: None,
-                            video_url: Some(selected_url.clone()),
-                            emoji: "".to_string(),
-                            alt: "".to_string(),
-                            on_video_click: move |_| on_video_click.call(()),
-                            on_image_click: |_| {},
-                        }
-                    },
-                    None => rsx! {},
-                }
+                {media_view}
             }
 
             // Dot navigation indicators
             div {
                 style: "position:absolute;bottom:8px;right:8px;display:flex;gap:6px;z-index:2;",
                 for (idx, item) in items.iter().enumerate() {
-                    let is_video = item.is_video();
-                    let item_type = if is_video { "видео" } else { "фото" };
                     button {
                         style: match idx == selected_index() {
                             true => "width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #000;transition:all 0.2s;",
                             false => "width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.4);border:1px solid rgba(255,255,255,0.6);transition:all 0.2s;",
                         },
-                        "aria-label": format!("{} {}", item_type, idx + 1),
+                        "aria-label": format!("{} {}", if item.is_video() { "видео" } else { "фото" }, idx + 1),
                         onclick: move |_| selected_index.set(idx),
                     }
                 }
