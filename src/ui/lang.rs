@@ -154,6 +154,19 @@ fn lang_code(lang: Lang) -> &'static str {
     lang.as_str()
 }
 
+/// CSS class name for the current language: `"lang-he"` when Hebrew,
+/// otherwise `""`. Apply to a screen's root container so Hebrew text
+/// flows RTL via `styles/main.css` (`.lang-he { direction: rtl; ... }`).
+/// Never use `dir="rtl"` on `<html>` — that mirrors every flex row and
+/// pushes the header language pill to the left (PHI LOOP #70).
+pub fn lang_class() -> &'static str {
+    if current_lang() == Lang::Hebrew {
+        "lang-he"
+    } else {
+        ""
+    }
+}
+
 /// Inverse of `lang_code` — used by `read_stored_lang` to decode
 /// `localStorage` values written by `set_app_lang`. Delegates to
 /// `core::Lang::from_str` (which also tolerates the full English name,
