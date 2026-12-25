@@ -170,6 +170,8 @@ struct HomeQuestCard {
     title: String,
     #[serde(default)]
     title_en: String,
+    #[serde(default)]
+    title_he: String,
 }
 
 async fn fetch_home_last_order(
@@ -232,7 +234,7 @@ fn format_price(price: f64) -> String {
 /// Compact pack card for the home carousel. Tapping navigates to the Sets
 /// section (the full card with add-to-cart / details lives there).
 fn render_home_pack_card(p: HomePack) -> Element {
-    let name = crate::ui::lang::localized(&p.name, p.name_en.as_deref());
+    let name = crate::ui::lang::localized3(&p.name, p.name_en.as_deref(), None);
     let discount = if p.discount_percent.is_finite() {
         p.discount_percent.max(0.0)
     } else {
@@ -271,7 +273,7 @@ fn render_home_pack_card(p: HomePack) -> Element {
     let badge = crate::trios::packs::PackBadge::parse(&p.badge);
     let badge_label = badge
         .label()
-        .map(|(ru, en)| crate::ui::lang::localized(ru, Some(en)));
+        .map(|(ru, en, he)| crate::ui::lang::localized3(ru, Some(en), Some(he)));
     let badge_color = badge.color();
     let strain_word = crate::ui::lang::localized("сортов", Some("strains"));
     let weight_line =
@@ -545,7 +547,7 @@ pub fn HomeScreen() -> Element {
                 match badge_quest {
                 Some(quest) => {
                     let quest_title =
-                        crate::ui::lang::localized(&quest.title, Some(&quest.title_en));
+                        crate::ui::lang::localized3(&quest.title, Some(&quest.title_en), Some(&quest.title_he));
                     let quest_id = quest.id;
                     let nav_badge = nav;
                     let badge_label = t(crate::ui::lang::current_lang(), T_HOME_QUEST_BADGE);
@@ -871,7 +873,7 @@ fn render_sotd_card(s: SotdStrain, mut cart: Signal<Cart>, add_to_cart_label: St
         .map(|t| tf(lang, T_MENU_THC, &[(t as i32).to_string()]))
         .unwrap_or_default();
     let badge_label = format!("{} {}", emoji, cat);
-    let s_name = crate::ui::lang::localized(&s.name, s.name_en.as_deref());
+    let s_name = crate::ui::lang::localized3(&s.name, s.name_en.as_deref(), None);
     let s_id = s.id.clone();
     let video_url = s.video_url.clone().unwrap_or_default();
     let has_video = !video_url.is_empty()

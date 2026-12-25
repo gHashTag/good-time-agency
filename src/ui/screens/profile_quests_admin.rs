@@ -16,9 +16,13 @@ struct AdminStage {
     #[serde(default)]
     title_en: String,
     #[serde(default)]
+    title_he: String,
+    #[serde(default)]
     body: String,
     #[serde(default)]
     body_en: String,
+    #[serde(default)]
+    body_he: String,
     #[serde(default)]
     image_url: String,
     #[serde(default)]
@@ -35,9 +39,13 @@ struct AdminQuest {
     #[serde(default)]
     title_en: String,
     #[serde(default)]
+    title_he: String,
+    #[serde(default)]
     description: String,
     #[serde(default)]
     description_en: String,
+    #[serde(default)]
+    description_he: String,
     #[serde(default)]
     image_url: String,
     #[serde(default)]
@@ -63,8 +71,10 @@ struct QuestDraft {
     id: Option<i64>,
     title: String,
     title_en: String,
+    title_he: String,
     description: String,
     description_en: String,
+    description_he: String,
     image_url: String,
     video_url: String,
     is_published: bool,
@@ -82,8 +92,10 @@ struct StageDraft {
     quest_id: i64,
     title: String,
     title_en: String,
+    title_he: String,
     body: String,
     body_en: String,
+    body_he: String,
     image_url: String,
     code_word: String,
     is_active: bool,
@@ -217,7 +229,7 @@ pub(crate) fn ProfileQuestsAdmin() -> Element {
                                 }
                                 if !quest.description.is_empty() { p { style: "white-space:pre-wrap;font-size:13px;line-height:1.45;", "{quest.description}" } }
                                 div { style: "display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;",
-                                    button { class: "admin-btn secondary admin-btn-sm", onclick: move |_| quest_draft.set(Some(QuestDraft { id: Some(edit.id), title: edit.title.clone(), title_en: edit.title_en.clone(), description: edit.description.clone(), description_en: edit.description_en.clone(), image_url: edit.image_url.clone(), video_url: edit.video_url.clone(), is_published: edit.is_published, sort_order: edit.sort_order, unlock_code_configured: edit.unlock_code_configured, ..Default::default() })), "✏️ Квест" }
+                                    button { class: "admin-btn secondary admin-btn-sm", onclick: move |_| quest_draft.set(Some(QuestDraft { id: Some(edit.id), title: edit.title.clone(), title_en: edit.title_en.clone(), title_he: edit.title_he.clone(), description: edit.description.clone(), description_en: edit.description_en.clone(), description_he: edit.description_he.clone(), image_url: edit.image_url.clone(), video_url: edit.video_url.clone(), is_published: edit.is_published, sort_order: edit.sort_order, unlock_code_configured: edit.unlock_code_configured, ..Default::default() })), "✏️ Квест" }
                                     button { class: "admin-btn primary admin-btn-sm", onclick: move |_| stage_draft.set(Some(StageDraft { quest_id: new_stage_qid, is_active: true, ..Default::default() })), "+ Этап" }
                                     button { class: "admin-btn danger admin-btn-sm", onclick: move |_| {
                                         let init = init_delete_quest.clone();
@@ -242,7 +254,7 @@ pub(crate) fn ProfileQuestsAdmin() -> Element {
                                                     div { style: "font-weight:800;font-size:13px;", "{stage.stage_order}. {stage.title}" }
                                                     div { style: "font-size:11px;color:#9292a5;", if stage.code_configured { "🔐 Код задан" } else { "⚠️ Нет кода" } if !stage.is_active { " · выключен" } }
                                                 }
-                                                button { class: "admin-btn secondary admin-btn-sm", onclick: move |_| stage_draft.set(Some(StageDraft { id: Some(edit_stage.id), quest_id: qid, title: edit_stage.title.clone(), title_en: edit_stage.title_en.clone(), body: edit_stage.body.clone(), body_en: edit_stage.body_en.clone(), image_url: edit_stage.image_url.clone(), code_word: String::new(), is_active: edit_stage.is_active, code_configured: edit_stage.code_configured })), "✏️" }
+                                                button { class: "admin-btn secondary admin-btn-sm", onclick: move |_| stage_draft.set(Some(StageDraft { id: Some(edit_stage.id), quest_id: qid, title: edit_stage.title.clone(), title_en: edit_stage.title_en.clone(), title_he: edit_stage.title_he.clone(), body: edit_stage.body.clone(), body_en: edit_stage.body_en.clone(), body_he: edit_stage.body_he.clone(), image_url: edit_stage.image_url.clone(), code_word: String::new(), is_active: edit_stage.is_active, code_configured: edit_stage.code_configured })), "✏️" }
                                                 button { class: "admin-btn danger admin-btn-sm", onclick: move |_| {
                                                     let init = init_delete_stage.clone();
                                                     spawn(async move {
@@ -270,10 +282,14 @@ pub(crate) fn ProfileQuestsAdmin() -> Element {
                         input { style: INPUT, value: "{draft.title}", oninput: move |e| if let Some(value) = quest_draft.write().as_mut() { value.title = e.value(); } }
                         label { style: LABEL, "Название (EN) — покажется англоязычным гостям" }
                         input { style: INPUT, value: "{draft.title_en}", oninput: move |e| if let Some(value) = quest_draft.write().as_mut() { value.title_en = e.value(); } }
+                        label { style: LABEL, "כותרת (HE)" }
+                        input { style: INPUT, value: "{draft.title_he}", oninput: move |e| if let Some(value) = quest_draft.write().as_mut() { value.title_he = e.value(); } }
                         label { style: LABEL, "Текст под названием" }
                         textarea { style: "{INPUT}min-height:110px;resize:vertical;", value: "{draft.description}", oninput: move |e| if let Some(value) = quest_draft.write().as_mut() { value.description = e.value(); } }
                         label { style: LABEL, "Текст под названием (EN)" }
                         textarea { style: "{INPUT}min-height:80px;resize:vertical;", value: "{draft.description_en}", oninput: move |e| if let Some(value) = quest_draft.write().as_mut() { value.description_en = e.value(); } }
+                        label { style: LABEL, "תיאור (HE)" }
+                        textarea { style: "{INPUT}min-height:80px;resize:vertical;", value: "{draft.description_he}", oninput: move |e| if let Some(value) = quest_draft.write().as_mut() { value.description_he = e.value(); } }
                         label { style: LABEL, if draft.id.is_some() && draft.unlock_code_configured { "Кодовое слово на открытие квеста (пусто = прежнее)" } else { "Кодовое слово на открытие квеста (пусто = квест открыт)" } }
                         input { r#type: "password", autocomplete: "new-password", style: INPUT, value: "{draft.unlock_code_word}", oninput: move |e| if let Some(value) = quest_draft.write().as_mut() { value.unlock_code_word = e.value(); } }
                         if draft.id.is_some() && draft.unlock_code_configured {
@@ -293,7 +309,7 @@ pub(crate) fn ProfileQuestsAdmin() -> Element {
                                 if value.clear_unlock_code && !value.unlock_code_word.trim().is_empty() { error.set("Либо новое слово, либо «снять» — выберите одно".into()); return; }
                                 let init = init_for_quest_save.clone();
                                 spawn(async move {
-                                    let body = serde_json::json!({"title":value.title,"title_en":value.title_en,"description":value.description,"description_en":value.description_en,"image_url":value.image_url,"video_url":value.video_url,"is_published":value.is_published,"sort_order":value.sort_order,"unlock_code_word":value.unlock_code_word,"clear_unlock_code":value.clear_unlock_code});
+                                    let body = serde_json::json!({"title":value.title,"title_en":value.title_en,"title_he":value.title_he,"description":value.description,"description_en":value.description_en,"description_he":value.description_he,"image_url":value.image_url,"video_url":value.video_url,"is_published":value.is_published,"sort_order":value.sort_order,"unlock_code_word":value.unlock_code_word,"clear_unlock_code":value.clear_unlock_code});
                                     let (method,path) = value.id.map(|id| ("PUT",format!("/admin/{id}"))).unwrap_or_else(|| ("POST","/admin".into()));
                                     match call_admin(method,&path,Some(body),init,telegram_id).await {
                                         Ok(_) => { quest_draft.set(None); notice.set("Квест сохранён".into()); let next = { *reload.read() + 1 }; reload.set(next); }
@@ -315,10 +331,14 @@ pub(crate) fn ProfileQuestsAdmin() -> Element {
                         input { style: INPUT, value: "{draft.title}", oninput: move |e| if let Some(value) = stage_draft.write().as_mut() { value.title = e.value(); } }
                         label { style: LABEL, "Заголовок этапа (EN)" }
                         input { style: INPUT, value: "{draft.title_en}", oninput: move |e| if let Some(value) = stage_draft.write().as_mut() { value.title_en = e.value(); } }
+                        label { style: LABEL, "כותרת שלב (HE)" }
+                        input { style: INPUT, value: "{draft.title_he}", oninput: move |e| if let Some(value) = stage_draft.write().as_mut() { value.title_he = e.value(); } }
                         label { style: LABEL, "Текст этапа" }
                         textarea { style: "{INPUT}min-height:120px;resize:vertical;", value: "{draft.body}", oninput: move |e| if let Some(value) = stage_draft.write().as_mut() { value.body = e.value(); } }
                         label { style: LABEL, "Текст этапа (EN)" }
                         textarea { style: "{INPUT}min-height:90px;resize:vertical;", value: "{draft.body_en}", oninput: move |e| if let Some(value) = stage_draft.write().as_mut() { value.body_en = e.value(); } }
+                        label { style: LABEL, "טקסט שלב (HE)" }
+                        textarea { style: "{INPUT}min-height:90px;resize:vertical;", value: "{draft.body_he}", oninput: move |e| if let Some(value) = stage_draft.write().as_mut() { value.body_he = e.value(); } }
                         label { style: LABEL, "Фото этапа" }
                         ImageUpload { image_url: draft.image_url.clone(), on_change: move |url| if let Some(value) = stage_draft.write().as_mut() { value.image_url = url; } }
                         label { style: LABEL, if draft.id.is_some() && draft.code_configured { "Новое кодовое слово (оставьте пустым, чтобы сохранить прежнее)" } else { "Кодовое слово" } }
@@ -330,7 +350,7 @@ pub(crate) fn ProfileQuestsAdmin() -> Element {
                                 if value.title.trim().is_empty() || (value.id.is_none() && value.code_word.trim().is_empty()) { error.set("Введите заголовок и кодовое слово".into()); return; }
                                 let init = init_for_stage_save.clone();
                                 spawn(async move {
-                                    let body = serde_json::json!({"title":value.title,"title_en":value.title_en,"body":value.body,"body_en":value.body_en,"image_url":value.image_url,"code_word":value.code_word,"is_active":value.is_active});
+                                    let body = serde_json::json!({"title":value.title,"title_en":value.title_en,"title_he":value.title_he,"body":value.body,"body_en":value.body_en,"body_he":value.body_he,"image_url":value.image_url,"code_word":value.code_word,"is_active":value.is_active});
                                     let (method,path) = value.id.map(|id| ("PUT",format!("/admin/stages/{id}"))).unwrap_or_else(|| ("POST",format!("/admin/{}/stages",value.quest_id)));
                                     match call_admin(method,&path,Some(body),init,telegram_id).await {
                                         Ok(_) => { stage_draft.set(None); notice.set("Этап сохранён".into()); let next = { *reload.read() + 1 }; reload.set(next); }

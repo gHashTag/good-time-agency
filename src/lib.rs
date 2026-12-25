@@ -145,6 +145,7 @@ pub struct AppState {
     pub config: std::sync::Arc<crate::config::Config>,
     pub bot: std::sync::Arc<teloxide::Bot>,
     pub cache: std::sync::Arc<crate::api::cache::ETagCache>,
+    pub ai_client: Option<std::sync::Arc<crate::ai::AiClient>>,
 }
 
 // Beside `bot`, and under the same gate: `bot::callbacks` calls into it for the

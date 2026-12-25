@@ -633,8 +633,10 @@ async fn admin_update_stage(
     check_admin(&headers, &state)?;
     let title = req.title.map(|v| required(Some(v), 160)).transpose()?;
     let title_en = req.title_en.map(|v| text(Some(v), 160)).transpose()?;
+    let title_he = req.title_he.map(|v| text(Some(v), 160)).transpose()?;
     let body = req.body.map(|v| text(Some(v), 5000)).transpose()?;
     let body_en = req.body_en.map(|v| text(Some(v), 5000)).transpose()?;
+    let body_he = req.body_he.map(|v| text(Some(v), 5000)).transpose()?;
     let image_url = req.image_url.map(|v| text(Some(v), 2048)).transpose()?;
     validate_url(&image_url)?;
     let hash = req
@@ -647,15 +649,17 @@ async fn admin_update_stage(
         .orm
         .execute(Statement::from_sql_and_values(
             DbBackend::Postgres,
-            "UPDATE profile_quest_stages SET title=COALESCE($1,title), title_en=COALESCE($2,title_en), \
-         body=COALESCE($3,body), body_en=COALESCE($4,body_en), \
-         image_url=COALESCE($5,image_url), code_hash=COALESCE($6,code_hash), \
-         is_active=COALESCE($7,is_active), updated_at=NOW() WHERE id=$8",
+            "UPDATE profile_quest_stages SET title=COALESCE($1,title), title_en=COALESCE($2,title_en), title_he=COALESCE($3,title_he), \
+         body=COALESCE($4,body), body_en=COALESCE($5,body_en), body_he=COALESCE($6,body_he), \
+         image_url=COALESCE($7,image_url), code_hash=COALESCE($8,code_hash), \
+         is_active=COALESCE($9,is_active), updated_at=NOW() WHERE id=$10",
             [
                 title.into(),
                 title_en.into(),
+                title_he.into(),
                 body.into(),
                 body_en.into(),
+                body_he.into(),
                 image_url.into(),
                 hash.into(),
                 req.is_active.into(),

@@ -54,10 +54,11 @@ fn localized_meta(
     meta: &crate::ui::turbobot_catalog::ServiceCategoryMeta,
     lang: Lang,
 ) -> &'static str {
-    if lang == Lang::Russian {
-        meta.description_ru
-    } else {
-        meta.description_en
+    match lang {
+        Lang::Russian => meta.description_ru,
+        Lang::English => meta.description_en,
+        Lang::Hebrew => meta.description_he,
+        _ => meta.description_en,
     }
 }
 

@@ -23,9 +23,13 @@ struct QuestStage {
     #[serde(default)]
     title_en: String,
     #[serde(default)]
+    title_he: String,
+    #[serde(default)]
     body: String,
     #[serde(default)]
     body_en: String,
+    #[serde(default)]
+    body_he: String,
     #[serde(default)]
     image_url: String,
     #[serde(default)]
@@ -40,9 +44,13 @@ struct QuestCard {
     #[serde(default)]
     title_en: String,
     #[serde(default)]
+    title_he: String,
+    #[serde(default)]
     description: String,
     #[serde(default)]
     description_en: String,
+    #[serde(default)]
+    description_he: String,
     #[serde(default)]
     image_url: String,
     #[serde(default)]
@@ -89,8 +97,8 @@ fn QuestStageItem(stage: QuestStage) -> Element {
             _ => ru,
         }
     };
-    let stage_title = localized(&stage.title, &stage.title_en);
-    let stage_body = localized(&stage.body, &stage.body_en);
+    let stage_title = localized3(&stage.title, &stage.title_en, &stage.title_he);
+    let stage_body = localized3(&stage.body, &stage.body_en, &stage.body_he);
     rsx! {
         div {
             key: "stage-{stage.id}",
@@ -228,10 +236,10 @@ fn copy(ru: &'static str, en: &'static str) -> &'static str {
     }
 }
 
-/// Admin content arrives in both languages; an empty English text falls back
-/// to the Russian one, exactly like the catalog.
-fn localized(ru: &str, en: &str) -> String {
-    crate::ui::lang::localized(ru, Some(en))
+/// Admin content arrives in three languages; Hebrew wins when UI is Hebrew,
+/// otherwise English falls back, with Russian as the base.
+fn localized3(ru: &str, en: &str, he: &str) -> String {
+    crate::ui::lang::localized3(ru, Some(en), Some(he))
 }
 
 #[component]
@@ -308,8 +316,8 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
             .iter()
             .map(|q| PreparedQuest {
                 id: q.id,
-                title: localized(&q.title, &q.title_en),
-                description: localized(&q.description, &q.description_en),
+                title: localized3(&q.title, &q.title_en, &q.title_he),
+                description: localized3(&q.description, &q.description_en, &q.description_he),
                 image_url: q.image_url.clone(),
                 locked: q.locked,
                 completed_stages: q.completed_stages,
@@ -322,8 +330,8 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
             .iter()
             .map(|q| PreparedQuest {
                 id: q.id,
-                title: localized(&q.title, &q.title_en),
-                description: localized(&q.description, &q.description_en),
+                title: localized3(&q.title, &q.title_en, &q.title_he),
+                description: localized3(&q.description, &q.description_en, &q.description_he),
                 image_url: q.image_url.clone(),
                 locked: q.locked,
                 completed_stages: q.completed_stages,
@@ -342,11 +350,11 @@ pub fn ProfileQuestsScreen(preselect: Option<i64>) -> Element {
     });
     let opened_title = opened
         .as_ref()
-        .map(|q| localized(&q.title, &q.title_en))
+        .map(|q| localized3(&q.title, &q.title_en, &q.title_he))
         .unwrap_or_default();
     let opened_description = opened
         .as_ref()
-        .map(|q| localized(&q.description, &q.description_en))
+        .map(|q| localized3(&q.description, &q.description_en, &q.description_he))
         .unwrap_or_default();
     let opened_completed = opened
         .as_ref()

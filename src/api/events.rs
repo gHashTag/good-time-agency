@@ -962,7 +962,7 @@ async fn my_bookings(
         .query_all(Statement::from_sql_and_values(
             DbBackend::Postgres,
             "SELECT b.id, b.event_id, b.telegram_id, b.seats, b.status, b.order_id, b.stars_paid, b.stars_tx_id, b.created_at, \
-             e.title, e.title_en, e.starts_at, e.is_secret, e.confirmation_required, e.hidden_location, e.location_text, e.location_lat, e.location_lon, e.place_id \
+             e.title, e.title_en, e.title_he, e.starts_at, e.is_secret, e.confirmation_required, e.hidden_location, e.location_text, e.location_lat, e.location_lon, e.place_id \
              FROM event_bookings b JOIN events e ON e.id = b.event_id \
              WHERE b.telegram_id = $1 \
              ORDER BY e.starts_at ASC",
@@ -985,6 +985,10 @@ async fn my_bookings(
                 m.insert(
                     "event_title_en".to_string(),
                     json!(r.try_get::<Option<String>>("", "title_en").ok().flatten()),
+                );
+                m.insert(
+                    "event_title_he".to_string(),
+                    json!(r.try_get::<Option<String>>("", "title_he").ok().flatten()),
                 );
                 m.insert(
                     "event_starts_at".to_string(),
@@ -1560,11 +1564,42 @@ async fn list_admin_events(
 async fn create_event(
     headers: HeaderMap,
     State(state): State<AppState>,
-    Json(req): Json<CreateEventRequest>,
+    Json(mut req): Json<CreateEventRequest>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
     check_admin(&headers, &state).map_err(|s| (s, String::new()))?;
     let (is_public, is_secret, confirmation_required, hidden_location, starts_at, ends_at) =
         validate_event_request(&req)?;
+
+    // Auto-translate Hebrew fields when admin left them blank and an AI key is configured.
+    if req.title_he.as_deref().map_or(true, |s| s.is_empty()) {
+        if let Some(src) = (!req.title.is_empty()).then_some(req.title.as_str())
+            .or(req.title_en.as_deref().filter(|s| !s.is_empty()))
+        {
+            let source_lang = if !req.title.is_empty() { "Russian" } else { "English" };
+            if let Some(ai) = &state.ai_client {
+                if let Some(translated) = ai.translate_to_hebrew(src, source_lang).await {
+                    req.title_he = Some(translated);
+                }
+            }
+        }
+    }
+    if req.description_he.as_deref().map_or(true, |s| s.is_empty()) {
+        if let Some(src) = req.description.as_deref().filter(|s| !s.is_empty())
+            .or(req.description_en.as_deref().filter(|s| !s.is_empty()))
+        {
+            let source_lang = if req.description.as_deref().map_or(false, |s| !s.is_empty()) {
+                "Russian"
+            } else {
+                "English"
+            };
+            if let Some(ai) = &state.ai_client {
+                if let Some(translated) = ai.translate_to_hebrew(src, source_lang).await {
+                    req.description_he = Some(translated);
+                }
+            }
+        }
+    }
+
     let id = uuid::Uuid::new_v4().to_string();
     use sea_orm::{ConnectionTrait, DbBackend, Statement, TransactionTrait};
     let tx = state.db.orm.begin().await.map_err(|e| {
@@ -1690,12 +1725,47 @@ async fn update_event(
     headers: HeaderMap,
     State(state): State<AppState>,
     Path(id): Path<String>,
-    Json(req): Json<UpdateEventRequest>,
+    Json(mut req): Json<UpdateEventRequest>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
     event_id_ok(&id).map_err(|s| (s, String::new()))?;
     check_admin(&headers, &state).map_err(|s| (s, String::new()))?;
     let (is_public, is_secret, confirmation_required, hidden_location, starts_at, ends_at) =
         validate_update_request(&req)?;
+
+    // Auto-translate Hebrew fields when admin left them blank and an AI key is configured.
+    if req.title_he.as_deref().map_or(true, |s| s.is_empty()) {
+        if let Some(src) = req.title.as_deref().filter(|s| !s.is_empty())
+            .or(req.title_en.as_deref().filter(|s| !s.is_empty()))
+        {
+            let source_lang = if req.title.as_deref().map_or(false, |s| !s.is_empty()) {
+                "Russian"
+            } else {
+                "English"
+            };
+            if let Some(ai) = &state.ai_client {
+                if let Some(translated) = ai.translate_to_hebrew(src, source_lang).await {
+                    req.title_he = Some(translated);
+                }
+            }
+        }
+    }
+    if req.description_he.as_deref().map_or(true, |s| s.is_empty()) {
+        if let Some(src) = req.description.as_deref().filter(|s| !s.is_empty())
+            .or(req.description_en.as_deref().filter(|s| !s.is_empty()))
+        {
+            let source_lang = if req.description.as_deref().map_or(false, |s| !s.is_empty()) {
+                "Russian"
+            } else {
+                "English"
+            };
+            if let Some(ai) = &state.ai_client {
+                if let Some(translated) = ai.translate_to_hebrew(src, source_lang).await {
+                    req.description_he = Some(translated);
+                }
+            }
+        }
+    }
+
     use sea_orm::{ConnectionTrait, DbBackend, Statement, TransactionTrait};
     let tx = state.db.orm.begin().await.map_err(|e| {
         tracing::error!("update_event tx.begin: {e}");

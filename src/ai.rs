@@ -221,6 +221,26 @@ impl AiClient {
         None
     }
 
+    /// Translate admin-entered text from Russian or English into Hebrew.
+    /// Returns `None` when no AI API key is configured (manual-only fallback).
+    pub(crate) async fn translate_to_hebrew(&self, text: &str, source_lang: &str) -> Option<String> {
+        if text.trim().is_empty() {
+            return None;
+        }
+        if self.grok_api_key.is_empty() && self.glm_api_key.is_empty() {
+            return None;
+        }
+        let prompt = format!(
+            "Translate the following {source_lang} text into Hebrew. \
+             Return ONLY the Hebrew translation, no quotes, no explanations, \
+             no English transliteration. Keep proper nouns (place names, \
+             brand names) in their original form.\n\n{text}"
+        );
+        let system = "You are a professional translator from Russian/English to Hebrew. \
+                      Output only the translation, nothing else.";
+        self.ask_grok(&prompt, "translator", system).await
+    }
+
     async fn call_grok(&self, prompt: &str, system: &str) -> Result<String> {
         let body = json!({
             "model": "grok-3-latest",

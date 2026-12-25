@@ -56,13 +56,13 @@ impl PackBadge {
         )
     }
 
-    /// Bilingual display label `(ru, en)`, or `None` for no badge.
-    pub fn label(self) -> Option<(&'static str, &'static str)> {
+    /// Trilingual display label `(ru, en, he)`, or `None` for no badge.
+    pub fn label(self) -> Option<(&'static str, &'static str, &'static str)> {
         match self {
             PackBadge::None => None,
-            PackBadge::Sale => Some(("СКИДКА", "SALE")),
-            PackBadge::Special => Some(("СПЕЦПРЕДЛОЖЕНИЕ", "SPECIAL OFFER")),
-            PackBadge::Limited => Some(("ЛИМИТКА", "LIMITED EDITION")),
+            PackBadge::Sale => Some(("СКИДКА", "SALE", "הנחה")),
+            PackBadge::Special => Some(("СПЕЦПРЕДЛОЖЕНИЕ", "SPECIAL OFFER", "הצעה מיוחדת")),
+            PackBadge::Limited => Some(("ЛИМИТКА", "LIMITED EDITION", "מהדורה מוגבלת")),
         }
     }
 
@@ -158,7 +158,7 @@ mod tests {
     #[test]
     fn label_present_only_for_real_badges() {
         assert_eq!(PackBadge::None.label(), None);
-        assert_eq!(PackBadge::Sale.label(), Some(("СКИДКА", "SALE")));
+        assert_eq!(PackBadge::Sale.label(), Some(("СКИДКА", "SALE", "הנחה")));
         assert_eq!(PackBadge::Limited.label().unwrap().1, "LIMITED EDITION");
     }
 

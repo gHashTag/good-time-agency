@@ -93,6 +93,7 @@ pub struct AppState {
     pub config: Arc<Config>,
     pub bot: Arc<Bot>,
     pub cache: Arc<ETagCache>,
+    pub ai_client: Option<Arc<crate::ai::AiClient>>,
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -691,6 +692,7 @@ async fn main() -> Result<()> {
         config: config.clone(),
         bot: bot_arc_for_state,
         cache: Arc::new(ETagCache::new()),
+        ai_client: Some(ai_client.clone()),
     };
 
     // Prometheus metrics layer — tracks request count, latency histograms, errors per endpoint.

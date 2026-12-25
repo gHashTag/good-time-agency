@@ -1430,6 +1430,8 @@ struct MyBooking {
     #[serde(default)]
     event_title_en: Option<String>,
     #[serde(default)]
+    event_title_he: Option<String>,
+    #[serde(default)]
     event_starts_at: Option<String>,
     #[serde(default)]
     event_location_text: Option<String>,
@@ -1619,9 +1621,10 @@ pub fn MyBookingsScreen() -> Element {
                     {
                         list.into_iter().map(move |b| {
                             let start = b.event_starts_at.as_deref().and_then(parse_event_start).map(|dt| dt.format("%d %b %Y • %H:%M").to_string()).unwrap_or_default();
-                            let show_title = crate::ui::lang::localized(
+                            let show_title = crate::ui::lang::localized3(
                                 &b.event_title,
                                 b.event_title_en.as_deref(),
+                                b.event_title_he.as_deref(),
                             );
                             let can_cancel =
                                 b.status == "confirmed" || b.status == "waitlisted" || b.status == "pending_confirmation";

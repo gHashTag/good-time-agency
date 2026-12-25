@@ -34,8 +34,10 @@ pub struct ServiceCategoryMeta {
     pub id: ServiceCategory,
     pub name_ru: &'static str,
     pub name_en: &'static str,
+    pub name_he: &'static str,
     pub description_ru: &'static str,
     pub description_en: &'static str,
+    pub description_he: &'static str,
     pub icon: &'static str,
     pub color: &'static str,
 }
@@ -61,8 +63,10 @@ pub const CATEGORIES: &[ServiceCategoryMeta] = &[
         id: ServiceCategory::Home,
         name_ru: "Домашние услуги",
         name_en: "Home services",
+        name_he: "שירותי בית",
         description_ru: "Уборка, стирка, готовка, закупки, транспорт",
         description_en: "Cleaning, laundry, cooking, shopping, transport",
+        description_he: "ניקיון, כביסה, בישול, קניות, הסעות",
         icon: "🏠",
         color: "#2a9d8f",
     },
@@ -70,8 +74,10 @@ pub const CATEGORIES: &[ServiceCategoryMeta] = &[
         id: ServiceCategory::Business,
         name_ru: "Бизнес-услуги",
         name_en: "Business services",
+        name_he: "שירותים עסקיים",
         description_ru: "Офисы, мероприятия, поставки, управление объектами",
         description_en: "Offices, events, supply chain, facility management",
+        description_he: "משרדים, אירועים, שרשרת אספקה, ניהול מתקנים",
         icon: "💼",
         color: "#264653",
     },
@@ -79,8 +85,10 @@ pub const CATEGORIES: &[ServiceCategoryMeta] = &[
         id: ServiceCategory::Personal,
         name_ru: "Персональные услуги",
         name_en: "Personal services",
+        name_he: "שירותים אישיים",
         description_ru: "Ассистент, поручения, питомцы, путешествия, wellness",
         description_en: "Assistant, errands, pet care, travel, wellness",
+        description_he: "עוזר אישי, סידורים, טיפול בחיות מחמד, נסיעות, בריאות",
         icon: "🧑‍💼",
         color: "#e9c46a",
     },
@@ -88,8 +96,10 @@ pub const CATEGORIES: &[ServiceCategoryMeta] = &[
         id: ServiceCategory::Tech,
         name_ru: "Технические услуги",
         name_en: "Tech services",
+        name_he: "שירותים טכניים",
         description_ru: "Умный дом, IT-поддержка, ремонт, безопасность",
         description_en: "Smart home, IT support, appliance repair, security",
+        description_he: "בית חכם, תמיכת IT, תיקון מכשירים, אבטחה",
         icon: "🛠️",
         color: "#f4a261",
     },
@@ -97,8 +107,10 @@ pub const CATEGORIES: &[ServiceCategoryMeta] = &[
         id: ServiceCategory::Vip,
         name_ru: "VIP-услуги",
         name_en: "VIP services",
+        name_he: "שירותי VIP",
         description_ru: "Дворецкий, менеджер образа жизни, экстренная помощь",
         description_en: "Butler, lifestyle manager, emergency response",
+        description_he: "משרת אישי, מנהל אורח חיים, מענה חירום",
         icon: "👑",
         color: "#d62828",
     },
@@ -315,10 +327,11 @@ pub fn subservices_for(cat: ServiceCategory) -> &'static [SubServiceMeta] {
 
 pub fn service_name(cat: ServiceCategory, lang: Lang) -> &'static str {
     let m = category_meta(cat);
-    if lang == Lang::Russian {
-        m.name_ru
-    } else {
-        m.name_en
+    match lang {
+        Lang::Russian => m.name_ru,
+        Lang::English => m.name_en,
+        Lang::Hebrew => m.name_he,
+        _ => m.name_en,
     }
 }
 

@@ -25,26 +25,29 @@ struct TourPackage {
     num: u8,
     title_ru: &'static str,
     title_en: &'static str,
+    title_he: &'static str,
     days_ru: &'static str,
     days_en: &'static str,
+    days_he: &'static str,
     /// One line of honest positioning: what this package IS. Programs that
     /// Eugene did not spell out say so instead of inventing an itinerary.
     pitch_ru: &'static str,
     pitch_en: &'static str,
+    pitch_he: &'static str,
     accent: bool,
 }
 
 const PACKAGES: &[TourPackage] = &[
-    TourPackage { slug: "base-5", num: 1, title_ru: "Базовый тур 5 дней", title_en: "Base tour · 5 days", days_ru: "5 дней", days_en: "5 days", pitch_ru: "Знакомство с островом за короткий срок: закаты, пляжи, ночной рынок.", pitch_en: "Meet the island in a short window: sunsets, beaches, night market.", accent: false },
-    TourPackage { slug: "base-7", num: 2, title_ru: "Базовый тур 7 дней", title_en: "Base tour · 7 days", days_ru: "7 дней", days_en: "7 days", pitch_ru: "Неделя в темпе «Тур 1»: снорклинг, яхта, водопады, храмы, рассветы.", pitch_en: "A week at the pace of Tour 1: snorkeling, yacht, waterfalls, temples, sunrises.", accent: true },
-    TourPackage { slug: "base-10", num: 3, title_ru: "Базовый тур 10 дней", title_en: "Base tour · 10 days", days_ru: "10 дней", days_en: "10 days", pitch_ru: "Десять дней с свободными днями — успеть и отдохнуть.", pitch_en: "Ten days with free days — see everything and still rest.", accent: false },
-    TourPackage { slug: "yoga-5", num: 4, title_ru: "Йога ретрит тур 5 дней", title_en: "Yoga retreat · 5 days", days_ru: "5 дней", days_en: "5 days", pitch_ru: "Практика, водопады и тишина: ретритный ритм вместо вечеринок.", pitch_en: "Practice, waterfalls and quiet: a retreat rhythm instead of parties.", accent: false },
-    TourPackage { slug: "yoga-7", num: 5, title_ru: "Йога ретрит тур 7 дней", title_en: "Yoga retreat · 7 days", days_ru: "7 дней", days_en: "7 days", pitch_ru: "Недельный ретрит с практиками утром и вечером.", pitch_en: "A week of practice, morning and evening.", accent: false },
-    TourPackage { slug: "party-5", num: 6, title_ru: "Пати тур 5 дней", title_en: "Party tour · 5 days", days_ru: "5 дней", days_en: "5 days", pitch_ru: "Главные вечеринки острова за пять дней.", pitch_en: "The island's main parties across five days.", accent: false },
-    TourPackage { slug: "party-7", num: 7, title_ru: "Пати тур 7 дней", title_en: "Party tour · 7 days", days_ru: "7 дней", days_en: "7 days", pitch_ru: "Неделя вечеринок плюс пляжный день между ними.", pitch_en: "A week of parties with beach days in between.", accent: false },
-    TourPackage { slug: "unknown-phangan-7", num: 8, title_ru: "Неизведанный Панган 7 дней", title_en: "Undiscovered Phangan · 7 days", days_ru: "7 дней", days_en: "7 days", pitch_ru: "Места мимо туристических троп: бухты, смотровые, локалы.", pitch_en: "Off the tourist trail: bays, viewpoints, local spots.", accent: false },
-    TourPackage { slug: "moto-7", num: 9, title_ru: "Мото тур 7 дней", title_en: "Moto tour · 7 days", days_ru: "7 дней", days_en: "7 days", pitch_ru: "На байках по острову: урок вождения и местные ПДД в первый день.", pitch_en: "Around the island on bikes: a riding and local-rules lesson on day one.", accent: false },
-    TourPackage { slug: "secret", num: 10, title_ru: "Секретный тур", title_en: "Secret tour", days_ru: "по запросу", days_en: "on request", pitch_ru: "Программа составляется под группу — детали в боте.", pitch_en: "The program is built for your group — details in the bot.", accent: false },
+    TourPackage { slug: "base-5", num: 1, title_ru: "Базовый тур 5 дней", title_en: "Base tour · 5 days", title_he: "סיור בסיס · 5 ימים", days_ru: "5 дней", days_en: "5 days", days_he: "5 ימים", pitch_ru: "Знакомство с островом за короткий срок: закаты, пляжи, ночной рынок.", pitch_en: "Meet the island in a short window: sunsets, beaches, night market.", pitch_he: "היכרות עם האי בחלון קצר: שקיעות, חופים, שוק לילה.", accent: false },
+    TourPackage { slug: "base-7", num: 2, title_ru: "Базовый тур 7 дней", title_en: "Base tour · 7 days", title_he: "סיור בסיס · 7 ימים", days_ru: "7 дней", days_en: "7 days", days_he: "7 ימים", pitch_ru: "Неделя в темпе «Тур 1»: снорклинг, яхта, водопады, храмы, рассветы.", pitch_en: "A week at the pace of Tour 1: snorkeling, yacht, waterfalls, temples, sunrises.", pitch_he: "שבוע בקצב של טור 1: שנורקלינג, יאכטה, מפלים, מקדשים, זריחות.", accent: true },
+    TourPackage { slug: "base-10", num: 3, title_ru: "Базовый тур 10 дней", title_en: "Base tour · 10 days", title_he: "סיור בסיס · 10 ימים", days_ru: "10 дней", days_en: "10 days", days_he: "10 ימים", pitch_ru: "Десять дней с свободными днями — успеть и отдохнуть.", pitch_en: "Ten days with free days — see everything and still rest.", pitch_he: "עשרה ימים עם ימים חופשיים — לראות הכל ועדיין לנוח.", accent: false },
+    TourPackage { slug: "yoga-5", num: 4, title_ru: "Йога ретрит тур 5 дней", title_en: "Yoga retreat · 5 days", title_he: "נסיגת יוגה · 5 ימים", days_ru: "5 дней", days_en: "5 days", days_he: "5 ימים", pitch_ru: "Практика, водопады и тишина: ретритный ритм вместо вечеринок.", pitch_en: "Practice, waterfalls and quiet: a retreat rhythm instead of parties.", pitch_he: "תרגול, מפלים ושקט: קצב ריטריט במקום מסיבות.", accent: false },
+    TourPackage { slug: "yoga-7", num: 5, title_ru: "Йога ретрит тур 7 дней", title_en: "Yoga retreat · 7 days", title_he: "נסיגת יוגה · 7 ימים", days_ru: "7 дней", days_en: "7 days", days_he: "7 ימים", pitch_ru: "Недельный ретрит с практиками утром и вечером.", pitch_en: "A week of practice, morning and evening.", pitch_he: "שבוע ריטריט עם תרגולים בבוקר ובערב.", accent: false },
+    TourPackage { slug: "party-5", num: 6, title_ru: "Пати тур 5 дней", title_en: "Party tour · 5 days", title_he: "סיור מסיבות · 5 ימים", days_ru: "5 дней", days_en: "5 days", days_he: "5 ימים", pitch_ru: "Главные вечеринки острова за пять дней.", pitch_en: "The island's main parties across five days.", pitch_he: "המסיבות המרכזיות של האי על פני חמישה ימים.", accent: false },
+    TourPackage { slug: "party-7", num: 7, title_ru: "Пати тур 7 дней", title_en: "Party tour · 7 days", title_he: "סיור מסיבות · 7 ימים", days_ru: "7 дней", days_en: "7 days", days_he: "7 ימים", pitch_ru: "Неделя вечеринок плюс пляжный день между ними.", pitch_en: "A week of parties with beach days in between.", pitch_he: "שבוע של מסיבות עם ימי חוף בניהם.", accent: false },
+    TourPackage { slug: "unknown-phangan-7", num: 8, title_ru: "Неизведанный Панган 7 дней", title_en: "Undiscovered Phangan · 7 days", title_he: "פנגאן הלא מוכר · 7 ימים", days_ru: "7 дней", days_en: "7 days", days_he: "7 ימים", pitch_ru: "Места мимо туристических троп: бухты, смотровые, локалы.", pitch_en: "Off the tourist trail: bays, viewpoints, local spots.", pitch_he: "מחוץ לשביל התיירים: מפרצים, נקודות תצפית, מקומות מקומיים.", accent: false },
+    TourPackage { slug: "moto-7", num: 9, title_ru: "Мото тур 7 дней", title_en: "Moto tour · 7 days", title_he: "סיור אופנועים · 7 ימים", days_ru: "7 дней", days_en: "7 days", days_he: "7 ימים", pitch_ru: "На байках по острову: урок вождения и местные ПДД в первый день.", pitch_en: "Around the island on bikes: a riding and local-rules lesson on day one.", pitch_he: "מסביב לאי על אופניים: שיעור רכיבה וכללי מקומיים ביום הראשון.", accent: false },
+    TourPackage { slug: "secret", num: 10, title_ru: "Секретный тур", title_en: "Secret tour", title_he: "סיור סודי", days_ru: "по запросу", days_en: "on request", days_he: "על פי בקשה", pitch_ru: "Программа составляется под группу — детали в боте.", pitch_en: "The program is built for your group — details in the bot.", pitch_he: "התכנית נבנתה עבור הקבוצה שלכם — פרטים בבוט.", accent: false },
 ];
 
 /// "Тур 1" — the only itinerary Eugene transcribed in full (days 1-8).
@@ -384,10 +387,10 @@ pub fn ToursScreen() -> Element {
                         key: "{pkg.slug}",
                         div { class: "tour-card-head",
                             span { class: "serif-mark", "{pkg.num}" }
-                            h3 { "{l3(lang, pkg.title_ru, pkg.title_en, pkg.title_ru)}" }
+                            h3 { "{l3(lang, pkg.title_ru, pkg.title_en, pkg.title_he)}" }
                         }
-                        p { class: "tour-days", "🗓 {l3(lang, pkg.days_ru, pkg.days_en, pkg.days_ru)}" }
-                        p { class: "tour-pitch", "{l3(lang, pkg.pitch_ru, pkg.pitch_en, pkg.pitch_ru)}" }
+                        p { class: "tour-days", "🗓 {l3(lang, pkg.days_ru, pkg.days_en, pkg.days_he)}" }
+                        p { class: "tour-pitch", "{l3(lang, pkg.pitch_ru, pkg.pitch_en, pkg.pitch_he)}" }
                         a {
                             class: "tour-cta btn-animated",
                             href: "{bot_cta_url(pkg.slug)}",

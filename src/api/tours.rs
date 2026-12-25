@@ -185,7 +185,7 @@ async fn list_admin_tours(
 async fn create_tour(
     headers: HeaderMap,
     State(state): State<AppState>,
-    Json(req): Json<TourRequest>,
+    Json(mut req): Json<TourRequest>,
 ) -> Result<Json<Value>, StatusCode> {
     use sea_orm::{ConnectionTrait, DbBackend, Statement};
     check_admin(&headers, &state)?;
@@ -194,6 +194,22 @@ async fn create_tour(
     }
     if req.slug.is_empty() || req.slug.len() > 100 {
         return Err(StatusCode::BAD_REQUEST);
+    }
+
+    // Auto-translate Hebrew fields when admin left them blank and an AI key is configured.
+    if req.title_he.as_deref().map_or(true, |s| s.trim().is_empty()) {
+        if let Some(ai) = &state.ai_client {
+            if let Some(translated) = ai.translate_to_hebrew(&req.title, "Russian").await {
+                req.title_he = Some(translated);
+            }
+        }
+    }
+    if req.description_he.as_deref().map_or(true, |s| s.trim().is_empty()) {
+        if let Some(ai) = &state.ai_client {
+            if let Some(translated) = ai.translate_to_hebrew(&req.description, "Russian").await {
+                req.description_he = Some(translated);
+            }
+        }
     }
 
     let id = uuid::Uuid::new_v4().to_string();
@@ -232,13 +248,29 @@ async fn update_tour(
     headers: HeaderMap,
     State(state): State<AppState>,
     Path(id): Path<String>,
-    Json(req): Json<TourRequest>,
+    Json(mut req): Json<TourRequest>,
 ) -> Result<Json<Value>, StatusCode> {
     use sea_orm::{ConnectionTrait, DbBackend, Statement};
     check_admin(&headers, &state)?;
     tour_id_ok(&id)?;
     if req.title.trim().is_empty() || req.description.trim().is_empty() {
         return Err(StatusCode::BAD_REQUEST);
+    }
+
+    // Auto-translate Hebrew fields when admin left them blank and an AI key is configured.
+    if req.title_he.as_deref().map_or(true, |s| s.trim().is_empty()) {
+        if let Some(ai) = &state.ai_client {
+            if let Some(translated) = ai.translate_to_hebrew(&req.title, "Russian").await {
+                req.title_he = Some(translated);
+            }
+        }
+    }
+    if req.description_he.as_deref().map_or(true, |s| s.trim().is_empty()) {
+        if let Some(ai) = &state.ai_client {
+            if let Some(translated) = ai.translate_to_hebrew(&req.description, "Russian").await {
+                req.description_he = Some(translated);
+            }
+        }
     }
 
     state
