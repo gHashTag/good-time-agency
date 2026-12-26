@@ -48,10 +48,6 @@ impl ProductKind {
     /// Route the recipient should land on.
     pub fn route(self) -> Route {
         match self {
-            Self::Strain => Route::Menu {},
-            Self::Accessory => Route::Accessories {},
-            Self::Set => Route::Sets {},
-            Self::Tea => Route::Tea {},
             Self::Event => Route::Events {},
         }
     }
