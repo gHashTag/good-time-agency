@@ -52,3 +52,5 @@ dist.*
 assets/
 screenshots/
 events_backup_*.sql
+backups/
+*.sql.dump
