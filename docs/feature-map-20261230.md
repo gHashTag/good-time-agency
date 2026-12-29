@@ -50,7 +50,23 @@
 `gHashTag/good-time-agency-v2`, clone `/Users/playra/.hermes/cache/scratch/gta-v2`,
 HEAD `d413232`, branch `main`. Per-feature diff old → v2: appended by the v2 scan below.
 
-<!-- V2_SCAN -->
+Measured 2026-12-30 from the clone (routes enum + `src/ui/screens/`), tours first:
+
+| Feature | v2 state |
+|---|---|
+| `/tours` — tours as a first-class route + `tours_screen.rs` | **new in v2** (the old app has no `/tours`; tours lived inside `/events`) |
+| `/events`, `/events/:id` — events & tour detail | same |
+| `/services`, `/transport`, `/application` | same |
+| `/quests`, `/calendar`, `/secret-events`, `/my-bookings`, `/about-agency` | same |
+| `/cart`, `/checkout`, `/success/:id`, `/orders`, `/orders/:id` | same |
+| `/catalog`, `/sommelier`, `/profile`, `/referrals`, `/admin`, `/agency/quests(/:id)`, `/game`, `/skate`, `/tech-tree` | same |
+| `/accessories`, `/garden`, `/menu`, `/sets`, `/tea` (5 commerce screens) | **dropped in v2** (`accessories_screen.rs`, `garden_screen.rs`, `menu_screen.rs`, `sets_screen.rs`, `tea_screen.rs` are gone) |
+| counts | routes 31 → 27 (−5 commerce, +1 `/tours`); screens 33 → 29 (−5, +1 `tours_screen.rs`) |
+| api modules (`src/api/`) | same set: admin, admin_ops, auth, cart, catalog, chat, events, game, garden, happy_hour, loyalty, orders, partners, quests, transport ... |
+
+Read: v2 made **tours a tab of their own** and removed the shop screens. The client's
+"all the logic" list = v2's tours core **plus** the 5 dropped commerce screens **plus**
+the admin/loyalty/cart screens that exist in v2 but not in the deployed factory build.
 
 ## 5. What the deployed goodtime build is, exactly
 
