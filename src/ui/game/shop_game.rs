@@ -1009,7 +1009,7 @@ fn ShopZone(
                         idx,
                         table: *table,
                         woody_here: woody_table == idx,
-                        on_click: on_table_click.clone(),
+                        on_click: on_table_click,
                         lang,
                     }
                 }

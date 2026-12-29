@@ -3,7 +3,7 @@
 use crate::trios::core::Lang;
 use crate::ui::components::bottom_nav::BottomNav;
 use crate::ui::concierge_state::{
-    generate_request_id_ctx, get_session_seq, next_step, pricing_multiplier, step_valid,
+    generate_request_id_ctx, get_session_seq, next_step, step_valid,
     ConciergeState, ConciergeStep, RequestContext, RequestSurface,
 };
 use crate::ui::lang::current_lang;
@@ -20,7 +20,7 @@ pub fn ApplicationScreen() -> Element {
     let lang = current_lang();
     let nav = navigator();
     let mut state = use_signal(ConciergeState::default);
-    let mut error_msg = use_signal(|| String::new());
+    let mut error_msg = use_signal(String::new);
 
     let step_index = state.read().step as u32;
     let total_steps = 8;
