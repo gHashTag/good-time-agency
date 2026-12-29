@@ -31,7 +31,7 @@
 
 | Old feature | New spec | Status |
 |---|---|---|
-| Guest card (`/profile`, "guests" data, RU/EN) | goodtime app build: `guests`, `e-guests`, `q-guests` sections | **live** |
+| Guest card (`/profile`, "guests" data, RU/EN) | goodtime app build: `guests`, `e-guests`, `q-guests` sections | **live in the factory build; neither Rust app has a guest-card screen** (the phrase exists only in the AI system prompt) |
 | Cart / checkout / orders (`/cart`, `/checkout`, `/success/:id`, `/orders`, `/orders/:id`) | — | **missing** |
 | Catalog & menu (`/catalog`, `/menu`, `/sets`, `/sommelier`, `/accessories`, `/tea`) | — | **missing** |
 | Loyalty & referrals (`/profile` quests, `/referrals`, keys/XP) | — | **missing** |
@@ -67,6 +67,38 @@ Measured 2026-12-30 from the clone (routes enum + `src/ui/screens/`), tours firs
 Read: v2 made **tours a tab of their own** and removed the shop screens. The client's
 "all the logic" list = v2's tours core **plus** the 5 dropped commerce screens **plus**
 the admin/loyalty/cart screens that exist in v2 but not in the deployed factory build.
+
+### v2 detail, measured from the clone (child scan, 58 API calls)
+
+- Lineage: v2 is **not a descendant** of the old branch — fresh snapshot from 2026-12-02,
+  184 commits, Cargo version 1.1.0 (old repo 0.1.0), HEAD `d413232` = "chore(release):
+  good-time-agency-v2 new repository, version 1.1.0".
+- **Tours (headline):** `src/api/tours.rs` (329 L) + `src/ui/screens/tours_screen.rs` (416 L,
+  10 bilingual RU/EN/HE packages, full 8-day "Tour 1" itinerary); routes `/tours`, `/tours/:id`,
+  admin tab "Туры" with per-language CRUD; endpoints `GET /api/tours`, `GET /api/tours/:id`,
+  `POST/PUT/DELETE /api/admin/tours[/:id]` — the only 4 net-new endpoints;
+  migration `085_tours.sql` (slug, title/title_en/title_he, description x3, duration, price,
+  image_url, photos JSONB, is_active); bot deep-link `web_tours_<slug>` + slug-drift test.
+- Bottom nav 6 → 7 tabs (Tours inserted 2nd). Admin console 16 → 10 tabs: Strains, Gear,
+  Tea, Sets, Acc-Sets, Tea-Sets, Garden deleted; Tours added. `admin_screen.rs` 7529 → 4292 L.
+- **Hebrew (RTL) pass:** `lang_class()` helper, Hebrew fields on events/catalog/profile-quests/
+  partners, i18n +19 keys, migrations 083/086/087.
+- Event booking gained a required **contact** field (migration 088) for guests with no Telegram
+  username; event photos+videos now reach the Mini App (migrations 084, `photos_json`/
+  `videos_json` parsers, MediaCard component); quests got `video_url` (089).
+- Garden: UI/route + admin tab removed, **API (17 endpoints) and checkout garden-reward kept**;
+  `spawn_garden_reminder_loop` no longer started in `main.rs`.
+- **Guest card does not exist as a screen/route/endpoint in EITHER Rust app** — the phrase
+  appears only in the AI chat system prompt. The guest material in the deployed goodtime build
+  comes from the factory spec (`guests`/`e-guests`/`q-guests` sections), not from Rust code.
+- **Funnels are byte-identical** between old and v2 (checkout funnel + garden-invite funnel in
+  `metrics.rs`, unmodified); partner onboarding in both = `config/partners.json` +
+  `GET /api/partners` with **no admin CRUD**. The state machine exists only as the tested
+  factory spec `funnels/goodtime.t27`.
+- `leela` appears nowhere in good-time-agency (v2 included) — leela is a factory app from
+  `t27-apps-clients/specs/leela.t27`, not a brand skin of the Rust app.
+- Not scanned by the child: per-line `src/db/*`, `src/unified/*` (confirmed byte-identical),
+  docs/e2e internals, runtime behaviour (no build/run).
 
 ## 5. What the deployed goodtime build is, exactly
 
