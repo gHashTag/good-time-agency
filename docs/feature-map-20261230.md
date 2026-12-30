@@ -18,9 +18,9 @@
 | `POST /api/events/:id/book` — booking | goodtime app `plan` form ("Send the plan", "The request is ready") | **live (form, off-line: no API)** |
 | `POST /api/events/:id/waitlist` — waitlist | — | **missing** |
 | `GET /api/tours`, `GET /api/tours/:id` — tours feed (v2) | spec v2, `OBJ_IDS` 16 objects | **spec (static data in build; no live API)** |
-| `/calendar` — Calendar of events | goodtime app `plan` tab + `calendar` section | **live** |
-| `/quests` — island quest tours | — | **missing** |
-| `/secret-events` — secret events | — | **missing** |
+| `/calendar` — Calendar of events | the guest card picks month + day (v2.1: `month` choice, `when` date) over the events catalog; a dedicated calendar screen is outside the factory law (one screen per kind: story/objects/form/board) | **live in the build (picker + catalog); a dedicated screen: v2 app `/calendar`** |
+| `/quests` — island quest tours | goodtime app build: `Island quest`/`Secret quest`/`Group quest` objects (v2 names) | **live (catalog); booking form only** |
+| `/secret-events` — secret events | goodtime app build: `Secret tour` and `Secret quest` objects | **live (catalog); booking form only** |
 | `/my-bookings` — my bookings, cancel, organizer approval | — | **missing** |
 | `/services` — own services + partners (Phangan) | goodtime app `Events`/guest flow; `funnels/goodtime.t27` (partner machine) | **spec (partners) / live (services as events)** |
 | `/transport` — transport services (TURBOTBOT screen) | `turbobot_concierge.t27` (own app: `/apps/turbobot/`) | **live in turbobot, missing in goodtime** |
