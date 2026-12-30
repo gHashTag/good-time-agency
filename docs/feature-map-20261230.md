@@ -4,7 +4,7 @@
   (32 routes, 33 screens, 22 tabs, 198 endpoints, 9 brand configs).
 - New version repo: `gHashTag/good-time-agency-v2` (fork of main) — see §4.
 - New build: `t27-apps-factory` → `dist/goodtime.html`, published at
-  `https://t27.ai/apps/goodtime/` · sha256 `8777aa2d3fea76910acbab673f8d54e2b30f23af729260c9297e7ed8bb81165c`.
+  `https://t27.ai/apps/goodtime/` · sha256 `67aa652532c299ca0d54497a762d52ebdd2025441d7cf6d9454e987353cda3df` (v2.1: 16 objects incl. ten real tour packages, month picker on the guest card).
 - Registry of real clients + their hashes: `specs/clients.t27` in `gHashTag/ghashtag.github.io`.
 - Status vocabulary: **live** = served on t27.ai and hash-verified · **spec** = declared in a `.t27`
   with tests, not in the app build yet · **missing** = in the old app, in neither build nor spec.
