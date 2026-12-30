@@ -31,7 +31,7 @@
 
 | Old feature | New spec | Status |
 |---|---|---|
-| Guest card (`/profile`, "guests" data, RU/EN) | goodtime app build: `guests`, `e-guests`, `q-guests` sections, and the `plan` form (what/when/guests/place/words/contact, "Send the plan") | **live in the factory build** (16 objects → the form); neither Rust app has a guest-card screen (the phrase exists only in the AI system prompt) |
+| Guest card (`/profile`, "guests" data, RU/EN) | goodtime app build: `guests`, `e-guests`, `q-guests` sections, and the `plan` form (what/when/month/guests/place/words/contact, "Send the plan") | **live in the factory build** (16 objects → the form); neither Rust app has a guest-card screen (the phrase exists only in the AI system prompt) |
 | Cart / checkout / orders (`/cart`, `/checkout`, `/success/:id`, `/orders`, `/orders/:id`) | — | **missing** |
 | Catalog & menu (`/catalog`, `/menu`, `/sets`, `/sommelier`, `/accessories`, `/tea`) | — | **missing** |
 | Loyalty & referrals (`/profile` quests, `/referrals`, keys/XP) | — | **missing** |
