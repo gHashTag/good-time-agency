@@ -13,11 +13,11 @@
 
 | Old feature (old app) | New spec | Status |
 |---|---|---|
-| `/events` — Events / tours list (EN+RU), month chips, booking CTA | goodtime app build, `Events` tab | **live** |
+| `/events` — Events / tours list (EN+RU), month chips, booking CTA | goodtime app build, `Events` tab — **ten real packages from good-time-agency-v2**: Base 5/7/10, Yoga 5/7, Party 5/7, Undiscovered Phangan, Moto 7, Secret + Party/Wedding/Conference and three quests | **live** |
 | `/events/:id` — tour detail, photos, share, book + waitlist | goodtime app build, event card in `Events` | **live (list+card); detail page partial** |
 | `POST /api/events/:id/book` — booking | goodtime app `plan` form ("Send the plan", "The request is ready") | **live (form, off-line: no API)** |
 | `POST /api/events/:id/waitlist` — waitlist | — | **missing** |
-| `GET /api/events`, `GET /api/events/:id` — tours data feed | `examples/specs/goodtime.t27` words/catalog | **spec** (static data in build; no live API) |
+| `GET /api/tours`, `GET /api/tours/:id` — tours feed (v2) | spec v2, `OBJ_IDS` 16 objects | **spec (static data in build; no live API)** |
 | `/calendar` — Calendar of events | goodtime app `plan` tab + `calendar` section | **live** |
 | `/quests` — island quest tours | — | **missing** |
 | `/secret-events` — secret events | — | **missing** |
@@ -31,7 +31,7 @@
 
 | Old feature | New spec | Status |
 |---|---|---|
-| Guest card (`/profile`, "guests" data, RU/EN) | goodtime app build: `guests`, `e-guests`, `q-guests` sections | **live in the factory build; neither Rust app has a guest-card screen** (the phrase exists only in the AI system prompt) |
+| Guest card (`/profile`, "guests" data, RU/EN) | goodtime app build: `guests`, `e-guests`, `q-guests` sections, and the `plan` form (what/when/guests/place/words/contact, "Send the plan") | **live in the factory build** (16 objects → the form); neither Rust app has a guest-card screen (the phrase exists only in the AI system prompt) |
 | Cart / checkout / orders (`/cart`, `/checkout`, `/success/:id`, `/orders`, `/orders/:id`) | — | **missing** |
 | Catalog & menu (`/catalog`, `/menu`, `/sets`, `/sommelier`, `/accessories`, `/tea`) | — | **missing** |
 | Loyalty & referrals (`/profile` quests, `/referrals`, keys/XP) | — | **missing** |
